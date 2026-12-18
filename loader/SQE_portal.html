@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQE 포털</title>
+<style>
+  html,body{margin:0;height:100%;font-family:"Malgun Gothic","맑은 고딕",sans-serif;background:#f4f5f4;color:#222}
+  .box{max-width:520px;margin:18vh auto 0;padding:28px 30px;background:#fff;border:1px solid #dde0dd;border-radius:10px}
+  h1{font-size:18px;margin:0 0 10px}
+  p{font-size:14px;line-height:1.6;margin:6px 0;color:#444}
+  .dim{color:#888;font-size:12.5px}
+  button{margin-top:14px;padding:8px 16px;font:inherit;font-size:14px;border:1px solid #17675B;background:#17675B;color:#fff;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <h1>SQE 포털 여는 중…</h1>
+  <p class="dim">최신 화면을 인터넷에서 받아 오고 있어요.</p>
+</div>
+<script>
+/*
+  SQE 포털 실행 파일 (자동 업데이트용)
+  - 화면 코드는 아래 BASE 주소(GitHub Pages)에서 열 때마다 최신으로 받아 옵니다.
+  - 입력한 데이터는 지금처럼 이 PC 브라우저(localStorage)에만 저장되고, 인터넷으로 보내지 않습니다.
+  - 인터넷이 안 되면 마지막으로 받아 둔 화면으로 열립니다.
+  이 파일은 다시 받을 필요가 없습니다.
+*/
+(function () {
+  var BASE = 'https://dyhwang9660-alt.github.io/sqe-portal/';
+  var HOME = 'SQE_portal.html';
+  var TIMEOUT_MS = 12000;
+
+  var self = location.href.split(/[?#]/)[0];
+  var p = null;
+  try { p = new URLSearchParams(location.search).get('p'); } catch (e) {}
+  if (!p || !/^[A-Za-z0-9_\-\/]+\.html$/.test(p) || p.indexOf('..') >= 0) p = HOME;
+
+  /* ---------- 마지막으로 받은 화면 보관 (IndexedDB, 데이터와는 별개) ---------- */
+  function idb(fn) {
+    return new Promise(function (res) {
+      var req;
+      try { req = indexedDB.open('sqe-portal-code-cache', 1); } catch (e) { return res(null); }
+      req.onupgradeneeded = function () { req.result.createObjectStore('files'); };
+      req.onerror = function () { res(null); };
+      req.onsuccess = function () {
+        var db = req.result;
+        try { fn(db, res); } catch (e) { res(null); }
+      };
+    });
+  }
+  function cacheGet(key) {
+    return idb(function (db, res) {
+      var r = db.transaction('files').objectStore('files').get(key);
+      r.onsuccess = function () { res(r.result || null); };
+      r.onerror = function () { res(null); };
+    });
+  }
+  function cachePut(key, val) {
+    return idb(function (db, res) {
+      var tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').put(val, key);
+      tx.oncomplete = function () { res(true); };
+      tx.onerror = function () { res(null); };
+    });
+  }
+
+  function fetchLatest() {
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, TIMEOUT_MS);
+    return fetch(BASE + p, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        clearTimeout(t);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      });
+  }
+
+  function show(html, info) {
+    var boot = '<script>window.SQE_LOADER=' + JSON.stringify({
+      self: self, base: BASE, page: p, offline: !!info.offline, savedAt: info.savedAt || null
+    }) + ';<\/script>';
+    if (info.offline && window.top === window) {
+      boot += '<script>document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");' +
+        'd.textContent="인터넷에 연결되지 않아 마지막으로 받아 둔 화면(' + (info.savedAt || '') + ')으로 열었어요. 데이터 입력·저장은 그대로 됩니다.";' +
+        'd.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:#333;color:#fff;font:13px Malgun Gothic,sans-serif;padding:8px 14px;border-radius:6px;opacity:.92;cursor:pointer";' +
+        'd.title="눌러서 닫기";d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){d.remove()},9000);});<\/script>';
+    }
+    var i = html.search(/<head[^>]*>/i);
+    if (i >= 0) {
+      var j = html.indexOf('>', i) + 1;
+      html = html.slice(0, j) + boot + html.slice(j);
+    } else {
+      html = boot + html;
+    }
+    document.open();
+    document.write(html);
+    document.close();
+  }
+
+  function fail() {
+    document.getElementById('box').innerHTML =
+      '<h1>화면을 불러오지 못했어요</h1>' +
+      '<p>인터넷 연결을 확인한 뒤 다시 열어 주세요. 처음 한 번은 인터넷이 꼭 필요해요.</p>' +
+      '<p class="dim">입력해 둔 데이터는 이 PC에 그대로 남아 있어요.</p>' +
+      '<button onclick="location.reload()">다시 시도</button>';
+  }
+
+  function stamp() {
+    var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+  }
+
+  fetchLatest().then(function (html) {
+    var savedAt = stamp();
+    return cachePut(p, { html: html, savedAt: savedAt }).then(function () {
+      show(html, { offline: false, savedAt: savedAt });
+    });
+  }).catch(function () {
+    return cacheGet(p).then(function (c) {
+      if (c && c.html) show(c.html, { offline: true, savedAt: c.savedAt });
+      else fail();
+    });
+  });
+})();
+</script>
+</body>
+</html>
