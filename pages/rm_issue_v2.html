@@ -3091,20 +3091,22 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   /* ---------- 포털 연결: 포털 안에서 열렸으면 왼쪽 위에 포털 메뉴(홈·다른 기능)를 보여 준다 ---------- */
   var PORTAL = { on: window.parent !== window, features: null };
   var SELF = { id: 'rm', name: '원자재 issue 관리 내역', icon: 'box' };
+  var SELF_MORE = [];   /* 단독으로 열었을 때도 보이는 이 페이지의 다른 화면 */
   var PICON = {
     home: '<path d="M2.5 7.2 8 2.8l5.5 4.4v5.6a.7.7 0 0 1-.7.7H9.9V9.8H6.1v3.7H3.2a.7.7 0 0 1-.7-.7z"/>',
     box: '<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/>',
     clip: '<rect x="3.2" y="2.8" width="9.6" height="11" rx="1.6"/><path d="M6 2.8V1.9h4v.9M5.8 8.4l1.6 1.6 2.9-3.1"/>',
-    doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3"/>'
+    doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3"/>',
+    cal: '<rect x="2.5" y="3.4" width="11" height="10.2" rx="1.6"/><path d="M2.5 6.7h11M5.6 2v2.6M10.4 2v2.6"/>'
   };
   function pic(n) { return '<svg class="i" viewBox="0 0 16 16" aria-hidden="true">' + (PICON[n] || PICON.doc) + '</svg>'; }
   function renderPortalNav() {
     var el = document.getElementById('pnav'); if (!el) return;
-    var fs = PORTAL.features || [SELF];
+    var fs = PORTAL.features || [SELF].concat(SELF_MORE);
     var h = PORTAL.features ? '<a href="#" data-portal="#/home">' + pic('home') + '<span class="lb">홈</span></a>' : '';
     fs.forEach(function (f) {
-      var on = f.id === SELF.id, cnt = on ? selfCount() : f.count;
-      h += '<a href="#" class="' + (on && selfActive() ? 'on' : '') + '"' + (on ? ' data-portal-self="1"' : ' data-portal="#/app/' + esc(f.id) + '"') + '>' + pic(f.icon) +
+      var on = (f.app || f.id) === SELF.id, sub = f.sub || '', cnt = on ? selfCount(sub) : f.count;
+      h += '<a href="#" class="' + (on && selfActive(sub) ? 'on' : '') + '"' + (on ? ' data-portal-self="' + esc(sub) + '"' : ' data-portal="#/app/' + esc(f.app || f.id) + (sub ? '/' + esc(sub) : '') + '"') + '>' + pic(f.icon) +
         '<span class="lb">' + esc(f.name) + '</span>' + (cnt ? '<em>' + esc(cnt) + '</em>' : '') + '</a>';
     });
     el.innerHTML = h;
@@ -3117,7 +3119,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-portal],[data-portal-self]'); if (!a) return;
     e.preventDefault();
-    if (a.hasAttribute('data-portal-self')) goHome(); else portalSay({ sqe: 'go', to: a.getAttribute('data-portal') });
+    if (a.hasAttribute('data-portal-self')) goHome(a.getAttribute('data-portal-self')); else portalSay({ sqe: 'go', to: a.getAttribute('data-portal') });
   });
 
   /* ---------- 시작 ---------- */

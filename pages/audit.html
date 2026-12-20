@@ -715,6 +715,87 @@ table.list .sup-nm{font-weight:600}
 .imp-done .btn{background:#fff}
 .imp-done .ib{color:var(--pass-t)}
 @media (max-width:760px){.imp-mode,.imp-fine{grid-template-columns:1fr}}
+/* --- 월별 AUDIT 일정 --- */
+.pl-top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.pl-year{display:flex;align-items:center;gap:2px;flex:none}
+.pl-year b{font-size:17px;font-weight:700;letter-spacing:-.02em;min-width:62px;text-align:center}
+.pl-months{flex:1;min-width:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.pm{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px 7px;border-radius:8px;border:1px solid var(--line);background:#fff;text-align:left;min-width:0}
+.pm:hover{background:var(--sunken);border-color:var(--line2)}
+.pm b{font-size:13.5px;font-weight:650}
+.pm span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pm.z span{color:var(--faint)}
+.pm.now b:after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-left:5px;vertical-align:2px}
+.pm.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pm.on span{color:rgba(255,255,255,.72)}
+.pm i{position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--late)}
+.pl-h{margin:18px 0 10px}
+.pl-h h2{font-size:17px}
+.pl-print-d{display:none;font-size:12px;color:var(--muted)}
+.pl-sug{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:8px 10px 8px 14px;border-radius:9px;background:var(--sunken);font-size:13px;color:var(--ink2)}
+.pl-sug .lb{margin-right:6px}
+.pl-sug .btn{background:#fff}
+.pl-sug .btn .muted{font-weight:500;font-size:12px}
+.pl-tbl table.list td{vertical-align:top;padding-top:11px;padding-bottom:11px}
+.pl-tbl table.list th.pl-a{width:1%}
+.pl-d b{font-size:14px;font-weight:700}
+.pl-d .dw{margin-left:5px;font-size:12.5px;color:var(--muted)}
+.pl-sub{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--muted);white-space:normal}
+.pl-t{min-width:200px;max-width:440px;color:var(--ink)}
+.pl-o{min-width:110px;max-width:240px}
+.pn{display:inline-block;margin:0 4px 3px 0;padding:1px 7px;border-radius:6px;background:var(--sunken);font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.pl-s .res,.pl-s .tag{vertical-align:middle}
+.tag.pl-plan{background:#fff;color:var(--ink2)}
+.pk{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:12.5px;font-weight:700;white-space:nowrap;background:var(--none-w);color:var(--none-t)}
+.pk.k0{background:#E3E8F6;color:#2F3F78}
+.pk.k1{background:var(--qpa-w);color:var(--qpa)}
+.pk.k2{background:var(--qsa-w);color:var(--qsa)}
+.pk.k3{background:#DDEFF0;color:#1C5A60}
+tr.pl-r.s-cancel td{color:var(--faint)}
+tr.pl-r.s-cancel .sup-nm,tr.pl-r.s-cancel .pl-t,tr.pl-r.s-cancel .pl-d b{text-decoration:line-through;font-weight:500}
+tr.pl-r.s-cancel .pk,tr.pl-r.s-cancel .pn{opacity:.55}
+tr.pl-r.s-done .pl-d b{color:var(--muted)}
+.pl-tbl table.list tr.grp td{cursor:pointer;padding:6px 10px}
+.pl-tbl table.list tr.grp td b{margin-right:8px}
+.pl-tbl table.list tr.grp td span{font-weight:500;font-size:12.5px;color:var(--muted)}
+.pl-tbl table.list tr.grp.z td{background:#fff;color:var(--faint)}
+.pl-tbl table.list tr.grp.z td b{font-weight:500}
+.pl-un{margin-top:8px}
+.pl-un table.list td{vertical-align:middle}
+.pl-info{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:8px 10px 8px 12px;border-radius:9px;background:var(--sunken);font-size:13px;color:var(--ink2)}
+.pl-info.ok{background:var(--pass-w);color:var(--pass-t)}
+.pl-info span{flex:1}
+.pl-info .i{width:16px;height:16px;flex:none}
+.pl-info .btn{background:#fff;color:var(--ink)}
+.pl-info .btn.ghost{background:transparent;color:inherit}
+.pl-ym{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#pSupNew{margin-top:6px}
+.pl-kinds label.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pl-newmat{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px;margin-top:8px}
+.pl-names{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.pl-names button{height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line2);font-size:12.5px;color:var(--ink2);background:#fff}
+.pl-names button:hover{border-color:#BDB9B0;background:var(--sunken)}
+.pl-names button.on{background:var(--accent-weak);border-color:var(--accent-line);color:var(--ink);font-weight:600}
+.mx .plan.sch{border-style:solid;color:var(--ink2);cursor:pointer;display:inline-block;margin:1px 0}
+.mx .plan.sch:hover{background:var(--hover)}
+@media (max-width:1180px){.pl-top{flex-direction:column;align-items:stretch;gap:6px}.pl-year{justify-content:center}.pl-months{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  html:has(#view.v-plan),body:has(#view.v-plan){height:auto;overflow:visible;background:#fff}
+  body:has(#view.v-plan) .side,body:has(#view.v-plan) .bar,body:has(#view.v-plan) #notice,body:has(#view.v-plan) #drawer-root,body:has(#view.v-plan) #modal-root,body:has(#view.v-plan) .toast,
+  #view.v-plan .pl-top,#view.v-plan .pl-sug,#view.v-plan .pl-un,#view.v-plan .pl-a{display:none!important}
+  body:has(#view.v-plan) .app{display:block;height:auto}
+  body:has(#view.v-plan) .main{border:0;margin:0;height:auto;overflow:visible;border-radius:0}
+  #view.v-plan{padding:0}
+  #view.v-plan .pl-h{margin-top:0;align-items:flex-end}
+  #view.v-plan .pl-h h2{font-size:18px}
+  #view.v-plan .pl-print-d{display:block}
+  #view.v-plan .tbl-wrap{overflow:visible;border-color:#9A9A9A;border-radius:0}
+  #view.v-plan table.list th{color:#000;font-weight:700;border-bottom:1px solid #9A9A9A;background:#F0F0F0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #view.v-plan table.list td{border-bottom:1px solid #C8C8C8;padding-top:7px;padding-bottom:7px}
+  #view.v-plan table.list tr{break-inside:avoid}
+  #view.v-plan .pk,#view.v-plan .res,#view.v-plan .tag,#view.v-plan .pn,#view.v-plan tr.grp td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -1010,7 +1091,15 @@ function AU_SAMPLES(today) {
     A('smp-a6', 'smp-s4', ['카본블랙 CB-3'], '변경점(4M) AUDIT', 'QPA', '변경점(4M) 승인', ym(0, 3), '정OO', '', '', null,
       '분쇄 설비 교체에 따른 변경 승인 방문. 비교 시험 결과 대기 중.', [F('변경 전후 입도 분포 비교 데이터 제출', '중대', ym(-1, 3), '개선 중')], '')
   ];
-  return { suppliers: S, audits: A1 };
+  function P(id, date, undated, sid, mats, kind, topic, ours, memo, auditId) { return { id: id, sample: true, ym: date.slice(0, 7), date: undated ? '' : date, endDate: '', supplierId: sid, materials: mats, kind: kind, topic: topic, ours: ours, memo: memo || '', status: '예정', auditId: auditId || null }; }
+  var P1 = [
+    P('smp-p1', ym(0, 3), 0, 'smp-s4', ['카본블랙 CB-3'], '승인', '분쇄 설비 교체에 따른 변경 승인', '정OO', '', 'smp-a6'),
+    P('smp-p2', ym(0, +today.slice(8) + 4), 0, 'smp-s2', ['아크릴 수지 AR-30'], '정기', '정기 점검 (분석 장비 교정 체계 보완 확인)', '황OO, 정OO'),
+    P('smp-p3', ym(-1, 15), 0, 'smp-s1', ['NMP'], '승인', 'NMP 라인 신규 필터 하우징 적용 승인', '황OO'),
+    P('smp-p4', ym(-1, 1), 1, 'smp-s3', ['레벨링제 LV-200'], '정기', '유보 샘플 보관 기간 연장 이행 확인', '황OO, 정OO', '협력사와 날짜 협의 중')
+  ];
+  A1[5].planId = 'smp-p1';
+  return { suppliers: S, audits: A1, plans: P1 };
 }
 </script>
 <script>
@@ -1035,10 +1124,11 @@ var AU = (function () {
         scopes: ['QSA', 'QPA', 'QSA+QPA', '일반'],
         results: ['PASS', 'FAIL'],
         grades: ['중대', '경미', '권고'],
-        fstatus: ['개선 중', '완료']
+        fstatus: ['개선 중', '완료'],
+        planKinds: ['정기', '승인']
       },
       settings: { passScore: 80, failOnZero: true },
-      suppliers: smp.suppliers, audits: smp.audits,
+      suppliers: smp.suppliers, audits: smp.audits, plans: smp.plans,
       lib: clone(AU_LIB_DEFAULT), sheets: [],
       lastBackup: null, createdAt: t
     };
@@ -1057,6 +1147,7 @@ var AU = (function () {
     st.lists = st.lists || {}; for (var k in f.lists) if (!st.lists[k]) st.lists[k] = f.lists[k];
     st.settings = st.settings || f.settings;
     st.suppliers = st.suppliers || []; st.audits = st.audits || []; st.sheets = st.sheets || [];
+    st.plans = (st.plans || []).filter(function (p) { return p && p.id && /^\d{4}-\d{2}$/.test(p.ym || ''); }); st.plans.forEach(function (p) { p.materials = p.materials || []; });
     st.lib = st.lib || clone(AU_LIB_DEFAULT);
     st.audits.forEach(function (a) { a.findings = a.findings || []; a.materials = a.materials || []; });
     AUCFG.ensure(st);
@@ -1139,9 +1230,10 @@ var AU = (function () {
     st.suppliers = st.suppliers.filter(function (s) { return !s.sample; });
     st.audits = st.audits.filter(function (a) { return !a.sample; });
     st.sheets = st.sheets.filter(function (s) { return !s.sample; });
+    st.plans = st.plans.filter(function (p) { return !p.sample; });
     save();
   }
-  function hasSamples() { return st.suppliers.some(function (s) { return s.sample; }) || st.audits.some(function (a) { return a.sample; }); }
+  function hasSamples() { return st.suppliers.some(function (s) { return s.sample; }) || st.audits.some(function (a) { return a.sample; }) || st.plans.some(function (p) { return p.sample; }); }
 
   return {
     KEY: KEY, get st() { return st; }, set st(v) { st = v; }, load: load, save: save, fixup: fixup, saveOk: function () { return saveOk; },
@@ -1162,7 +1254,8 @@ var AUCFG = (function () {
     scopes: { title: '범위', hint: 'QSA · QPA · QSA+QPA 등' },
     results: { title: '판정', hint: 'PASS·FAIL 외에 "조건부 PASS" 등을 추가할 수 있어요' },
     grades: { title: '지적 등급', hint: '지적사항의 등급' },
-    fstatus: { title: '지적 상태', hint: '마지막 항목이 "완료"로 취급돼요' }
+    fstatus: { title: '지적 상태', hint: '마지막 항목이 "완료"로 취급돼요' },
+    planKinds: { title: 'AUDIT 일정 구분', hint: 'AUDIT 일정에서 고르는 구분 (정기 · 승인 등)' }
   };
   var DEFAULT_FIELDS = [
     { key: 'supplierId', label: '협력사', type: 'supplier', core: 1, required: 1 },
@@ -1172,6 +1265,7 @@ var AUCFG = (function () {
     { key: 'type', label: 'AUDIT 유형', type: 'list', list: 'types' },
     { key: 'scope', label: '범위', type: 'list', list: 'scopes' },
     { key: 'purpose', label: '목적', type: 'list', list: 'purposes' },
+    { key: 'topic', label: 'AUDIT 주제', type: 'text', placeholder: '예: 정기 점검 (지난 지적사항 개선 확인)' },
     { key: 'ours', label: '당사 참석자', type: 'text', placeholder: '예: 홍길동, 김OO' },
     { key: 'theirs', label: '협력사 참석자', type: 'text', placeholder: '예: 품질팀 이OO 차장' },
     { key: 'result', label: '판정', type: 'result', core: 1 },
@@ -1184,7 +1278,7 @@ var AUCFG = (function () {
   ];
   var DEFAULT_LAYOUT = [
     { t: 'sec', id: 's1', label: '기본 정보' }, { t: 'f', key: 'supplierId', w: 2 }, { t: 'f', key: 'date', w: 1 }, { t: 'f', key: 'endDate', w: 1 },
-    { t: 'f', key: 'materials', w: 4 }, { t: 'f', key: 'type', w: 1 }, { t: 'f', key: 'scope', w: 1 }, { t: 'f', key: 'purpose', w: 2 },
+    { t: 'f', key: 'materials', w: 4 }, { t: 'f', key: 'type', w: 1 }, { t: 'f', key: 'scope', w: 1 }, { t: 'f', key: 'purpose', w: 2 }, { t: 'f', key: 'topic', w: 4 },
     { t: 'f', key: 'ours', w: 2 }, { t: 'f', key: 'theirs', w: 2 },
     { t: 'sec', id: 's2', label: '판정 · 점수' }, { t: 'f', key: 'result', w: 2 }, { t: 'f', key: 'score', w: 1 }, { t: 'f', key: 'full', w: 1 },
     { t: 'sec', id: 's3', label: '내용' }, { t: 'f', key: 'summary', w: 4 }, { t: 'f', key: 'findings', w: 4 },
@@ -1192,14 +1286,14 @@ var AUCFG = (function () {
   ];
   var EXTRA_COLS = { no: '번호', category: '원자재 종류', open: '미완료 지적' };
   var DEFAULT_COLUMNS = [
-    ['no', 1, 1], ['date', 1, 1], ['category', 0, 1], ['supplierId', 1, 1], ['materials', 1, 1], ['type', 1, 1], ['scope', 1, 1], ['purpose', 0, 1],
+    ['no', 1, 1], ['date', 1, 1], ['category', 0, 1], ['supplierId', 1, 1], ['materials', 1, 1], ['type', 1, 1], ['scope', 1, 1], ['purpose', 0, 1], ['topic', 0, 1],
     ['ours', 1, 1], ['theirs', 1, 1], ['result', 1, 1], ['score', 1, 1], ['summary', 1, 1], ['findings', 1, 1], ['open', 0, 1], ['nextDate', 0, 1], ['endDate', 0, 0], ['full', 0, 0], ['memo', 0, 0]
   ].map(function (c) { return { key: c[0], screen: !!c[1], excel: !!c[2] }; });
   var DASH_CARDS = {
     kpis: { title: '요약 수치', desc: '올해 AUDIT·PASS·FAIL·평균 점수·개선 미완료·예정' },
     months: { title: '월별 AUDIT 막대', desc: '올해 월별 시행 건수 (판정별 색)' },
     recent: { title: '최근 AUDIT', desc: '시행일 최신 순 7건' },
-    plan: { title: '다음 AUDIT 예정', desc: '협력사별 다음 예정일' },
+    plan: { title: '다음 AUDIT 예정', desc: 'AUDIT 일정표와 협력사별 다음 예정일' },
     findings: { title: '개선 미완료 지적사항', desc: '개선 기한이 빠른 순' },
     scores: { title: '협력사별 최근 점수', desc: '협력사마다 가장 최근 점수 막대' }
   };
@@ -1218,6 +1312,14 @@ var AUCFG = (function () {
     c.columns = c.columns.filter(function (x) { return EXTRA_COLS[x.key] || c.fields.some(function (f) { return f.key === x.key; }); });
     if (!Array.isArray(c.dash)) c.dash = clone(DEFAULT_DASH);
     DEFAULT_DASH.forEach(function (d) { if (!c.dash.some(function (x) { return x.key === d.key; })) c.dash.push(clone(d)); });
+    if (!c.v2) {   /* 2026-12-20: 'AUDIT 주제' 항목을 입력 양식(목적 다음)과 엑셀 열에 한 번만 넣어 준다 */
+      c.v2 = 1;
+      if (!c.layout.some(function (l) { return l.t === 'f' && l.key === 'topic'; })) {
+        var pi = -1; c.layout.forEach(function (l, i) { if (l.t === 'f' && (l.key === 'purpose' || (pi < 0 && l.key === 'materials'))) pi = i; });
+        c.layout.splice(pi < 0 ? c.layout.length : pi + 1, 0, { t: 'f', key: 'topic', w: 4 });
+      }
+      c.columns.forEach(function (x) { if (x.key === 'topic') x.excel = true; });
+    }
     return c;
   }
   function field(st, key) { for (var i = 0; i < st.cfg.fields.length; i++) if (st.cfg.fields[i].key === key) return st.cfg.fields[i]; return null; }
@@ -1251,7 +1353,7 @@ var AUCFG = (function () {
   }
   function isDate(st, key) { var f = field(st, key); return !!(f && f.type === 'date'); }
   function colWidth(st, key) {
-    var fixed = { no: 12.5, category: 11, supplierId: 14, materials: 18, type: 14, scope: 10.5, purpose: 13, ours: 14, theirs: 14, result: 9, score: 7, full: 6, summary: 46, findings: 6, open: 8, memo: 24 };
+    var fixed = { no: 12.5, category: 11, supplierId: 14, materials: 18, type: 14, scope: 10.5, purpose: 13, topic: 26, ours: 14, theirs: 14, result: 9, score: 7, full: 6, summary: 46, findings: 6, open: 8, memo: 24 };
     if (fixed[key]) return fixed[key];
     var f = field(st, key); if (!f) return 12;
     return { text: 14, textarea: 30, number: 9, date: 11.5, select: 12, check: 6 }[f.type] || 12;
@@ -1550,6 +1652,47 @@ var AUExport = (function () {
   }
   function fmtQ(arr) { return (arr || []).filter(function (x) { return x; }).map(function (q, i) { return (i + 1) + '. ' + q; }).join('\n'); }
 
+  /* 5) 월별 AUDIT 일정표 (공유용) : 고른 달 시트 + 그 해 전체 시트 */
+  function planSheet(wb, name, ttl, list, withMonth) {
+    var ws = wb.addWorksheet(name);
+    var cols = [{ h: 'No', w: 5, c: 1, k: function (x) { return x.i; } }];
+    if (withMonth) cols.push({ h: '월', w: 6, c: 1, k: function (x) { return +x.p.ym.slice(5) + '월'; } });
+    cols = cols.concat([
+      { h: '일자', w: 13, c: 1, k: function (x) { return AUPlan.dateLabel(x.p); } },
+      { h: '협력사', w: 16, bold: 1, k: function (x) { return AUPlan.supName(x.p); } },
+      { h: '원자재 종류', w: 11, k: function (x) { return AUPlan.cats(x.p); } },
+      { h: '원자재', w: 20, k: function (x) { return (x.p.materials || []).join(', '); } },
+      { h: '구분', w: 8, c: 1, k: function (x) { return x.p.kind || ''; } },
+      { h: 'AUDIT 주제', w: 38, k: function (x) { return x.p.topic || ''; } },
+      { h: '참석자', w: 22, k: function (x) { return x.p.ours || ''; } },
+      { h: '상태', w: 12, c: 1, k: function (x) { return AUPlan.stateLabel(x.p); } },
+      { h: '비고', w: 26, k: function (x) { return AUPlan.note(x.p); } }
+    ]);
+    var c = AUPlan.counts(list), rows = AUPlan.rows(list);
+    title(ws, ttl, '출력일 ' + AU.today() + '     총 ' + c.n + '건  (예정 ' + c.open + ' · 완료 ' + c.done + (c.cancel ? ' · 취소 ' + c.cancel : '') + ')', cols.length);
+    table(ws, 4, cols, rows);
+    var si = cols.length - 1;
+    rows.forEach(function (x, i) {
+      var r = 5 + i, cell = ws.getCell(r, si), k = x.s.k;
+      if (k === 'done') { var rs = x.s.audit.result ? (RES[AU.resCls(x.s.audit.result)] || RES.etc) : null; if (rs) cell.fill = fill(rs.fill); cell.font = font({ bold: true, color: rs ? rs.font : C.ink }); }
+      else if (k === 'late') cell.font = font({ bold: true, color: 'FFC0262D' });
+      else if (k === 'cancel') { for (var ci = 1; ci <= cols.length; ci++) ws.getCell(r, ci).font = font({ color: 'FF9AA0A8' }); }
+    });
+    if (!rows.length) {
+      ws.mergeCells(5, 1, 5, cols.length);
+      var e = ws.getCell(5, 1); e.value = '등록된 일정이 없습니다'; e.font = font({ color: C.sub }); e.alignment = { horizontal: 'center', vertical: 'middle' }; e.border = box(); ws.getRow(5).height = 28;
+    }
+    setPrint(ws, { titles: '4:4', footer: 'AUDIT 일정' });
+    return ws;
+  }
+  function planBook(year, month) {
+    var wb = new ExcelJS.Workbook(); wb.creator = 'AUDIT 관리';
+    var ym = year + '-' + AU.pad(+month);
+    planSheet(wb, +month + '월 일정', year + '년 ' + +month + '월 협력사 AUDIT 일정', AUPlan.ofMonth(ym), false);
+    planSheet(wb, year + '년 연간', year + '년 협력사 AUDIT 연간 일정', AUPlan.ofYear(year), true);
+    return wb;
+  }
+
   function save(wb, name) {
     return wb.xlsx.writeBuffer().then(function (buf) {
       var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -1557,7 +1700,7 @@ var AUExport = (function () {
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     });
   }
-  return { auditBook: auditBook, supplierBook: supplierBook, sheetBook: sheetBook, libBook: libBook, save: save };
+  return { auditBook: auditBook, supplierBook: supplierBook, sheetBook: sheetBook, libBook: libBook, planBook: planBook, save: save };
 })();
 
 /* ============================================================
@@ -1869,7 +2012,7 @@ var AUImport = (function () {
     var removed = [], kept = [];
     if (mode === 'replace') base.forEach(function (s) {
       if (usedIds[s.id]) return;
-      var n = st.audits.filter(function (a) { return a.supplierId === s.id; }).length + (st.sheets || []).filter(function (k) { return k.supplierId === s.id; }).length;
+      var n = st.audits.filter(function (a) { return a.supplierId === s.id; }).length + (st.sheets || []).filter(function (k) { return k.supplierId === s.id; }).length + (st.plans || []).filter(function (k) { return k.supplierId === s.id; }).length;
       (n ? kept : removed).push({ id: s.id, name: s.name, code: s.code, n: n });
     });
     var cnt = { 'new': 0, upd: 0, same: 0 };
@@ -1882,11 +2025,12 @@ var AUImport = (function () {
 
   /* ---------- 반영 ---------- */
   function apply(st, p) {
-    var snap = JSON.stringify({ suppliers: st.suppliers, audits: st.audits, sheets: st.sheets, categories: st.lists.categories });
+    var snap = JSON.stringify({ suppliers: st.suppliers, audits: st.audits, sheets: st.sheets, plans: st.plans || [], categories: st.lists.categories });
     if (p.dropSamples) {
       st.suppliers = st.suppliers.filter(function (s) { return !s.sample; });
       st.audits = st.audits.filter(function (a) { return !a.sample; });
       st.sheets = (st.sheets || []).filter(function (s) { return !s.sample; });
+      st.plans = (st.plans || []).filter(function (x) { return !x.sample; });
     }
     if (p.removed.length) { var rm = {}; p.removed.forEach(function (r) { rm[r.id] = 1; }); st.suppliers = st.suppliers.filter(function (s) { return !rm[s.id]; }); }
     p.items.forEach(function (it) {
@@ -1899,10 +2043,183 @@ var AUImport = (function () {
   }
   function undo(st, snap) {
     var d = JSON.parse(snap);
-    st.suppliers = d.suppliers; st.audits = d.audits; st.sheets = d.sheets; st.lists.categories = d.categories;
+    st.suppliers = d.suppliers; st.audits = d.audits; st.sheets = d.sheets; if (d.plans) st.plans = d.plans; st.lists.categories = d.categories;
   }
 
   return { FIELDS: FIELDS, readFile: readFile, readBuffer: readBuffer, parseText: parseText, detectHeader: detectHeader, columns: columns, suggest: suggest, collect: collect, plan: plan, apply: apply, undo: undo, hkey: hkey, colLetter: colLetter };
+})();
+
+/* ============================================================
+   월별 AUDIT 일정 (2026-12-20) — 계산·글자 만들기
+   일정 한 건: { id, ym:'2026-12', date, endDate, supplierId, materials:[], kind:'정기'|'승인', topic, ours, memo, status:'예정'|'취소', auditId, from }
+   · date 는 비어 있을 수 있음(일자 미정). auditId 가 있으면 그 AUDIT 이력과 연결된 '완료' 일정.
+   · 저장 위치는 AUDIT 관리와 같은 sqe-audit-v1 의 plans.
+   ============================================================ */
+var AUPlan = (function () {
+  var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  function S() { return AU.st; }
+  function byId(id) { var l = S().plans; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function supName(p) { var s = AU.sup(p.supplierId); return s ? s.name : '(삭제된 협력사)'; }
+  function auditOf(p) { return p.auditId ? AU.audit(p.auditId) : null; }
+  function ofAudit(auditId) { var l = S().plans; for (var i = 0; i < l.length; i++) if (l[i].auditId === auditId) return l[i]; return null; }
+  /* 상태: done(이력과 연결됨) · cancel · late(날짜가 지났는데 이력 없음) · plan */
+  function state(p) {
+    var a = auditOf(p), t = AU.today();
+    if (a) return { k: 'done', label: '완료', audit: a };
+    if (p.status === '취소') return { k: 'cancel', label: '취소' };
+    if (p.date ? (p.endDate || p.date) < t : p.ym < t.slice(0, 7)) return { k: 'late', label: '일정 지남' };
+    return { k: 'plan', label: '예정' };
+  }
+  function isOpen(p) { var k = state(p).k; return k === 'plan' || k === 'late'; }
+  function cmp(a, b) {
+    if (a.ym !== b.ym) return a.ym < b.ym ? -1 : 1;
+    var da = a.date || '9999', db = b.date || '9999';
+    if (da !== db) return da < db ? -1 : 1;
+    return supName(a).localeCompare(supName(b), 'ko');
+  }
+  function ofMonth(ym) { return S().plans.filter(function (p) { return p.ym === ym; }).sort(cmp); }
+  function ofYear(y) { return S().plans.filter(function (p) { return p.ym.slice(0, 4) === String(y); }).sort(cmp); }
+  function counts(list) {
+    var c = { n: list.length, plan: 0, late: 0, done: 0, cancel: 0 };
+    list.forEach(function (p) { c[state(p).k]++; });
+    c.open = c.plan + c.late;
+    return c;
+  }
+  function dow(d) { var u = AU.toUTCDate(d); return u ? DOW[u.getUTCDay()] : ''; }
+  function md(d) { return +d.slice(5, 7) + '/' + +d.slice(8); }
+  function dateLabel(p) {
+    if (!p.date) return '일자 미정';
+    var s = md(p.date) + ' (' + dow(p.date) + ')';
+    if (p.endDate && p.endDate > p.date) s += ' ~ ' + md(p.endDate) + ' (' + dow(p.endDate) + ')';
+    return s;
+  }
+  function stateLabel(p) {
+    var s = state(p);
+    if (s.k !== 'done') return s.label;
+    return '완료' + (s.audit.result ? ' · ' + s.audit.result : '');
+  }
+  function note(p) {
+    var n = [];
+    if (p.from && p.from !== p.ym) n.push(+p.from.slice(5) + '월에서 옮김');
+    var a = auditOf(p);
+    if (a && a.date && a.date !== p.date) n.push('실제 시행 ' + md(a.date));
+    if (p.memo) n.push(p.memo);
+    return n.join(' · ');
+  }
+  function cats(p) {
+    var s = AU.sup(p.supplierId), seen = [];
+    (p.materials || []).forEach(function (m) { var c = s ? AU.matCategory(s, m) : ''; if (c && seen.indexOf(c) < 0) seen.push(c); });
+    return seen.join(', ');
+  }
+  /* 그 달에 시행했는데 일정표에는 없는 AUDIT */
+  function unplanned(ym) {
+    var linked = {}; S().plans.forEach(function (p) { if (p.auditId) linked[p.auditId] = 1; });
+    return S().audits.filter(function (a) { return (a.date || '').slice(0, 7) === ym && !linked[a.id]; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  }
+  /* 같은 협력사·같은 달에 이미 등록된(일정과 연결 안 된) 이력 — 일정과 이어 붙일 후보 */
+  function matchAudit(p) {
+    if (auditOf(p)) return null;
+    var l = unplanned(p.ym).filter(function (a) { return a.supplierId === p.supplierId; });
+    return l[0] || null;
+  }
+  /* 지난 AUDIT 에서 '다음 예정일'을 이 달로 잡아 두었는데 아직 일정표에 없는 협력사 */
+  function suggestions(ym) {
+    var out = [];
+    S().suppliers.forEach(function (s) {
+      var a = AU.lastAudit(s.id);
+      if (!a || !a.nextDate || a.nextDate.slice(0, 7) !== ym) return;
+      if (S().plans.some(function (p) { return p.supplierId === s.id && p.ym === ym; })) return;
+      out.push({ audit: a, sup: s });
+    });
+    return out.sort(function (a, b) { return a.audit.nextDate < b.audit.nextDate ? -1 : 1; });
+  }
+  /* 앞으로 갈 곳: 일정표의 열린 일정 + (일정표에 아직 없는) 다음 예정일 */
+  function upcoming() {
+    var out = [], has = {};
+    S().plans.forEach(function (p) {
+      if (!isOpen(p) || !AU.sup(p.supplierId)) return;
+      out.push({ plan: p, supplierId: p.supplierId, date: p.date || '', key: p.date || p.ym + '-99' });
+      (has[p.supplierId] = has[p.supplierId] || []).push(p.ym);
+    });
+    S().suppliers.forEach(function (s) {
+      var a = AU.lastAudit(s.id); if (!a || !a.nextDate) return;
+      var ym = a.nextDate.slice(0, 7);
+      if ((has[s.id] || []).some(function (x) { return x >= ym; })) return;
+      out.push({ audit: a, supplierId: s.id, date: a.nextDate, key: a.nextDate });
+    });
+    return out.sort(function (a, b) { return a.key < b.key ? -1 : 1; });
+  }
+  /* 며칠 남았는지(날짜가 없으면 그 달 말일 기준) */
+  function daysLeft(u) {
+    var t = AU.today();
+    if (u.date) return AU.daysBetween(t, u.date);
+    var ym = u.plan.ym, last = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5), 0)).getUTCDate();
+    return AU.daysBetween(t, ym + '-' + AU.pad(last));
+  }
+  function splitNames(s) { return String(s || '').split(/[,，、\/·;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  /* 지금까지 적은 참석자 이름(많이 쓴 순) */
+  function names() {
+    var n = {};
+    function add(s) { splitNames(s).forEach(function (x) { n[x] = (n[x] || 0) + 1; }); }
+    S().audits.forEach(function (a) { add(a.ours); });
+    S().plans.forEach(function (p) { add(p.ours); });
+    return Object.keys(n).sort(function (a, b) { return n[b] - n[a] || a.localeCompare(b, 'ko'); });
+  }
+  /* 일정의 구분(정기/승인) ↔ AUDIT 이력의 유형 */
+  function typeFor(kind) {
+    var ts = S().lists.types || [], hit = ts.filter(function (t) { return kind && t.indexOf(kind) === 0; })[0];
+    return hit || (kind ? kind + ' AUDIT' : (ts[0] || ''));
+  }
+  function kindFor(type) {
+    var ks = S().lists.planKinds || [], hit = ks.filter(function (k) { return k && String(type || '').indexOf(k) === 0; })[0];
+    if (hit) return hit;
+    if (/승인|신규|변경|4M/.test(type || '') && ks.indexOf('승인') >= 0) return '승인';
+    return ks[0] || '';
+  }
+  function nextYm(ym) { var y = +ym.slice(0, 4), m = +ym.slice(5); m++; if (m > 12) { m = 1; y++; } return y + '-' + AU.pad(m); }
+  function ymLabel(ym) { return ym.slice(0, 4) + '년 ' + +ym.slice(5) + '월'; }
+
+  /* ---------- 공유용 글·표 (메신저·메일에 붙여 넣기) ---------- */
+  function rows(list) { return list.map(function (p, i) { return { i: i + 1, p: p, s: state(p) }; }); }
+  function shareText(title, list, withMonth) {
+    var out = ['[' + title + ']'], lastYm = null;
+    if (!list.length) out.push('등록된 일정이 없습니다.');
+    list.forEach(function (p) {
+      if (withMonth && p.ym !== lastYm) { out.push('', '■ ' + +p.ym.slice(5) + '월'); lastYm = p.ym; }
+      var s = state(p), bits = [dateLabel(p), supName(p)];
+      if ((p.materials || []).length) bits.push(p.materials.join(', '));
+      if (p.kind) bits.push(p.kind);
+      var line = '· ' + bits.join(' / ');
+      if (p.topic) line += '\n   주제: ' + p.topic;
+      if (p.ours) line += '\n   참석: ' + p.ours;
+      if (s.k !== 'plan') line += '\n   상태: ' + stateLabel(p);
+      out.push(line);
+    });
+    return out.join('\n');
+  }
+  function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function shareHtml(title, list, withMonth) {
+    var td = 'border:1px solid #BFC4CA;padding:5px 8px;font-size:10pt;font-family:\'맑은 고딕\',sans-serif;vertical-align:top;';
+    var th = td + 'background:#2A3038;color:#FFFFFF;font-weight:bold;text-align:center;white-space:nowrap;';
+    var heads = (withMonth ? ['월'] : []).concat(['일자', '협력사', '원자재', '구분', 'AUDIT 주제', '참석자', '상태', '비고']);
+    var s = '<p style="font-family:\'맑은 고딕\',sans-serif;font-size:11pt;font-weight:bold;margin:0 0 6px">' + h(title) + '</p>' +
+      '<table style="border-collapse:collapse"><tr>' + heads.map(function (x) { return '<th style="' + th + '">' + x + '</th>'; }).join('') + '</tr>';
+    list.forEach(function (p) {
+      var k = state(p).k, col = k === 'cancel' ? 'color:#8C8980;' : '';
+      var cells = (withMonth ? [+p.ym.slice(5) + '월'] : []).concat([dateLabel(p), supName(p), (p.materials || []).join(', '), p.kind || '', p.topic || '', p.ours || '', stateLabel(p), note(p)]);
+      s += '<tr>' + cells.map(function (c, i) {
+        var bold = heads[i] === '협력사' ? 'font-weight:bold;' : '', nw = ['월', '일자', '구분', '상태'].indexOf(heads[i]) >= 0 ? 'white-space:nowrap;text-align:center;' : '';
+        return '<td style="' + td + col + bold + nw + '">' + h(c) + '</td>';
+      }).join('') + '</tr>';
+    });
+    if (!list.length) s += '<tr><td colspan="' + heads.length + '" style="' + td + 'text-align:center;color:#8C8980">등록된 일정이 없습니다</td></tr>';
+    return s + '</table>';
+  }
+
+  return { byId: byId, supName: supName, auditOf: auditOf, ofAudit: ofAudit, state: state, isOpen: isOpen, ofMonth: ofMonth, ofYear: ofYear, counts: counts,
+    dow: dow, md: md, dateLabel: dateLabel, stateLabel: stateLabel, note: note, cats: cats, unplanned: unplanned, matchAudit: matchAudit, suggestions: suggestions,
+    upcoming: upcoming, daysLeft: daysLeft, splitNames: splitNames, names: names, typeFor: typeFor, kindFor: kindFor, nextYm: nextYm, ymLabel: ymLabel,
+    rows: rows, shareText: shareText, shareHtml: shareHtml };
 })();
 </script>
 <script>
@@ -1945,9 +2262,9 @@ var AUImport = (function () {
   /* ---------- 왼쪽 메뉴 ---------- */
   var cur = { route: 'audits', arg: null };
   var VTABS = [['audits', 'AUDIT 이력'], ['monthly', '월별 현황'], ['materials', '원자재별 협력사'], ['library', 'QSA·QPA 질문'], ['sheets', '체크시트'], ['dash', '현황판']];
-  function selfCount() { return st.audits.filter(function (a) { return AU.openFindings(a).length; }).length || ''; }
-  function selfActive() { return cur.route !== 'config' && cur.route !== 'data'; }
-  function goHome() { location.hash = '#/audits'; }
+  function selfCount(sub) { if (sub === 'plan') return AUPlan.counts(AUPlan.ofMonth(AU.today().slice(0, 7))).open || ''; return st.audits.filter(function (a) { return AU.openFindings(a).length; }).length || ''; }
+  function selfActive(sub) { return sub === 'plan' ? cur.route === 'plan' : (cur.route !== 'config' && cur.route !== 'data' && cur.route !== 'plan'); }
+  function goHome(sub) { location.hash = sub ? '#/' + sub : '#/audits'; }
   function renderNav() {
     var t = AU.today(), y = t.slice(0, 4), openA = 0, lateF = 0, none = 0, fail = 0;
     st.audits.forEach(function (a) {
@@ -1956,9 +2273,10 @@ var AUImport = (function () {
       if (!a.result) none++;
       if (a.result === 'FAIL' && (a.date || '').slice(0, 4) === y) fail++;
     });
-    var soon = latestPerSupplier().filter(function (a) { return a.nextDate && AU.daysBetween(t, a.nextDate) <= 60; }).length;
-    var q = [['#/audits?r=_none', '판정 전', none, ''], ['#/audits?open=1', '개선 미완료', openA, lateF ? 'bad' : ''], ['#/audits?y=' + y + '&r=FAIL', '올해 FAIL', fail, fail ? 'bad' : ''], ['#/monthly', '60일 안 예정', soon, '']];
-    $('#quick').innerHTML = q.map(function (n) { return '<a href="' + n[0] + '"' + (n[3] && n[1] === '개선 미완료' ? ' title="개선 기한이 지난 지적이 ' + lateF + '건 있어요"' : '') + '><span class="lb">' + n[1] + '</span><em class="' + n[3] + '">' + n[2] + '</em></a>'; }).join('');
+    var soon = AUPlan.upcoming().filter(function (u) { return AUPlan.daysLeft(u) <= 60; }).length;
+    var pc = AUPlan.counts(AUPlan.ofMonth(t.slice(0, 7)));
+    var q = [['#/plan?ym=' + t.slice(0, 7), '이번 달 일정', pc.open, pc.late ? 'bad' : ''], ['#/audits?r=_none', '판정 전', none, ''], ['#/audits?open=1', '개선 미완료', openA, lateF ? 'bad' : ''], ['#/audits?y=' + y + '&r=FAIL', '올해 FAIL', fail, fail ? 'bad' : ''], ['#/monthly', '60일 안 예정', soon, '']];
+    $('#quick').innerHTML = q.map(function (n) { return '<a href="' + n[0] + '"' + (n[3] && n[1] === '개선 미완료' ? ' title="개선 기한이 지난 지적이 ' + lateF + '건 있어요"' : n[3] && n[1] === '이번 달 일정' ? ' title="날짜가 지났는데 이력이 없는 일정이 ' + pc.late + '건 있어요"' : '') + '><span class="lb">' + n[1] + '</span><em class="' + n[3] + '">' + n[2] + '</em></a>'; }).join('');
     $$('.side-foot a[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === cur.route); });
     renderPortalNav();
   }
@@ -1980,6 +2298,10 @@ var AUImport = (function () {
 
   function crumb(parts, acts) {
     var top = VTABS.some(function (v) { return v[0] === cur.route; });
+    if (cur.route === 'plan') {
+      $('#barLeft').innerHTML = '<h1 class="ttl">AUDIT 일정</h1><nav class="vtabs" aria-label="보기"><a href="#/plan" class="' + (cur.arg === 'year' ? '' : 'on') + '">월별</a><a href="#/plan/year" class="' + (cur.arg === 'year' ? 'on' : '') + '">연간</a></nav>';
+      $('#barActs').innerHTML = acts || ''; $('#view').className = 'view top v-plan'; return;
+    }
     $('#barLeft').innerHTML = top
       ? '<h1 class="ttl">AUDIT 관리</h1><nav class="vtabs" aria-label="보기">' + VTABS.map(function (v) { return '<a href="#/' + v[0] + '" class="' + (cur.route === v[0] ? 'on' : '') + '">' + v[1] + '</a>'; }).join('') + '</nav>'
       : '<div class="crumb">' + (parts.length === 1 ? '<a href="#/audits">AUDIT 관리</a>' + ic('chev') : '') + parts.map(function (p, i) { return i < parts.length - 1 ? '<a href="' + p[1] + '">' + esc(p[0]) + '</a>' + ic('chev') : '<b>' + esc(p[0]) + '</b>'; }).join('') + '</div>';
@@ -1997,7 +2319,7 @@ var AUImport = (function () {
   function route() {
     var h = location.hash.split('?')[0].replace(/^#\/?/, '').split('/');
     cur = { route: h[0] || 'audits', arg: h[1] ? decodeURIComponent(h[1]) : null };
-    var V = { dash: vDash, audits: vAudits, monthly: vMonthly, materials: vMaterials, supplier: vSupplier, library: vLibrary, sheets: vSheets, sheet: vSheet, config: vConfig, data: vData };
+    var V = { dash: vDash, audits: vAudits, monthly: vMonthly, plan: vPlan, materials: vMaterials, supplier: vSupplier, library: vLibrary, sheets: vSheets, sheet: vSheet, config: vConfig, data: vData };
     if (!V[cur.route]) { cur.route = 'audits'; }
     if (cur.route !== 'materials') IMP_UNDO = null;
     closeDrawer(true);
@@ -2005,7 +2327,7 @@ var AUImport = (function () {
     renderNav(); renderTree(); renderNotice();
     $('.main').scrollTop = 0;
   }
-  function rerender() { var y = $('.main').scrollTop; var V = { dash: vDash, audits: vAudits, monthly: vMonthly, materials: vMaterials, supplier: vSupplier, library: vLibrary, sheets: vSheets, sheet: vSheet, config: vConfig, data: vData }; V[cur.route](); renderNav(); renderTree(); renderNotice(); $('.main').scrollTop = y; }
+  function rerender() { var y = $('.main').scrollTop; var V = { dash: vDash, audits: vAudits, monthly: vMonthly, plan: vPlan, materials: vMaterials, supplier: vSupplier, library: vLibrary, sheets: vSheets, sheet: vSheet, config: vConfig, data: vData }; V[cur.route](); renderNav(); renderTree(); renderNotice(); $('.main').scrollTop = y; }
   window.addEventListener('hashchange', route);
 
   /* ---------- 현황판 ---------- */
@@ -2017,9 +2339,8 @@ var AUImport = (function () {
     var avg = sc.length ? Math.round(sc.reduce(function (s, a) { return s + +a.score; }, 0) / sc.length * 10) / 10 : '–';
     var openF = [], lateF = 0;
     st.audits.forEach(function (a) { AU.openFindings(a).forEach(function (f) { openF.push({ a: a, f: f }); if (f.due && f.due < t) lateF++; }); });
-    var plan = []; latestPerSupplier().forEach(function (a) { if (a.nextDate) plan.push(a); });
-    plan.sort(function (a, b) { return a.nextDate < b.nextDate ? -1 : 1; });
-    var soon = plan.filter(function (a) { return AU.daysBetween(t, a.nextDate) <= 60; });
+    var plan = AUPlan.upcoming();
+    var soon = plan.filter(function (u) { return AUPlan.daysLeft(u) <= 60; });
     var C = {};
     C.kpis = function () {
       return '<div class="kpis">' +
@@ -2028,7 +2349,7 @@ var AUImport = (function () {
         kpi('FAIL', fail, '건', '재AUDIT 대상 확인', '#/audits?y=' + y + '&r=FAIL', fail ? 'bad' : '') +
         kpi('평균 점수', avg, '점', '점수 입력 ' + sc.length + '건', '#/audits?y=' + y) +
         kpi('개선 미완료', openF.length, '건', lateF ? '기한 지남 ' + lateF + '건' : '기한 지난 건 없음', '#/audits?open=1', lateF ? 'bad' : '') +
-        kpi('60일 내 예정', soon.length, '건', '다음 예정일 기준', '#/monthly') + '</div>';
+        kpi('60일 내 예정', soon.length, '건', '일정표·다음 예정일 기준', '#/plan') + '</div>';
     };
     C.months = function () {
       var mc = []; for (var m = 1; m <= 12; m++) mc.push({ p: 0, f: 0, e: 0, n: 0 });
@@ -2050,8 +2371,13 @@ var AUImport = (function () {
         (recent.length ? recent.map(function (a) { return '<li><button data-audit="' + a.id + '"><span class="md">' + esc(a.date) + '</span><span class="mt"><b>' + esc(supName(a.supplierId)) + '</b>' + esc(a.type) + ' · ' + esc((a.materials || []).join(', ')) + '</span>' + res(a.result) + '</button></li>'; }).join('') : '<li class="empty-sm">아직 등록된 AUDIT이 없습니다</li>') + '</ul>';
     };
     C.plan = function () {
-      return '<div class="cell-h"><div><h3>다음 AUDIT 예정</h3><p>협력사별 최근 AUDIT의 다음 예정일</p></div><a class="lnk" href="#/monthly">월별 현황</a></div><ul class="mini">' +
-        (plan.length ? plan.slice(0, 7).map(function (a) { var d = AU.daysBetween(t, a.nextDate); return '<li><button data-go="#/supplier/' + a.supplierId + '"><span class="md">' + esc(a.nextDate) + '</span><span class="mt"><b>' + esc(supName(a.supplierId)) + '</b>최근 ' + esc(a.date) + ' ' + esc(a.result || '판정 전') + '</span>' + (d < 0 ? '<span class="tag bad">' + (-d) + '일 지남</span>' : '<span class="tag">' + (d === 0 ? '오늘' : d + '일 후') + '</span>') + '</button></li>'; }).join('') : '<li class="empty-sm">예정일이 입력된 협력사가 없습니다</li>') + '</ul>';
+      return '<div class="cell-h"><div><h3>다음 AUDIT 예정</h3><p>AUDIT 일정표와, 지난 AUDIT에서 잡은 다음 예정일</p></div><a class="lnk" href="#/plan">AUDIT 일정</a></div><ul class="mini">' +
+        (plan.length ? plan.slice(0, 7).map(function (u) {
+          var d = AUPlan.daysLeft(u), p = u.plan, when = u.date || (+p.ym.slice(5) + '월 중');
+          var sub = p ? [p.kind, (p.materials || []).join(', '), p.topic].filter(Boolean).join(' · ') : '최근 ' + u.audit.date + ' ' + (u.audit.result || '판정 전') + ' · 일정표에는 아직 없음';
+          return '<li><button data-go="' + (p ? '#/plan?ym=' + p.ym : '#/plan?ym=' + u.date.slice(0, 7)) + '"><span class="md">' + esc(when) + '</span><span class="mt"><b>' + esc(supName(u.supplierId)) + '</b>' + esc(sub) + '</span>' +
+            (d < 0 ? '<span class="tag bad">' + (u.date ? (-d) + '일 지남' : '지남') + '</span>' : '<span class="tag">' + (u.date ? (d === 0 ? '오늘' : d + '일 후') : '일자 미정') + '</span>') + '</button></li>';
+        }).join('') : '<li class="empty-sm">예정된 AUDIT이 없습니다</li>') + '</ul>';
     };
     C.findings = function () {
       openF.sort(function (x, y2) { return (x.f.due || '9') < (y2.f.due || '9') ? -1 : 1; });
@@ -2097,7 +2423,7 @@ var AUImport = (function () {
       if (F.open && !AU.openFindings(a).length) return false;
       if (F.cat) { var s = AU.sup(a.supplierId); if (!s || !(a.materials || []).some(function (m) { return AU.matCategory(s, m) === F.cat; })) return false; }
       if (q) {
-        var txt = [a.no, supName(a.supplierId), (a.materials || []).join(' '), a.type, a.purpose, a.ours, a.theirs, a.summary, a.memo, JSON.stringify(a.cf || {}), (a.findings || []).map(function (f) { return f.text + ' ' + f.action; }).join(' ')].join(' ').toLowerCase();
+        var txt = [a.no, supName(a.supplierId), (a.materials || []).join(' '), a.type, a.purpose, a.topic, a.ours, a.theirs, a.summary, a.memo, JSON.stringify(a.cf || {}), (a.findings || []).map(function (f) { return f.text + ' ' + f.action; }).join(' ')].join(' ').toLowerCase();
         if (txt.indexOf(q) < 0) return false;
       }
       return true;
@@ -2169,7 +2495,7 @@ var AUImport = (function () {
     if (!MY.m) MY.m = String(+t.slice(5, 7));
     var y = MY.y, nowM = t.slice(0, 4) === y ? +t.slice(5, 7) : 0;
     crumb([['월별 현황']], '<button class="btn" data-act="xls-year">' + ic('xls') + '엑셀 (' + y + '년)</button><button class="btn primary" data-act="new-audit">' + ic('plus') + 'AUDIT 등록</button>');
-    var h = '<div class="page-h"><div><h1>월별 방문 현황</h1><p>협력사별로 어느 달에 AUDIT을 했는지 한 표로 봅니다. 점선 칸은 다음 예정일입니다.</p></div><div class="acts"><select class="sel" id="mY" style="width:auto">' + opts(years().concat(String(+t.slice(0, 4) + 1)).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort().reverse(), y) + '</select></div></div>';
+    var h = '<div class="page-h"><div><h1>월별 방문 현황</h1><p>협력사별로 어느 달에 AUDIT을 했는지 한 표로 봅니다. 실선 칸은 AUDIT 일정표의 일정, 점선 칸은 다음 예정일입니다.</p></div><div class="acts"><select class="sel" id="mY" style="width:auto">' + opts(years().concat(String(+t.slice(0, 4) + 1)).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort().reverse(), y) + '</select></div></div>';
     var sups = st.suppliers.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
     h += '<div class="tbl-wrap"><table class="mx"><thead><tr><th>협력사</th>';
     for (var m = 1; m <= 12; m++) h += '<th class="mh' + (+MY.m === m ? ' on' : '') + '" data-m="' + m + '">' + m + '월</th>';
@@ -2181,9 +2507,11 @@ var AUImport = (function () {
         var key = y + '-' + AU.pad(mm);
         var hit = st.audits.filter(function (a) { return a.supplierId === s.id && (a.date || '').slice(0, 7) === key; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
         var pl = st.audits.filter(function (a) { return a.supplierId === s.id && (a.nextDate || '').slice(0, 7) === key; });
+        var pp = st.plans.filter(function (p) { return p.supplierId === s.id && p.ym === key && AUPlan.isOpen(p); });
         h += '<td' + (mm === nowM ? ' class="now"' : '') + '>';
         hit.forEach(function (a) { h += '<span class="dot" data-audit="' + a.id + '" title="' + esc(a.type + ' · ' + (a.result || '판정 전') + (a.score !== null && a.score !== '' && a.score !== undefined ? ' · ' + a.score + '점' : '')) + '"><b class="' + AU.resCls(a.result) + '">' + esc(a.result || '대기') + '</b><span>' + +a.date.slice(8) + '일</span></span>'; });
-        if (!hit.length && pl.length) h += '<span class="plan" title="다음 예정일 (' + esc(pl[0].no) + '에서 입력)">예정 ' + +pl[0].nextDate.slice(8) + '일</span>';
+        if (pp.length) pp.forEach(function (p) { h += '<span class="plan sch" data-go="#/plan?ym=' + key + '" title="AUDIT 일정' + esc([' ' + p.kind, p.topic].filter(function (x) { return x && x.trim(); }).join(' · ')) + '">일정 ' + (p.date ? +p.date.slice(8) + '일' : '미정') + '</span>'; });
+        else if (!hit.length && pl.length) h += '<span class="plan" title="다음 예정일 (' + esc(pl[0].no) + '에서 입력)">예정 ' + +pl[0].nextDate.slice(8) + '일</span>';
         h += '</td>';
       }
       h += '</tr>';
@@ -2248,12 +2576,13 @@ var AUImport = (function () {
       '<div class="mats">' + s.materials.map(function (m) { return '<span class="mat">' + esc(m.name) + '<small>' + esc(m.category) + '</small></span>'; }).join('') + '</div></div>' +
       '<div class="sstats"><div><span>AUDIT</span><b>' + list.length + '회</b></div><div><span>PASS / FAIL</span><b>' + nP + ' / <em style="font-style:normal;color:' + (nF ? 'var(--fail)' : 'inherit') + '">' + nF + '</em></b></div><div><span>최근 점수</span><b>' + (l && l.score !== null && l.score !== '' && l.score !== undefined ? esc(l.score) : '–') + '</b></div><div><span>미완료 지적</span><b' + (openF ? ' style="color:var(--fail)"' : '') + '>' + openF + '</b></div><div><span>다음 예정</span><b style="font-size:16px;padding-top:5px">' + (l && l.nextDate ? esc(l.nextDate) : '–') + '</b></div></div></div>';
     if (sc.length >= 2) h += '<div class="sec-h"><div><h2>점수 추이</h2><p>시행일 순 · 점선은 PASS 기준 ' + st.settings.passScore + '점</p></div></div><div class="trend" id="trend"></div>';
+    h += supPlans(s);
     h += '<div class="sec-h"><div><h2>AUDIT 이력</h2><p>언제, 무슨 목적으로, 어떤 내용이 있었는지 최신 순으로 보여 줍니다</p></div></div>';
     if (!list.length) h += '<div class="tbl-wrap"><div class="empty"><b>아직 AUDIT 이력이 없습니다</b>오른쪽 위 <b style="display:inline">AUDIT 등록</b>으로 첫 이력을 넣으세요.</div></div>';
     else {
       h += '<div class="tl">';
       list.forEach(function (a) {
-        h += '<div class="tl-it ' + AU.resCls(a.result) + '" data-audit="' + a.id + '"><div class="tl-top"><span class="dt">' + esc(a.date) + '</span><span class="no muted">' + esc(a.no) + '</span><span class="tag">' + esc(a.type) + '</span>' + kd(a.scope) + (a.purpose ? '<span class="muted" style="font-size:12.5px">목적: ' + esc(a.purpose) + '</span>' : '') + '<span class="sp"></span>' + score(a) + res(a.result) + '</div>' +
+        h += '<div class="tl-it ' + AU.resCls(a.result) + '" data-audit="' + a.id + '"><div class="tl-top"><span class="dt">' + esc(a.date) + '</span><span class="no muted">' + esc(a.no) + '</span><span class="tag">' + esc(a.type) + '</span>' + kd(a.scope) + (a.purpose ? '<span class="muted" style="font-size:12.5px">목적: ' + esc(a.purpose) + '</span>' : '') + (a.topic ? '<span class="muted" style="font-size:12.5px">주제: ' + esc(a.topic) + '</span>' : '') + '<span class="sp"></span>' + score(a) + res(a.result) + '</div>' +
           (a.summary ? '<p class="tl-sum">' + esc(a.summary) + '</p>' : '') +
           '<div class="tl-meta"><span>원자재 <b>' + esc((a.materials || []).join(', ') || '–') + '</b></span><span>당사 <b>' + esc(a.ours || '–') + '</b></span><span>협력사 <b>' + esc(a.theirs || '–') + '</b></span>' + (a.nextDate ? '<span>다음 예정 <b>' + esc(a.nextDate) + '</b></span>' : '') + '</div>';
         if ((a.findings || []).length) h += '<ul class="fds">' + a.findings.map(function (f) { return '<li><span class="tag' + (f.grade === '중대' ? ' bad' : '') + '">' + esc(f.grade || '-') + '</span><span class="t">' + esc(f.text) + (f.action ? ' <span class="muted">→ ' + esc(f.action) + '</span>' : '') + '</span>' + (f.status === '완료' ? '<span class="tag ok">완료</span>' : '<span class="tag ' + (f.due && f.due < t ? 'bad' : 'warn') + '">' + esc(f.status) + (f.due ? ' · ' + dshort(f.due) : '') + '</span>') + '</li>'; }).join('') + '</ul>';
@@ -2294,6 +2623,7 @@ var AUImport = (function () {
     h += '<div class="facts">' +
       '<div><span>' + esc(L('date')) + '</span><b>' + esc(a.date) + (a.endDate && a.endDate !== a.date ? ' ~ ' + esc(a.endDate) : '') + '</b></div><div><span>' + esc(L('score')) + '</span><b>' + (a.score === null || a.score === '' || a.score === undefined ? '–' : esc(a.score) + ' / ' + (a.full || 100)) + '</b></div>' +
       '<div><span>AUDIT 유형 · 범위</span><b>' + esc(a.type) + ' · ' + esc(a.scope || '') + '</b></div><div><span>' + esc(L('purpose')) + '</span><b>' + esc(a.purpose || '–') + '</b></div>' +
+      (a.topic ? '<div class="full"><span>' + esc(L('topic')) + '</span><b>' + esc(a.topic) + '</b></div>' : '') + planFact(a) +
       '<div class="full"><span>' + esc(L('materials')) + '</span><b>' + esc((a.materials || []).map(function (m) { return m + (s ? ' (' + AU.matCategory(s, m) + ')' : ''); }).join(', ') || '–') + '</b></div>' +
       '<div><span>' + esc(L('ours')) + '</span><b>' + esc(a.ours || '–') + '</b></div><div><span>' + esc(L('theirs')) + '</span><b>' + esc(a.theirs || '–') + '</b></div>' +
       '<div><span>' + esc(L('nextDate')) + '</span><b>' + esc(a.nextDate || '–') + '</b></div><div><span>체크시트</span><b>' + (sh ? '<a href="#/sheet/' + sh.id + '" style="color:var(--accent);text-decoration:underline">' + esc(sh.kind + ' · ' + sh.purpose) + '</a>' : '–') + '</b></div>' +
@@ -2334,7 +2664,7 @@ var AUImport = (function () {
 
   /* ---------- AUDIT 입력·수정 ---------- */
   function auditForm(id, preset) {
-    var a = id ? AU.clone(AU.audit(id)) : Object.assign({ id: null, supplierId: '', materials: [], type: st.lists.types[0], scope: 'QSA+QPA', purpose: '', date: AU.today(), endDate: '', ours: '', theirs: '', result: '', score: '', full: 100, summary: '', findings: [], nextDate: '', memo: '', cf: {} }, preset || {});
+    var a = id ? AU.clone(AU.audit(id)) : Object.assign({ id: null, supplierId: '', materials: [], type: st.lists.types[0], scope: 'QSA+QPA', purpose: '', date: AU.today(), endDate: '', ours: '', theirs: '', result: '', score: '', full: 100, summary: '', findings: [], nextDate: '', memo: '', topic: '', cf: {} }, preset || {});
     a.cf = a.cf || {};
     var sups = st.suppliers.slice().sort(function (x, y) { return x.name.localeCompare(y.name, 'ko'); });
     function matsHtml() {
@@ -2405,7 +2735,8 @@ var AUImport = (function () {
       a.findings = a.findings.filter(function (f) { return f.text; }).map(function (f) { f.id = f.id || AU.uid('f'); return f; });
       if (id) { var o = AU.audit(id), keep = { id: o.id, no: o.no, sample: o.sample, sheetId: o.sheetId }; for (var k in o) delete o[k]; Object.assign(o, a, keep); }
       else { a.id = AU.uid('a'); a.no = AU.nextNo('AU', a.date, st.audits); st.audits.push(a); if (a.sheetId) { var shx = AU.sheet(a.sheetId); if (shx) shx.auditId = a.id; } }
-      closeModal(); commit(id ? '수정했습니다' : a.no + ' 등록했습니다'); rerender(); openDrawer(id || a.id);
+      var plMsg = id ? '' : planLink(a);
+      closeModal(); commit(id ? '수정했습니다' : a.no + ' 등록했습니다' + plMsg); rerender(); openDrawer(id || a.id);
     };
   }
 
@@ -2425,9 +2756,9 @@ var AUImport = (function () {
     m.querySelector('#sAddM').onclick = function () { readM(); s.materials.push({ category: st.lists.categories[0], name: '' }); m.querySelector('#sMats').innerHTML = s.materials.map(mRow).join(''); };
     m.querySelector('#sMats').onclick = function (e) { var b = e.target.closest('[data-mdel]'); if (!b) return; readM(); s.materials.splice(+b.getAttribute('data-mdel'), 1); this.innerHTML = s.materials.map(mRow).join(''); };
     if (id) m.querySelector('#sDel').onclick = function () {
-      var n = AU.auditsOf(id).length;
-      confirmBox(s.name + ' 협력사를 삭제할까요?' + (n ? '\nAUDIT 이력 ' + n + '건도 함께 삭제됩니다.' : ''), '삭제', function () {
-        st.suppliers = st.suppliers.filter(function (x) { return x.id !== id; }); st.audits = st.audits.filter(function (x) { return x.supplierId !== id; });
+      var n = AU.auditsOf(id).length, np = st.plans.filter(function (x) { return x.supplierId === id; }).length;
+      confirmBox(s.name + ' 협력사를 삭제할까요?' + (n ? '\nAUDIT 이력 ' + n + '건도 함께 삭제됩니다.' : '') + (np ? '\nAUDIT 일정 ' + np + '건도 함께 삭제됩니다.' : ''), '삭제', function () {
+        st.suppliers = st.suppliers.filter(function (x) { return x.id !== id; }); st.audits = st.audits.filter(function (x) { return x.supplierId !== id; }); st.plans = st.plans.filter(function (x) { return x.supplierId !== id; });
         commit('삭제했습니다'); location.hash = '#/materials'; rerender();
       });
     };
@@ -2611,6 +2942,302 @@ var AUImport = (function () {
   }
   function importBanner() {
     return IMP_UNDO ? '<div class="imp-done"><span>' + esc(IMP_UNDO.msg) + ' 잘못 들어왔으면 되돌릴 수 있습니다 (다른 화면으로 가기 전까지).</span><button class="btn sm" data-act="imp-undo">' + ic('undo') + '되돌리기</button><button class="ib" data-act="imp-undo-x" title="닫기">' + ic('x') + '</button></div>' : '';
+  }
+
+  /* ---------- 월별 AUDIT 일정 (화면) ---------- */
+  IC.print = '<path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="9" rx="2"/><path d="M7 14h10v6.5H7z"/>';
+  IC.left = '<path d="m15 6-6 6 6 6"/>';
+  IC.check = '<path d="m5 12.5 4.5 4.5L19 7.5"/>';
+  var PL = { y: '', m: '' };
+  function plInit() { if (!PL.y) { var t = AU.today(); PL.y = t.slice(0, 4); PL.m = String(+t.slice(5, 7)); } }
+  function plYm() { plInit(); return PL.y + '-' + AU.pad(+PL.m); }
+  function plYearMode() { return cur.route === 'plan' && cur.arg === 'year'; }
+  function plTitle() { return plYearMode() ? PL.y + '년 협력사 AUDIT 연간 일정' : PL.y + '년 ' + +PL.m + '월 협력사 AUDIT 일정'; }
+  function plList() { return plYearMode() ? AUPlan.ofYear(PL.y) : AUPlan.ofMonth(plYm()); }
+  function plKindName(k) { return /audit/i.test(k) ? k : k + ' AUDIT'; }
+  function plKind(k) { var i = st.lists.planKinds.indexOf(k); return k ? '<span class="pk k' + (i < 0 ? 'x' : i % 4) + '">' + esc(k) + '</span>' : '<span class="faint">–</span>'; }
+  function plNames(s) { var n = AUPlan.splitNames(s); return n.length ? n.map(function (x) { return '<span class="pn">' + esc(x) + '</span>'; }).join('') : '<span class="faint">–</span>'; }
+  function plStateCell(p) {
+    var s = AUPlan.state(p);
+    if (s.k === 'done') return '<span class="tag ok">완료</span>' + (s.audit.result ? ' ' + res(s.audit.result) : '') + '<small class="pl-sub">' + esc(s.audit.no) + (s.audit.date && s.audit.date !== p.date ? ' · ' + AUPlan.md(s.audit.date) + ' 시행' : '') + '</small>';
+    if (s.k === 'cancel') return '<span class="tag">취소</span>';
+    if (s.k === 'late') return '<span class="tag bad">일정 지남</span><small class="pl-sub">이력 미등록</small>';
+    var d = p.date ? AU.daysBetween(AU.today(), p.date) : null;
+    return '<span class="tag pl-plan">예정</span>' + (d !== null && d >= 0 && d <= 14 ? '<small class="pl-sub">' + (d === 0 ? '오늘' : d + '일 뒤') + '</small>' : '');
+  }
+  function plRow(p) {
+    var s = AUPlan.state(p), mats = (p.materials || []).join(', ');
+    var dt = p.date ? '<b>' + +p.date.slice(8) + '일</b><span class="dw">' + AUPlan.dow(p.date) + '</span>' + (p.endDate && p.endDate > p.date ? '<small class="pl-sub">~ ' + AUPlan.md(p.endDate) + ' (' + AUPlan.dow(p.endDate) + ')</small>' : '') : '<span class="faint">일자 미정</span>';
+    if (p.from && p.from !== p.ym) dt += '<small class="pl-sub">' + +p.from.slice(5) + '월에서 옮김</small>';
+    var act = s.k === 'done' ? '<button class="btn sm ghost" data-audit="' + esc(s.audit.id) + '">이력 보기</button>'
+      : s.k === 'cancel' ? '' : '<button class="btn sm" data-pl-done="' + esc(p.id) + '" title="다녀온 뒤 누르면, 이 일정 내용이 채워진 AUDIT 이력 등록 화면이 열립니다">' + ic('check') + '시행 등록</button>';
+    return '<tr class="pl-r s-' + s.k + '" data-plan="' + esc(p.id) + '"><td class="pl-d nowrap">' + dt + '</td><td class="sup-nm">' + esc(AUPlan.supName(p)) + (p.sample ? ' <span class="tag smp">샘플</span>' : '') + '</td>' +
+      '<td>' + (mats ? esc(mats) : '<span class="faint">–</span>') + '</td><td class="c">' + plKind(p.kind) + '</td>' +
+      '<td class="pl-t">' + (p.topic ? esc(p.topic) : '<span class="faint">–</span>') + (p.memo ? '<small class="pl-sub">' + esc(p.memo) + '</small>' : '') + '</td>' +
+      '<td class="pl-o">' + plNames(p.ours) + '</td><td class="pl-s nowrap">' + plStateCell(p) + '</td><td class="r pl-a nowrap">' + act + '</td></tr>';
+  }
+  var PL_HEAD = '<thead><tr><th>일자</th><th>협력사</th><th>원자재</th><th class="c">구분</th><th>AUDIT 주제</th><th>참석자</th><th>상태</th><th class="pl-a"></th></tr></thead>';
+
+  function vPlan() {
+    var t = AU.today(), yearMode = cur.arg === 'year';
+    if (location.hash.indexOf('?') > 0) {
+      var q = qs(); if (/^\d{4}-\d{2}$/.test(q.ym || '')) { PL.y = q.ym.slice(0, 4); PL.m = String(+q.ym.slice(5)); }
+      history.replaceState(null, '', '#/plan' + (yearMode ? '/year' : ''));
+    }
+    plInit();
+    var y = PL.y, ym = plYm(), nowYm = t.slice(0, 7), m;
+    crumb([['AUDIT 일정']], '<button class="btn" data-act="pl-copy" title="일정표를 복사해 메일·메신저·엑셀에 붙여 넣습니다">' + ic('copy') + '표 복사</button><button class="btn" data-act="pl-print">' + ic('print') + '인쇄</button>' +
+      '<button class="btn" data-act="pl-xls" title="' + +PL.m + '월 일정과 ' + y + '년 연간 일정을 엑셀 파일로 받습니다">' + ic('xls') + '엑셀</button><button class="btn primary" data-act="pl-new">' + ic('plus') + '일정 추가</button>');
+    var h = '<div class="pl-top"><div class="pl-year"><button class="ib" data-act="pl-prev-y" title="이전 해" aria-label="이전 해">' + ic('left') + '</button><b>' + y + '년</b><button class="ib" data-act="pl-next-y" title="다음 해" aria-label="다음 해">' + ic('chev') + '</button></div><div class="pl-months">';
+    for (m = 1; m <= 12; m++) {
+      var k = y + '-' + AU.pad(m), c = AUPlan.counts(AUPlan.ofMonth(k)), bits = [];
+      if (c.open) bits.push('예정 ' + c.open); if (c.done) bits.push('완료 ' + c.done); if (c.cancel) bits.push('취소 ' + c.cancel); if (c.late) bits.push('날짜 지남 ' + c.late);
+      var act = c.open + c.done, lab = act ? act + '건' + (c.done === act ? ' 완료' : '') : c.cancel ? '취소 ' + c.cancel : '–';
+      h += '<button class="pm' + (!yearMode && +PL.m === m ? ' on' : '') + (k === nowYm ? ' now' : '') + (c.n ? '' : ' z') + '" data-plm="' + m + '" title="' + m + '월' + (k === nowYm ? ' (이번 달)' : '') + (bits.length ? ' · ' + bits.join(' · ') : ' · 일정 없음') + '"><b>' + m + '월</b><span>' + lab + '</span>' + (c.late ? '<i></i>' : '') + '</button>';
+    }
+    h += '</div></div>';
+
+    var list = plList(), c2 = AUPlan.counts(list);
+    h += '<div class="sec-h pl-h"><div><h2>' + esc(plTitle()) + '</h2><p>' +
+      (c2.n ? '모두 ' + c2.n + '건 · 예정 ' + c2.open + ' · 완료 ' + c2.done + (c2.cancel ? ' · 취소 ' + c2.cancel : '') + (c2.late ? ' · <span class="late">날짜 지난 일정 ' + c2.late + '건</span>' : '') : '아직 잡힌 일정이 없습니다') +
+      '</p></div><span class="pl-print-d">출력일 ' + t + '</span></div>';
+
+    if (!yearMode) {
+      var sg = AUPlan.suggestions(ym);
+      if (sg.length) h += '<div class="pl-sug"><span class="lb">지난 AUDIT 때 다음 예정일을 ' + +PL.m + '월로 잡아 둔 협력사가 있습니다. 누르면 일정으로 넣습니다.</span>' +
+        sg.map(function (x) { return '<button class="btn sm" data-pl-sug="' + esc(x.audit.id) + '">' + ic('plus') + esc(x.sup.name) + '<span class="muted">' + AUPlan.md(x.audit.nextDate) + '</span></button>'; }).join('') + '</div>';
+    }
+
+    if (yearMode) {
+      h += '<div class="tbl-wrap pl-tbl"><table class="list">' + PL_HEAD + '<tbody>';
+      for (m = 1; m <= 12; m++) {
+        var k2 = y + '-' + AU.pad(m), ml = list.filter(function (p) { return p.ym === k2; });
+        h += '<tr class="grp' + (ml.length ? '' : ' z') + '" data-plm="' + m + '" title="' + m + '월 일정만 보기"><td colspan="8"><b>' + m + '월</b>' + (ml.length ? '<span>' + ml.length + '건</span>' : '<span class="faint">일정 없음</span>') + '</td></tr>' + ml.map(plRow).join('');
+      }
+      h += '</tbody></table></div>';
+    } else if (!list.length) {
+      h += '<div class="tbl-wrap pl-tbl"><div class="empty"><b>' + +PL.m + '월에 잡힌 AUDIT 일정이 없습니다</b>어느 협력사에, 누가, 어떤 원자재로, 무슨 주제로 가는지 한 줄씩 넣어 두면 월별 일정표로 공유할 수 있습니다.<div style="margin-top:14px"><button class="btn primary" data-act="pl-new">' + ic('plus') + '일정 추가</button></div></div></div>';
+    } else {
+      h += '<div class="tbl-wrap pl-tbl"><table class="list">' + PL_HEAD + '<tbody>' + list.map(plRow).join('') + '</tbody></table></div>';
+    }
+
+    if (!yearMode) {
+      var un = AUPlan.unplanned(ym);
+      if (un.length) {
+        h += '<div class="pl-un"><div class="sec-h"><div><h2>일정표에 없이 시행한 AUDIT ' + un.length + '건</h2><p>' + +PL.m + '월 AUDIT 이력 가운데 일정표와 이어지지 않은 건입니다. 일정표에 넣으면 공유하는 표에도 함께 나옵니다.</p></div>' +
+          (un.length > 1 ? '<button class="btn sm" data-act="pl-adopt-all">모두 일정표에 넣기</button>' : '') + '</div><div class="tbl-wrap"><table class="list"><tbody>' +
+          un.map(function (a) {
+            return '<tr data-audit="' + esc(a.id) + '"><td class="nowrap">' + esc(a.date) + '</td><td class="sup-nm">' + esc(supName(a.supplierId)) + '</td><td>' + esc((a.materials || []).join(', ')) + '</td><td class="nowrap">' + esc(a.type) + '</td><td class="c">' + res(a.result) + '</td>' +
+              '<td class="r"><button class="btn sm" data-pl-adopt="' + esc(a.id) + '">일정표에 넣기</button></td></tr>';
+          }).join('') + '</tbody></table></div></div>';
+      }
+    }
+    $('#view').innerHTML = h;
+  }
+
+  /* 협력사 상세에 보이는 '예정된 AUDIT' */
+  function supPlans(s) {
+    var sp = st.plans.filter(function (p) { return p.supplierId === s.id && AUPlan.isOpen(p); }).sort(function (a, b) { return (a.date || a.ym + '-99') < (b.date || b.ym + '-99') ? -1 : 1; });
+    if (!sp.length) return '';
+    return '<div class="sec-h"><div><h2>예정된 AUDIT</h2><p>AUDIT 일정표에 잡혀 있는 방문입니다</p></div></div><div class="tbl-wrap"><table class="list"><tbody>' +
+      sp.map(function (p) {
+        return '<tr data-go="#/plan?ym=' + p.ym + '"><td class="nowrap">' + esc(p.ym.slice(0, 4) + '년 ' + +p.ym.slice(5) + '월') + ' ' + (p.date ? +p.date.slice(8) + '일 (' + AUPlan.dow(p.date) + ')' : '<span class="faint">일자 미정</span>') + '</td><td class="c">' + plKind(p.kind) + '</td><td>' + esc((p.materials || []).join(', ')) + '</td><td>' + esc(p.topic) + '</td><td class="pl-o">' + plNames(p.ours) + '</td><td class="nowrap">' + plStateCell(p) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  /* AUDIT 상세 패널에 보이는 '어느 일정에서 왔는지' */
+  function planFact(a) {
+    var p = AUPlan.ofAudit(a.id); if (!p) return '';
+    return '<div class="full"><span>AUDIT 일정</span><b><a href="#/plan?ym=' + p.ym + '" style="color:var(--accent);text-decoration:underline">' + esc(AUPlan.ymLabel(p.ym)) + ' 일정</a>' + (p.kind ? ' · ' + esc(p.kind) : '') + '</b></div>';
+  }
+
+  /* ---------- 일정 입력·수정 ---------- */
+  function planForm(id, preset) {
+    var p = id ? AU.clone(AUPlan.byId(id)) : Object.assign({ id: null, ym: plYm(), date: '', endDate: '', supplierId: '', materials: [], kind: st.lists.planKinds[0] || '', topic: '', ours: '', memo: '', status: '예정', auditId: null }, preset || {});
+    if (!p) return;
+    p.materials = p.materials || [];
+    var sups = st.suppliers.slice().sort(function (x, y) { return x.name.localeCompare(y.name, 'ko'); });
+    var linked = AUPlan.auditOf(p), cand = id ? AUPlan.matchAudit(p) : null;
+    var yNow = +AU.today().slice(0, 4), py = +p.ym.slice(0, 4), ys = [];
+    for (var yy = Math.min(yNow - 1, py); yy <= Math.max(yNow + 2, py); yy++) ys.push(yy);
+    var kinds = st.lists.planKinds.slice(); if (p.kind && kinds.indexOf(p.kind) < 0) kinds.push(p.kind);
+    var nm = AUPlan.names().slice(0, 12);
+    function matsHtml() {
+      if (p.supplierId === '_new') return '<span class="faint" style="font-size:12.5px">아래 칸에 원자재 이름을 적으면 새 협력사에 함께 등록됩니다</span>';
+      var s = AU.sup(p.supplierId);
+      if (!s) return '<span class="faint" style="font-size:12.5px">협력사를 먼저 고르세요</span>';
+      var known = s.materials.map(function (x) { return x.name; });
+      var all = s.materials.concat(p.materials.filter(function (x) { return known.indexOf(x) < 0; }).map(function (x) { return { name: x, category: '' }; }));
+      if (!all.length) return '<span class="faint" style="font-size:12.5px">이 협력사에 등록된 원자재가 없습니다. 아래 칸에 적으면 함께 등록됩니다</span>';
+      return all.map(function (x) { var on = p.materials.indexOf(x.name) >= 0; return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" value="' + esc(x.name) + '"' + (on ? ' checked' : '') + '>' + esc(x.name) + ' <span class="faint">' + esc(x.category) + '</span></label>'; }).join('');
+    }
+    var info = '';
+    if (linked) info = '<div class="pl-info ok">' + ic('link') + '<span>AUDIT 이력 <b>' + esc(linked.no) + '</b> (' + esc(linked.date) + ' · ' + esc(linked.result || '판정 전') + ')과 이어진 일정입니다.</span><button class="btn sm" id="pOpenA">이력 보기</button><button class="btn sm ghost" id="pUnlink">연결 끊기</button></div>';
+    else if (cand) info = '<div class="pl-info">' + ic('link') + '<span>같은 달에 이 협력사의 AUDIT 이력 <b>' + esc(cand.no) + '</b> (' + esc(cand.date) + ')이 이미 등록되어 있습니다.</span><button class="btn sm" id="pLink">이 이력과 연결</button></div>';
+    else if (id && p.status === '취소') info = '<div class="pl-info"><span>취소로 표시된 일정입니다. 공유하는 표에는 "취소"로 나옵니다.</span></div>';
+    var body = info + '<div class="form">' +
+      '<div class="fld w2"><label>예정 월<em>*</em></label><div class="pl-ym"><select class="sel" id="pY">' + opts(ys.map(function (v) { return [v, v + '년']; }), py) + '</select><select class="sel" id="pM">' + opts([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (v) { return [v, v + '월']; }), +p.ym.slice(5)) + '</select></div></div>' +
+      '<div class="fld"><label>방문일</label><input class="inp" type="date" id="pDate" value="' + esc(p.date) + '"><span class="hint">아직 미정이면 비워 두세요</span></div>' +
+      '<div class="fld"><label>종료일</label><input class="inp" type="date" id="pEnd" value="' + esc(p.endDate) + '"><span class="hint">여러 날이면 입력</span></div>' +
+      '<div class="fld w2"><label>협력사<em>*</em></label><select class="sel" id="pSup">' + opts(sups.map(function (s) { return [s.id, s.name + (s.code ? ' (' + s.code + ')' : '')]; }).concat([['_new', '＋ 목록에 없는 협력사 직접 입력']]), p.supplierId, '협력사 선택') + '</select><input class="inp" id="pSupNew" placeholder="새 협력사 이름" hidden></div>' +
+      '<div class="fld w2"><label>구분</label><div class="radios pl-kinds" id="pKind">' + kinds.map(function (k) { return '<label class="' + (p.kind === k ? 'on' : '') + '"><input type="radio" name="pk" value="' + esc(k) + '"' + (p.kind === k ? ' checked' : '') + '>' + esc(plKindName(k)) + '</label>'; }).join('') + '</div></div>' +
+      '<div class="fld w4"><label>원자재</label><div class="mchk" id="pMats">' + matsHtml() + '</div><div class="pl-newmat"><select class="sel sm" id="pNewCat" aria-label="새 원자재 종류">' + opts(st.lists.categories, st.lists.categories[0]) + '</select><input class="inp sm" id="pNewMat" placeholder="목록에 없는 원자재는 여기에 이름을 적으세요 (협력사에도 등록됩니다)"></div></div>' +
+      '<div class="fld w4"><label>AUDIT 주제</label><input class="inp" id="pTopic" value="' + esc(p.topic) + '" placeholder="예: 정기 점검 (지난 지적사항 개선 확인) / 신규 원자재 승인 심사"></div>' +
+      '<div class="fld w4"><label>참석자 (당사)</label><input class="inp" id="pOurs" value="' + esc(p.ours) + '" placeholder="예: 홍길동, 김OO (쉼표로 구분)">' +
+        (nm.length ? '<div class="pl-names" id="pNames">' + nm.map(function (n) { return '<button type="button" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+      '<div class="fld w4"><label>비고</label><input class="inp" id="pMemo" value="' + esc(p.memo) + '" placeholder="예: 협력사와 날짜 협의 중"></div></div>';
+    var foot = (id ? '<button class="btn danger l" id="pDel">' + ic('trash') + '삭제</button>' : '') +
+      (id && !linked ? '<button class="btn" id="pCancelT">' + (p.status === '취소' ? '취소 풀기' : '일정 취소') + '</button>' + (p.status === '취소' ? '' : '<button class="btn" id="pNext" title="이번 달에 못 가게 됐을 때 다음 달 일정으로 옮깁니다">다음 달로 옮기기</button>') : '') +
+      '<button class="btn" data-act="close-modal">닫기</button><button class="btn primary" id="pSave">저장</button>';
+    var m = modal(id ? 'AUDIT 일정 수정' : '새 AUDIT 일정', body, foot);
+    var q = function (s) { return m.querySelector(s); };
+    function syncNames() { var l = AUPlan.splitNames(q('#pOurs').value); $$('#pNames button', m).forEach(function (b) { b.classList.toggle('on', l.indexOf(b.getAttribute('data-n')) >= 0); }); }
+    q('#pSup').onchange = function () {
+      p.supplierId = this.value; var s = AU.sup(p.supplierId);
+      p.materials = s && s.materials.length === 1 ? [s.materials[0].name] : [];
+      q('#pMats').innerHTML = matsHtml(); q('#pSupNew').hidden = this.value !== '_new'; if (this.value === '_new') q('#pSupNew').focus();
+    };
+    q('#pMats').onchange = function (e) { var v = e.target.value, i = p.materials.indexOf(v); if (e.target.checked && i < 0) p.materials.push(v); if (!e.target.checked && i >= 0) p.materials.splice(i, 1); e.target.parentNode.classList.toggle('on', e.target.checked); };
+    q('#pKind').onchange = function () { $$('label', this).forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); };
+    q('#pDate').onchange = function () {
+      if (!this.value) return;
+      var yv = String(+this.value.slice(0, 4)), sel = q('#pY');
+      if (!$$('option', sel).some(function (o) { return o.value === yv; })) { var o = document.createElement('option'); o.value = yv; o.textContent = yv + '년'; sel.appendChild(o); }
+      sel.value = yv; q('#pM').value = String(+this.value.slice(5, 7));
+    };
+    function ymChanged() { var d = q('#pDate').value; if (d && d.slice(0, 7) !== q('#pY').value + '-' + AU.pad(+q('#pM').value)) { q('#pDate').value = ''; q('#pEnd').value = ''; toast('예정 월을 바꿔서 방문일을 비웠습니다'); } }
+    q('#pY').onchange = ymChanged; q('#pM').onchange = ymChanged;
+    if (q('#pNames')) {
+      q('#pNames').onclick = function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var n = b.getAttribute('data-n'), l = AUPlan.splitNames(q('#pOurs').value), i = l.indexOf(n);
+        if (i >= 0) l.splice(i, 1); else l.push(n);
+        q('#pOurs').value = l.join(', '); syncNames();
+      };
+      q('#pOurs').oninput = syncNames; syncNames();
+    }
+    var newSup = '', newMat = '', newCat = '';
+    function read() {
+      p.date = q('#pDate').value; p.endDate = q('#pEnd').value;
+      p.ym = p.date ? p.date.slice(0, 7) : q('#pY').value + '-' + AU.pad(+q('#pM').value);
+      var k = q('#pKind input:checked'); p.kind = k ? k.value : '';
+      p.topic = q('#pTopic').value.trim(); p.ours = AUPlan.splitNames(q('#pOurs').value).join(', '); p.memo = q('#pMemo').value.trim();
+      newSup = '';
+      if (q('#pSup').value === '_new') {
+        var nv = q('#pSupNew').value.trim(); if (!nv) return '새 협력사 이름을 입력하세요';
+        var ex = st.suppliers.filter(function (x) { return x.name === nv; })[0];
+        if (ex) p.supplierId = ex.id; else { p.supplierId = '_new'; newSup = nv; }
+      }
+      if (!p.supplierId) return '협력사를 고르세요';
+      if (p.endDate && !p.date) return '종료일만 있고 방문일이 없습니다';
+      if (p.endDate && p.endDate < p.date) return '종료일이 방문일보다 빠릅니다';
+      newMat = q('#pNewMat').value.trim(); newCat = q('#pNewCat').value;
+      return '';
+    }
+    function store(msg, follow) {
+      if (p.supplierId === '_new') { var ns = { id: AU.uid('s'), name: newSup, code: '', chemical: true, contact: '', memo: '', materials: [] }; st.suppliers.push(ns); p.supplierId = ns.id; }
+      if (newMat) {
+        var s2 = AU.sup(p.supplierId);
+        if (s2 && !s2.materials.some(function (x) { return x.name === newMat; })) s2.materials.push({ category: newCat || '', name: newMat });
+        if (p.materials.indexOf(newMat) < 0) p.materials.push(newMat);
+      }
+      if (id) { var o = AUPlan.byId(id); for (var k in o) delete o[k]; Object.assign(o, p); } else { p.id = AU.uid('p'); st.plans.push(p); }
+      if (follow) { PL.y = p.ym.slice(0, 4); PL.m = String(+p.ym.slice(5)); }
+      closeModal(); commit(msg); rerender();
+    }
+    function guard(fn) { return function () { var err = read(); if (err) { toast(err, true); return; } fn(); }; }
+    q('#pSave').onclick = guard(function () {
+      var moved = !plYearMode() && p.ym !== plYm();
+      store(id ? (moved ? AUPlan.ymLabel(p.ym) + ' 일정으로 옮겼습니다' : '수정했습니다') : AUPlan.ymLabel(p.ym) + ' 일정에 추가했습니다', !id && cur.route === 'plan');
+    });
+    if (q('#pCancelT')) q('#pCancelT').onclick = guard(function () { p.status = p.status === '취소' ? '예정' : '취소'; store(p.status === '취소' ? '취소로 표시했습니다' : '취소를 풀었습니다'); });
+    if (q('#pNext')) q('#pNext').onclick = guard(function () { p.from = p.from || p.ym; p.ym = AUPlan.nextYm(p.ym); p.date = ''; p.endDate = ''; store(+p.ym.slice(5) + '월 일정으로 옮겼습니다. 방문일은 다시 정해 주세요'); });
+    if (q('#pDel')) q('#pDel').onclick = function () {
+      confirmBox(AUPlan.supName(p) + ' ' + AUPlan.ymLabel(p.ym) + ' 일정을 삭제할까요?' + (linked ? '\n이어진 AUDIT 이력 ' + linked.no + '은 그대로 남습니다.' : ''), '삭제', function () {
+        st.plans = st.plans.filter(function (x) { return x.id !== id; }); if (linked) delete linked.planId;
+        commit('삭제했습니다'); rerender();
+      });
+    };
+    if (q('#pOpenA')) q('#pOpenA').onclick = function () { closeModal(); openDrawer(linked.id); };
+    if (q('#pUnlink')) q('#pUnlink').onclick = function () { AUPlan.byId(id).auditId = null; delete linked.planId; closeModal(); commit('연결을 끊었습니다. AUDIT 이력은 그대로 있습니다'); rerender(); };
+    if (q('#pLink')) q('#pLink').onclick = function () { AUPlan.byId(id).auditId = cand.id; cand.planId = id; closeModal(); commit(cand.no + ' 이력과 연결했습니다'); rerender(); };
+    if (!id && !p.supplierId) q('#pSup').focus();
+  }
+
+  /* ---------- 일정 ↔ AUDIT 이력 ---------- */
+  /* 다녀온 일정 → 이력 등록 화면을 일정 내용으로 채워서 연다 */
+  function planToAudit(p) {
+    if (!p) return;
+    if (!AU.sup(p.supplierId)) { toast('협력사가 삭제된 일정입니다. 일정을 열어 협력사를 다시 고르세요', true); return; }
+    var pn = purposeNames();
+    auditForm(null, { planId: p.id, supplierId: p.supplierId, materials: (p.materials || []).slice(), type: AUPlan.typeFor(p.kind), purpose: p.kind === '정기' && pn.indexOf('정기 점검') >= 0 ? '정기 점검' : '',
+      date: p.date || AU.today(), endDate: p.endDate || '', ours: p.ours || '', topic: p.topic || '' });
+    toast('일정 내용을 채워 두었습니다. 판정·내용을 적고 저장하세요');
+  }
+  /* 새 이력을 저장할 때: 일정에서 온 것이면 그 일정과, 아니면 같은 협력사·같은 달의 열린 일정(하나뿐일 때)과 이어 준다 */
+  function planLink(a) {
+    var auto = false;
+    if (!a.planId) {
+      var c = st.plans.filter(function (p) { return p.supplierId === a.supplierId && p.ym === (a.date || '').slice(0, 7) && AUPlan.isOpen(p); });
+      if (c.length !== 1) return '';
+      a.planId = c[0].id; auto = true;
+    }
+    var p = AUPlan.byId(a.planId);
+    if (!p || (p.auditId && p.auditId !== a.id && AU.audit(p.auditId))) { delete a.planId; return ''; }
+    p.auditId = a.id; if (p.status === '취소') p.status = '예정';
+    if (a.type && st.lists.types.indexOf(a.type) < 0) st.lists.types.push(a.type);
+    return ' · ' + +p.ym.slice(5) + '월 일정' + (auto ? '과 이어 완료로 표시했습니다' : '을 완료로 표시했습니다');
+  }
+  /* 일정 없이 등록한 이력 → 일정표에 넣기 */
+  function planAdopt(audits) {
+    var n = 0;
+    audits.forEach(function (a) {
+      if (!a || AUPlan.ofAudit(a.id)) return;
+      var p = { id: AU.uid('p'), ym: a.date.slice(0, 7), date: a.date, endDate: a.endDate && a.endDate > a.date ? a.endDate : '', supplierId: a.supplierId, materials: (a.materials || []).slice(),
+        kind: AUPlan.kindFor(a.type), topic: a.topic || '', ours: a.ours || '', memo: '', status: '예정', auditId: a.id };
+      if (a.sample) p.sample = true;
+      st.plans.push(p); a.planId = p.id; n++;
+    });
+    if (n) { commit(n + '건을 일정표에 넣었습니다'); rerender(); }
+  }
+  function planCopy() {
+    var yearMode = plYearMode(), list = plList(), title = plTitle();
+    var html = AUPlan.shareHtml(title, list, yearMode), text = AUPlan.shareText(title, list, yearMode), ok = false;
+    function on(e) { e.clipboardData.setData('text/html', html); e.clipboardData.setData('text/plain', text); e.preventDefault(); ok = true; }
+    document.addEventListener('copy', on);
+    try { document.execCommand('copy'); } catch (x) { }
+    document.removeEventListener('copy', on);
+    if (ok) { toast('일정표를 복사했습니다. 메일·메신저·엑셀에 붙여 넣으세요'); return; }
+    var m = modal('일정표 복사', '<p style="margin:0 0 8px;font-size:13px;color:var(--muted)">자동 복사가 막혀 있습니다. 아래 글을 모두 선택(Ctrl+A)해 복사(Ctrl+C)하세요.</p><textarea class="ta" id="plTxt" rows="14" readonly></textarea>', '<button class="btn primary" data-act="close-modal">닫기</button>', 'sm');
+    var ta = m.querySelector('#plTxt'); ta.value = text; ta.focus(); ta.select();
+  }
+  function planAct(act) {
+    if (act.indexOf('pl-') !== 0) return false;
+    plInit();
+    switch (act) {
+      case 'pl-new': planForm(null, cur.route === 'supplier' ? { supplierId: cur.arg } : null); return true;
+      case 'pl-xls': xls(AUExport.planBook(PL.y, PL.m), 'AUDIT일정_' + PL.y + '년' + AU.pad(+PL.m) + '월_' + AU.today() + '.xlsx'); return true;
+      case 'pl-print': window.print(); return true;
+      case 'pl-copy': planCopy(); return true;
+      case 'pl-prev-y': PL.y = String(+PL.y - 1); rerender(); return true;
+      case 'pl-next-y': PL.y = String(+PL.y + 1); rerender(); return true;
+      case 'pl-adopt-all': planAdopt(AUPlan.unplanned(plYm())); return true;
+    }
+    return false;
+  }
+  function planClick(t) {
+    var b;
+    if ((b = t.closest('[data-pl-done]'))) { planToAudit(AUPlan.byId(b.getAttribute('data-pl-done'))); return true; }
+    if ((b = t.closest('[data-pl-adopt]'))) { planAdopt([AU.audit(b.getAttribute('data-pl-adopt'))]); return true; }
+    if ((b = t.closest('[data-pl-sug]'))) {
+      var a = AU.audit(b.getAttribute('data-pl-sug')); if (!a) return true;
+      planForm(null, { ym: a.nextDate.slice(0, 7), date: a.nextDate, supplierId: a.supplierId, materials: (a.materials || []).slice(), kind: st.lists.planKinds.indexOf('정기') >= 0 ? '정기' : (st.lists.planKinds[0] || ''), ours: a.ours || '' });
+      return true;
+    }
+    if (cur.route !== 'plan') return false;
+    if ((b = t.closest('[data-plm]'))) { PL.m = b.getAttribute('data-plm'); if (cur.arg === 'year') location.hash = '#/plan'; else rerender(); return true; }
+    if (t.closest('[data-audit]') || t.closest('[data-go]') || t.closest('[data-act]') || t.closest('a')) return false;
+    if ((b = t.closest('tr[data-plan]'))) { planForm(b.getAttribute('data-plan')); return true; }
+    return false;
   }
 
   /* ---------- QSA·QPA 질문 라이브러리 ---------- */
@@ -2978,8 +3605,8 @@ var AUImport = (function () {
     crumb([['데이터·백업']]);
     var h = '<div class="page-h"><div><h1>데이터·백업</h1><p>데이터는 이 PC의 이 브라우저에만 저장되고 밖으로 전송되지 않아요. 선택 목록·점수 기준은 <a href="#/config/lists" style="color:var(--accent)">구성 편집</a>에서 바꿔요.</p></div></div>';
     h += '<div class="cards2">' +
-      '<div class="box"><h3>백업 · 복원</h3><p>모든 협력사·AUDIT·질문·체크시트·구성 편집 내용을 JSON 파일 하나로 저장하거나 되돌립니다.' + (st.lastBackup ? ' 마지막 백업: ' + esc(st.lastBackup) : '') + '</p><div class="row"><button class="btn primary" data-act="backup">백업 파일 받기</button><button class="btn" data-act="restore">백업에서 복원</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div></div>' +
-      '<div class="box"><h3>엑셀 내보내기</h3><p>AUDIT 이력·지적사항·월별 현황·원자재별 협력사를 시트별로 담은 엑셀 파일입니다.</p><div class="row"><button class="btn" data-act="xls-all">' + ic('xls') + '전체 이력 엑셀</button><button class="btn" data-act="xls-lib">' + ic('xls') + 'QSA·QPA 질문 엑셀</button></div></div>' +
+      '<div class="box"><h3>백업 · 복원</h3><p>모든 협력사·AUDIT 이력·AUDIT 일정·질문·체크시트·구성 편집 내용을 JSON 파일 하나로 저장하거나 되돌립니다.' + (st.lastBackup ? ' 마지막 백업: ' + esc(st.lastBackup) : '') + '</p><div class="row"><button class="btn primary" data-act="backup">백업 파일 받기</button><button class="btn" data-act="restore">백업에서 복원</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div></div>' +
+      '<div class="box"><h3>엑셀 내보내기</h3><p>AUDIT 이력·지적사항·월별 현황·원자재별 협력사를 시트별로 담은 엑셀 파일입니다.</p><div class="row"><button class="btn" data-act="xls-all">' + ic('xls') + '전체 이력 엑셀</button><button class="btn" data-act="xls-lib">' + ic('xls') + 'QSA·QPA 질문 엑셀</button><button class="btn" data-act="pl-xls">' + ic('xls') + 'AUDIT 일정표 엑셀</button></div></div>' +
       '<div class="box"><h3>엑셀에서 협력사 불러오기</h3><p>가지고 있는 원자재별 협력사 엑셀(.xlsx)이나 복사한 표를 읽어 협력사 목록에 넣습니다. 파일은 이 PC의 브라우저 안에서만 읽고 밖으로 보내지 않습니다.</p><div class="row"><button class="btn" data-act="import-xls">' + ic('upload') + '엑셀에서 불러오기</button></div></div>' +
       '<div class="box"><h3>원자재 이슈관리와 연결</h3><p>같은 PC의 「원자재 issue 관리 내역」에 등록된 원자재·협력사를 가져옵니다. 이미 있는 협력사는 원자재만 추가됩니다.</p><div class="row"><button class="btn" data-act="import-rm">' + ic('link') + '가져오기</button></div></div>' +
       '<div class="box"><h3>초기화</h3><p>샘플만 지우거나, 질문 목록을 처음 기본값으로 되돌립니다.</p><div class="row"><button class="btn" data-act="clear-samples"' + (AU.hasSamples() ? '' : ' disabled') + '>샘플 지우기</button><button class="btn danger" data-act="reset-lib">질문 목록 기본값으로</button></div></div>' +
@@ -3000,6 +3627,7 @@ var AUImport = (function () {
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (cur.route === 'config' && cfgClick(t)) return;
+    if (planClick(t)) return;
     var go = t.closest('[data-go]'); if (go && !t.closest('a') && !t.closest('[data-audit]') && !t.closest('[data-edit-sup]')) { closeModal(); location.hash = go.getAttribute('data-go'); return; }
     var au = t.closest('[data-audit]'); if (au) { openDrawer(au.getAttribute('data-audit')); return; }
     var es = t.closest('[data-edit-sup]'); if (es) { e.stopPropagation(); supplierForm(es.getAttribute('data-edit-sup')); return; }
@@ -3039,6 +3667,7 @@ var AUImport = (function () {
     var act = t.closest('[data-act]'); if (!act) return;
     var A = act.getAttribute('data-act');
     var aid = $('#drawer-root').getAttribute('data-id');
+    if (planAct(A)) return;
     switch (A) {
       case 'close-drawer': closeDrawer(); break;
       case 'close-modal': closeModal(); break;
@@ -3050,7 +3679,7 @@ var AUImport = (function () {
         auditForm(null, { supplierId: src.supplierId, materials: src.materials.slice(), type: st.lists.types.indexOf('재AUDIT') >= 0 && src.result === 'FAIL' ? '재AUDIT' : src.type, scope: src.scope, purpose: src.purpose, ours: src.ours, theirs: src.theirs,
           summary: src.result === 'FAIL' ? src.date + ' ' + src.no + ' FAIL 건 후속 확인.\n' : '', findings: AU.openFindings(src).map(function (f) { return { text: f.text, grade: f.grade, due: f.due, status: f.status, action: f.action }; }) });
         break;
-      case 'del-audit': var a1 = AU.audit(aid); confirmBox(a1.no + ' (' + supName(a1.supplierId) + ' ' + a1.date + ') AUDIT을 삭제할까요?', '삭제', function () { st.audits = st.audits.filter(function (x) { return x.id !== aid; }); st.sheets.forEach(function (x) { if (x.auditId === aid) x.auditId = null; }); closeDrawer(); commit('삭제했습니다'); rerender(); }); break;
+      case 'del-audit': var a1 = AU.audit(aid); confirmBox(a1.no + ' (' + supName(a1.supplierId) + ' ' + a1.date + ') AUDIT을 삭제할까요?', '삭제', function () { st.audits = st.audits.filter(function (x) { return x.id !== aid; }); st.sheets.forEach(function (x) { if (x.auditId === aid) x.auditId = null; }); st.plans.forEach(function (x) { if (x.auditId === aid) x.auditId = null; }); closeDrawer(); commit('삭제했습니다'); rerender(); }); break;
       case 'new-sup': supplierForm(null); break;
       case 'reset-f': F = { y: '', m: '', cat: '', sup: '', type: '', r: '', q: '', open: '' }; rerender(); break;
       case 'add-purpose':
@@ -3098,20 +3727,22 @@ var AUImport = (function () {
   /* ---------- 포털 연결: 포털 안에서 열렸으면 왼쪽 위에 포털 메뉴(홈·다른 기능)를 보여 준다 ---------- */
   var PORTAL = { on: window.parent !== window, features: null };
   var SELF = { id: 'audit', name: 'AUDIT 관리', icon: 'clip' };
+  var SELF_MORE = [{ id: 'plan', app: 'audit', sub: 'plan', name: 'AUDIT 일정', icon: 'cal' }];   /* 단독으로 열었을 때도 보이는 이 페이지의 다른 화면 */
   var PICON = {
     home: '<path d="M2.5 7.2 8 2.8l5.5 4.4v5.6a.7.7 0 0 1-.7.7H9.9V9.8H6.1v3.7H3.2a.7.7 0 0 1-.7-.7z"/>',
     box: '<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/>',
     clip: '<rect x="3.2" y="2.8" width="9.6" height="11" rx="1.6"/><path d="M6 2.8V1.9h4v.9M5.8 8.4l1.6 1.6 2.9-3.1"/>',
-    doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3"/>'
+    doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3"/>',
+    cal: '<rect x="2.5" y="3.4" width="11" height="10.2" rx="1.6"/><path d="M2.5 6.7h11M5.6 2v2.6M10.4 2v2.6"/>'
   };
   function pic(n) { return '<svg class="i" viewBox="0 0 16 16" aria-hidden="true">' + (PICON[n] || PICON.doc) + '</svg>'; }
   function renderPortalNav() {
     var el = document.getElementById('pnav'); if (!el) return;
-    var fs = PORTAL.features || [SELF];
+    var fs = PORTAL.features || [SELF].concat(SELF_MORE);
     var h = PORTAL.features ? '<a href="#" data-portal="#/home">' + pic('home') + '<span class="lb">홈</span></a>' : '';
     fs.forEach(function (f) {
-      var on = f.id === SELF.id, cnt = on ? selfCount() : f.count;
-      h += '<a href="#" class="' + (on && selfActive() ? 'on' : '') + '"' + (on ? ' data-portal-self="1"' : ' data-portal="#/app/' + esc(f.id) + '"') + '>' + pic(f.icon) +
+      var on = (f.app || f.id) === SELF.id, sub = f.sub || '', cnt = on ? selfCount(sub) : f.count;
+      h += '<a href="#" class="' + (on && selfActive(sub) ? 'on' : '') + '"' + (on ? ' data-portal-self="' + esc(sub) + '"' : ' data-portal="#/app/' + esc(f.app || f.id) + (sub ? '/' + esc(sub) : '') + '"') + '>' + pic(f.icon) +
         '<span class="lb">' + esc(f.name) + '</span>' + (cnt ? '<em>' + esc(cnt) + '</em>' : '') + '</a>';
     });
     el.innerHTML = h;
@@ -3124,7 +3755,7 @@ var AUImport = (function () {
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-portal],[data-portal-self]'); if (!a) return;
     e.preventDefault();
-    if (a.hasAttribute('data-portal-self')) goHome(); else portalSay({ sqe: 'go', to: a.getAttribute('data-portal') });
+    if (a.hasAttribute('data-portal-self')) goHome(a.getAttribute('data-portal-self')); else portalSay({ sqe: 'go', to: a.getAttribute('data-portal') });
   });
 
   portalSay({ sqe: 'hello', id: SELF.id });

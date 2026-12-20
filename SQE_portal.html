@@ -279,6 +279,7 @@ a.pn-h:hover b{text-decoration:underline}
    file  : 이 포털 파일 기준 상대 경로 (pages 폴더에 HTML을 넣어 두기)
    icon  : box / clip / doc
    count : 왼쪽 메뉴 이름 옆에 보일 숫자를 돌려주는 함수 (없어도 됨)
+   app·sub : 다른 기능 페이지 안의 한 화면을 메뉴에 따로 올릴 때 (file 대신). 예: AUDIT 관리 페이지의 #/plan 화면
    기능 페이지는 화면 전체를 쓰고, 왼쪽 메뉴 위쪽에 이 목록(홈·기능)을 스스로 그립니다.
    ===================================================================== */
 /* 자동 업데이트 실행 파일(SQE_portal.html)로 열었을 때는 기능 페이지도 같은 실행 파일을 거쳐 최신 코드를 받아 옴 */
@@ -291,16 +292,20 @@ var FEATURES = [
   { id: 'rm', name: '원자재 issue 관리 내역', icon: 'box', file: 'pages/rm_issue_v2.html',
     count: function () { var m = rmModel(); return m && m.open.length ? m.open.length : ''; } },
   { id: 'audit', name: 'AUDIT 관리', icon: 'clip', file: 'pages/audit.html',
-    count: function () { var a = auModel(); return a && a.openAudits ? a.openAudits : ''; } }
+    count: function () { var a = auModel(); return a && a.openAudits ? a.openAudits : ''; } },
+  { id: 'plan', name: 'AUDIT 일정', icon: 'cal', app: 'audit', sub: 'plan',
+    count: function () { var a = auModel(); return a && a.sched.open ? a.sched.open : ''; } }
 ];
 function byId(id) { for (var i = 0; i < FEATURES.length; i++) if (FEATURES[i].id === id) return FEATURES[i]; return null; }
-function featureList() { return FEATURES.map(function (f) { return { id: f.id, name: f.name, icon: f.icon, count: f.count ? f.count() : '' }; }); }
+function featureList() { return FEATURES.map(function (f) { return { id: f.id, name: f.name, icon: f.icon, app: f.app || '', sub: f.sub || '', count: f.count ? f.count() : '' }; }); }
+function featureHash(f) { return '#/app/' + (f.app || f.id) + (f.sub ? '/' + f.sub : ''); }
 
 var PICON = {
   home: '<path d="M2.5 7.2 8 2.8l5.5 4.4v5.6a.7.7 0 0 1-.7.7H9.9V9.8H6.1v3.7H3.2a.7.7 0 0 1-.7-.7z"/>',
   box: '<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/>',
   clip: '<rect x="3.2" y="2.8" width="9.6" height="11" rx="1.6"/><path d="M6 2.8V1.9h4v.9M5.8 8.4l1.6 1.6 2.9-3.1"/>',
   doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3"/>',
+  cal: '<rect x="2.5" y="3.4" width="11" height="10.2" rx="1.6"/><path d="M2.5 6.7h11M5.6 2v2.6M10.4 2v2.6"/>',
   plus: '<path d="M8 3.2v9.6M3.2 8h9.6"/>',
   chev: '<path d="m4 6 4 4 4-4"/>'
 };
@@ -350,7 +355,21 @@ function auModel() {
   if (!st || !Array.isArray(st.audits)) return null;
   var t = today(), y = t.slice(0, 4), sup = {};
   (st.suppliers || []).forEach(function (s) { sup[s.id] = s.name; });
-  var r = { total: st.audits.length, pass: 0, fail: 0, none: 0, year: [], noneList: [], finds: [], openAudits: 0, plans: [] };
+  var r = { total: st.audits.length, pass: 0, fail: 0, none: 0, year: [], noneList: [], finds: [], openAudits: 0, plans: [],
+            sched: { n: 0, open: 0, done: 0, late: 0, next: null, any: 0 } };
+  /* AUDIT 일정표: 이번 달 건수와, 앞으로 가장 가까운 일정 */
+  var ym = t.slice(0, 7), byA = {}, openPlans = [];
+  st.audits.forEach(function (a) { byA[a.id] = a; });
+  (st.plans || []).forEach(function (p) {
+    if (!p || !p.ym) return;
+    r.sched.any++;
+    var done = !!(p.auditId && byA[p.auditId]), cancel = !done && p.status === '취소';
+    var late = !done && !cancel && (p.date ? (p.endDate || p.date) < t : p.ym < ym);
+    if (p.ym === ym && !cancel) { r.sched.n++; if (done) r.sched.done++; else { r.sched.open++; if (late) r.sched.late++; } }
+    if (!done && !cancel && !late) openPlans.push({ p: p, sup: sup[p.supplierId] || '', key: p.date || p.ym + '-99' });
+  });
+  openPlans.sort(function (a, b) { return a.key < b.key ? -1 : 1; });
+  r.sched.next = openPlans[0] || null;
   var lastBy = {};
   st.audits.forEach(function (a) {
     var nm = sup[a.supplierId] || '';
@@ -398,7 +417,7 @@ function dueBadge(x) {
 function renderSide(m) {
   var h = '<a class="on" href="#/home">' + pic('home') + '<span class="lb">홈</span></a>';
   featureList().forEach(function (f) {
-    h += '<a href="#/app/' + f.id + '">' + pic(f.icon) + '<span class="lb">' + esc(f.name) + '</span>' + (f.count ? '<em>' + esc(f.count) + '</em>' : '') + '</a>';
+    h += '<a href="' + featureHash(f) + '">' + pic(f.icon) + '<span class="lb">' + esc(f.name) + '</span>' + (f.count ? '<em>' + esc(f.count) + '</em>' : '') + '</a>';
   });
   $('pnav').innerHTML = h;
   var q = '', c = '';
@@ -459,9 +478,15 @@ function stat(q, n, label, cls) { return '<a class="stat ' + (cls || '') + '" hr
 
 function auditPanel(a) {
   var h = '<section class="box pn"><a class="pn-h" href="#/app/audit"><b>AUDIT</b>';
-  if (!a || !a.total) return h + '</a><div class="pn-e">등록된 AUDIT이 없습니다. <a class="lnk" href="#/app/audit">AUDIT 관리 열기</a></div></section>';
+  if (!a || (!a.total && !a.sched.any)) return h + '</a><div class="pn-e">등록된 AUDIT이 없습니다. <a class="lnk" href="#/app/audit">AUDIT 관리 열기</a></div></section>';
   var t = today();
   h += '<span>올해 PASS ' + a.pass + ' · FAIL ' + a.fail + (a.none ? ' · 판정 전 ' + a.none : '') + '</span></a>';
+  if (a.sched.any) {
+    var sc0 = a.sched, nx = sc0.next, np = nx && nx.p;
+    h += '<a class="kv" href="#/app/audit/plan"><span class="k">' + (+t.slice(5, 7)) + '월 일정</span><span class="v"><b>' + (sc0.n ? '예정 ' + sc0.open + '건 · 완료 ' + sc0.done + '건' : '이번 달 일정 없음') + '</b><small class="' + (sc0.late ? 'bad' : '') + '">' +
+      (sc0.late ? '날짜 지난 일정 ' + sc0.late + '건' + (np ? ' · ' : '') : '') +
+      (np ? '다음 ' + (np.date ? md(np.date) : (+np.ym.slice(5)) + '월 중') + ' ' + esc(nx.sup) + (np.kind ? ' · ' + esc(np.kind) : '') : (sc0.late ? '' : '앞으로 잡힌 일정 없음')) + '</small></span></a>';
+  }
   if (a.noneList.length) {
     var n = a.noneList[0];
     h += '<a class="kv" href="#/app/audit/audits?r=_none"><span class="k">판정 전</span><span class="v"><b>' + esc(n.sup) + (n.a.type ? ' · ' + esc(n.a.type) : '') + '</b><small>' + md(n.a.date) + ' 시행' +
@@ -526,6 +551,7 @@ function showFeature(f, sub) {
 }
 function route() {
   var m = location.hash.match(/^#\/app\/([^\/]+)\/?(.*)$/), f = m ? byId(m[1]) : null;
+  if (f && f.app) { location.replace(featureHash(f)); return; }
   Object.keys(frames).forEach(function (k) { frames[k].hidden = !f || k !== f.id; });
   $('home').hidden = !!f;
   document.body.classList.remove('side-open');
