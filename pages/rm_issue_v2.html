@@ -1875,7 +1875,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (v === 'material') { if (matById(a)) ui.mat = a; else v = 'materials'; }
     if (v === 'config') ui.cfgTab = a || ui.cfgTab || 'form';
     if (['dash', 'issues', 'materials', 'material', 'config', 'data'].indexOf(v) < 0) v = 'issues';
-    /* 포털 홈에서 넘어올 때 한 번만 쓰는 주소: #/issues/new, #/issues/q-quiet, #/issues/st-완료, #/issues/cat-이름, #/issues/i-이슈id */
+    /* 포털 홈에서 넘어올 때 한 번만 쓰는 주소: #/issues/new, #/issues/q-d8, #/issues/st-완료, #/issues/cat-이름, #/issues/i-이슈id */
     if (v === 'issues' && a) { once = a; history.replaceState(null, '', '#/issues'); }
     if (once && ui.drawer && once.indexOf('i-') !== 0) { var ct = $('#cmp-text'); if (!ct || !ct.value.trim()) closeDrawer(true); }
     if (once && once.indexOf('q-') === 0) { ui.filters = blankFilters(); var qk = once.slice(2); if (QUICK.some(function (x) { return x[0] === qk; })) ui.filters.quick = qk; }
@@ -1909,12 +1909,10 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   }
 
   /* 사이드바 */
-  function quietDays(it) { var h = RM.latestHistory(it), dd = (h && h.date) || it.reportDate; return dd ? RM.daysBetween(dd, RM.today()) : 0; }
-  var QUICK = [['d8', '8D 회신 대기'], ['quiet', '30일 넘게 기록 없음']];
+  var QUICK = [['d8', '8D 회신 대기']];   /* '30일 넘게 기록 없음'도 뺌 (2026-12-21 사용자 요청) */
   function quickMatch(it, k, t) {
     if (!RM.isOpen(it)) return false;
     if (k === 'd8') return it.report8d === '요청';
-    if (k === 'quiet') return quietDays(it) >= 30;
     return true;
   }
   function selfCount() { return st.issues.filter(RM.isOpen).length || ''; }
