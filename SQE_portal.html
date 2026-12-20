@@ -170,10 +170,6 @@ button.kpi:hover .kv{color:var(--ink)} button.kpi:hover .kl{color:var(--ink)}
 .bar .today{font-size:13.5px;color:var(--muted)}
 .sti{width:16px;height:16px;flex:none}
 .tag.re{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2);border-radius:6px;font-size:12px;font-weight:600;padding:1px 6px;line-height:18px;white-space:nowrap}
-.due-b{display:inline-block;padding:2px 7px;border-radius:6px;font-size:12.5px;font-weight:700;white-space:nowrap}
-.due-b.late{background:var(--late-weak);color:var(--late)}
-.due-b.soon{background:var(--soon-w);color:var(--soon-t)}
-.due-b.far{font-weight:500;color:var(--muted);padding:2px 0}
 
 .view{padding:22px 24px 60px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start;max-width:1500px}
@@ -189,7 +185,7 @@ button.kpi:hover .kv{color:var(--ink)} button.kpi:hover .kl{color:var(--ink)}
 .grp.closed svg{transform:rotate(-90deg)}
 .grp b{color:var(--ink);font-weight:700;margin-right:8px}
 .grp.late b{color:var(--late)}
-.irow{display:grid;grid-template-columns:16px minmax(0,1.1fr) minmax(0,1fr) 158px;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--row);min-height:54px}
+.irow{display:grid;grid-template-columns:16px minmax(0,1.1fr) minmax(0,1fr) 76px;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--row);min-height:54px}
 .irow:hover,.qrow:hover,.kv:hover{background:var(--sunken)}
 .irow .c-t{min-width:0}
 .irow .tt{display:block;font-size:14px;font-weight:500;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -230,11 +226,8 @@ a.pn-h:hover b{text-decoration:underline}
 .srow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srow .n{text-align:right;font-weight:600}
 .segs{display:grid;grid-template-columns:repeat(var(--max),minmax(0,26px));gap:3px}
-.segs i,.lg i{height:8px;border-radius:2px;background:#D5D2CA}
-.segs i.l,.lg i.l{background:var(--late)}
-.lg{display:flex;align-items:center;gap:6px;padding:8px 14px 12px;font-size:12px;color:var(--muted)}
-.lg i{width:8px;display:inline-block}
-.lg i:not(.l){margin-left:8px}
+.segs i{height:8px;border-radius:2px;background:#D5D2CA}
+.pn-b{height:10px}
 
 @media (max-width:1180px){.cols{grid-template-columns:1fr}}
 @media (max-width:960px){
@@ -330,22 +323,17 @@ function rmModel() {
   if (!st || !Array.isArray(st.issues)) return null;
   var t = today(), mats = {}, cats = ((st.lists && st.lists.categories) || []).slice();
   (st.materials || []).forEach(function (m) { mats[m.id] = m; if (m.category && cats.indexOf(m.category) < 0) cats.push(m.category); });
-  var open = [];
+  var open = [], done = 0;
   st.issues.forEach(function (it) {
-    if (it.status === '완료') return;
+    if (it.status === '완료') { done++; return; }
     var hs = (it.history || []).slice().sort(function (a, b) { return a.date === b.date ? (a.ts || 0) - (b.ts || 0) : (a.date < b.date ? -1 : 1); });
     var last = hs.length ? hs[hs.length - 1] : null, m = mats[it.materialId];
-    var left = it.dueDate ? daysBetween(t, it.dueDate) : null;
     var quiet = daysBetween((last && last.date) || it.reportDate, t) || 0;
-    open.push({ it: it, mat: m ? m.name : '', cat: m ? m.category : '', last: last, left: left,
-                g: left === null ? 'nodue' : left < 0 ? 'late' : left <= 7 ? 'week' : 'later', quiet: quiet });
+    open.push({ it: it, mat: m ? m.name : '', cat: m ? m.category : '', last: last, quiet: quiet, at: (last && last.date) || it.reportDate || '' });
   });
-  open.sort(function (a, b) {
-    if (a.left === null || b.left === null) return a.left === b.left ? 0 : a.left === null ? 1 : -1;
-    return a.left - b.left;
-  });
-  function n(g) { return open.filter(function (x) { return x.g === g; }).length; }
-  return { total: st.issues.length, open: open, late: n('late'), week: n('week'),
+  /* 최근에 기록(없으면 등록)한 이슈가 위로 */
+  open.sort(function (a, b) { return a.at === b.at ? ((a.it.no || '') < (b.it.no || '') ? 1 : -1) : (a.at < b.at ? 1 : -1); });
+  return { total: st.issues.length, open: open, done: done,
            d8: open.filter(function (x) { return x.it.report8d === '요청'; }).length,
            has8d: st.issues.some(function (it) { return it.report8d; }),
            quiet: open.filter(function (x) { return x.quiet >= 30; }), cats: cats };
@@ -389,14 +377,12 @@ function auModel() {
 }
 
 /* ---------- 작은 표시 조각 (원자재 페이지와 같은 모양) ---------- */
-var STATUSES = ['접수', '진행중', '효과확인', '완료'];
+/* 상태는 진행중 / 완료 두 가지 (예전 접수·효과확인 값도 완료가 아니면 진행중으로 보임) */
 function stIcon(s) {
-  var i = STATUSES.indexOf(s), p; if (i < 0) i = 0;
-  if (i === 0) p = '<circle cx="8" cy="8" r="6" stroke="#77746C" stroke-width="1.6" stroke-dasharray="2.3 2.4"/>';
-  else if (i === 1) p = '<circle cx="8" cy="8" r="6" stroke="#B87400" stroke-width="1.6"/><path d="M8 4.4a3.6 3.6 0 0 1 0 7.2z" fill="#B87400"/>';
-  else if (i === 2) p = '<circle cx="8" cy="8" r="6" stroke="#1F7A4D" stroke-width="1.6"/><path d="M8 4.4a3.6 3.6 0 1 1-3.6 3.6H8z" fill="#1F7A4D"/>';
-  else p = '<circle cx="8" cy="8" r="6.8" fill="#1F7A4D"/><path d="m5.2 8.2 1.9 1.9 3.7-4" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
-  return '<svg class="sti" role="img" aria-label="' + esc(s) + '" viewBox="0 0 16 16" fill="none"><title>' + esc(s) + '</title>' + p + '</svg>';
+  var done = s === '완료', nm = done ? '완료' : '진행중';
+  var p = done ? '<circle cx="8" cy="8" r="6.8" fill="#1F7A4D"/><path d="m5.2 8.2 1.9 1.9 3.7-4" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<circle cx="8" cy="8" r="6" stroke="#B87400" stroke-width="1.6"/><path d="M8 4.4a3.6 3.6 0 0 1 0 7.2z" fill="#B87400"/>';
+  return '<svg class="sti" role="img" aria-label="' + nm + '" viewBox="0 0 16 16" fill="none"><title>' + nm + '</title>' + p + '</svg>';
 }
 var AVC = [['#E3E8F6', '#2F3F78'], ['#E2F0E6', '#1F5636'], ['#F6E7DC', '#74401C'], ['#EDE4F3', '#553069'], ['#F8E3E6', '#7A2634'], ['#DDEFF0', '#1C5A60']];
 function avatar(name) {
@@ -405,12 +391,6 @@ function avatar(name) {
   var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 9973;
   var c = AVC[h % AVC.length];
   return '<span class="av" title="' + esc(name) + '" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(name.charAt(0)) + '</span>';
-}
-function dueBadge(x) {
-  if (x.left === null) return '<span class="faint">-</span>';
-  var tip = ' title="목표일 ' + esc(x.it.dueDate) + '"';
-  if (x.left < 0) return '<span class="due-b late"' + tip + '>' + (-x.left) + '일 지남</span>';
-  return '<span class="due-b ' + (x.left <= 7 ? 'soon' : 'far') + '"' + tip + '>' + (x.left === 0 ? '오늘' : x.left + '일 남음') + '</span>';
 }
 
 /* ---------- 왼쪽 메뉴 ---------- */
@@ -422,12 +402,11 @@ function renderSide(m) {
   $('pnav').innerHTML = h;
   var q = '', c = '';
   if (m) {
-    q += qa('late', '목표일 지남', m.late, m.late ? 'bad' : '') + qa('week', '7일 안 마감', m.week);
     if (m.has8d) q += qa('d8', '8D 회신 대기', m.d8);
     q += qa('quiet', '30일 넘게 기록 없음', m.quiet.length);
     m.cats.forEach(function (cat) {
-      var l = m.open.filter(function (x) { return x.cat === cat; }), late = l.some(function (x) { return x.g === 'late'; });
-      c += '<a href="#/app/rm/issues/cat-' + encodeURIComponent(cat) + '"><span class="lb">' + esc(cat) + '</span>' + (late ? '<i class="rd" title="목표일 지난 이슈 있음"></i>' : '') + '<em>' + l.length + '</em></a>';
+      var l = m.open.filter(function (x) { return x.cat === cat; });
+      c += '<a href="#/app/rm/issues/cat-' + encodeURIComponent(cat) + '"><span class="lb">' + esc(cat) + '</span><em>' + l.length + '</em></a>';
     });
   }
   $('quick').innerHTML = q; $('quick-h').hidden = !q;
@@ -436,23 +415,17 @@ function renderSide(m) {
   var d = last ? daysBetween(last.slice(0, 10), today()) : null;
   $('saved').innerHTML = '<i></i>자동 저장 · ' + (d === null ? '백업한 적 없음' : d <= 0 ? '오늘 백업함' : '마지막 백업 ' + d + '일 전');
 }
-function qa(k, label, n, cls) { return '<a href="#/app/rm/issues/q-' + k + '"><span class="lb">' + label + '</span><em class="' + (cls || '') + '">' + n + '</em></a>'; }
+function qa(k, label, n) { return '<a href="#/app/rm/issues/q-' + k + '"><span class="lb">' + label + '</span><em>' + n + '</em></a>'; }
 
 /* ---------- 홈 ---------- */
-var closed = {};   /* 접어 둔 묶음 */
+var HOME_ROWS = 12;   /* 홈에 보여 줄 진행 중 이슈 수 */
 function issueRow(x) {
   var it = x.it, sub = [it.no, x.mat, it.supplier].filter(Boolean).map(esc).join(' · ');
   var lt = x.last ? '<b>' + md(x.last.date) + '</b>' + esc(x.last.text || ('상태를 ' + (x.last.status || '') + '(으)로 바꿈')) : '';
-  if (x.quiet >= 30) lt += (lt ? ' · ' : '') + '<span class="q">' + x.quiet + '일째 기록 없음</span>';
   return '<a class="irow" href="#/app/rm/issues/i-' + encodeURIComponent(it.id) + '">' + stIcon(it.status) +
     '<span class="c-t"><span class="tt">' + esc(it.description || '(내용 없음)') + '</span><span class="sub">' + sub + '</span></span>' +
     '<span class="c-l">' + (lt || '<span class="faint">기록 없음</span>') + '</span>' +
-    '<span class="c-r">' + (it.recurrence ? '<span class="tag re">재발</span>' : '') + dueBadge(x) + avatar(it.owner) + '</span></a>';
-}
-function group(m, g, label) {
-  var l = m.open.filter(function (x) { return x.g === g; }); if (!l.length) return '';
-  var c = !!closed[g];
-  return '<div class="grp ' + g + (c ? ' closed' : '') + '" data-grp="' + g + '">' + pic('chev') + '<b>' + label + '</b>' + l.length + '</div>' + (c ? '' : l.map(issueRow).join(''));
+    '<span class="c-r">' + (it.recurrence ? '<span class="tag re">재발</span>' : '') + avatar(it.owner) + '</span></a>';
 }
 function renderHome() {
   var m = rmModel(), a = auModel(), d = new Date();
@@ -460,21 +433,19 @@ function renderHome() {
   $('today').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[d.getDay()] + '요일';
   $('acts').innerHTML = '<a class="btn primary" href="#/app/rm/issues/new">' + pic('plus') + '이슈 등록</a>';
 
-  var h = '<div class="cols"><div class="c-main"><h2 class="hd">오늘 챙길 일</h2>';
+  var h = '<div class="cols"><div class="c-main"><h2 class="hd">진행 중인 이슈</h2>';
   if (!m || !m.total) {
-    h += '<div class="blank"><b>아직 등록된 이슈가 없어요</b><p>이슈를 등록하면 목표일이 지났거나 가까운 것부터 여기에 모입니다.</p><a class="btn primary" href="#/app/rm/issues/new">' + pic('plus') + '이슈 등록</a> <a class="btn" href="#/app/rm">원자재 issue 관리 내역 열기</a></div>';
+    h += '<div class="blank"><b>아직 등록된 이슈가 없어요</b><p>이슈를 등록하면 진행 중인 것이 여기에 모입니다.</p><a class="btn primary" href="#/app/rm/issues/new">' + pic('plus') + '이슈 등록</a> <a class="btn" href="#/app/rm">원자재 issue 관리 내역 열기</a></div>';
   } else {
-    h += '<div class="stats">' + stat('q-late', m.late, '목표일 지남', m.late ? 'bad' : '') + stat('q-week', m.week, '7일 안 마감') +
-      (m.has8d ? stat('q-d8', m.d8, '8D 회신 대기') : '') + stat('', m.open.length, '진행 중') + '</div>';
-    var later = m.open.filter(function (x) { return x.g === 'later' || x.g === 'nodue'; }).length;
-    var body = group(m, 'late', '목표일 지남') + group(m, 'week', '7일 안 마감');
-    if (!body) body = '<div class="quietbox">' + (m.open.length ? '목표일이 지났거나 7일 안에 마감인 이슈가 없습니다.' : '진행 중인 이슈가 없습니다.') + '</div>';
-    h += '<div class="box list">' + body + (later ? '<a class="more" href="#/app/rm/issues">그 뒤 마감 ' + later + '건 더 보기</a>' : '') + '</div>';
+    h += '<div class="stats">' + stat('', m.open.length, '진행 중') + (m.has8d ? stat('q-d8', m.d8, '8D 회신 대기') : '') + stat('st-완료', m.done, '완료') + '</div>';
+    var body = m.open.slice(0, HOME_ROWS).map(issueRow).join('');
+    if (!body) body = '<div class="quietbox">진행 중인 이슈가 없습니다.</div>';
+    h += '<div class="box list">' + body + (m.open.length > HOME_ROWS ? '<a class="more" href="#/app/rm/issues">진행 중 이슈 ' + m.open.length + '건 모두 보기</a>' : '') + '</div>';
   }
   h += '</div><div class="c-side">' + auditPanel(a) + (m ? quietPanel(m) + supplierPanel(m) : '') + '</div></div>';
   $('view').innerHTML = h;
 }
-function stat(q, n, label, cls) { return '<a class="stat ' + (cls || '') + '" href="#/app/rm/issues' + (q ? '/' + q : '') + '"><b>' + n + '</b>' + label + '</a>'; }
+function stat(q, n, label) { return '<a class="stat" href="#/app/rm/issues' + (q ? '/' + encodeURIComponent(q) : '') + '"><b>' + n + '</b>' + label + '</a>'; }
 
 function auditPanel(a) {
   var h = '<section class="box pn"><a class="pn-h" href="#/app/audit"><b>AUDIT</b>';
@@ -524,16 +495,16 @@ function quietPanel(m) {
 }
 function supplierPanel(m) {
   var by = {}, names = [];
-  m.open.forEach(function (x) { var k = x.it.supplier || '(협력사 없음)'; if (!by[k]) { by[k] = { n: 0, late: 0 }; names.push(k); } by[k].n++; if (x.g === 'late') by[k].late++; });
+  m.open.forEach(function (x) { var k = x.it.supplier || '(협력사 없음)'; if (!by[k]) { by[k] = 0; names.push(k); } by[k]++; });
   if (!names.length) return '';
-  names.sort(function (a, b) { return by[b].n - by[a].n || by[b].late - by[a].late || (a < b ? -1 : 1); });
-  var max = by[names[0]].n;
+  names.sort(function (a, b) { return by[b] - by[a] || (a < b ? -1 : 1); });
+  var max = by[names[0]];
   return '<section class="box pn"><div class="pn-h"><b>협력사별 진행 중 이슈</b><span>많은 순</span></div>' +
     names.slice(0, 6).map(function (k) {
-      var b = by[k], segs = '';
-      for (var i = 0; i < b.n && i < 12; i++) segs += '<i class="' + (i < b.late ? 'l' : '') + '"></i>';
-      return '<div class="srow"><span class="nm">' + esc(k) + '</span><span class="segs" style="--max:' + Math.min(max, 12) + '">' + segs + '</span><span class="n">' + b.n + '</span></div>';
-    }).join('') + '<div class="lg"><i class="l"></i>목표일 지남<i></i>진행 중</div></section>';
+      var n = by[k], segs = '';
+      for (var i = 0; i < n && i < 12; i++) segs += '<i></i>';
+      return '<div class="srow"><span class="nm">' + esc(k) + '</span><span class="segs" style="--max:' + Math.min(max, 12) + '">' + segs + '</span><span class="n">' + n + '</span></div>';
+    }).join('') + '<div class="pn-b"></div></section>';
 }
 
 /* ---------- 기능 화면 (한 번 연 화면은 그대로 유지) ---------- */
@@ -580,8 +551,6 @@ window.addEventListener('message', function (e) {
 });
 
 document.addEventListener('click', function (e) {
-  var g = e.target.closest('[data-grp]');
-  if (g) { var k = g.getAttribute('data-grp'); closed[k] = !closed[k]; renderHome(); return; }
   if (e.target.closest('#btnMenu')) { document.body.classList.toggle('side-open'); return; }
   if (document.body.classList.contains('side-open') && !e.target.closest('.side')) document.body.classList.remove('side-open');
 });

@@ -145,7 +145,7 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .legend{display:flex;gap:12px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:8px;height:8px;border-radius:2px}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .kpi{display:flex;flex-direction:column;align-items:flex-start;padding:2px 18px;border-left:1px solid var(--line);text-align:left;min-width:0}
 .kpi:first-child{border-left:0;padding-left:0}
 button.kpi:hover .kv{color:var(--accent)}
@@ -155,7 +155,7 @@ button.kpi:hover .kv{color:var(--accent)}
 .ks{font-size:11.5px;color:var(--faint);margin-top:1px}
 .kpi.warn .kv{color:var(--late)}
 .bars{display:flex;flex-direction:column;gap:1px}
-.bar-row{display:grid;grid-template-columns:minmax(96px,30%) 1fr 34px 54px;align-items:center;gap:12px;padding:6px 6px;margin:0 -6px;border-radius:6px;text-align:left}
+.bar-row{display:grid;grid-template-columns:minmax(96px,30%) 1fr 34px;align-items:center;gap:12px;padding:6px 6px;margin:0 -6px;border-radius:6px;text-align:left}
 .bar-row:hover{background:var(--sunken)}
 .bn{font-size:13px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:7px;min-width:0}
 .bn small{font-size:11.5px;color:var(--faint);font-weight:500}
@@ -236,7 +236,7 @@ button.kpi:hover .kv{color:var(--accent)}
 .sgroup-h b{font-size:13.5px;font-weight:700}
 .sgroup-h small{color:var(--muted);font-size:12px}
 .sgroup-h .r{margin-left:auto;font-size:12px;color:var(--muted)}
-.irow{display:grid;grid-template-columns:112px 86px minmax(0,1fr) 84px 118px 84px;gap:14px;align-items:start;padding:12px 14px;border-top:1px solid #EEF0F2;cursor:pointer;text-align:left;width:100%}
+.irow{display:grid;grid-template-columns:112px 86px minmax(0,1fr) 84px 84px;gap:14px;align-items:start;padding:12px 14px;border-top:1px solid #EEF0F2;cursor:pointer;text-align:left;width:100%}
 .irow:first-of-type{border-top:0}
 .irow:hover{background:#FAFBFB}
 .irow.is-late{box-shadow:inset 3px 0 0 var(--late)}
@@ -478,7 +478,7 @@ table.list{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 
 @media (max-width:1180px){
   .cfg{grid-template-columns:1fr} .insp{position:static}
-  .irow{grid-template-columns:100px minmax(0,1fr) 84px 110px;}
+  .irow{grid-template-columns:100px minmax(0,1fr) 84px;}
   .irow .c-src,.irow .c-own{display:none}
   .kpis{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}
   .kpi:nth-child(4){border-left:0;padding-left:0}
@@ -869,7 +869,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 /* ===== 공통: 데이터 구조·도우미 (화면과 엑셀 출력에서 같이 사용) ===== */
 var RM = (function () {
-  var STATUSES = ['접수', '진행중', '효과확인', '완료'];
+  var STATUSES = ['진행중', '완료'];
+  /* 예전 4단계(접수·진행중·효과확인·완료) 값은 완료가 아니면 진행중으로 본다 */
+  function liveStatus(s) { return STATUSES.indexOf(s) >= 0 ? s : STATUSES[0]; }
+  /* 2026-12-21 목표일·지연은 쓰지 않음: 항목·열에서 빼되 이슈에 들어 있던 값은 그대로 둔다 */
+  var DROPPED_KEYS = ['dueDate', '_delay'];
   var SEVERITIES = ['상', '중', '하'];
 
   var DEFAULT_LISTS = {
@@ -909,7 +913,6 @@ var RM = (function () {
     { key: 'status', label: '진행 상태', type: 'status', core: 1 },
     { key: 'owner', label: '담당자', type: 'text' },
     { key: 'report8d', label: '개선보고서(8D)', type: 'select', options: ['미요청', '요청', '회신완료'] },
-    { key: 'dueDate', label: '목표일', type: 'date', core: 1 },
     { key: 'closeDate', label: '완료일', type: 'date', core: 1 },
     { key: 'recurrence', label: '재발 여부', type: 'check', checkLabel: '재발 건' },
     { key: 'remark', label: '비고', type: 'textarea' }
@@ -923,7 +926,7 @@ var RM = (function () {
     { t: 'f', key: 'description', w: 4 }, { t: 'f', key: 'containment', w: 2 }, { t: 'f', key: 'rootCause', w: 2 }, { t: 'f', key: 'countermeasure', w: 4 },
     { t: 'sec', id: 'sec-manage', label: '관리' },
     { t: 'f', key: 'status', w: 2 }, { t: 'f', key: 'owner', w: 1 }, { t: 'f', key: 'report8d', w: 1 },
-    { t: 'f', key: 'dueDate', w: 1 }, { t: 'f', key: 'closeDate', w: 1 }, { t: 'f', key: 'recurrence', w: 2 },
+    { t: 'f', key: 'closeDate', w: 2 }, { t: 'f', key: 'recurrence', w: 2 },
     { t: 'f', key: 'remark', w: 4 }
   ];
 
@@ -933,29 +936,28 @@ var RM = (function () {
     { key: 'category', label: '원자재 종류' },
     { key: 'materialName', label: '원자재명' },
     { key: 'itemCode', label: '품목코드' },
-    { key: '_latest', label: '최신 진행사항' },
-    { key: '_delay', label: '지연(일)' }
+    { key: '_latest', label: '최신 진행사항' }
   ];
   var DEFAULT_COLUMN_ORDER = ['no', 'status', 'source', 'category', 'materialName', 'supplier', 'itemCode', 'lotNo', 'reportDate', 'occurDate', 'plant',
-    'issueType', 'severity', 'qty', 'description', 'containment', 'rootCause', 'countermeasure', '_latest', 'owner', 'report8d', 'dueDate', 'closeDate', '_delay', 'recurrence', 'remark'];
+    'issueType', 'severity', 'qty', 'description', 'containment', 'rootCause', 'countermeasure', '_latest', 'owner', 'report8d', 'closeDate', 'recurrence', 'remark'];
   var OLD_SCREEN_COLUMNS = ['no', 'status', 'source', 'materialName', 'supplier', 'reportDate', 'severity', 'description', '_latest', 'owner', 'dueDate'];
   var V2_SCREEN_COLUMNS = ['status', 'materialName', 'supplier', 'description', 'source', 'dueDate', '_latest', 'owner'];
-  /* 2026-12-20 제품형 화면: 상태 아이콘 · 이슈 내역(아래에 번호·원자재·협력사) · 최신 진행 · 목표일 · 담당 */
-  var DEFAULT_SCREEN_COLUMNS = ['status', 'description', '_latest', 'dueDate', 'owner'];
-  var SCREEN_ORDER = ['status', 'description', 'materialName', 'supplier', 'source', 'severity', '_latest', 'dueDate', 'owner'];
+  /* 제품형 화면: 상태 아이콘 · 이슈 내역(아래에 번호·원자재·협력사) · 최신 진행 · 담당 */
+  var DEFAULT_SCREEN_COLUMNS = ['status', 'description', '_latest', 'owner'];
+  var SCREEN_ORDER = ['status', 'description', 'materialName', 'supplier', 'source', 'severity', '_latest', 'owner'];
 
   var DASH_CARDS = {
     kpi: { title: '요약 수치', size: 'full' },
     bySource: { title: '구분별 현황', size: 'half' },
     byCategory: { title: '원자재 종류별 현황', size: 'half' },
     topMaterials: { title: '이슈가 많은 원자재', size: 'half' },
-    delayed: { title: '지연 이슈', size: 'half' },
     monthly: { title: '월별 발생 추이', size: 'full' },
     byPlant: { title: '공장별 현황', size: 'half' },
     bySupplier: { title: '협력사별 현황', size: 'half' },
     recent: { title: '최근 진행사항', size: 'full' }
   };
-  var DEFAULT_DASH = ['kpi', 'bySource', 'byCategory', 'topMaterials', 'delayed', 'monthly', 'byPlant', 'bySupplier', 'recent'];
+  var OLD_DASH = ['kpi', 'bySource', 'byCategory', 'topMaterials', 'monthly', 'byPlant', 'bySupplier', 'recent'];   /* '지연 이슈' 카드를 뺀 예전 순서 */
+  var DEFAULT_DASH = ['kpi', 'bySource', 'byCategory', 'topMaterials', 'bySupplier', 'monthly', 'byPlant', 'recent'];
 
   /* ---------- 날짜 ---------- */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -982,12 +984,6 @@ var RM = (function () {
 
   /* ---------- 이슈 ---------- */
   function isOpen(it) { return it.status !== '완료'; }
-  function delayDays(it, ref) {
-    if (!isOpen(it) || !it.dueDate) return 0;
-    var d = daysBetween(it.dueDate, ref || today());
-    return d > 0 ? d : 0;
-  }
-  function isDelayed(it, ref) { return delayDays(it, ref) > 0; }
   function sortedHistory(it) {
     return (it.history || []).slice().sort(function (a, b) {
       if (a.date === b.date) return (a.ts || 0) - (b.ts || 0);
@@ -1009,7 +1005,7 @@ var RM = (function () {
     all.forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
     return order.map(function (k) { return { key: k, screen: DEFAULT_SCREEN_COLUMNS.indexOf(k) >= 0, excel: true }; });
   }
-  /* 화면 목록 열 순서(상태 → 원자재 → 협력사 → 내용 → 목표일 → 최근 진행). 엑셀 열 순서는 그대로 둔다 */
+  /* 화면 목록 열 순서(상태 → 내용 → 원자재 → 협력사 → 최근 진행). 엑셀 열 순서는 그대로 둔다 */
   function arrangeScreen(cols) {
     var head = [], rest = cols.slice();
     SCREEN_ORDER.forEach(function (k) { var i = rest.findIndex(function (c) { return c.key === k; }); if (i >= 0) head.push(rest.splice(i, 1)[0]); });
@@ -1036,6 +1032,13 @@ var RM = (function () {
       issues: Array.isArray(s.issues) ? s.issues : []
     };
     Object.keys(DEFAULT_LISTS).forEach(function (k) { st.lists[k] = (s.lists && Array.isArray(s.lists[k])) ? s.lists[k] : DEFAULT_LISTS[k].slice(); });
+    st.fields = st.fields.filter(function (f) { return DROPPED_KEYS.indexOf(f.key) < 0; });
+    if (st.dash.some(function (c) { return c.key === 'delayed'; })) {
+      st.dash = st.dash.filter(function (c) { return c.key !== 'delayed'; });
+      /* 배치를 손대지 않았으면 빈자리가 생기지 않게 새 기본 순서로 */
+      if (st.dash.map(function (c) { return c.key; }).join() === OLD_DASH.join())
+        st.dash.sort(function (a, b) { return DEFAULT_DASH.indexOf(a.key) - DEFAULT_DASH.indexOf(b.key); });
+    }
     /* 기본 항목이 빠졌으면 보충 */
     DEFAULT_FIELDS.forEach(function (df) {
       if (!st.fields.some(function (f) { return f.key === df.key; })) st.fields.push(clone(df));
@@ -1075,7 +1078,8 @@ var RM = (function () {
       if (!it.id) it.id = uid();
       if (!Array.isArray(it.history)) it.history = [];
       it.history.forEach(function (h) { if (!h.id) h.id = uid(); });
-      if (!it.status) it.status = '접수';
+      if (!it.status) it.status = STATUSES[0];
+      if (STATUSES.indexOf(it.status) < 0) { it.statusPrev = it.status; it.status = STATUSES[0]; }
     });
     return st;
   }
@@ -1163,7 +1167,6 @@ var RM = (function () {
       case 'materialName': m = materialOf(st, it); return m ? m.name : '';
       case 'itemCode': return supplierCode(st, it);
       case '_latest': var h = latestHistory(it); return h ? '[' + shortDate(h.date) + '] ' + h.text : '';
-      case '_delay': var d = delayDays(it, ref); return d > 0 ? d : '';
     }
     var f = fieldByKey(st, key);
     var v = it[key];
@@ -1181,7 +1184,7 @@ var RM = (function () {
   }
 
   /* ---------- 집계 ---------- */
-  function blankRow() { var r = { total: 0, delayed: 0 }; STATUSES.forEach(function (s) { r[s] = 0; }); return r; }
+  function blankRow() { var r = { total: 0 }; STATUSES.forEach(function (s) { r[s] = 0; }); return r; }
   function crossCount(issues, keyFn, keys, ref) {
     var map = {}; keys = keys.slice();
     keys.forEach(function (k) { map[k] = blankRow(); });
@@ -1189,17 +1192,15 @@ var RM = (function () {
       var k = keyFn(it) || '(미지정)';
       if (!map[k]) { map[k] = blankRow(); keys.push(k); }
       var r = map[k];
-      r[it.status] = (r[it.status] || 0) + 1; r.total++;
-      if (isDelayed(it, ref)) r.delayed++;
+      var s = liveStatus(it.status); r[s] = (r[s] || 0) + 1; r.total++;
     });
     return keys.map(function (k) { var r = map[k]; r.name = k; r.open = r.total - r['완료']; r.rate = r.total ? r['완료'] / r.total : null; return r; });
   }
   function summary(issues, ref) {
-    var s = { total: issues.length, open: 0, done: 0, delayed: 0, thisMonth: 0 };
+    var s = { total: issues.length, open: 0, done: 0, thisMonth: 0 };
     var ym = (ref || today()).slice(0, 7);
     issues.forEach(function (it) {
       if (isOpen(it)) s.open++; else s.done++;
-      if (isDelayed(it, ref)) s.delayed++;
       if ((it.reportDate || '').slice(0, 7) === ym) s.thisMonth++;
     });
     s.rate = s.total ? s.done / s.total : null;
@@ -1211,7 +1212,7 @@ var RM = (function () {
     FIELD_TYPES: FIELD_TYPES, CUSTOM_TYPES: CUSTOM_TYPES, DEFAULT_FIELDS: DEFAULT_FIELDS, DEFAULT_LAYOUT: DEFAULT_LAYOUT,
     FIXED_COLUMNS: FIXED_COLUMNS, DASH_CARDS: DASH_CARDS, DEFAULT_DASH: DEFAULT_DASH,
     pad: pad, today: today, parseYMD: parseYMD, toUTCDate: toUTCDate, daysBetween: daysBetween, addDays: addDays, shortDate: shortDate, uid: uid, clone: clone,
-    isOpen: isOpen, delayDays: delayDays, isDelayed: isDelayed, sortedHistory: sortedHistory, latestHistory: latestHistory,
+    isOpen: isOpen, liveStatus: liveStatus, sortedHistory: sortedHistory, latestHistory: latestHistory,
     defaultState: defaultState, defaultColumns: defaultColumns, arrangeScreen: arrangeScreen, allColumnKeys: allColumnKeys, normalize: normalize, migrateV1: migrateV1,
     findOrCreateMaterial: findOrCreateMaterial, ensureSupplier: ensureSupplier, materialOf: materialOf, supplierCode: supplierCode,
     categoryOrder: categoryOrder, hierarchySort: hierarchySort, fieldByKey: fieldByKey, columnLabel: columnLabel, optionsOf: optionsOf,
@@ -1331,8 +1332,8 @@ var RMSamples = (function () {
       var it = {
         id: RM.uid(), sample: true, materialId: byName[r[0]].id, supplier: r[1], source: r[2], reportDate: reg, occurDate: RM.addDays(reg, -1),
         plant: r[4], lotNo: r[5], issueType: r[6], severity: r[7], qty: r[8], description: r[9], containment: r[10], rootCause: r[11], countermeasure: r[12],
-        status: r[13], owner: r[14], dueDate: RM.addDays(reg, r[15]), closeDate: r[16] === '' ? '' : RM.addDays(reg, r[16]), report8d: r[17], recurrence: r[18], remark: '',
-        history: r[19].map(function (h, i) { var e = { id: RM.uid(), date: RM.addDays(reg, h[0]), text: h[1], author: h[2], ts: i }; if (h[3]) e.status = h[3]; return e; })
+        status: RM.liveStatus(r[13]), owner: r[14], closeDate: r[16] === '' ? '' : RM.addDays(reg, r[16]), report8d: r[17], recurrence: r[18], remark: '',
+        history: r[19].map(function (h, i) { var e = { id: RM.uid(), date: RM.addDays(reg, h[0]), text: h[1], author: h[2], ts: i }; if (h[3] && RM.STATUSES.indexOf(h[3]) > 0) e.status = h[3]; return e; })
           .filter(function (h) { return h.date <= ref; })
       };
       return it;
@@ -1449,7 +1450,7 @@ var RMExport = (function () {
 
     var prevMat = null;
     issues.forEach(function (it, ri) {
-      var r = 6 + ri, row = ws.getRow(r), maxL = 1, delay = RM.delayDays(it, ctx.today);
+      var r = 6 + ri, row = ws.getRow(r), maxL = 1;
       var sameMat = prevMat === it.materialId; prevMat = it.materialId;
       cols.forEach(function (k, ci) {
         var cell = row.getCell(ci + 1), v = RM.cellText(st, it, k, ctx.today);
@@ -1460,8 +1461,6 @@ var RMExport = (function () {
         cell.alignment = { vertical: 'top', horizontal: isCenter(st, k) ? 'center' : 'left', wrapText: true };
         if (k === 'status') styleStatus(cell, it.status);
         if (k === 'severity' && SEV_FONT[it.severity]) cell.font = font({ bold: it.severity === '상', color: SEV_FONT[it.severity] });
-        if (k === '_delay' && delay > 0) { cell.fill = fill(DELAY.fill); cell.font = font({ bold: true, color: DELAY.font }); }
-        if (k === 'dueDate' && delay > 0) cell.font = font({ bold: true, color: DELAY.font });
         if (k === 'recurrence' && it.recurrence) cell.font = font({ bold: true, color: DELAY.font });
         maxL = Math.max(maxL, lines(isDate(st, k) ? '' : v, colWidth(st, k)));
       });
@@ -1476,41 +1475,41 @@ var RMExport = (function () {
   /* ---------- 요약 ---------- */
   function addSummarySheet(wb, st, issues, ctx) {
     var ws = wb.addWorksheet('요약', { properties: { tabColor: { argb: 'FF59626E' } } });
-    var COLS = 9;
+    var SN = RM.STATUSES.length, COLS = SN + 4;
     ws.getColumn(1).width = 16; ws.getColumn(2).width = 20;
-    for (var i = 3; i <= COLS; i++) ws.getColumn(i).width = 10.5;
-    ws.getColumn(9).width = 12;
+    for (var i = 3; i <= COLS; i++) ws.getColumn(i).width = Math.max(10.5, Math.round(750 / (COLS - 2)) / 10);
     titleBlock(ws, '원자재 이슈 현황 요약', meta(ctx, issues.length + '건'), COLS);
     var s = RM.summary(issues, ctx.today);
-    var kpis = [['전체', s.total, '0'], ['진행 중', s.open, '0'], ['완료', s.done, '0'], ['지연', s.delayed, '0'], ['완료율', s.rate, '0%'], ['이번 달 신규', s.thisMonth, '0']];
-    var spans = [[1, 1], [2, 2], [3, 4], [5, 6], [7, 8], [9, 9]];
+    var kpis = [['전체', s.total, '0'], ['진행 중', s.open, '0'], ['완료', s.done, '0'], ['완료율', s.rate, '0%'], ['이번 달 신규', s.thisMonth, '0']];
+    var spans = [[1, 1], [2, 2]], rest = COLS - 2, at = 3;
+    for (var q = 0; q < 3; q++) { var w = Math.floor(rest / 3) + (q < rest % 3 ? 1 : 0); spans.push([at, at + w - 1]); at += w; }
     kpis.forEach(function (k, idx) {
       var a = spans[idx][0], b = spans[idx][1];
       if (b > a) { ws.mergeCells(4, a, 4, b); ws.mergeCells(5, a, 5, b); }
       var lc = ws.getCell(4, a), vc = ws.getCell(5, a);
       lc.value = k[0]; lc.font = font({ size: 9, color: C.sub, bold: true }); lc.alignment = { horizontal: 'center', vertical: 'middle' }; lc.fill = fill(C.label);
       vc.value = k[1] === null ? '-' : k[1]; vc.numFmt = k[2];
-      vc.font = font({ size: 18, bold: true, color: (k[0] === '지연' && k[1] > 0) ? DELAY.font : C.ink }); vc.alignment = { horizontal: 'center', vertical: 'middle' };
+      vc.font = font({ size: 18, bold: true, color: C.ink }); vc.alignment = { horizontal: 'center', vertical: 'middle' };
       for (var c = a; c <= b; c++) { ws.getCell(4, c).border = { top: line(), left: line(), right: line() }; ws.getCell(5, c).border = { bottom: line(), left: line(), right: line() }; }
     });
     ws.getRow(4).height = 20; ws.getRow(5).height = 36;
 
     var r = 7;
-    var heads = ['접수', '진행중', '효과확인', '완료', '합계', '지연', '완료율'];
+    var heads = RM.STATUSES.concat(['합계', '완료율']);
     function table(title, h1, h2, rows) {
       r = section(ws, r, title, COLS);
       headerCell(ws.getCell(r, 1), h1);
       if (h2) headerCell(ws.getCell(r, 2), h2); else { ws.mergeCells(r, 1, r, 2); }
       heads.forEach(function (h, i) { headerCell(ws.getCell(r, i + 3), h); });
       ws.getRow(r).height = 22; r++;
-      var tot = { total: 0, delayed: 0 }; RM.STATUSES.forEach(function (x) { tot[x] = 0; });
+      var tot = { total: 0 }; RM.STATUSES.forEach(function (x) { tot[x] = 0; });
       var prevA = null;
       rows.forEach(function (row) {
         var a = h2 ? row.a : row.name, b = h2 ? row.b : '';
         writeRow(r, h2 ? (a === prevA ? '' : a) : a, b, row, false, !h2);
         if (h2 && a !== prevA && prevA !== null) for (var c = 1; c <= COLS; c++) ws.getCell(r, c).border = Object.assign(box(), { top: line(C.lineDark) });
         prevA = a;
-        RM.STATUSES.forEach(function (x) { tot[x] += row[x]; }); tot.total += row.total; tot.delayed += row.delayed;
+        RM.STATUSES.forEach(function (x) { tot[x] += row[x]; }); tot.total += row.total;
         r++;
       });
       if (!rows.length) { ws.mergeCells(r, 1, r, COLS); ws.getCell(r, 1).value = '(데이터 없음)'; ws.getCell(r, 1).font = font({ color: C.sub }); r++; }
@@ -1520,16 +1519,15 @@ var RMExport = (function () {
     }
     function writeRow(rr, a, b, row, isTotal, mergeAB) {
       if (mergeAB) ws.mergeCells(rr, 1, rr, 2);
-      var vals = [a, b, row['접수'], row['진행중'], row['효과확인'], row['완료'], row.total, row.delayed, row.rate];
+      var vals = [a, b].concat(RM.STATUSES.map(function (x) { return row[x]; }), [row.total, row.rate]);
       vals.forEach(function (v, i) {
         if (mergeAB && i === 1) return;
         var cell = ws.getCell(rr, i + 1);
         cell.value = (v === null || v === undefined) ? '-' : v;
-        cell.border = box(); cell.font = font({ bold: !!isTotal || i === 6 });
+        cell.border = box(); cell.font = font({ bold: !!isTotal || i === SN + 2 });
         cell.alignment = { horizontal: i <= 1 ? 'left' : 'center', vertical: 'middle', indent: i <= 1 ? 1 : 0, wrapText: i <= 1 };
-        if (i >= 2 && i <= 7) cell.numFmt = '0;-0;"-"';
-        if (i === 8 && typeof v === 'number') cell.numFmt = '0%';
-        if (i === 7 && row.delayed > 0) cell.font = font({ bold: true, color: DELAY.font });
+        if (i >= 2 && i <= SN + 2) cell.numFmt = '0;-0;"-"';
+        if (i === SN + 3 && typeof v === 'number') cell.numFmt = '0%';
         if (isTotal) { cell.fill = fill(C.total); cell.border = Object.assign(box(), { top: line(C.lineDark) }); }
       });
       if (mergeAB) ws.getCell(rr, 2).border = box();
@@ -1553,7 +1551,7 @@ var RMExport = (function () {
     });
     table('원자재별 현황', '원자재 종류', '원자재명', matRows);
     table('공장별 현황', '공장', null, RM.crossCount(issues, function (it) { return it.plant; }, st.lists.plants, ctx.today).filter(listed(st.lists.plants)));
-    var sup = RM.crossCount(issues, function (it) { return it.supplier; }, [], ctx.today).sort(function (a, b) { return b.total - a.total || b.delayed - a.delayed; }).slice(0, 12);
+    var sup = RM.crossCount(issues, function (it) { return it.supplier; }, [], ctx.today).sort(function (a, b) { return b.total - a.total || b.open - a.open; }).slice(0, 12);
     table('협력사별 현황 (건수 상위 12)', '협력사', null, sup);
     ws.views = [{ showGridLines: false }];
     setPrint(ws, { paper: 9, orientation: 'portrait', footer: '원자재 이슈 현황 요약' });
@@ -1629,10 +1627,10 @@ var RMExport = (function () {
     for (var j = 1; j <= 8; j++) ws.getCell(2, j).border = { bottom: line(C.head, 'medium') };
     ws.getRow(3).height = 8;
     var r = 4;
-    [['전체 이슈', s.total], ['진행 중', s.open], ['지연', s.delayed], ['완료', s.done]].forEach(function (k, i) {
+    [['전체 이슈', s.total], ['진행 중', s.open], ['완료', s.done], ['완료율', s.rate === null ? '-' : Math.round(s.rate * 100) + '%']].forEach(function (k, i) {
       var lc = ws.getCell(r, i * 2 + 1), vc = ws.getCell(r, i * 2 + 2);
       lc.value = k[0]; lc.font = font({ size: 9, bold: true, color: 'FF4B5563' }); lc.fill = fill(C.label); lc.alignment = { horizontal: 'center', vertical: 'middle' };
-      vc.value = k[1]; vc.font = font({ size: 13, bold: true, color: k[0] === '지연' && k[1] > 0 ? DELAY.font : C.ink }); vc.alignment = { horizontal: 'center', vertical: 'middle' };
+      vc.value = k[1]; vc.font = font({ size: 13, bold: true, color: C.ink }); vc.alignment = { horizontal: 'center', vertical: 'middle' };
       lc.border = box(); vc.border = box();
     });
     ws.getRow(r).height = 26; r++;
@@ -1660,7 +1658,7 @@ var RMExport = (function () {
       ws.getRow(r).height = 24; r++;
       list.forEach(function (it) {
         /* 이슈 요약 줄 */
-        var cells = [[it.no, 1, 1, true], [it.reportDate, 2, 2], [it.source, 3, 3], [it.issueType || '-', 4, 4], ['심각도 ' + (it.severity || '-'), 5, 5], [it.plant || '', 6, 6], [it.status + (RM.isDelayed(it, ctx.today) ? ' · 지연' : ''), 7, 8]];
+        var cells = [[it.no, 1, 1, true], [it.reportDate, 2, 2], [it.source, 3, 3], [it.issueType || '-', 4, 4], ['심각도 ' + (it.severity || '-'), 5, 5], [it.plant || '', 6, 6], [it.status, 7, 8]];
         cells.forEach(function (x) {
           if (x[2] > x[1]) ws.mergeCells(r, x[1], r, x[2]);
           var cc = ws.getCell(r, x[1]); cc.value = x[0]; cc.font = font({ bold: !!x[3] }); cc.fill = fill(C.band);
@@ -1712,7 +1710,7 @@ var RMExport = (function () {
     sub.font = font({ size: 9, color: C.sub });
     for (var j = 1; j <= 8; j++) ws.getCell(2, j).border = { bottom: line(C.head, 'medium') };
     ws.getRow(3).height = 8;
-    var r = 4, delay = RM.delayDays(it, ctx.today);
+    var r = 4;
 
     /* 짧은 항목: 한 줄에 4쌍 */
     var short = [['원자재 종류', m.category], ['원자재명', m.name], ['협력사', it.supplier], ['품목코드', RM.supplierCode(st, it)]];
@@ -1723,7 +1721,6 @@ var RMExport = (function () {
       if (f.type === 'textarea') longs.push(f);
       else short.push([f.label, String(RM.cellText(st, it, f.key, ctx.today) || ''), f]);
     });
-    short.push(['지연', delay > 0 ? delay + '일' : '-']);
     for (var i = 0; i < short.length; i += 4) {
       var ml = 1;
       for (var k = 0; k < 4; k++) {
@@ -1737,7 +1734,6 @@ var RMExport = (function () {
         var key = pair[2] && pair[2].key;
         if (key === 'status') styleStatus(vc, it.status);
         if (key === 'severity' && SEV_FONT[it.severity]) vc.font = font({ bold: true, color: SEV_FONT[it.severity] });
-        if (pair[0] === '지연' && delay > 0) { vc.fill = fill(DELAY.fill); vc.font = font({ bold: true, color: DELAY.font }); }
         ml = Math.max(ml, lines(vc.value, W[k * 2 + 1]), lines(lc.value, W[k * 2]));
       }
       ws.getRow(r).height = rowHeight(ml, 24); r++;
@@ -1816,7 +1812,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   var storageOK = true, migratedCount = 0;
   var st = load();
   var ui = {
-    view: 'issues', mat: null, cfgTab: 'form', cfgSel: null, filters: blankFilters(), sort: { key: '_urgent', dir: 1 }, group: 'urgent', gclosed: { done: true }, showFilters: false,
+    view: 'issues', mat: null, cfgTab: 'form', cfgSel: null, filters: blankFilters(), sort: { key: 'reportDate', dir: -1 }, group: 'status', gclosed: { done: true }, showFilters: false,
     matFilter: 'all', treeQ: '', opened: {}, drawer: null, draft: null, orig: null, isNew: false, savedAt: null, histEdit: null
   };
 
@@ -1826,10 +1822,13 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { storageOK = false; return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
-  function blankFilters() { return { q: '', source: '', plant: '', category: '', materialId: '', issueType: '', status: '', severity: '', from: '', to: '', delayedOnly: false, quick: '' }; }
+  function blankFilters() { return { q: '', source: '', plant: '', category: '', materialId: '', issueType: '', status: '', severity: '', from: '', to: '', quick: '' }; }
   function nowStamp() { var d = new Date(); return RM.today() + ' ' + RM.pad(d.getHours()) + ':' + RM.pad(d.getMinutes()); }
   function fmtDate(s) { return s ? s.replace(/-/g, '.') : ''; }
-  function stIdx(s) { var i = RM.STATUSES.indexOf(s); return i < 0 ? 0 : i; }
+  /* 상태 아이콘·색 번호 (예전 이력에 남은 접수·효과확인도 그릴 수 있게 4가지를 그대로 둠) */
+  var SIDX = { '접수': 0, '진행중': 1, '효과확인': 2, '완료': 3 };
+  function stIdx(s) { return SIDX[s] === undefined ? 1 : SIDX[s]; }
+  function openDoneIf() { if (ui.filters.status === '완료') ui.gclosed.done = false; }   /* 완료만 볼 때는 접힌 묶음을 펼침 */
   function srcColor(n) { var i = st.lists.sources.indexOf(n); return i < 0 ? '#A4ABB4' : SRC_COLORS[i % SRC_COLORS.length]; }
   function issueById(id) { return st.issues.filter(function (i) { return i.id === id; })[0] || null; }
   function matById(id) { return st.materials.filter(function (m) { return m.id === id; })[0] || null; }
@@ -1876,10 +1875,11 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (v === 'material') { if (matById(a)) ui.mat = a; else v = 'materials'; }
     if (v === 'config') ui.cfgTab = a || ui.cfgTab || 'form';
     if (['dash', 'issues', 'materials', 'material', 'config', 'data'].indexOf(v) < 0) v = 'issues';
-    /* 포털 홈에서 넘어올 때 한 번만 쓰는 주소: #/issues/new, #/issues/q-late, #/issues/cat-이름, #/issues/i-이슈id */
+    /* 포털 홈에서 넘어올 때 한 번만 쓰는 주소: #/issues/new, #/issues/q-quiet, #/issues/st-완료, #/issues/cat-이름, #/issues/i-이슈id */
     if (v === 'issues' && a) { once = a; history.replaceState(null, '', '#/issues'); }
     if (once && ui.drawer && once.indexOf('i-') !== 0) { var ct = $('#cmp-text'); if (!ct || !ct.value.trim()) closeDrawer(true); }
-    if (once && once.indexOf('q-') === 0) { ui.filters = blankFilters(); ui.filters.quick = once.slice(2); }
+    if (once && once.indexOf('q-') === 0) { ui.filters = blankFilters(); var qk = once.slice(2); if (QUICK.some(function (x) { return x[0] === qk; })) ui.filters.quick = qk; }
+    if (once && once.indexOf('st-') === 0) { ui.filters = blankFilters(); ui.filters.status = RM.liveStatus(once.slice(3)); openDoneIf(); }
     if (once && once.indexOf('cat-') === 0) { ui.filters = blankFilters(); ui.filters.category = once.slice(4); }
     ui.view = v; render(); var mn = $('.main'); if (mn) mn.scrollTop = 0;
     if (once === 'new') openForm(null, true, { mat: null });
@@ -1910,11 +1910,9 @@ if (typeof module !== 'undefined') module.exports = RMExport;
 
   /* 사이드바 */
   function quietDays(it) { var h = RM.latestHistory(it), dd = (h && h.date) || it.reportDate; return dd ? RM.daysBetween(dd, RM.today()) : 0; }
-  var QUICK = [['late', '목표일 지남'], ['week', '7일 안 마감'], ['d8', '8D 회신 대기'], ['quiet', '30일 넘게 기록 없음']];
+  var QUICK = [['d8', '8D 회신 대기'], ['quiet', '30일 넘게 기록 없음']];
   function quickMatch(it, k, t) {
     if (!RM.isOpen(it)) return false;
-    if (k === 'late') return RM.isDelayed(it, t);
-    if (k === 'week') return !RM.isDelayed(it, t) && !!it.dueDate && RM.daysBetween(t, it.dueDate) <= 7;
     if (k === 'd8') return it.report8d === '요청';
     if (k === 'quiet') return quietDays(it) >= 30;
     return true;
@@ -1928,7 +1926,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     var q = ui.treeQ.trim().toLowerCase(), t = RM.today(), f8 = RM.fieldByKey(st, 'report8d');
     $('#quick').innerHTML = QUICK.filter(function (x) { return x[0] !== 'd8' || (f8 && (f8.options || []).indexOf('요청') >= 0); }).map(function (x) {
       var n = st.issues.filter(function (it) { return quickMatch(it, x[0], t); }).length, on = ui.view === 'issues' && ui.filters.quick === x[0];
-      return '<a href="#" class="' + (on ? 'on' : '') + '" data-act="quick" data-q="' + x[0] + '"><span class="lb">' + x[1] + '</span><em class="' + (x[0] === 'late' && n ? 'bad' : '') + '">' + n + '</em></a>';
+      return '<a href="#" class="' + (on ? 'on' : '') + '" data-act="quick" data-q="' + x[0] + '"><span class="lb">' + x[1] + '</span><em>' + n + '</em></a>';
     }).join('');
     var html = RM.categoryOrder(st).map(function (cat) {
       var mats = st.materials.filter(function (m) { return m.category === cat; }).sort(byName);
@@ -1936,15 +1934,14 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       if (q && !mats.length) return '';
       var closed = !q && !ui.opened[cat];
       var catIssues = st.issues.filter(function (i) { return RM.isOpen(i) && mats.some(function (m) { return m.id === i.materialId; }); });
-      var catLate = catIssues.some(function (i) { return RM.isDelayed(i, t); });
       var on = ui.view === 'issues' && ui.filters.category === cat;
       return '<div class="t-cat' + (closed ? ' closed' : '') + '"><div class="t-head' + (on ? ' on' : '') + '"><button class="tg" data-act="tree-toggle" data-cat="' + esc(cat) + '" aria-expanded="' + (closed ? 'false' : 'true') + '" aria-label="' + esc(cat) + ' 원자재 ' + (closed ? '펼치기' : '접기') + '">' + ic('down') + '</button>' +
-        '<a class="nm" href="#" data-act="cat-filter" data-cat="' + esc(cat) + '" title="' + esc(cat) + ' 이슈만 보기">' + esc(cat) + '</a>' + (catLate ? '<span class="rd" title="목표일이 지난 이슈가 있어요"></span>' : '') + '<em title="진행 중 이슈">' + catIssues.length + '</em></div><div class="t-items">' +
+        '<a class="nm" href="#" data-act="cat-filter" data-cat="' + esc(cat) + '" title="' + esc(cat) + ' 이슈만 보기">' + esc(cat) + '</a><em title="진행 중 이슈">' + catIssues.length + '</em></div><div class="t-items">' +
         (mats.map(function (m) {
           var list = st.issues.filter(function (i) { return i.materialId === m.id; });
-          var open = list.filter(RM.isOpen).length, late = list.some(function (i) { return RM.isDelayed(i, t); });
+          var open = list.filter(RM.isOpen).length;
           return '<button class="t-mat' + (ui.view === 'material' && ui.mat === m.id ? ' on' : '') + '" data-act="open-mat" data-id="' + m.id + '" title="' + esc(m.name) + '"><span class="nm">' + esc(m.name) + '</span>' +
-            '<span class="ct' + (late ? ' late' : '') + '" title="' + (late ? '지연 이슈 있음 · ' : '') + '진행 중 ' + open + '건">' + (open || '') + '</span></button>';
+            '<span class="ct" title="진행 중 ' + open + '건">' + (open || '') + '</span></button>';
         }).join('') || '<p class="t-empty">원자재 없음</p>') + '</div></div>';
     }).join('');
     $('#tree').innerHTML = html || '<p class="t-empty">' + (q ? '찾는 원자재가 없어요' : '등록된 원자재가 없어요') + '</p>';
@@ -2009,27 +2006,14 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     var p = RM.parseYMD(s); if (!p) return s || '';
     return (String(p.y) === RM.today().slice(0, 4) ? '' : p.y + '.') + RM.pad(p.m) + '.' + RM.pad(p.d) + ' (' + DOW[new Date(p.y, p.m - 1, p.d).getDay()] + ')';
   }
-  /* 목표일까지 남은 날을 색 배지로: 지남(빨강) · 7일 안(노랑) · 그 뒤(글자만) */
-  function dueBadge(it) {
-    if (!RM.isOpen(it)) return '<span class="due-b done"' + (it.closeDate ? ' title="완료 ' + fmtDate(it.closeDate) + '"' : '') + '>완료' + (it.closeDate ? ' ' + RM.shortDate(it.closeDate) : '') + '</span>';
-    if (!it.dueDate) return '<span class="faint">-</span>';
-    var dl = RM.delayDays(it), left = RM.daysBetween(RM.today(), it.dueDate), tip = ' title="목표일 ' + fmtDate(it.dueDate) + '"';
-    if (dl > 0) return '<span class="due-b late"' + tip + '>' + dl + '일 지남</span>';
-    return '<span class="due-b ' + (left <= 7 ? 'soon' : 'far') + '"' + tip + '>' + (left === 0 ? '오늘' : left + '일 남음') + '</span>';
-  }
   function srcTag(s) { return s ? '<span class="src"><i style="background:' + srcColor(s) + '"></i>' + esc(s) + '</span>' : '<span class="faint">-</span>'; }
   function sevTag(s) { return s ? '<span class="sev ' + ({ '상': 'h', '중': 'm', '하': 'l' }[s] || 'l') + '">' + esc(s) + '</span>' : ''; }
-  function dueTag(it) {
-    if (!it.dueDate) return '<span class="faint">-</span>';
-    var d = RM.delayDays(it);
-    var left = (!d && RM.isOpen(it)) ? RM.daysBetween(RM.today(), it.dueDate) : null;
-    return '<span class="' + (d > 0 ? 'late' : '') + '">' + fmtDate(it.dueDate) + '</span>' + (d > 0 ? '<span class="dsub late">' + d + '일 지남</span>' : left != null ? '<span class="dsub">' + (left === 0 ? '오늘' : left + '일 남음') + '</span>' : '');
-  }
+
   function opts(list, value, ph) {
     var arr = list.slice(); if (value && arr.indexOf(value) < 0) arr.push(value);
     return (ph !== undefined ? '<option value="">' + esc(ph) + '</option>' : '') + arr.map(function (v) { return '<option value="' + esc(v) + '"' + (v === value ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
   }
-  function legend() { return '<div class="legend">' + RM.STATUSES.map(function (s, i) { return '<span><i class="s' + i + '"></i>' + s + '</span>'; }).join('') + '</div>'; }
+  function legend() { return '<div class="legend">' + RM.STATUSES.map(function (s) { return '<span><i class="s' + stIdx(s) + '"></i>' + s + '</span>'; }).join('') + '</div>'; }
   function uniq(field) {
     var seen = {}; st.issues.forEach(function (it) { var v = (it[field] || '').trim(); if (v) seen[v] = 1; });
     return Object.keys(seen).sort();
@@ -2062,7 +2046,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
         var s = RM.summary(is, t);
         var k = function (label, val, sub, attrs, cls) { return '<button class="kpi ' + (cls || '') + '" ' + attrs + '><span class="kl">' + label + '</span><span class="kv">' + val + '</span><span class="ks">' + sub + '</span></button>'; };
         return '<div class="kpis">' + k('전체 이슈', s.total, '등록된 전체', 'data-act="drill"') + k('진행 중', s.open, '완료 전', 'data-act="drill" data-df="status" data-v="_open"') +
-          k('지연', s.delayed, '목표일 경과', 'data-act="drill" data-df="delayedOnly" data-v="1"', s.delayed ? 'warn' : '') + k('완료', s.done, '종결', 'data-act="drill" data-df="status" data-v="완료"') +
+          k('완료', s.done, '종결', 'data-act="drill" data-df="status" data-v="완료"') +
           k('완료율', s.rate === null ? '-' : Math.round(s.rate * 100) + '<small>%</small>', '전체 중 완료 비율', 'disabled') +
           k('이번 달 신규', s.thisMonth, t.slice(5, 7).replace(/^0/, '') + '월 등록', 'data-act="drill" data-df="from" data-v="' + t.slice(0, 7) + '-01"') + '</div>';
       }
@@ -2079,13 +2063,6 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'bySupplier': {
         var sr = RM.crossCount(is, function (i) { return i.supplier; }, [], t).sort(function (a, b) { return b.total - a.total; }).slice(0, 8);
         return cellH('협력사별 현황', '건수 상위 8곳', legend()) + bars(sr, 'supplier');
-      }
-      case 'delayed': {
-        var dl = is.filter(function (i) { return RM.isDelayed(i, t); }).sort(function (a, b) { return RM.delayDays(b, t) - RM.delayDays(a, t); }).slice(0, 7);
-        return cellH('지연 이슈', '목표일이 지난 미완료 이슈', dl.length ? '<a class="lnk" data-act="drill" data-df="delayedOnly" data-v="1">전체 보기</a>' : '') + (dl.length ? '<ul class="mini">' + dl.map(function (it) {
-          var m = RM.materialOf(st, it) || {};
-          return '<li><button data-act="open-issue" data-id="' + it.id + '"><span class="no">' + esc(it.no) + '</span><span class="mt"><b>' + esc(m.name || '') + '</b>' + esc(it.description || '') + '</span><span class="mo">' + esc(it.owner || '') + '</span><span class="due-b late">' + RM.delayDays(it, t) + '일 지남</span></button></li>';
-        }).join('') + '</ul>' : '<p class="empty-sm">지연된 이슈가 없어요</p>');
       }
       case 'recent': {
         var all = [];
@@ -2122,11 +2099,11 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (!rows.length) return '<p class="empty-sm">데이터가 없어요</p>';
     var max = Math.max.apply(null, rows.map(function (r) { return r.total; }).concat([1]));
     return '<div class="bars">' + rows.map(function (r) {
-      var segs = RM.STATUSES.map(function (s, i) { return r[s] ? '<span class="seg s' + i + '" style="width:' + (r[s] / max * 100) + '%" title="' + esc(s + ' ' + r[s] + '건') + '"></span>' : ''; }).join('');
+      var segs = RM.STATUSES.map(function (s) { return r[s] ? '<span class="seg s' + stIdx(s) + '" style="width:' + (r[s] / max * 100) + '%" title="' + esc(s + ' ' + r[s] + '건') + '"></span>' : ''; }).join('');
       var dot = field === 'source' ? '<i style="width:8px;height:8px;border-radius:2px;background:' + srcColor(r.name) + ';flex:none"></i>' : '';
       var act = field === 'material' ? 'data-act="open-mat" data-id="' + r.mid + '"' : 'data-act="drill" data-df="' + field + '" data-v="' + esc(r.name) + '"';
       var nm = field === 'material' ? esc(r.name) + ' <small>' + esc(r.cat) + '</small>' : esc(r.name);
-      return '<button class="bar-row" ' + act + '><span class="bn">' + dot + '<span style="overflow:hidden;text-overflow:ellipsis">' + nm + '</span></span><span class="bt">' + segs + '</span><span class="bc">' + r.total + '</span><span class="bd">' + (r.delayed ? '지연 ' + r.delayed : '') + '</span></button>';
+      return '<button class="bar-row" ' + act + '><span class="bn">' + dot + '<span style="overflow:hidden;text-overflow:ellipsis">' + nm + '</span></span><span class="bt">' + segs + '</span><span class="bc">' + r.total + '</span></button>';
     }).join('') + '</div>';
   }
   function emptyState() {
@@ -2142,14 +2119,14 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     RM.categoryOrder(st).forEach(function (cat) {
       var mats = st.materials.filter(function (m) { return m.category === cat; }).sort(byName);
       if (!mats.length) return;
-      h += '<section class="cat-block"><h2>' + esc(cat) + '<small>' + mats.length + '종</small></h2><table class="mtable"><thead><tr><th>원자재명</th><th>협력사</th><th style="text-align:right">이슈</th><th style="text-align:right">진행 중</th><th style="text-align:right">지연</th><th>상태 분포</th><th>최근 등록</th></tr></thead><tbody>' +
+      h += '<section class="cat-block"><h2>' + esc(cat) + '<small>' + mats.length + '종</small></h2><table class="mtable"><thead><tr><th>원자재명</th><th>협력사</th><th style="text-align:right">이슈</th><th style="text-align:right">진행 중</th><th>상태 분포</th><th>최근 등록</th></tr></thead><tbody>' +
         mats.map(function (m) {
           var list = st.issues.filter(function (i) { return i.materialId === m.id; });
           var r = RM.crossCount(list, function () { return 'x'; }, ['x'], t)[0];
           var last = list.reduce(function (a, i) { return i.reportDate > a ? i.reportDate : a; }, '');
-          var segs = RM.STATUSES.map(function (s, i) { return r[s] ? '<span class="seg s' + i + '" style="width:' + (r[s] / Math.max(r.total, 1) * 100) + '%"></span>' : ''; }).join('');
+          var segs = RM.STATUSES.map(function (s) { return r[s] ? '<span class="seg s' + stIdx(s) + '" style="width:' + (r[s] / Math.max(r.total, 1) * 100) + '%"></span>' : ''; }).join('');
           return '<tr data-act="open-mat" data-id="' + m.id + '"><td class="nm">' + esc(m.name) + '</td><td>' + m.suppliers.map(function (s) { return esc(s.name); }).join(', ') + '</td>' +
-            '<td class="num">' + r.total + '</td><td class="num">' + (r.open || '<span class="faint">0</span>') + '</td><td class="num">' + (r.delayed ? '<span class="late">' + r.delayed + '</span>' : '<span class="faint">0</span>') + '</td>' +
+            '<td class="num">' + r.total + '</td><td class="num">' + (r.open || '<span class="faint">0</span>') + '</td>' +
             '<td><div class="bt" style="width:160px">' + segs + '</div></td><td class="muted nowrap">' + (last ? fmtDate(last) : '-') + '</td></tr>';
         }).join('') + '</tbody></table></section>';
     });
@@ -2163,7 +2140,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     var s = RM.summary(list, t);
     var h = '<header class="mat-h"><div><div class="cat">' + esc(m.category) + '</div><h1>' + esc(m.name) + '</h1>' + (m.memo ? '<p class="memo">' + esc(m.memo) + '</p>' : '') +
       '<div class="sups">' + (m.suppliers.length ? m.suppliers.map(function (x) { return '<span class="sup">' + esc(x.name) + (x.code ? '<small>' + esc(x.code) + '</small>' : '') + '</span>'; }).join('') : '<span class="muted" style="font-size:13px">등록된 협력사가 없어요</span>') + '</div></div>' +
-      '<div class="mstats"><div><span>이슈</span><b>' + s.total + '</b></div><div><span>진행 중</span><b>' + s.open + '</b></div><div class="' + (s.delayed ? 'warn' : '') + '"><span>지연</span><b>' + s.delayed + '</b></div><div><span>완료</span><b>' + s.done + '</b></div></div></header>';
+      '<div class="mstats"><div><span>이슈</span><b>' + s.total + '</b></div><div><span>진행 중</span><b>' + s.open + '</b></div><div><span>완료</span><b>' + s.done + '</b></div></div></header>';
     h += chrono(m, list);
     var counts = { all: list.length, open: s.open, done: s.done };
     var f = ui.matFilter;
@@ -2185,12 +2162,12 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   }
   function issueRow(it) {
     var lh = RM.latestHistory(it);
-    return '<div class="irow' + (RM.isDelayed(it) ? ' is-late' : '') + '" role="button" tabindex="0" data-act="open-issue" data-id="' + it.id + '">' +
+    return '<div class="irow" role="button" tabindex="0" data-act="open-issue" data-id="' + it.id + '">' +
       '<div><div class="no">' + esc(it.no) + '</div><div class="d1">' + fmtDate(it.reportDate) + '</div></div>' +
       '<div class="c-src">' + srcTag(it.source) + '</div>' +
       '<div><div class="tt">' + esc(it.description || '') + '</div>' + (lh ? '<div class="lh"><i>' + RM.shortDate(lh.date) + '</i>' + esc(lh.text || ('상태 → ' + lh.status)) + '</div>' : '') +
       '<div class="meta2">' + (it.issueType ? '<span class="muted" style="font-size:12px">' + esc(it.issueType) + '</span>' : '') + sevTag(it.severity) + (it.recurrence ? '<span class="tag re">재발</span>' : '') + (it.sample ? '<span class="tag smp">샘플</span>' : '') + '</div></div>' +
-      '<div class="c-own own">' + esc(it.owner || '') + '</div><div class="due">' + dueBadge(it) + '</div><div>' + stChip(it.status) + '</div></div>';
+      '<div class="c-own own">' + esc(it.owner || '') + '</div><div>' + stChip(it.status) + '</div></div>';
   }
   /* 이슈 연표 */
   function chrono(m, list) {
@@ -2217,20 +2194,19 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       var its = list.filter(function (i) { return i.supplier === sn; });
       var dots = its.map(function (i) {
         var x = pos(i.reportDate); if (x === null) return '';
-        var late = RM.isDelayed(i, t);
-        return '<button class="dot s' + stIdx(i.status) + (i.severity === '상' ? ' big' : '') + (late ? ' late' : '') + '" style="left:' + x + '%" data-act="open-issue" data-id="' + i.id + '" aria-label="' + esc(i.no) + '">' +
-          '<span class="tip"><b>' + esc(i.no) + ' · ' + esc(i.status) + (late ? ' · 지연' : '') + '</b>' + fmtDate(i.reportDate) + ' ' + esc(i.source || '') + '<br>' + esc((i.description || '').slice(0, 70)) + '</span></button>';
+        return '<button class="dot s' + stIdx(i.status) + (i.severity === '상' ? ' big' : '') + '" style="left:' + x + '%" data-act="open-issue" data-id="' + i.id + '" aria-label="' + esc(i.no) + '">' +
+          '<span class="tip"><b>' + esc(i.no) + ' · ' + esc(i.status) + '</b>' + fmtDate(i.reportDate) + ' ' + esc(i.source || '') + '<br>' + esc((i.description || '').slice(0, 70)) + '</span></button>';
       }).join('');
       return '<div class="cr-name"><b>' + esc(sn) + '</b><small>' + (code ? esc(code) + ' · ' : '') + its.length + '건</small></div><div class="cr-track" style="--months:' + span + '"><span class="now" style="left:' + nowPos + '%"></span>' + dots + '</div>';
     }).join('');
     return '<section class="chrono"><div class="chrono-h"><h2>이슈 연표</h2><p>최근 ' + span + '개월 · 점 하나가 이슈 하나 (등록일 위치)</p></div>' +
       '<div class="cr"><div></div><div class="cr-axis">' + axis + '</div>' + rows + '</div>' +
-      '<div class="cr-legend">' + RM.STATUSES.map(function (s, i) { return '<span><i style="background:var(--s' + i + ')"></i>' + s + '</span>'; }).join('') + '<span><i class="ring"></i>지연</span><span>큰 점은 심각도 상</span></div></section>';
+      '<div class="cr-legend">' + RM.STATUSES.map(function (s) { return '<span><i style="background:var(--s' + stIdx(s) + ')"></i>' + s + '</span>'; }).join('') + '<span>큰 점은 심각도 상</span></div></section>';
   }
 
   /* ================= 전체 이슈 ================= */
-  var SORTS = [['_urgent', '급한 순'], ['reportDate', '최근 등록 순'], ['_latest', '최근 기록 순'], ['no', '번호 순']];
-  var GROUPS = [['urgent', '급한 정도'], ['material', '원자재'], ['', '묶지 않음']];
+  var SORTS = [['reportDate', '최근 등록 순'], ['_latest', '최근 기록 순'], ['no', '번호 순']];
+  var GROUPS = [['status', '진행 상태'], ['material', '원자재'], ['', '묶지 않음']];
   function viewIssues() {
     var f = ui.filters, L = st.lists;
     var matOpts = '<option value="">원자재 전체</option>' + RM.categoryOrder(st).map(function (cat) {
@@ -2238,11 +2214,11 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       return ms.length ? '<optgroup label="' + esc(cat) + '">' + ms.map(function (m) { return '<option value="' + m.id + '"' + (f.materialId === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('') + '</optgroup>' : '';
     }).join('');
     var sel = function (k, ph, list) { return '<select class="sel" data-filter="' + k + '" aria-label="' + esc(ph) + '">' + opts(list, f[k], ph) + '</select>'; };
-    var extra = ['category', 'materialId', 'source', 'plant', 'issueType', 'severity', 'supplier', 'delayedOnly'].filter(function (k) { return !!f[k]; }).length + (f.from || f.to ? 1 : 0);
+    var extra = ['category', 'materialId', 'source', 'plant', 'issueType', 'severity', 'supplier'].filter(function (k) { return !!f[k]; }).length + (f.from || f.to ? 1 : 0);
     var qn = (QUICK.filter(function (x) { return x[0] === f.quick; })[0] || [])[1];
     var sortKnown = SORTS.some(function (s) { return s[0] === ui.sort.key; });
     var h = '<div class="ftool">' +
-      '<label class="fchip">상태<select data-filter="status"><option value="">전체</option><option value="_open"' + (f.status === '_open' ? ' selected' : '') + '>진행 중</option>' + RM.STATUSES.map(function (s) { return '<option' + (f.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
+      '<label class="fchip">상태<select data-filter="status"><option value="">전체</option>' + RM.STATUSES.map(function (s) { return '<option' + (f.status === s || (f.status === '_open' && s !== '완료') ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
       '<label class="fchip">묶기<select data-ui="group">' + GROUPS.map(function (g) { return '<option value="' + g[0] + '"' + (ui.group === g[0] ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') + '</select></label>' +
       '<label class="fchip">정렬<select data-ui="sort">' + SORTS.map(function (s) { return '<option value="' + s[0] + '"' + (ui.sort.key === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') +
       (sortKnown ? '' : '<option value="' + esc(ui.sort.key) + '" selected>' + esc(RM.columnLabel(st, ui.sort.key)) + (ui.sort.dir > 0 ? ' ↑' : ' ↓') + '</option>') + '</select></label>' +
@@ -2254,7 +2230,6 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       sel('category', '원자재 종류 전체', RM.categoryOrder(st)) + '<select class="sel" data-filter="materialId" aria-label="원자재">' + matOpts + '</select>' +
       sel('source', '구분 전체', L.sources) + sel('plant', '공장 전체', L.plants) + sel('issueType', '유형 전체', L.issueTypes) + sel('severity', '심각도 전체', RM.SEVERITIES) +
       '<span class="rng">등록일 <input class="inp" type="date" data-filter="from" aria-label="등록일 시작" value="' + esc(f.from) + '"> ~ <input class="inp" type="date" data-filter="to" aria-label="등록일 끝" value="' + esc(f.to) + '"></span>' +
-      '<label class="check"><input type="checkbox" data-filter="delayedOnly"' + (f.delayedOnly ? ' checked' : '') + '>지연만</label>' +
       (f.supplier ? '<button class="btn sm" data-act="clear-sup" title="협력사 조건 빼기">협력사: ' + esc(f.supplier) + ic('x') + '</button>' : '') + '</div>';
     return h + '<div id="tbl"></div>';
   }
@@ -2272,7 +2247,6 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       if (f.status === '_open') { if (!RM.isOpen(it)) return false; } else if (f.status && it.status !== f.status) return false;
       if (f.from && (it.reportDate || '') < f.from) return false;
       if (f.to && (it.reportDate || '') > f.to) return false;
-      if (f.delayedOnly && !RM.isDelayed(it, t)) return false;
       if (f.quick && !quickMatch(it, f.quick, t)) return false;
       if (q) {
         var hay = [it.no, m.name, m.category, it.supplier, RM.supplierCode(st, it)];
@@ -2293,18 +2267,12 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (f.status) o.push('상태 ' + (f.status === '_open' ? '진행 중' : f.status));
     if (f.from || f.to) o.push('등록일 ' + (f.from || '') + '~' + (f.to || ''));
     if (f.quick) o.push((QUICK.filter(function (x) { return x[0] === f.quick; })[0] || ['', ''])[1]);
-    if (f.delayedOnly) o.push('지연만'); if (f.q) o.push('검색 "' + f.q + '"');
+    if (f.q) o.push('검색 "' + f.q + '"');
     return o.join(', ');
   }
   function sortVal(it, k) {
     if (k === 'status') return stIdx(it.status);
     if (k === 'severity') { var i = RM.SEVERITIES.indexOf(it.severity); return i < 0 ? 9 : i; }
-    if (k === '_delay') return RM.delayDays(it);
-    if (k === '_urgent') {
-      if (!RM.isOpen(it)) return 9e6;
-      var dl = RM.delayDays(it); if (dl > 0) return -1e6 - dl;
-      return it.dueDate ? RM.daysBetween(RM.today(), it.dueDate) : 5e5;
-    }
     if (k === '_latest') { var h = RM.latestHistory(it); return h ? h.date : ''; }
     return String(RM.cellText(st, it, k) || '');
   }
@@ -2324,14 +2292,12 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'owner': return it.owner ? avatar(it.owner) : '<span class="faint">-</span>';
       case 'source': return srcTag(it.source);
       case 'severity': return sevTag(it.severity);
-      case 'dueDate': return dueBadge(it);
       case 'materialName': return '<b style="font-weight:600">' + esc(v) + '</b>';
       case 'category': return '<span class="muted">' + esc(v) + '</span>';
-      case '_delay': return v ? '<span class="late">' + v + '</span>' : '';
       case 'recurrence': return it.recurrence ? '<span class="tag re">재발</span>' : '';
       case '_latest': {
-        var h = RM.latestHistory(it), qd = RM.isOpen(it) ? quietDays(it) : 0, qs = qd >= 30 ? '<span class="q">' + qd + '일째 기록 없음</span>' : '';
-        return h ? '<div class="clamp"><b>' + RM.shortDate(h.date) + '</b>' + esc(h.text || ('상태를 ' + h.status + '(으)로 바꿈')) + (qs ? ' · ' + qs : '') + '</div>' : (qs || '<span class="faint">-</span>');
+        var h = RM.latestHistory(it);
+        return h ? '<div class="clamp"><b>' + RM.shortDate(h.date) + '</b>' + esc(h.text || ('상태를 ' + h.status + '(으)로 바꿈')) + '</div>' : '<span class="faint">-</span>';
       }
     }
     if (f && f.type === 'textarea') return '<div class="clamp">' + esc(v) + '</div>';
@@ -2339,20 +2305,16 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (f && f.type === 'check') return v ? '예' : '';
     return '<span class="nowrap">' + esc(v) + '</span>';
   }
-  var UGROUPS = [['late', '목표일 지남'], ['week', '7일 안 마감'], ['later', '그 뒤 마감'], ['nodue', '목표일 없음'], ['done', '완료']];
-  function urgKey(it, t) {
-    if (!RM.isOpen(it)) return 'done';
-    if (RM.isDelayed(it, t)) return 'late';
-    if (!it.dueDate) return 'nodue';
-    return RM.daysBetween(t, it.dueDate) <= 7 ? 'week' : 'later';
-  }
+  /* 목록을 진행 상태로 묶음: 진행중 / 완료(접어 둠) */
+  function stGroups() { return RM.STATUSES.map(function (s) { return [s === '완료' ? 'done' : 'st-' + s, s]; }); }
+  function stGroupKey(it) { var s = RM.liveStatus(it.status); return s === '완료' ? 'done' : 'st-' + s; }
   function renderIssueTable() {
     var box = $('#tbl'); if (!box) return;
     var rows = sortIssues(applyFilters(st.issues, ui.filters)), t = RM.today();
     var cols = RM.arrangeScreen(st.columns).filter(function (c) { return c.screen; }).map(function (c) { return c.key; });
     var has = function (k) { return cols.indexOf(k) >= 0; };
     var cnt = $('#list-cnt'); if (cnt) cnt.textContent = rows.length + '건' + (rows.length !== st.issues.length ? ' / 전체 ' + st.issues.length + '건' : '');
-    if (!st.issues.length) { box.innerHTML = '<div class="list-empty"><div class="empty-box"><h2>등록된 이슈가 없어요</h2>이슈를 등록하면 급한 순서대로 여기에 모여요. 샘플 데이터로 먼저 둘러볼 수도 있어요.<div class="row"><button class="btn primary" data-act="new">' + ic('plus') + '이슈 등록</button><button class="btn" data-act="sample-add">샘플 데이터로 둘러보기</button></div></div></div>'; return; }
+    if (!st.issues.length) { box.innerHTML = '<div class="list-empty"><div class="empty-box"><h2>등록된 이슈가 없어요</h2>이슈를 등록하면 진행중·완료로 나뉘어 여기에 모여요. 샘플 데이터로 먼저 둘러볼 수도 있어요.<div class="row"><button class="btn primary" data-act="new">' + ic('plus') + '이슈 등록</button><button class="btn" data-act="sample-add">샘플 데이터로 둘러보기</button></div></div></div>'; return; }
     if (!rows.length) { box.innerHTML = '<div class="list-empty"><div class="empty-box">조건에 맞는 이슈가 없어요.<div class="row"><button class="btn" data-act="reset-filters">조건 모두 지우기</button></div></div></div>'; return; }
     var th = cols.map(function (k) { var on = ui.sort.key === k; return '<th class="c-' + k.replace(/^_/, '') + '" data-act="sort" data-key="' + k + '">' + (k === 'status' ? '상태' : k === 'owner' ? '담당' : esc(RM.columnLabel(st, k))) + (on ? '<span class="ar">' + (ui.sort.dir > 0 ? '↑' : '↓') + '</span>' : '') + '</th>'; }).join('');
     function sub(it) {
@@ -2363,7 +2325,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       return '<div class="sub">' + p.join(' · ') + (it.recurrence && !has('recurrence') ? '<span class="tag re">재발</span>' : '') + '</div>';
     }
     function tr(it) {
-      return '<tr class="r' + (RM.isDelayed(it) ? ' is-late' : '') + (RM.isOpen(it) ? '' : ' is-done') + (ui.drawer === it.id ? ' sel' : '') + '" data-act="open-issue" data-id="' + it.id + '">' + cols.map(function (k) {
+      return '<tr class="r' + (RM.isOpen(it) ? '' : ' is-done') + (ui.drawer === it.id ? ' sel' : '') + '" data-act="open-issue" data-id="' + it.id + '">' + cols.map(function (k) {
         return '<td class="c-' + k.replace(/^_/, '') + '">' + (k === 'description' ? '<div class="tt">' + esc(it.description || '(이슈 내역 없음)') + '</div>' + sub(it) : cellHTML(it, k)) + '</td>';
       }).join('') + '</tr>';
     }
@@ -2378,9 +2340,9 @@ if (typeof module !== 'undefined') module.exports = RMExport;
         }
         body += tr(it);
       });
-    } else if (ui.group === 'urgent') {
-      UGROUPS.forEach(function (g) {
-        var list = rows.filter(function (it) { return urgKey(it, t) === g[0]; }); if (!list.length) return;
+    } else if (ui.group === 'status') {
+      stGroups().forEach(function (g) {
+        var list = rows.filter(function (it) { return stGroupKey(it) === g[0]; }); if (!list.length) return;
         var closed = !!ui.gclosed[g[0]];
         body += '<tr class="grp ' + g[0] + (closed ? ' closed' : '') + '" role="button" tabindex="0" aria-expanded="' + (closed ? 'false' : 'true') + '" data-act="grp-toggle" data-g="' + g[0] + '"><td colspan="' + cols.length + '">' + ic('down') + '<b>' + g[1] + '</b>' + list.length + '</td></tr>';
         if (!closed) body += list.map(tr).join('');
@@ -2416,13 +2378,12 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       var f = RM.fieldByKey(st, l.key); if (!f) return;
       if (['material', 'supplier', 'description', 'status', 'recurrence'].indexOf(f.key) >= 0) return;
       var v = it[f.key];
-      if ((f.key === 'severity' || f.key === 'dueDate') && v) return;   /* 제목 아래 배지로 보여 줌 */
+      if (f.key === 'severity' && v) return;   /* 제목 아래 배지로 보여 줌 */
       if (f.type === 'textarea') { if (v) longs += '<div class="long"><h4>' + esc(f.label) + '</h4><p>' + esc(v) + '</p></div>'; else empties.push(f.label); return; }
       var shown;
       if (f.key === 'severity') shown = v ? sevTag(v) : '';
       else if (f.key === 'source') shown = v ? srcTag(v) : '';
       else if (f.key === 'owner') shown = v ? avatar(v) + esc(v) : '';
-      else if (f.key === 'dueDate') shown = v ? dueTag(it) : '';
       else if (f.type === 'date') shown = v ? fmtDate(v) : '';
       else if (f.type === 'check') shown = v ? '예' : '';
       else shown = v ? esc(v) : '';
@@ -2433,7 +2394,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       var cls = (h.status ? 's' + stIdx(h.status) : '') + (i === 0 ? ' first' : '');
       if (ui.histEdit === h.id) {
         return '<li class="' + cls + '"><div class="edit" data-hid="' + h.id + '"><input class="inp" type="date" data-he="date" value="' + esc(h.date) + '"><input class="inp" data-he="author" list="dl-owner" placeholder="작성자" value="' + esc(h.author || '') + '">' +
-          '<textarea class="ta" data-he="text">' + esc(h.text || '') + '</textarea><div class="row"><select class="sel" data-he="status" style="width:auto;height:30px"><option value="">상태 변경 없음</option>' + RM.STATUSES.map(function (s) { return '<option' + (h.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select><span style="flex:1"></span>' +
+          '<textarea class="ta" data-he="text">' + esc(h.text || '') + '</textarea><div class="row"><select class="sel" data-he="status" style="width:auto;height:30px"><option value="">상태 변경 없음</option>' + (h.status && RM.STATUSES.indexOf(h.status) < 0 ? '<option selected>' + esc(h.status) + '</option>' : '') + RM.STATUSES.map(function (s) { return '<option' + (h.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select><span style="flex:1"></span>' +
           '<button class="btn sm ghost" data-act="hist-cancel">취소</button><button class="btn sm dark" data-act="hist-save" data-hid="' + h.id + '">저장</button></div></div></li>';
       }
       return '<li class="' + cls + '">' + avatar(h.author) + '<div class="tl-meta"><b>' + esc(h.author || '작성자 없음') + '</b><span>' + dNice(h.date) + '</span>' +
@@ -2441,8 +2402,6 @@ if (typeof module !== 'undefined') module.exports = RMExport;
         (h.text ? '<p>' + esc(h.text) + '</p>' : '') + (h.status ? '<div class="tl-st">' + stIcon(h.status) + '상태를 ' + esc(h.status) + '(으)로 바꿈</div>' : '') + '</li>';
     }).join('') + '<li class="origin"><span class="av">+</span><div class="tl-meta"><b>이슈 등록</b><span>' + dNice(it.reportDate) + (it.source ? ' · ' + esc(it.source) : '') + '</span></div></li>';
     var others = RM.STATUSES.filter(function (s) { return s !== it.status; });
-    var delay = RM.delayDays(it, t), left = (RM.isOpen(it) && it.dueDate && !delay) ? RM.daysBetween(t, it.dueDate) : null;
-    var dueChip = it.dueDate ? '<span class="chip-b' + (delay ? ' late' : (left !== null && left <= 7 ? ' soon' : '')) + '" title="목표일 ' + fmtDate(it.dueDate) + '">목표일 ' + RM.shortDate(it.dueDate) + (delay ? ' · ' + delay + '일 지남' : left !== null ? ' · ' + (left === 0 ? '오늘' : left + '일 남음') : '') + '</span>' : '';
     var pre = '<div class="fact"><dt>원자재</dt><dd><a data-act="open-mat" data-id="' + it.materialId + '" title="' + esc(m.category) + ' · 원자재 이력 보기">' + esc(m.name) + '</a></dd></div>' +
       '<div class="fact"><dt>협력사</dt><dd>' + esc(it.supplier || '—') + (code ? '<span class="muted">' + esc(code) + '</span>' : '') + '</dd></div>';
     var html = '<div class="dr-bg" data-act="drawer-bg"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="' + esc(it.no) + ' 상세">' +
@@ -2453,7 +2412,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       '<div class="dr-body"><h2 class="dr-title">' + esc(it.description || '(이슈 내역 없음)') + '</h2>' +
       '<div class="dr-chips"><div class="stmenu" id="stmenu"><button class="chip-b" data-act="st-menu" title="진행 상태 바꾸기">' + stIcon(it.status) + esc(it.status) + ic('down') + '</button><div class="pop"><p>진행 상태 바꾸기 (이력에 기록돼요)</p>' +
       others.map(function (s) { return '<button data-act="st-set" data-v="' + s + '">' + stChip(s) + '</button>'; }).join('') + '</div></div>' +
-      dueChip + (it.recurrence ? '<span class="chip-b">재발</span>' : '') + (it.severity ? '<span class="chip-b">심각도 ' + esc(it.severity) + '</span>' : '') + '</div>' +
+      (it.recurrence ? '<span class="chip-b">재발</span>' : '') + (it.severity ? '<span class="chip-b">심각도 ' + esc(it.severity) + '</span>' : '') + '</div>' +
       '<dl class="facts">' + pre + facts + '</dl>' + (longs ? '<div class="longs">' + longs + '</div>' : '') + (empties.length ? '<p class="empties">비어 있는 항목: ' + esc(empties.join(', ')) + '</p>' : '') +
       '<div class="tl-h"><h3>진행 이력</h3><span>' + hist.length + '건 · 최신순</span></div>' +
       '<div class="composer"><textarea id="cmp-text" rows="2" placeholder="오늘 진행한 내용을 적으세요" aria-label="진행 내용"></textarea>' +
@@ -2478,7 +2437,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
 
   /* ================= 등록·수정 양식 ================= */
   function openForm(it, isNew, preset) {
-    var d = it ? RM.clone(it) : { id: RM.uid(), no: '', status: '접수', reportDate: RM.today(), history: [], report8d: '미요청', owner: lastAuthor() };
+    var d = it ? RM.clone(it) : { id: RM.uid(), no: '', status: RM.STATUSES[0], reportDate: RM.today(), history: [], report8d: '미요청', owner: lastAuthor() };
     if (!it) st.fields.forEach(function (f) { if (d[f.key] === undefined) d[f.key] = f.type === 'check' ? false : (f.key === 'report8d' ? '미요청' : (d[f.key] || '')); });
     var m = it ? RM.materialOf(st, it) : (preset && preset.mat ? matById(preset.mat) : null);
     d._cat = m ? m.category : ''; d._matName = m ? m.name : '';
@@ -2517,7 +2476,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'number': return '<input class="inp" type="number" data-f="' + f.key + '" value="' + esc(v) + '"' + ph + '>';
       case 'select': return '<select class="sel" data-f="' + f.key + '">' + opts(RM.optionsOf(st, f), v, '선택') + '</select>';
       case 'seg': return '<div class="segp sev" data-pick="' + f.key + '">' + RM.optionsOf(st, f).map(function (o) { return '<button type="button" data-v="' + esc(o) + '" class="' + (v === o ? 'on' : '') + '">' + esc(o) + '</button>'; }).join('') + '</div>';
-      case 'status': return '<div class="segp status" data-pick="status">' + RM.STATUSES.map(function (s, i) { return '<button type="button" data-v="' + s + '" class="s' + i + (v === s ? ' on' : '') + '">' + s + '</button>'; }).join('') + '</div>';
+      case 'status': return '<div class="segp status" data-pick="status">' + RM.STATUSES.map(function (s) { return '<button type="button" data-v="' + s + '" class="s' + stIdx(s) + (v === s ? ' on' : '') + '">' + s + '</button>'; }).join('') + '</div>';
       case 'check': return '<label class="check" style="height:36px"><input type="checkbox" data-f="' + f.key + '"' + (v ? ' checked' : '') + '>' + esc(f.checkLabel || f.label) + '</label>' + (f.key === 'recurrence' ? '<div class="hint warn" id="hint-recur"></div>' : '');
       default: return '<input class="inp" type="text" data-f="' + f.key + '" value="' + esc(v) + '"' + ph + ' list="dl-' + f.key + '">';
     }
@@ -2870,7 +2829,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
         h.date = $('[data-he="date"]', box).value || h.date; h.text = $('[data-he="text"]', box).value.trim(); h.author = $('[data-he="author"]', box).value.trim();
         var ns = $('[data-he="status"]', box).value; if (ns) h.status = ns; else delete h.status;
         var withSt = RM.sortedHistory(it3).filter(function (x) { return x.status; });
-        if (withSt.length) it3.status = withSt[withSt.length - 1].status;
+        if (withSt.length) it3.status = RM.liveStatus(withSt[withSt.length - 1].status);
         it3.updatedAt = nowStamp(); ui.histEdit = null; save(); render(); break;
       }
       case 'hist-del': {
@@ -2882,7 +2841,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'edit-issue': openForm(issueById(ui.drawer), false); break;
       case 'duplicate': {
         var src = issueById(ui.drawer), copy = RM.clone(src);
-        copy.id = RM.uid(); copy.no = ''; copy.reportDate = RM.today(); copy.occurDate = ''; copy.status = '접수'; copy.closeDate = ''; copy.dueDate = ''; copy.history = [];
+        copy.id = RM.uid(); copy.no = ''; copy.reportDate = RM.today(); copy.occurDate = ''; copy.status = RM.STATUSES[0]; copy.closeDate = ''; delete copy.dueDate; delete copy.statusPrev; copy.history = [];
         copy.report8d = '미요청'; copy.recurrence = false; delete copy.sample; delete copy.createdAt; delete copy.updatedAt;
         openForm(null, true, { mat: src.materialId }); var keep = ui.draft;
         Object.keys(copy).forEach(function (k) { keep[k] = copy[k]; });
@@ -2916,11 +2875,11 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'drill': {
         ui.filters = blankFilters();
         var f = t.getAttribute('data-df'), v = t.getAttribute('data-v');
-        if (f === 'delayedOnly') ui.filters.delayedOnly = true;
-        else if (f) ui.filters[f] = v;
+        if (f) ui.filters[f] = v;
+        openDoneIf();
         go('issues'); break;
       }
-      case 'sort': { var k = t.getAttribute('data-key'); if (k === '_urgent') ui.sort = { key: k, dir: 1 }; else if (ui.sort.key === k) ui.sort.dir = -ui.sort.dir; else ui.sort = { key: k, dir: (k === 'reportDate' || k === 'no' || k === '_delay') ? -1 : 1 }; renderView(); break; }
+      case 'sort': { var k = t.getAttribute('data-key'); if (ui.sort.key === k) ui.sort.dir = -ui.sort.dir; else ui.sort = { key: k, dir: (k === 'reportDate' || k === 'no') ? -1 : 1 }; renderView(); break; }
       case 'reset-filters': ui.filters = blankFilters(); render(); break;
       case 'clear-sup': delete ui.filters.supplier; renderView(); break;
       case 'export': if (!st.issues.length) { toast('내보낼 이슈가 없어요'); break; } openExport(); break;
@@ -3044,6 +3003,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       var k = t.getAttribute('data-filter');
       ui.filters[k] = t.type === 'checkbox' ? t.checked : t.value;
       if (k === 'category') ui.filters.materialId = '';
+      openDoneIf();
       render();
       return;
     }
