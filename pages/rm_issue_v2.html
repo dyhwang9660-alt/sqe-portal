@@ -508,102 +508,306 @@ table.list{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 }
 
 
-/* ===== 화이트 라인 스타일 (2026-12-17): 상자·그림자 대신 가는 선과 여백 ===== */
-:root{--side:#FFFFFF;--sunken:#F8F9FA;--hover:#F4F6F6;--muted:#666D75;--faint:#8D949B;--line:#E7E9EC;--line2:#D9DCE0;
-  --accent:#1D6B5B;--accent-ink:#134E42;--accent-weak:#F2F7F5;--accent-line:#BFD8D1;--r-sm:6px;--r:6px;--r-lg:8px;
-  --shadow-pop:0 0 0 1px rgba(21,23,26,.08),0 16px 36px -14px rgba(21,23,26,.22)}
-.side{background:#fff}
-.brand .mark{border-radius:6px}
-.nav a{border-radius:0 6px 6px 0;margin-left:-8px;padding-left:18px}
-.nav a:hover{background:var(--hover)}
-.nav a.on{background:var(--accent-weak);box-shadow:inset 2px 0 0 var(--accent);color:var(--ink);font-weight:700}
-.nav a.on svg{color:var(--accent)}
-.side-foot.nav a{margin-left:0;padding-left:10px;border-radius:6px}
-.side-foot.nav a.on{box-shadow:none}
-.side-sec button:hover,.t-head:hover,.t-mat:hover{background:var(--hover)}
-.t-mat.on{background:var(--accent-weak);color:var(--ink);font-weight:700;box-shadow:inset 2px 0 0 var(--accent);border-radius:0 6px 6px 0}
-.side-search input{border-color:var(--line);background:#fff}
-.bar{background:#fff;backdrop-filter:none}
-.page-h h1{font-weight:750;letter-spacing:-.03em}
-.btn{border-color:var(--line2)}
-.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn.primary:hover{background:#2C3238;border-color:#2C3238}
-.board{border-radius:0;border-left:0;border-right:0}
-.kv{font-weight:300;font-size:32px}
-.kpi.warn .kv{font-weight:650}
-.ks{color:var(--muted);font-size:12px}
-.tabs a.on{border-bottom-color:var(--ink)}
-.modal{border-radius:8px}
-.empty-box{border-radius:6px}
-.app{grid-template-columns:244px minmax(0,1fr)}
-/* 상태: 알약 대신 점 + 글자 */
-.st{background:none!important;padding:0;height:auto;color:var(--ink);font-weight:650;font-size:12.5px}
-.st::before{opacity:1}
-.st.s0::before{background:#9AA1A9} .st.s1::before{background:var(--accent)} .st.s2::before{background:#C28A12} .st.s3::before{background:#C5CAD0}
-.st.s3{color:var(--muted);font-weight:500}
-.st.lt{color:var(--late)} .st.lt::before{background:var(--late)}
-:root{--s0:#9AA1A9;--s1:#1D6B5B;--s2:#C28A12;--s3:#C5CAD0;--s1t:#134E42;--s1w:#E9F2EF;--s2t:#7C5300;--s2w:#FCF1D9}
-.segp.status button.on.s3{background:#7D858E}
-.tl li.s3::before{background:#7D858E}
-/* 목록 표 */
-.twrap{border:0;border-radius:0}
-.list thead th{background:#fff;color:var(--muted);font-weight:600;border-bottom:1px solid var(--ink);padding:9px 12px}
-.list td{border-bottom:1px solid var(--line);padding:11px 12px}
+/* ===== 제품형 스타일 (시안 D, 2026-12-20): 흐린 왼쪽 메뉴 + 흰 작업면 ===== */
+:root{--canvas:#FFFFFF;--side:#F3F2EE;--sunken:#F7F6F3;--hover:#EFEDE8;
+  --ink:#1E1D1A;--ink2:#3F3D38;--muted:#66635C;--faint:#8C8980;
+  --line:#E5E3DD;--line2:#D5D2CA;--row:#EFEDE8;
+  --accent:#1E1D1A;--accent-ink:#000000;--accent-weak:#F1EFEA;--accent-line:#C9C6BE;
+  --late:#B3261A;--late-weak:#FBE7E3;--late-line:#EDBFB8;
+  --soon-w:#FCEFD6;--soon-t:#7E4505;--ok:#1F7A4D;--ok-w:#E2F0E6;--ok-t:#1F5636;
+  --r-sm:7px;--r:8px;--r-lg:10px;
+  --shadow-pop:0 0 0 1px rgba(30,29,26,.08),0 16px 36px -14px rgba(30,29,26,.24)}
+html,body{height:100%}
+a{color:inherit;text-decoration:none}
+body{background:var(--side);overflow:hidden;word-break:keep-all;overflow-wrap:break-word}
+:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+
+/* 뼈대 */
+.app{grid-template-columns:236px minmax(0,1fr);min-height:0;height:100vh}
+.side{position:static;height:100vh;background:transparent;border-right:0;padding:6px 10px 10px;gap:1px}
+.main{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 8px 8px 0;height:calc(100vh - 16px);overflow:auto;position:relative}
+.brand{height:40px;padding:0 2px 0 8px;gap:8px;justify-content:space-between;flex:none}
+.brand .bk{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
+.brand .mark{width:22px;height:22px;border-radius:6px;background:var(--ink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.brand b{font-size:14.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.nav{padding:0;gap:1px;flex:none}
+.nav a{height:30px;padding:0 8px;border-radius:7px;gap:8px;color:var(--muted);font-weight:500;font-size:13.5px;white-space:nowrap}
+.nav a span.lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nav a:hover{background:#EAE8E2;color:var(--ink)}
+.nav a.on{background:#E6E4DE;color:var(--ink);font-weight:600;box-shadow:none}
+.nav a em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted)}
+.nav a em.bad{color:var(--late)}
+.side-sec{padding:16px 4px 5px 8px;font-size:12px;font-weight:600;color:var(--muted);flex:none}
+.side-sec button{width:22px;height:22px;border-radius:6px}
+.side-sec button:hover{background:#EAE8E2;color:var(--ink)}
+.side-search{padding:4px 0 2px;flex:none}
+.side-search input{height:30px;border:1px solid var(--line2);border-radius:7px;background:#fff;font-size:13px;padding:0 9px;width:100%}
+.side-scroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:1px;margin:0 -4px;padding:0 4px}
+.tree{flex:none;overflow:visible;padding:0}
+.t-empty{margin:4px 8px;font-size:12.5px;color:var(--faint)}
+.side-foot{border-top:0;padding:8px 0 0;flex:none;display:flex;flex-direction:column;gap:1px;align-items:stretch;font-size:13.5px;color:var(--muted)}
+.saved,.side-foot .saved{padding:6px 8px 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.saved i{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.saved.bad{color:var(--late)} .saved.bad i{background:var(--late)}
+
+/* 작업면 위쪽 막대 */
+.bar{position:sticky;top:0;z-index:15;height:auto;min-height:48px;flex-wrap:wrap;gap:8px 14px;padding:7px 16px 7px 20px;background:#fff;backdrop-filter:none;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.bar .ttl{font-size:14px;font-weight:700;white-space:nowrap;margin:0}
+.vtabs{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.vtabs a{height:28px;padding:0 9px;border-radius:7px;display:inline-flex;align-items:center;font-size:13.5px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.vtabs a:hover{background:var(--hover);color:var(--ink)}
+.vtabs a.on{background:var(--accent-weak);color:var(--ink);font-weight:600}
+.crumb{font-size:13.5px;gap:6px}
+.crumb b{font-weight:700}
+.bar .acts{gap:6px;flex-wrap:wrap}
+.bar .qbox{display:flex;align-items:center;gap:7px;height:32px;width:230px;padding:0 10px;border-radius:7px;background:var(--side);color:var(--muted)}
+.bar .qbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:13.5px;color:var(--ink);padding:0}
+.view{padding:18px 20px 60px;max-width:none}
+#view.top .page-h>div:first-child{display:none}
+#view.top .page-h{margin:0}
+#view.top .page-h:has(.acts){margin-bottom:12px;justify-content:flex-end}
+.page-h{margin-bottom:16px;align-items:center}
+.page-h h1{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.page-h p{font-size:13px;margin-top:3px}
+#notice{padding:12px 20px 0}
+.notice{border-radius:8px;border-color:#EBD9A8;background:#FDF6E3;color:var(--soon-t)}
+
+/* 버튼·입력 */
+.btn{height:32px;padding:0 10px;border-radius:7px;border-color:var(--line);font-weight:500;font-size:13.5px}
+.btn:hover{background:var(--sunken);border-color:var(--line2)}
+.btn.primary,.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600;padding:0 12px}
+.btn.primary:hover,.btn.dark:hover{background:#33312C;border-color:#33312C}
+.btn.sm{height:28px;font-size:13px;padding:0 9px}
+.btn.ghost{border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--hover);color:var(--ink);border-color:transparent}
+.btn.danger{color:var(--late)}
+.ib{border-radius:7px}
+.inp,.sel,.ta{border-color:var(--line2);border-radius:7px}
+.inp:hover,.sel:hover,.ta:hover{border-color:#BDB9B0}
+.inp:focus,.sel:focus,.ta:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(30,29,26,.1)}
+.check input,.radio input{accent-color:var(--ink)}
+
+/* 현황판 */
+.board{gap:14px;background:none;border:0;border-radius:0;overflow:visible}
+.cell{border:1px solid var(--line);border-radius:10px;padding:14px 16px 14px}
+.cell.filler,.cell.blank{display:none}
+.cell:has(>.kpis){border:0;padding:2px 2px 4px}
+.cell-h{margin-bottom:10px;align-items:center}
+.cell-h h3{font-size:13.5px;font-weight:700}
+.cell-h p{font-size:12.5px;margin-top:1px}
+.cell-h .lnk{font-size:12.5px}
+.cell-h .lnk:hover{color:var(--ink);text-decoration:underline}
+.kpis{gap:0}
+.kpi{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:7px;align-items:baseline;padding:0 18px;border-left:1px solid var(--line)}
+.kpi:first-child{padding-left:0}
+.kv{grid-row:1;grid-column:1;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:0}
+.kv small{font-size:13px;font-weight:600;margin-left:1px}
+.kl{grid-row:1;grid-column:2;font-size:13.5px;font-weight:500;color:var(--muted)}
+.ks{grid-row:2;grid-column:1/-1;font-size:12px;color:var(--faint);margin-top:0}
+.kpi.warn .kv,.kpi.bad .kv{color:var(--late)}
+button.kpi:hover .kv{color:var(--ink)} button.kpi:hover .kl{color:var(--ink)}
+.kpi.warn:hover .kv,.kpi.bad:hover .kv{color:var(--late)}
+.bar-row:hover,.mini button:hover{background:var(--sunken)}
+.bt{background:var(--hover)}
+.mini li+li{border-top-color:var(--row)}
+.mbase{background:var(--line)}
+
+/* 탭·모달·기타 */
+.tabs{border-bottom-color:var(--line);margin-bottom:16px}
+.tabs a{font-weight:500;padding:8px 12px 9px}
+.tabs a.on{font-weight:600;border-bottom-color:var(--ink)}
+.modal{border-radius:10px}
+.mf{background:var(--sunken);border-radius:0 0 10px 10px}
+.mh h2{font-size:17px}
+.fsec{font-size:13px}
+.segp{border-radius:7px}
+.empty-box{border-radius:10px;border-color:var(--line2)}
+.canvas,.insp,.lcard{border-radius:10px}
+.d-sec.picked,.d-f.picked{border-color:var(--ink);box-shadow:0 0 0 3px rgba(30,29,26,.1)}
+.hidden-tray button:hover{border-color:var(--ink);color:var(--ink)}
+.drop-before::after,.drop-after::after{background:var(--ink)}
+.toast{border-radius:8px}
+.av{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700;line-height:1}
+
+@media (max-width:960px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:50;background:var(--side);transform:translateX(-100%);transition:transform .2s}
+  .side-open .side{transform:none;box-shadow:var(--shadow-pop)}
+  .main{margin:6px;height:calc(100vh - 12px)}
+  .bar{padding:7px 12px} .view{padding:14px 12px 50px}
+  .bar .qbox{width:160px}
+  .kpi{padding:0 12px}
+}
+[hidden]{display:none!important}
+
+/* --- 원자재 페이지 --- */
+:root{--s0:#A8A49B;--s0w:#EFEDE8;--s0t:#55524B;--s1:#D29A2E;--s1w:#FCEFD6;--s1t:#7E4505;--s2:#6DB08B;--s2w:#E2F0E6;--s2t:#1F5636;--s3:#1F7A4D;--s3w:#E2F0E6;--s3t:#1F5636}
+.sti{width:16px;height:16px;flex:none;vertical-align:-3px}
+.st{display:inline-flex;align-items:center;gap:6px;background:none!important;padding:0;height:auto;font-size:13px;font-weight:600;color:var(--ink)!important}
+.st::before{display:none}
+.dl{background:var(--late-weak);border-radius:6px;padding:1px 6px;font-size:12px}
+.tag.re{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2);border-radius:6px;font-size:12px;font-weight:600;padding:1px 6px;line-height:18px}
+.tag.smp{border-radius:6px;padding:1px 6px}
+.due-b{display:inline-block;padding:2px 7px;border-radius:6px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.due-b.late{background:var(--late-weak);color:var(--late)}
+.due-b.soon{background:var(--soon-w);color:var(--soon-t)}
+.due-b.far{font-weight:500;color:var(--muted);padding:2px 0}
+.due-b.done{font-weight:500;color:var(--faint);padding:2px 0}
+
+/* 왼쪽: 원자재 종류 */
+.t-head{display:flex;align-items:center;gap:0;height:28px;padding:0 8px 0 0;border-radius:7px;color:var(--muted);font-size:13.5px;font-weight:500;width:100%}
+.t-head:hover{background:#EAE8E2;color:var(--ink)}
+.t-head.on{background:#E6E4DE;color:var(--ink);font-weight:600}
+.t-head .tg{width:22px;height:28px;display:grid;place-items:center;color:var(--faint);flex:none;border-radius:6px}
+.t-head .tg svg{width:13px;height:13px;transition:transform .15s}
+.t-cat.closed .t-head .tg svg{transform:rotate(-90deg)}
+.t-head .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;line-height:28px}
+.t-head .rd{flex:none;width:6px;height:6px;border-radius:50%;background:var(--late);margin-right:6px}
+.t-head em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted)}
+.t-items{margin:0 0 4px 22px;padding:0;border-left:0}
+.t-mat{min-height:26px;padding:2px 8px;border-radius:7px;font-size:13px;color:var(--muted)}
+.t-mat:hover{background:#EAE8E2;color:var(--ink)}
+.t-mat.on{background:#E6E4DE;color:var(--ink);font-weight:600}
+.t-mat .ct{font-size:12px} .t-mat .ct.late{color:var(--late)}
+
+/* 목록 */
+#view.flush{padding:0}
+.ftool{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;padding:7px 16px;border-bottom:1px solid var(--row)}
+.fchip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 3px 0 9px;border:1px solid var(--line);border-radius:7px;font-size:13px;color:var(--muted);background:#fff;cursor:pointer}
+.fchip:hover{border-color:var(--line2)}
+.fchip select{border:0;outline:0;background:transparent;font-size:13px;font-weight:600;color:var(--ink);padding:0 2px;height:26px;cursor:pointer;max-width:170px}
+.fbtn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 8px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted)}
+.fbtn:hover{background:var(--hover);color:var(--ink)}
+.fbtn.on{color:var(--ink);font-weight:600}
+.fbtn b{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font-size:11.5px;font-weight:700}
+.qchip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 4px 0 10px;border-radius:7px;background:var(--accent-weak);font-size:13px;font-weight:600}
+.qchip .ib{width:22px;height:22px}
+.ftool .cnt{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.filters{margin:0;padding:10px 16px;border-bottom:1px solid var(--row);background:var(--sunken);gap:6px}
+.filters .sel,.filters .inp{height:30px;border-color:var(--line);background:#fff}
+.twrap{border:0;border-radius:0;max-height:none;overflow-x:auto;overflow-y:visible}
+.list thead th{position:static;background:#fff;color:var(--faint);font-weight:500;font-size:12px;padding:7px 10px 6px;border-bottom:1px solid var(--row)}
+.list thead th:hover{color:var(--ink)}
+.list thead th .ar{color:var(--ink)}
+.list td{padding:9px 10px;border-bottom:1px solid var(--row);vertical-align:middle}
+.list td:first-child,.list th:first-child{padding-left:16px}
+.list td:last-child,.list th:last-child{padding-right:16px}
 .list tbody tr.r:hover td{background:var(--sunken)}
 .list tbody tr.is-late td:first-child{box-shadow:none}
-.list tbody tr.sel td,.list tbody tr.sel:hover td{background:var(--accent-weak)}
-.list tbody tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--accent)}
+.list tbody tr.sel td,.list tbody tr.sel:hover td{background:#F1EFEA}
+.list tr.grp td{background:var(--sunken);padding:0 16px;height:34px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--row);cursor:pointer}
+.list tr.grp td b{color:var(--ink);font-size:13px;font-weight:700;margin:0 8px 0 0}
+.list tr.grp.late td b{color:var(--late)}
+.list tr.grp svg{width:14px;height:14px;vertical-align:-2px;margin-right:8px;transition:transform .15s}
+.list tr.grp.closed svg{transform:rotate(-90deg)}
+.list th.c-status,.list td.c-status{width:38px;padding-right:2px;white-space:nowrap}
+.list td.c-description{min-width:260px}
+.list td.c-description .tt{font-size:14px;font-weight:500;line-height:1.4;color:var(--ink);max-width:none;min-width:0}
+.list tr.sel td.c-description .tt{font-weight:600}
+.list .sub{font-size:12.5px;color:var(--muted);margin-top:1px}
+.list .sub .tag{margin-left:6px}
 .list tbody tr.is-done td{color:var(--muted)}
-.list tbody tr.is-done td b{font-weight:500!important;color:var(--ink2)}
-.list .sub{font-size:12px;color:var(--muted)}
-.list .sub.no2{margin-top:2px;letter-spacing:0}
-.list td.c-status .sub{margin-top:1px;padding-left:11px}
-.list td.c-description .clamp{color:var(--ink);font-weight:600}
-.list tbody tr.is-done td.c-description .clamp{font-weight:500;color:var(--ink2)}
-.dsub{font-size:12px;color:var(--muted);margin-left:6px;white-space:nowrap}
-.dsub.late{color:var(--late);font-weight:650}
-.list .dsub{display:block;margin:1px 0 0}
-.dl{background:none;padding:0}
-.list-tools .srt{height:28px;padding:0 10px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line)}
-.list-tools .srt.on{color:var(--ink);border-color:var(--ink)}
-.sgroup{border:0;border-radius:0;border-top:1px solid var(--ink)}
-.sgroup-h{background:#fff;padding-left:2px}
-.irow{padding-left:2px;border-top-color:var(--line)}
-.irow.is-late{box-shadow:none}
-.mtable th{border-bottom-color:var(--ink)}
-.mtable td{border-bottom-color:var(--line)}
-.sup{border-radius:6px;background:#fff}
-.canvas{border-radius:8px}
-/* 오른쪽 읽기창: 넓은 화면에서는 목록 옆에 붙여 둔다 */
+.list tbody tr.is-done td.c-description .tt{color:var(--ink2)}
+.list td.c-latest{font-size:13px;color:var(--muted)}
+.list td.c-latest .clamp{max-width:300px;min-width:170px}
+.list td.c-latest b{color:var(--ink);font-weight:600;margin-right:4px}
+.list td.c-latest .q{color:var(--late);font-weight:600}
+.list th.c-dueDate,.list td.c-dueDate{text-align:right;white-space:nowrap}
+.list th.c-owner,.list td.c-owner{text-align:center;white-space:nowrap;width:52px}
+.list td.c-recurrence{white-space:nowrap}
+.list .clamp{max-width:320px}
+.list-empty{padding:40px 20px}
+
+/* 상세 */
+.drawer{width:min(560px,100vw)}
+.dr-top{padding:10px 12px 0 22px;gap:4px;min-height:44px}
+.dr-top .no{font-size:13px;color:var(--muted);font-weight:500}
+.dr-body{padding:6px 22px 28px}
+.dr-title{margin:4px 0 12px;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.35}
+.dr-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:16px}
+.chip-b{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-weight:600;background:#fff;white-space:nowrap}
+button.chip-b:hover{background:var(--sunken);border-color:var(--line2)}
+.chip-b svg.i{width:13px;height:13px;color:var(--muted)}
+.chip-b.late{border-color:transparent;background:var(--late-weak);color:var(--late);font-weight:700}
+.chip-b.soon{border-color:transparent;background:var(--soon-w);color:var(--soon-t);font-weight:700}
+.stmenu .pop{border-radius:8px}
+.stmenu .pop.right{left:auto;right:0;min-width:130px}
+.stmenu .pop button.danger{color:var(--late)}
+.facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;border-top:0;background:var(--sunken);border-radius:10px;padding:8px 14px;margin-bottom:18px}
+.fact{grid-template-columns:84px minmax(0,1fr);gap:8px;padding:4px 0;min-height:30px;border-bottom:0;align-items:center;font-size:13.5px}
+.fact dt{font-size:13px;color:var(--muted)}
+.fact dd{font-weight:500;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0}
+.fact dd .muted{font-size:12.5px;font-weight:400}
+.fact dt{line-height:1.35}
+.fact dd a{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.fact dd a:hover{text-decoration-color:var(--ink)}
+.long h4{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.long p{font-size:14px;line-height:1.6}
+.longs{gap:14px;margin-bottom:20px}
+.tl-h{border-top:1px solid var(--line);padding-top:16px;margin-bottom:10px}
+.tl-h h3{font-size:14px}
+.composer{border-color:var(--line2);border-radius:10px;margin-bottom:16px}
+.composer:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(30,29,26,.08)}
+.cmp-row{flex-wrap:wrap}
+.cmp-row .inp.date{width:128px;padding:0 6px}
+.cmp-row .inp.au{width:78px}
+.cmp-row .sel{max-width:112px;padding:0 4px}
+.tl{padding:0}
+.tl::before{left:10.5px;top:24px;bottom:14px;background:var(--line)}
+.tl li{padding:0 0 14px 32px;min-height:22px}
+.tl li::before{display:none}
+.tl li>.av{position:absolute;left:0;top:0;box-shadow:0 0 0 3px #fff}
+.tl-meta{font-size:13px;gap:8px;min-height:22px}
+.tl p{font-size:14px;line-height:1.55;margin-top:1px}
+.tl li.first p{font-weight:400}
+.tl-st{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12.5px;color:var(--muted)}
+.tl li.origin>.av{background:var(--hover);color:var(--muted)}
+.dr-foot{display:none}
 @media (min-width:1280px){
   .dr-bg{display:none}
-  .drawer{width:470px;box-shadow:none;border-left:1px solid var(--line);transform:none;transition:opacity .15s}
+  .drawer{top:9px;right:9px;bottom:9px;width:470px;box-shadow:none;border-left:1px solid var(--line);border-radius:0 9px 9px 0;transform:none;transition:opacity .15s}
   body.has-dr .main{padding-right:470px}
-  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .fact{grid-template-columns:1fr;gap:1px;border-bottom:0;padding:7px 0}
-  .dr-foot{background:#fff}
 }
-.dr-title{font-size:18px;font-weight:750}
-.composer{border-color:var(--line);border-radius:8px}
-.tl::before{background:var(--line)}
-.cmp-row{flex-wrap:wrap}
+
+/* 원자재별 · 원자재 상세 */
+.mat-h{padding-bottom:18px}
+.mat-h h1{font-size:22px;letter-spacing:-.02em}
+.mstats b{font-size:22px}
+.sup{border-radius:7px;background:#fff}
+.seg-f{border-radius:8px} .seg-f button{border-radius:6px}
+.sgroup{border-radius:10px}
+.sgroup-h{background:var(--sunken)}
+.irow{border-top-color:var(--row)}
+.irow.is-late{box-shadow:none}
+.irow:hover{background:var(--sunken)}
+.mtable th{border-bottom-color:var(--line);font-weight:500}
+.mtable td{border-bottom-color:var(--row)}
+.mtable tbody tr:hover td{background:var(--sunken)}
+.cat-block>h2{font-size:14px}
+.cr-track .now{border-left-color:var(--muted)}
+.collist,.items,.prev{border-radius:8px}
+.data dl{border-color:var(--line)}
+.dsub{font-size:12.5px;color:var(--muted);margin-left:6px;white-space:nowrap}
+.dsub.late{color:var(--late);font-weight:650}
+.ks{display:none}
+.cell-h p{display:none}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="side" aria-label="메뉴">
-    <div class="brand"><div class="mark"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h7.5M3 13h12"/><circle cx="13.6" cy="9" r="1.8"/></svg></div><div><b>원자재 이슈 관리</b><span id="today"></span></div></div>
-    <nav class="nav">
-      <a href="#/dash" data-nav="dash"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>현황판</a>
-      <a href="#/issues" data-nav="issues"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.6 4h.01M2.6 8h.01M2.6 12h.01"/></svg>전체 이슈<em id="nav-issues-ct" title="진행 중"></em></a>
-      <a href="#/materials" data-nav="materials"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13.5 4.8v6.4L8 14.2 2.5 11.2V4.8z"/><path d="M2.5 4.8 8 7.8l5.5-3M8 7.8v6.4"/></svg>원자재 전체<em id="nav-mat-ct"></em></a>
-    </nav>
-    <div class="side-sec"><span>원자재 종류 › 원자재</span><button data-act="material-new" title="원자재 추가" aria-label="원자재 추가"><svg class="i" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button></div>
-    <div class="side-search"><input type="search" id="tree-q" placeholder="원자재·협력사·품목코드 검색" aria-label="원자재 검색"></div>
-    <div class="tree" id="tree"></div>
+    <div class="brand"><a class="bk" href="#" data-act="brand" title="처음 화면으로"><span class="mark" aria-hidden="true">S</span><b>SQE 포털</b></a><button class="ib" data-act="side-search" title="원자재·협력사 찾기" aria-label="원자재·협력사 찾기"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.2"/><path d="m13 13-2.6-2.6"/></svg></button></div>
+    <nav class="nav" id="pnav" aria-label="포털 메뉴"></nav>
+    <div class="side-search" id="side-search" hidden><input type="search" id="tree-q" placeholder="원자재·협력사·품목코드 찾기" aria-label="원자재 찾기"></div>
+    <div class="side-scroll">
+      <div class="side-sec"><span>모아 보기</span></div>
+      <nav class="nav" id="quick" aria-label="모아 보기"></nav>
+      <div class="side-sec"><span>원자재 종류</span><button data-act="material-new" title="원자재 추가" aria-label="원자재 추가"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></button></div>
+      <div class="tree" id="tree"></div>
+    </div>
     <div class="side-foot nav">
-      <a href="#/config" data-nav="config"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h6.5M12 4.5h1.5M2.5 11.5h1.5M7 11.5h6.5"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></svg>구성 편집</a>
-      <a href="#/data" data-nav="data"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="3.8" rx="5" ry="1.8"/><path d="M3 3.8v8.4c0 1 2.2 1.8 5 1.8s5-.8 5-1.8V3.8M3 8c0 1 2.2 1.8 5 1.8S13 9 13 8"/></svg>데이터·백업</a>
+      <a href="#/config" data-nav="config"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.7M8 12.5v1.7M1.8 8h1.7M12.5 8h1.7M3.6 3.6l1.2 1.2M11.2 11.2l1.2 1.2M12.4 3.6l-1.2 1.2M4.8 11.2l-1.2 1.2"/></svg><span class="lb">구성 편집</span></a>
+      <a href="#/data" data-nav="data"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="4.8" ry="1.9"/><path d="M3.2 4v8c0 1 2.1 1.9 4.8 1.9s4.8-.9 4.8-1.9V4M3.2 8c0 1 2.1 1.9 4.8 1.9s4.8-.9 4.8-1.9"/></svg><span class="lb">데이터·백업</span></a>
       <div id="saved" class="saved"></div>
     </div>
   </aside>
@@ -735,8 +939,10 @@ var RM = (function () {
   var DEFAULT_COLUMN_ORDER = ['no', 'status', 'source', 'category', 'materialName', 'supplier', 'itemCode', 'lotNo', 'reportDate', 'occurDate', 'plant',
     'issueType', 'severity', 'qty', 'description', 'containment', 'rootCause', 'countermeasure', '_latest', 'owner', 'report8d', 'dueDate', 'closeDate', '_delay', 'recurrence', 'remark'];
   var OLD_SCREEN_COLUMNS = ['no', 'status', 'source', 'materialName', 'supplier', 'reportDate', 'severity', 'description', '_latest', 'owner', 'dueDate'];
-  var DEFAULT_SCREEN_COLUMNS = ['status', 'materialName', 'supplier', 'description', 'source', 'dueDate', '_latest', 'owner'];
-  var SCREEN_ORDER = ['status', 'materialName', 'supplier', 'description', 'source', 'severity', 'dueDate', '_latest', 'owner'];
+  var V2_SCREEN_COLUMNS = ['status', 'materialName', 'supplier', 'description', 'source', 'dueDate', '_latest', 'owner'];
+  /* 2026-12-20 제품형 화면: 상태 아이콘 · 이슈 내역(아래에 번호·원자재·협력사) · 최신 진행 · 목표일 · 담당 */
+  var DEFAULT_SCREEN_COLUMNS = ['status', 'description', '_latest', 'dueDate', 'owner'];
+  var SCREEN_ORDER = ['status', 'description', 'materialName', 'supplier', 'source', 'severity', '_latest', 'dueDate', 'owner'];
 
   var DASH_CARDS = {
     kpi: { title: '요약 수치', size: 'full' },
@@ -849,8 +1055,15 @@ var RM = (function () {
       var shown = st.columns.filter(function (c) { return c.screen; }).map(function (c) { return c.key; });
       if (shown.join() === OLD_SCREEN_COLUMNS.filter(function (k) { return shown.indexOf(k) >= 0; }).join() && shown.length === OLD_SCREEN_COLUMNS.length ||
           shown.slice().sort().join() === OLD_SCREEN_COLUMNS.slice().sort().join())
-        st.columns.forEach(function (c) { c.screen = DEFAULT_SCREEN_COLUMNS.indexOf(c.key) >= 0; });
+        st.columns.forEach(function (c) { c.screen = V2_SCREEN_COLUMNS.indexOf(c.key) >= 0; });
       st.uiVer = 2;
+    }
+    /* 화면 열을 손대지 않았으면(직전 기본값 그대로) 새 기본 열로 한 번만 바꾼다 */
+    if (st.uiVer !== 3) {
+      var shown2 = st.columns.filter(function (c) { return c.screen; }).map(function (c) { return c.key; });
+      if (shown2.slice().sort().join() === V2_SCREEN_COLUMNS.slice().sort().join())
+        st.columns.forEach(function (c) { c.screen = DEFAULT_SCREEN_COLUMNS.indexOf(c.key) >= 0; });
+      st.uiVer = 3;
     }
     st.columns = st.columns.filter(function (c) { return keys.indexOf(c.key) >= 0; });
     keys.forEach(function (k) { if (!st.columns.some(function (c) { return c.key === k; })) st.columns.push({ key: k, screen: false, excel: true }); });
@@ -1594,6 +1807,8 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     eye: '<path d="M1.8 8s2.3-4.2 6.2-4.2S14.2 8 14.2 8s-2.3 4.2-6.2 4.2S1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.8"/>',
     hide: '<path d="M1.8 8s2.3-4.2 6.2-4.2S14.2 8 14.2 8s-2.3 4.2-6.2 4.2S1.8 8 1.8 8z"/><path d="M3 13 13 3"/>',
     menu: '<path d="M2.5 4h11M2.5 8h11M2.5 12h11"/>', doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3M6 8.5h4.5M6 11h4.5"/>',
+    search: '<circle cx="7.2" cy="7.2" r="4.2"/><path d="m13 13-2.6-2.6"/>', filter: '<path d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3"/>',
+    more: '<circle cx="3.5" cy="8" r=".9" fill="currentColor"/><circle cx="8" cy="8" r=".9" fill="currentColor"/><circle cx="12.5" cy="8" r=".9" fill="currentColor"/>',
     up: '<path d="M8 13V3M4 7l4-4 4 4"/>', reset: '<path d="M3 8a5 5 0 1 0 1.6-3.7M3 3v3h3"/>'
   };
   function ic(n, cls) { return '<svg class="i ' + (cls || '') + '" viewBox="0 0 16 16" aria-hidden="true">' + ICON[n] + '</svg>'; }
@@ -1601,8 +1816,8 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   var storageOK = true, migratedCount = 0;
   var st = load();
   var ui = {
-    view: 'dash', mat: null, cfgTab: 'form', cfgSel: null, filters: blankFilters(), sort: { key: '_urgent', dir: 1 }, group: false,
-    matFilter: 'all', treeQ: '', collapsed: {}, drawer: null, draft: null, orig: null, isNew: false, savedAt: null, histEdit: null
+    view: 'issues', mat: null, cfgTab: 'form', cfgSel: null, filters: blankFilters(), sort: { key: '_urgent', dir: 1 }, group: 'urgent', gclosed: { done: true }, showFilters: false,
+    matFilter: 'all', treeQ: '', opened: {}, drawer: null, draft: null, orig: null, isNew: false, savedAt: null, histEdit: null
   };
 
   /* ---------- 도우미 ---------- */
@@ -1611,7 +1826,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { storageOK = false; return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
-  function blankFilters() { return { q: '', source: '', plant: '', category: '', materialId: '', issueType: '', status: '', severity: '', from: '', to: '', delayedOnly: false }; }
+  function blankFilters() { return { q: '', source: '', plant: '', category: '', materialId: '', issueType: '', status: '', severity: '', from: '', to: '', delayedOnly: false, quick: '' }; }
   function nowStamp() { var d = new Date(); return RM.today() + ' ' + RM.pad(d.getHours()) + ':' + RM.pad(d.getMinutes()); }
   function fmtDate(s) { return s ? s.replace(/-/g, '.') : ''; }
   function stIdx(s) { var i = RM.STATUSES.indexOf(s); return i < 0 ? 0 : i; }
@@ -1638,7 +1853,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     return RM.defaultState();
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(st)); ui.savedAt = new Date(); storageOK = true; renderSaved(); return true; }
+    try { localStorage.setItem(KEY, JSON.stringify(st)); ui.savedAt = new Date(); storageOK = true; renderSaved(); portalSay({ sqe: 'changed' }); return true; }
     catch (e) { storageOK = false; renderSaved(); toast('저장하지 못했어요. 데이터·백업에서 백업 파일을 바로 저장해 주세요.', 'error', 7000); return false; }
   }
   window.addEventListener('storage', function (e) {
@@ -1657,11 +1872,18 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (location.hash === h) route(); else location.hash = h;
   }
   function route() {
-    var p = location.hash.replace(/^#\/?/, '').split('/'), v = p[0] || 'dash', a = p[1] ? decodeURIComponent(p[1]) : null;
+    var p = location.hash.replace(/^#\/?/, '').split('/'), v = p[0] || 'issues', a = p[1] ? decodeURIComponent(p[1]) : null, once = null;
     if (v === 'material') { if (matById(a)) ui.mat = a; else v = 'materials'; }
     if (v === 'config') ui.cfgTab = a || ui.cfgTab || 'form';
-    if (['dash', 'issues', 'materials', 'material', 'config', 'data'].indexOf(v) < 0) v = 'dash';
-    ui.view = v; render(); window.scrollTo(0, 0);
+    if (['dash', 'issues', 'materials', 'material', 'config', 'data'].indexOf(v) < 0) v = 'issues';
+    /* 포털 홈에서 넘어올 때 한 번만 쓰는 주소: #/issues/new, #/issues/q-late, #/issues/cat-이름, #/issues/i-이슈id */
+    if (v === 'issues' && a) { once = a; history.replaceState(null, '', '#/issues'); }
+    if (once && ui.drawer && once.indexOf('i-') !== 0) { var ct = $('#cmp-text'); if (!ct || !ct.value.trim()) closeDrawer(true); }
+    if (once && once.indexOf('q-') === 0) { ui.filters = blankFilters(); ui.filters.quick = once.slice(2); }
+    if (once && once.indexOf('cat-') === 0) { ui.filters = blankFilters(); ui.filters.category = once.slice(4); }
+    ui.view = v; render(); var mn = $('.main'); if (mn) mn.scrollTop = 0;
+    if (once === 'new') openForm(null, true, { mat: null });
+    else if (once && once.indexOf('i-') === 0 && issueById(once.slice(2))) openDrawer(once.slice(2));
   }
   window.addEventListener('hashchange', route);
 
@@ -1670,8 +1892,9 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   function renderSaved() {
     var el = $('#saved'); if (!el) return;
     if (!storageOK) { el.className = 'saved bad'; el.innerHTML = '<i></i>이 브라우저는 자동 저장이 안 돼요'; return; }
+    var last = lsGet(BKEY) || lsGet(BKEY1), days = last ? RM.daysBetween(last.slice(0, 10), RM.today()) : null;
     el.className = 'saved';
-    el.innerHTML = '<i></i>' + (ui.savedAt ? '자동 저장됨 ' + RM.pad(ui.savedAt.getHours()) + ':' + RM.pad(ui.savedAt.getMinutes()) : '이 PC 브라우저에 자동 저장');
+    el.innerHTML = '<i></i>자동 저장 · ' + (days === null ? '백업한 적 없음' : days === 0 ? '오늘 백업함' : '마지막 백업 ' + days + '일 전');
   }
   function renderNotice() {
     var el = $('#notice'), n = st.issues.filter(function (i) { return !i.sample; }).length;
@@ -1686,22 +1909,37 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   }
 
   /* 사이드바 */
+  function quietDays(it) { var h = RM.latestHistory(it), dd = (h && h.date) || it.reportDate; return dd ? RM.daysBetween(dd, RM.today()) : 0; }
+  var QUICK = [['late', '목표일 지남'], ['week', '7일 안 마감'], ['d8', '8D 회신 대기'], ['quiet', '30일 넘게 기록 없음']];
+  function quickMatch(it, k, t) {
+    if (!RM.isOpen(it)) return false;
+    if (k === 'late') return RM.isDelayed(it, t);
+    if (k === 'week') return !RM.isDelayed(it, t) && !!it.dueDate && RM.daysBetween(t, it.dueDate) <= 7;
+    if (k === 'd8') return it.report8d === '요청';
+    if (k === 'quiet') return quietDays(it) >= 30;
+    return true;
+  }
+  function selfCount() { return st.issues.filter(RM.isOpen).length || ''; }
+  function selfActive() { return ['issues', 'materials', 'material', 'dash'].indexOf(ui.view) >= 0 && !(ui.view === 'issues' && (ui.filters.quick || ui.filters.category)); }
+  function goHome() { ui.filters = blankFilters(); go('issues'); }
   function renderSide() {
-    $all('.nav a[data-nav]').forEach(function (a) {
-      var n = a.getAttribute('data-nav');
-      a.classList.toggle('on', n === ui.view);
-    });
-    var openAll = st.issues.filter(RM.isOpen).length;
-    $('#nav-issues-ct').textContent = openAll ? openAll : '';
-    $('#nav-mat-ct').textContent = st.materials.length || '';
-    var q = ui.treeQ.trim().toLowerCase(), t = RM.today();
+    $all('.nav a[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === ui.view); });
+    renderPortalNav();
+    var q = ui.treeQ.trim().toLowerCase(), t = RM.today(), f8 = RM.fieldByKey(st, 'report8d');
+    $('#quick').innerHTML = QUICK.filter(function (x) { return x[0] !== 'd8' || (f8 && (f8.options || []).indexOf('요청') >= 0); }).map(function (x) {
+      var n = st.issues.filter(function (it) { return quickMatch(it, x[0], t); }).length, on = ui.view === 'issues' && ui.filters.quick === x[0];
+      return '<a href="#" class="' + (on ? 'on' : '') + '" data-act="quick" data-q="' + x[0] + '"><span class="lb">' + x[1] + '</span><em class="' + (x[0] === 'late' && n ? 'bad' : '') + '">' + n + '</em></a>';
+    }).join('');
     var html = RM.categoryOrder(st).map(function (cat) {
       var mats = st.materials.filter(function (m) { return m.category === cat; }).sort(byName);
       if (q) mats = mats.filter(function (m) { return (m.name + ' ' + cat + ' ' + m.suppliers.map(function (s) { return s.name + ' ' + s.code; }).join(' ')).toLowerCase().indexOf(q) >= 0; });
       if (q && !mats.length) return '';
-      var closed = !q && ui.collapsed[cat];
-      var catOpen = st.issues.filter(function (i) { return RM.isOpen(i) && mats.some(function (m) { return m.id === i.materialId; }); }).length;
-      return '<div class="t-cat' + (closed ? ' closed' : '') + '"><button class="t-head" data-act="tree-toggle" data-cat="' + esc(cat) + '">' + ic('down') + '<span>' + esc(cat) + '</span><em title="진행 중 이슈">' + (catOpen || '') + '</em></button><div class="t-items">' +
+      var closed = !q && !ui.opened[cat];
+      var catIssues = st.issues.filter(function (i) { return RM.isOpen(i) && mats.some(function (m) { return m.id === i.materialId; }); });
+      var catLate = catIssues.some(function (i) { return RM.isDelayed(i, t); });
+      var on = ui.view === 'issues' && ui.filters.category === cat;
+      return '<div class="t-cat' + (closed ? ' closed' : '') + '"><div class="t-head' + (on ? ' on' : '') + '"><button class="tg" data-act="tree-toggle" data-cat="' + esc(cat) + '" aria-expanded="' + (closed ? 'false' : 'true') + '" aria-label="' + esc(cat) + ' 원자재 ' + (closed ? '펼치기' : '접기') + '">' + ic('down') + '</button>' +
+        '<a class="nm" href="#" data-act="cat-filter" data-cat="' + esc(cat) + '" title="' + esc(cat) + ' 이슈만 보기">' + esc(cat) + '</a>' + (catLate ? '<span class="rd" title="목표일이 지난 이슈가 있어요"></span>' : '') + '<em title="진행 중 이슈">' + catIssues.length + '</em></div><div class="t-items">' +
         (mats.map(function (m) {
           var list = st.issues.filter(function (i) { return i.materialId === m.id; });
           var open = list.filter(RM.isOpen).length, late = list.some(function (i) { return RM.isDelayed(i, t); });
@@ -1709,30 +1947,35 @@ if (typeof module !== 'undefined') module.exports = RMExport;
             '<span class="ct' + (late ? ' late' : '') + '" title="' + (late ? '지연 이슈 있음 · ' : '') + '진행 중 ' + open + '건">' + (open || '') + '</span></button>';
         }).join('') || '<p class="t-empty">원자재 없음</p>') + '</div></div>';
     }).join('');
-    $('#tree').innerHTML = html || '<p class="t-empty">' + (q ? '검색 결과가 없어요' : '등록된 원자재가 없어요') + '</p>';
+    $('#tree').innerHTML = html || '<p class="t-empty">' + (q ? '찾는 원자재가 없어요' : '등록된 원자재가 없어요') + '</p>';
   }
 
   /* 상단 막대 */
+  var VTABS = [['issues', '목록'], ['materials', '원자재별'], ['dash', '현황판']];
   function renderBar() {
-    var crumb = '', acts = '';
-    var exp = '<button class="btn" data-act="export">' + ic('dl') + '엑셀 다운로드</button>';
+    var left = '', acts = '';
+    var exp = '<button class="btn" data-act="export">' + ic('dl') + '엑셀</button>';
     var add = '<button class="btn primary" data-act="new">' + ic('plus') + '이슈 등록</button>';
+    var home = '<a href="#/issues" data-act="nav" data-to="issues">원자재 issue 관리 내역</a>' + ic('right');
+    if (ui.view === 'issues' || ui.view === 'materials' || ui.view === 'dash')
+      left = '<h1 class="ttl">원자재 issue 관리 내역</h1><nav class="vtabs" aria-label="보기">' + VTABS.map(function (v) { return '<a href="#/' + v[0] + '" class="' + (ui.view === v[0] ? 'on' : '') + '" data-act="nav" data-to="' + v[0] + '">' + v[1] + '</a>'; }).join('') + '</nav>';
     switch (ui.view) {
-      case 'dash': crumb = '<b>현황판</b>'; acts = '<button class="btn ghost" data-act="go-config" data-tab="dash">' + ic('sliders') + '배치 편집</button>' + exp + add; break;
-      case 'issues': crumb = '<b>전체 이슈</b>'; acts = '<button class="btn ghost" data-act="go-config" data-tab="columns">' + ic('sliders') + '열 설정</button>' + exp + add; break;
-      case 'materials': crumb = '<b>원자재</b>'; acts = '<button class="btn" data-act="material-new">' + ic('plus') + '원자재 추가</button>' + exp + add; break;
+      case 'dash': acts = '<button class="btn ghost" data-act="go-config" data-tab="dash">' + ic('sliders') + '배치 편집</button>' + exp + add; break;
+      case 'issues': acts = '<label class="qbox">' + ic('search') + '<input type="search" id="q" placeholder="번호, 원자재, 협력사, Lot" aria-label="이슈 찾기" value="' + esc(ui.filters.q) + '"></label>' + exp + add; break;
+      case 'materials': acts = '<button class="btn" data-act="material-new">' + ic('plus') + '원자재 추가</button>' + exp + add; break;
       case 'material':
         var m = matById(ui.mat);
-        crumb = '<a href="#/materials" data-act="nav" data-to="materials">원자재</a>' + ic('right') + '<a href="#/materials" data-act="nav" data-to="materials">' + esc(m.category) + '</a>' + ic('right') + '<b>' + esc(m.name) + '</b>';
+        left = '<div class="crumb"><a href="#/materials" data-act="nav" data-to="materials">원자재별</a>' + ic('right') + '<a href="#/materials" data-act="nav" data-to="materials">' + esc(m.category) + '</a>' + ic('right') + '<b>' + esc(m.name) + '</b></div>';
         acts = '<button class="btn ghost" data-act="material-edit" data-id="' + m.id + '">' + ic('edit') + '원자재 정보</button><button class="btn" data-act="material-report" data-id="' + m.id + '">' + ic('doc') + '이력 보고서</button>' + add; break;
-      case 'config': crumb = '<b>구성 편집</b>'; break;
-      case 'data': crumb = '<b>데이터·백업</b>'; break;
+      case 'config': left = '<div class="crumb">' + home + '<b>구성 편집</b></div>'; break;
+      case 'data': left = '<div class="crumb">' + home + '<b>데이터·백업</b></div>'; break;
     }
-    $('#bar').innerHTML = '<button class="ib menu-btn" data-act="side-toggle" aria-label="메뉴">' + ic('menu') + '</button><div class="crumb">' + crumb + '</div><div class="acts">' + acts + '</div>';
+    $('#bar').innerHTML = '<button class="ib menu-btn" data-act="side-toggle" aria-label="메뉴">' + ic('menu') + '</button>' + left + '<div class="acts">' + acts + '</div>';
   }
 
   function renderView() {
     var v = $('#view'), h = '';
+    v.className = 'view' + (['issues', 'materials', 'dash'].indexOf(ui.view) >= 0 ? ' top' : '') + (ui.view === 'issues' ? ' flush' : '');
     if (ui.view === 'dash') h = viewDash();
     else if (ui.view === 'issues') h = viewIssues();
     else if (ui.view === 'materials') h = viewMaterials();
@@ -1744,7 +1987,36 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   }
 
   /* ---------- 공통 조각 ---------- */
-  function stChip(s) { return '<span class="st s' + stIdx(s) + '">' + esc(s) + '</span>'; }
+  function stIcon(s) {
+    var i = stIdx(s), p;
+    if (i === 0) p = '<circle cx="8" cy="8" r="6" stroke="#77746C" stroke-width="1.6" stroke-dasharray="2.3 2.4"/>';
+    else if (i === 1) p = '<circle cx="8" cy="8" r="6" stroke="#B87400" stroke-width="1.6"/><path d="M8 4.4a3.6 3.6 0 0 1 0 7.2z" fill="#B87400"/>';
+    else if (i === 2) p = '<circle cx="8" cy="8" r="6" stroke="#1F7A4D" stroke-width="1.6"/><path d="M8 4.4a3.6 3.6 0 1 1-3.6 3.6H8z" fill="#1F7A4D"/>';
+    else p = '<circle cx="8" cy="8" r="6.8" fill="#1F7A4D"/><path d="m5.2 8.2 1.9 1.9 3.7-4" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+    return '<svg class="sti" role="img" aria-label="' + esc(s) + '" viewBox="0 0 16 16" fill="none"><title>' + esc(s) + '</title>' + p + '</svg>';
+  }
+  function stChip(s) { return '<span class="st">' + stIcon(s) + esc(s) + '</span>'; }
+  var AVC = [['#E3E8F6', '#2F3F78'], ['#E2F0E6', '#1F5636'], ['#F6E7DC', '#74401C'], ['#EDE4F3', '#553069'], ['#F8E3E6', '#7A2634'], ['#DDEFF0', '#1C5A60']];
+  function avatar(name) {
+    name = String(name || '').trim();
+    if (!name) return '<span class="av" style="background:#EFEDE8;color:#66635C">–</span>';
+    var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 9973;
+    var c = AVC[h % AVC.length];
+    return '<span class="av" title="' + esc(name) + '" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(name.charAt(0)) + '</span>';
+  }
+  var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  function dNice(s) {
+    var p = RM.parseYMD(s); if (!p) return s || '';
+    return (String(p.y) === RM.today().slice(0, 4) ? '' : p.y + '.') + RM.pad(p.m) + '.' + RM.pad(p.d) + ' (' + DOW[new Date(p.y, p.m - 1, p.d).getDay()] + ')';
+  }
+  /* 목표일까지 남은 날을 색 배지로: 지남(빨강) · 7일 안(노랑) · 그 뒤(글자만) */
+  function dueBadge(it) {
+    if (!RM.isOpen(it)) return '<span class="due-b done"' + (it.closeDate ? ' title="완료 ' + fmtDate(it.closeDate) + '"' : '') + '>완료' + (it.closeDate ? ' ' + RM.shortDate(it.closeDate) : '') + '</span>';
+    if (!it.dueDate) return '<span class="faint">-</span>';
+    var dl = RM.delayDays(it), left = RM.daysBetween(RM.today(), it.dueDate), tip = ' title="목표일 ' + fmtDate(it.dueDate) + '"';
+    if (dl > 0) return '<span class="due-b late"' + tip + '>' + dl + '일 지남</span>';
+    return '<span class="due-b ' + (left <= 7 ? 'soon' : 'far') + '"' + tip + '>' + (left === 0 ? '오늘' : left + '일 남음') + '</span>';
+  }
   function srcTag(s) { return s ? '<span class="src"><i style="background:' + srcColor(s) + '"></i>' + esc(s) + '</span>' : '<span class="faint">-</span>'; }
   function sevTag(s) { return s ? '<span class="sev ' + ({ '상': 'h', '중': 'm', '하': 'l' }[s] || 'l') + '">' + esc(s) + '</span>' : ''; }
   function dueTag(it) {
@@ -1812,7 +2084,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
         var dl = is.filter(function (i) { return RM.isDelayed(i, t); }).sort(function (a, b) { return RM.delayDays(b, t) - RM.delayDays(a, t); }).slice(0, 7);
         return cellH('지연 이슈', '목표일이 지난 미완료 이슈', dl.length ? '<a class="lnk" data-act="drill" data-df="delayedOnly" data-v="1">전체 보기</a>' : '') + (dl.length ? '<ul class="mini">' + dl.map(function (it) {
           var m = RM.materialOf(st, it) || {};
-          return '<li><button data-act="open-issue" data-id="' + it.id + '"><span class="no">' + esc(it.no) + '</span><span class="mt"><b>' + esc(m.name || '') + '</b>' + esc(it.description || '') + '</span><span class="mo">' + esc(it.owner || '') + '</span><span class="dl">D+' + RM.delayDays(it, t) + '</span></button></li>';
+          return '<li><button data-act="open-issue" data-id="' + it.id + '"><span class="no">' + esc(it.no) + '</span><span class="mt"><b>' + esc(m.name || '') + '</b>' + esc(it.description || '') + '</span><span class="mo">' + esc(it.owner || '') + '</span><span class="due-b late">' + RM.delayDays(it, t) + '일 지남</span></button></li>';
         }).join('') + '</ul>' : '<p class="empty-sm">지연된 이슈가 없어요</p>');
       }
       case 'recent': {
@@ -1918,7 +2190,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       '<div class="c-src">' + srcTag(it.source) + '</div>' +
       '<div><div class="tt">' + esc(it.description || '') + '</div>' + (lh ? '<div class="lh"><i>' + RM.shortDate(lh.date) + '</i>' + esc(lh.text || ('상태 → ' + lh.status)) + '</div>' : '') +
       '<div class="meta2">' + (it.issueType ? '<span class="muted" style="font-size:12px">' + esc(it.issueType) + '</span>' : '') + sevTag(it.severity) + (it.recurrence ? '<span class="tag re">재발</span>' : '') + (it.sample ? '<span class="tag smp">샘플</span>' : '') + '</div></div>' +
-      '<div class="c-own own">' + esc(it.owner || '') + '</div><div class="due">' + dueTag(it) + '</div><div>' + stChip(it.status) + '</div></div>';
+      '<div class="c-own own">' + esc(it.owner || '') + '</div><div class="due">' + dueBadge(it) + '</div><div>' + stChip(it.status) + '</div></div>';
   }
   /* 이슈 연표 */
   function chrono(m, list) {
@@ -1957,22 +2229,34 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   }
 
   /* ================= 전체 이슈 ================= */
+  var SORTS = [['_urgent', '급한 순'], ['reportDate', '최근 등록 순'], ['_latest', '최근 기록 순'], ['no', '번호 순']];
+  var GROUPS = [['urgent', '급한 정도'], ['material', '원자재'], ['', '묶지 않음']];
   function viewIssues() {
     var f = ui.filters, L = st.lists;
     var matOpts = '<option value="">원자재 전체</option>' + RM.categoryOrder(st).map(function (cat) {
       var ms = st.materials.filter(function (m) { return m.category === cat && (!f.category || f.category === cat); }).sort(byName);
       return ms.length ? '<optgroup label="' + esc(cat) + '">' + ms.map(function (m) { return '<option value="' + m.id + '"' + (f.materialId === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('') + '</optgroup>' : '';
     }).join('');
-    var sel = function (k, ph, list) { return '<select class="sel" data-filter="' + k + '">' + opts(list, f[k], ph) + '</select>'; };
-    return '<div class="page-h"><div><h1>전체 이슈</h1><p>검색과 필터로 좁혀 보고, 행을 누르면 상세와 진행 이력을 볼 수 있어요.</p></div></div>' +
-      '<div class="filters"><input class="inp q" type="search" id="q" placeholder="검색: 번호, 원자재, 협력사, Lot, 내용, 담당자" value="' + esc(f.q) + '">' +
-      sel('category', '원자재 종류 전체', RM.categoryOrder(st)) + '<select class="sel" data-filter="materialId">' + matOpts + '</select>' +
-      sel('source', '구분 전체', L.sources) + sel('plant', '공장 전체', L.plants) + sel('issueType', '유형 전체', L.issueTypes) + sel('severity', '심각도', RM.SEVERITIES) +
-      '<select class="sel" data-filter="status"><option value="">상태 전체</option><option value="_open"' + (f.status === '_open' ? ' selected' : '') + '>진행 중(미완료)</option>' + RM.STATUSES.map(function (s) { return '<option' + (f.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
-      '<span class="rng">등록일 <input class="inp" type="date" data-filter="from" value="' + esc(f.from) + '"> ~ <input class="inp" type="date" data-filter="to" value="' + esc(f.to) + '"></span>' +
+    var sel = function (k, ph, list) { return '<select class="sel" data-filter="' + k + '" aria-label="' + esc(ph) + '">' + opts(list, f[k], ph) + '</select>'; };
+    var extra = ['category', 'materialId', 'source', 'plant', 'issueType', 'severity', 'supplier', 'delayedOnly'].filter(function (k) { return !!f[k]; }).length + (f.from || f.to ? 1 : 0);
+    var qn = (QUICK.filter(function (x) { return x[0] === f.quick; })[0] || [])[1];
+    var sortKnown = SORTS.some(function (s) { return s[0] === ui.sort.key; });
+    var h = '<div class="ftool">' +
+      '<label class="fchip">상태<select data-filter="status"><option value="">전체</option><option value="_open"' + (f.status === '_open' ? ' selected' : '') + '>진행 중</option>' + RM.STATUSES.map(function (s) { return '<option' + (f.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
+      '<label class="fchip">묶기<select data-ui="group">' + GROUPS.map(function (g) { return '<option value="' + g[0] + '"' + (ui.group === g[0] ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label class="fchip">정렬<select data-ui="sort">' + SORTS.map(function (s) { return '<option value="' + s[0] + '"' + (ui.sort.key === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') +
+      (sortKnown ? '' : '<option value="' + esc(ui.sort.key) + '" selected>' + esc(RM.columnLabel(st, ui.sort.key)) + (ui.sort.dir > 0 ? ' ↑' : ' ↓') + '</option>') + '</select></label>' +
+      '<button class="fbtn' + (ui.showFilters || extra ? ' on' : '') + '" data-act="filt-toggle" aria-expanded="' + (ui.showFilters ? 'true' : 'false') + '">' + ic('filter') + '필터' + (extra ? '<b>' + extra + '</b>' : '') + '</button>' +
+      (qn ? '<span class="qchip">' + qn + '<button class="ib" data-act="clear-quick" aria-label="' + qn + ' 조건 빼기">' + ic('x') + '</button></span>' : '') +
+      (filtersActive() ? '<button class="fbtn" data-act="reset-filters">조건 모두 지우기</button>' : '') +
+      '<span class="cnt" id="list-cnt"></span><button class="ib" data-act="go-config" data-tab="columns" title="열 설정" aria-label="열 설정">' + ic('sliders') + '</button></div>';
+    if (ui.showFilters) h += '<div class="filters">' +
+      sel('category', '원자재 종류 전체', RM.categoryOrder(st)) + '<select class="sel" data-filter="materialId" aria-label="원자재">' + matOpts + '</select>' +
+      sel('source', '구분 전체', L.sources) + sel('plant', '공장 전체', L.plants) + sel('issueType', '유형 전체', L.issueTypes) + sel('severity', '심각도 전체', RM.SEVERITIES) +
+      '<span class="rng">등록일 <input class="inp" type="date" data-filter="from" aria-label="등록일 시작" value="' + esc(f.from) + '"> ~ <input class="inp" type="date" data-filter="to" aria-label="등록일 끝" value="' + esc(f.to) + '"></span>' +
       '<label class="check"><input type="checkbox" data-filter="delayedOnly"' + (f.delayedOnly ? ' checked' : '') + '>지연만</label>' +
-      (f.supplier ? '<button class="btn sm" data-act="clear-sup" title="협력사 조건 빼기">협력사: ' + esc(f.supplier) + ic('x') + '</button>' : '') +
-      '<button class="btn ghost sm" data-act="reset-filters">필터 초기화</button></div><div id="tbl"></div>';
+      (f.supplier ? '<button class="btn sm" data-act="clear-sup" title="협력사 조건 빼기">협력사: ' + esc(f.supplier) + ic('x') + '</button>' : '') + '</div>';
+    return h + '<div id="tbl"></div>';
   }
   function applyFilters(list, f) {
     var q = (f.q || '').trim().toLowerCase(), t = RM.today();
@@ -1989,6 +2273,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       if (f.from && (it.reportDate || '') < f.from) return false;
       if (f.to && (it.reportDate || '') > f.to) return false;
       if (f.delayedOnly && !RM.isDelayed(it, t)) return false;
+      if (f.quick && !quickMatch(it, f.quick, t)) return false;
       if (q) {
         var hay = [it.no, m.name, m.category, it.supplier, RM.supplierCode(st, it)];
         st.fields.forEach(function (fd) { if (typeof it[fd.key] === 'string') hay.push(it[fd.key]); });
@@ -2007,6 +2292,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (f.source) o.push('구분 ' + f.source); if (f.plant) o.push(f.plant); if (f.issueType) o.push('유형 ' + f.issueType); if (f.severity) o.push('심각도 ' + f.severity);
     if (f.status) o.push('상태 ' + (f.status === '_open' ? '진행 중' : f.status));
     if (f.from || f.to) o.push('등록일 ' + (f.from || '') + '~' + (f.to || ''));
+    if (f.quick) o.push((QUICK.filter(function (x) { return x[0] === f.quick; })[0] || ['', ''])[1]);
     if (f.delayedOnly) o.push('지연만'); if (f.q) o.push('검색 "' + f.q + '"');
     return o.join(', ');
   }
@@ -2034,45 +2320,73 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     var f = RM.fieldByKey(st, k), v = RM.cellText(st, it, k);
     switch (k) {
       case 'no': return '<span class="no">' + esc(v) + '</span>' + (it.sample ? ' <span class="tag smp">샘플</span>' : '');
-      case 'status': return RM.isDelayed(it) ? '<span class="st lt">지연</span><div class="sub">' + esc(it.status) + '</div>' : stChip(it.status);
+      case 'status': return stIcon(it.status);
+      case 'owner': return it.owner ? avatar(it.owner) : '<span class="faint">-</span>';
       case 'source': return srcTag(it.source);
       case 'severity': return sevTag(it.severity);
-      case 'dueDate': return '<span class="nowrap">' + dueTag(it) + '</span>';
+      case 'dueDate': return dueBadge(it);
       case 'materialName': return '<b style="font-weight:600">' + esc(v) + '</b>';
       case 'category': return '<span class="muted">' + esc(v) + '</span>';
       case '_delay': return v ? '<span class="late">' + v + '</span>' : '';
       case 'recurrence': return it.recurrence ? '<span class="tag re">재발</span>' : '';
-      case '_latest': var h = RM.latestHistory(it); return h ? '<div class="clamp"><span class="faint">' + RM.shortDate(h.date) + '</span> ' + esc(h.text || ('상태 → ' + h.status)) + '</div>' : '<span class="faint">-</span>';
+      case '_latest': {
+        var h = RM.latestHistory(it), qd = RM.isOpen(it) ? quietDays(it) : 0, qs = qd >= 30 ? '<span class="q">' + qd + '일째 기록 없음</span>' : '';
+        return h ? '<div class="clamp"><b>' + RM.shortDate(h.date) + '</b>' + esc(h.text || ('상태를 ' + h.status + '(으)로 바꿈')) + (qs ? ' · ' + qs : '') + '</div>' : (qs || '<span class="faint">-</span>');
+      }
     }
     if (f && f.type === 'textarea') return '<div class="clamp">' + esc(v) + '</div>';
     if (f && f.type === 'date') return '<span class="nowrap">' + fmtDate(v) + '</span>';
     if (f && f.type === 'check') return v ? '예' : '';
     return '<span class="nowrap">' + esc(v) + '</span>';
   }
+  var UGROUPS = [['late', '목표일 지남'], ['week', '7일 안 마감'], ['later', '그 뒤 마감'], ['nodue', '목표일 없음'], ['done', '완료']];
+  function urgKey(it, t) {
+    if (!RM.isOpen(it)) return 'done';
+    if (RM.isDelayed(it, t)) return 'late';
+    if (!it.dueDate) return 'nodue';
+    return RM.daysBetween(t, it.dueDate) <= 7 ? 'week' : 'later';
+  }
   function renderIssueTable() {
     var box = $('#tbl'); if (!box) return;
-    var rows = sortIssues(applyFilters(st.issues, ui.filters));
+    var rows = sortIssues(applyFilters(st.issues, ui.filters)), t = RM.today();
     var cols = RM.arrangeScreen(st.columns).filter(function (c) { return c.screen; }).map(function (c) { return c.key; });
-    var noShown = cols.indexOf('no') >= 0;
-    var tools = '<div class="list-tools"><span><b>' + rows.length + '</b>건' + (rows.length !== st.issues.length ? ' <span class="muted">/ 전체 ' + st.issues.length + '건</span>' : '') + '</span>' +
-      '<div class="r"><button class="srt' + (ui.sort.key === '_urgent' ? ' on' : '') + '" data-act="sort" data-key="_urgent" title="지연 → 목표일 가까운 순 → 완료">급한 순</button><label class="check"><input type="checkbox" data-act-change="group"' + (ui.group ? ' checked' : '') + '>원자재별로 묶어 보기</label></div></div>';
-    if (!st.issues.length) { box.innerHTML = '<div class="empty-box"><h2>등록된 이슈가 없어요</h2><div class="row"><button class="btn primary" data-act="new">' + ic('plus') + '이슈 등록</button><button class="btn" data-act="sample-add">샘플 데이터로 둘러보기</button></div></div>'; return; }
-    if (!rows.length) { box.innerHTML = tools + '<div class="empty-box">조건에 맞는 이슈가 없어요. 필터를 바꾸거나 초기화해 보세요.</div>'; return; }
-    var th = cols.map(function (k) { var on = ui.sort.key === k; return '<th data-act="sort" data-key="' + k + '">' + esc(RM.columnLabel(st, k)) + (on ? '<span class="ar">' + (ui.sort.dir > 0 ? '↑' : '↓') + '</span>' : '') + '</th>'; }).join('');
+    var has = function (k) { return cols.indexOf(k) >= 0; };
+    var cnt = $('#list-cnt'); if (cnt) cnt.textContent = rows.length + '건' + (rows.length !== st.issues.length ? ' / 전체 ' + st.issues.length + '건' : '');
+    if (!st.issues.length) { box.innerHTML = '<div class="list-empty"><div class="empty-box"><h2>등록된 이슈가 없어요</h2>이슈를 등록하면 급한 순서대로 여기에 모여요. 샘플 데이터로 먼저 둘러볼 수도 있어요.<div class="row"><button class="btn primary" data-act="new">' + ic('plus') + '이슈 등록</button><button class="btn" data-act="sample-add">샘플 데이터로 둘러보기</button></div></div></div>'; return; }
+    if (!rows.length) { box.innerHTML = '<div class="list-empty"><div class="empty-box">조건에 맞는 이슈가 없어요.<div class="row"><button class="btn" data-act="reset-filters">조건 모두 지우기</button></div></div></div>'; return; }
+    var th = cols.map(function (k) { var on = ui.sort.key === k; return '<th class="c-' + k.replace(/^_/, '') + '" data-act="sort" data-key="' + k + '">' + (k === 'status' ? '상태' : k === 'owner' ? '담당' : esc(RM.columnLabel(st, k))) + (on ? '<span class="ar">' + (ui.sort.dir > 0 ? '↑' : '↓') + '</span>' : '') + '</th>'; }).join('');
+    function sub(it) {
+      var m = RM.materialOf(st, it) || {}, p = [];
+      if (!has('no') && it.no) p.push(esc(it.no));
+      if (!has('materialName') && m.name) p.push(esc(m.name));
+      if (!has('supplier') && it.supplier) p.push(esc(it.supplier));
+      return '<div class="sub">' + p.join(' · ') + (it.recurrence && !has('recurrence') ? '<span class="tag re">재발</span>' : '') + '</div>';
+    }
+    function tr(it) {
+      return '<tr class="r' + (RM.isDelayed(it) ? ' is-late' : '') + (RM.isOpen(it) ? '' : ' is-done') + (ui.drawer === it.id ? ' sel' : '') + '" data-act="open-issue" data-id="' + it.id + '">' + cols.map(function (k) {
+        return '<td class="c-' + k.replace(/^_/, '') + '">' + (k === 'description' ? '<div class="tt">' + esc(it.description || '(이슈 내역 없음)') + '</div>' + sub(it) : cellHTML(it, k)) + '</td>';
+      }).join('') + '</tr>';
+    }
     var body = '';
-    if (ui.group) {
+    if (ui.group === 'material') {
       rows = RM.hierarchySort(st, rows); var prev = null;
       rows.forEach(function (it) {
         if (it.materialId !== prev) {
           var m = RM.materialOf(st, it) || {}; prev = it.materialId;
           var n = rows.filter(function (x) { return x.materialId === it.materialId; }).length;
-          body += '<tr class="grp" data-act="open-mat" data-id="' + it.materialId + '"><td colspan="' + cols.length + '">' + esc(m.category) + ' › <b>' + esc(m.name) + '</b> <span class="faint">' + n + '건</span></td></tr>';
+          body += '<tr class="grp" data-act="open-mat" data-id="' + it.materialId + '" title="원자재 이력 보기"><td colspan="' + cols.length + '">' + esc(m.category) + ' › <b>' + esc(m.name) + '</b>' + n + '</td></tr>';
         }
         body += tr(it);
       });
+    } else if (ui.group === 'urgent') {
+      UGROUPS.forEach(function (g) {
+        var list = rows.filter(function (it) { return urgKey(it, t) === g[0]; }); if (!list.length) return;
+        var closed = !!ui.gclosed[g[0]];
+        body += '<tr class="grp ' + g[0] + (closed ? ' closed' : '') + '" role="button" tabindex="0" aria-expanded="' + (closed ? 'false' : 'true') + '" data-act="grp-toggle" data-g="' + g[0] + '"><td colspan="' + cols.length + '">' + ic('down') + '<b>' + g[1] + '</b>' + list.length + '</td></tr>';
+        if (!closed) body += list.map(tr).join('');
+      });
     } else body = rows.map(tr).join('');
-    function tr(it) { return '<tr class="r' + (RM.isDelayed(it) ? ' is-late' : '') + (RM.isOpen(it) ? '' : ' is-done') + (ui.drawer === it.id ? ' sel' : '') + '" data-act="open-issue" data-id="' + it.id + '">' + cols.map(function (k) { return '<td class="c-' + k.replace(/^_/, '') + '">' + (k === 'description' && !noShown ? cellHTML(it, k) + '<div class="sub no2">' + esc(it.no || '') + (it.sample ? ' · 샘플' : '') + (it.recurrence ? ' · <span class="late">재발</span>' : '') + '</div>' : cellHTML(it, k)) + '</td>'; }).join('') + '</tr>'; }
-    box.innerHTML = tools + '<div class="twrap"><table class="list"><thead><tr>' + th + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+    box.innerHTML = '<div class="twrap"><table class="list"><thead><tr>' + th + '</tr></thead><tbody>' + body + '</tbody></table></div>';
   }
 
   /* ================= 이슈 상세 패널 ================= */
@@ -2100,12 +2414,14 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     st.layout.forEach(function (l) {
       if (l.t !== 'f') return;
       var f = RM.fieldByKey(st, l.key); if (!f) return;
-      if (['material', 'supplier', 'description', 'status'].indexOf(f.key) >= 0) return;
+      if (['material', 'supplier', 'description', 'status', 'recurrence'].indexOf(f.key) >= 0) return;
       var v = it[f.key];
+      if ((f.key === 'severity' || f.key === 'dueDate') && v) return;   /* 제목 아래 배지로 보여 줌 */
       if (f.type === 'textarea') { if (v) longs += '<div class="long"><h4>' + esc(f.label) + '</h4><p>' + esc(v) + '</p></div>'; else empties.push(f.label); return; }
       var shown;
       if (f.key === 'severity') shown = v ? sevTag(v) : '';
       else if (f.key === 'source') shown = v ? srcTag(v) : '';
+      else if (f.key === 'owner') shown = v ? avatar(v) + esc(v) : '';
       else if (f.key === 'dueDate') shown = v ? dueTag(it) : '';
       else if (f.type === 'date') shown = v ? fmtDate(v) : '';
       else if (f.type === 'check') shown = v ? '예' : '';
@@ -2120,27 +2436,31 @@ if (typeof module !== 'undefined') module.exports = RMExport;
           '<textarea class="ta" data-he="text">' + esc(h.text || '') + '</textarea><div class="row"><select class="sel" data-he="status" style="width:auto;height:30px"><option value="">상태 변경 없음</option>' + RM.STATUSES.map(function (s) { return '<option' + (h.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select><span style="flex:1"></span>' +
           '<button class="btn sm ghost" data-act="hist-cancel">취소</button><button class="btn sm dark" data-act="hist-save" data-hid="' + h.id + '">저장</button></div></div></li>';
       }
-      return '<li class="' + cls + '"><div class="tl-meta"><b>' + fmtDate(h.date) + '</b>' + (h.author ? '<span>' + esc(h.author) + '</span>' : '') + (h.status ? '<span class="st s' + stIdx(h.status) + '">→ ' + esc(h.status) + '</span>' : '') +
-        '<span class="tools"><button class="ib" title="수정" data-act="hist-edit" data-hid="' + h.id + '">' + ic('edit') + '</button><button class="ib del" title="삭제" data-act="hist-del" data-hid="' + h.id + '">' + ic('trash') + '</button></span></div>' +
-        (h.text ? '<p>' + esc(h.text) + '</p>' : '') + '</li>';
-    }).join('') + '<li class="origin"><div class="tl-meta"><b>' + fmtDate(it.reportDate) + '</b><span>이슈 등록 · ' + esc(it.source || '') + '</span></div></li>';
+      return '<li class="' + cls + '">' + avatar(h.author) + '<div class="tl-meta"><b>' + esc(h.author || '작성자 없음') + '</b><span>' + dNice(h.date) + '</span>' +
+        '<span class="tools"><button class="ib" title="수정" aria-label="수정" data-act="hist-edit" data-hid="' + h.id + '">' + ic('edit') + '</button><button class="ib del" title="삭제" aria-label="삭제" data-act="hist-del" data-hid="' + h.id + '">' + ic('trash') + '</button></span></div>' +
+        (h.text ? '<p>' + esc(h.text) + '</p>' : '') + (h.status ? '<div class="tl-st">' + stIcon(h.status) + '상태를 ' + esc(h.status) + '(으)로 바꿈</div>' : '') + '</li>';
+    }).join('') + '<li class="origin"><span class="av">+</span><div class="tl-meta"><b>이슈 등록</b><span>' + dNice(it.reportDate) + (it.source ? ' · ' + esc(it.source) : '') + '</span></div></li>';
     var others = RM.STATUSES.filter(function (s) { return s !== it.status; });
-    var delay = RM.delayDays(it, t);
+    var delay = RM.delayDays(it, t), left = (RM.isOpen(it) && it.dueDate && !delay) ? RM.daysBetween(t, it.dueDate) : null;
+    var dueChip = it.dueDate ? '<span class="chip-b' + (delay ? ' late' : (left !== null && left <= 7 ? ' soon' : '')) + '" title="목표일 ' + fmtDate(it.dueDate) + '">목표일 ' + RM.shortDate(it.dueDate) + (delay ? ' · ' + delay + '일 지남' : left !== null ? ' · ' + (left === 0 ? '오늘' : left + '일 남음') : '') + '</span>' : '';
+    var pre = '<div class="fact"><dt>원자재</dt><dd><a data-act="open-mat" data-id="' + it.materialId + '" title="' + esc(m.category) + ' · 원자재 이력 보기">' + esc(m.name) + '</a></dd></div>' +
+      '<div class="fact"><dt>협력사</dt><dd>' + esc(it.supplier || '—') + (code ? '<span class="muted">' + esc(code) + '</span>' : '') + '</dd></div>';
     var html = '<div class="dr-bg" data-act="drawer-bg"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="' + esc(it.no) + ' 상세">' +
-      '<div class="dr-top"><span class="no">' + esc(it.no) + '</span><div class="stmenu" id="stmenu"><button data-act="st-menu" title="진행 상태 바꾸기">' + stChip(it.status) + '</button><div class="pop"><p>진행 상태 바꾸기 (이력에 기록돼요)</p>' +
+      '<div class="dr-top"><span class="no">' + esc(it.no) + (it.sample ? ' <span class="tag smp">샘플</span>' : '') + '</span><span class="sp"></span>' +
+      '<button class="btn ghost sm" data-act="edit-issue">수정</button><button class="btn ghost sm" data-act="issue-report">이슈 보고서</button>' +
+      '<div class="stmenu" id="moremenu"><button class="ib" data-act="more-menu" title="더 보기" aria-label="더 보기">' + ic('more') + '</button><div class="pop right"><button data-act="duplicate">' + ic('copy') + '복제</button><button class="danger" data-act="delete-issue">' + ic('trash') + '삭제</button></div></div>' +
+      '<button class="ib" title="닫기 (Esc)" aria-label="닫기" data-act="drawer-close">' + ic('x') + '</button></div>' +
+      '<div class="dr-body"><h2 class="dr-title">' + esc(it.description || '(이슈 내역 없음)') + '</h2>' +
+      '<div class="dr-chips"><div class="stmenu" id="stmenu"><button class="chip-b" data-act="st-menu" title="진행 상태 바꾸기">' + stIcon(it.status) + esc(it.status) + ic('down') + '</button><div class="pop"><p>진행 상태 바꾸기 (이력에 기록돼요)</p>' +
       others.map(function (s) { return '<button data-act="st-set" data-v="' + s + '">' + stChip(s) + '</button>'; }).join('') + '</div></div>' +
-      (delay ? '<span class="dl" style="margin:0">지연 D+' + delay + '</span>' : '') + (it.recurrence ? '<span class="tag re">재발</span>' : '') +
-      '<span class="sp"></span><button class="ib" title="닫기 (Esc)" data-act="drawer-close">' + ic('x') + '</button></div>' +
-      '<div class="dr-body"><div class="dr-path"><a data-act="open-mat" data-id="' + it.materialId + '">' + esc(m.category) + ' › ' + esc(m.name) + '</a><span>›</span><span>' + esc(it.supplier || '') + (code ? ' (' + esc(code) + ')' : '') + '</span></div>' +
-      '<h2 class="dr-title">' + esc(it.description || '(이슈 내역 없음)') + '</h2>' +
-      '<dl class="facts">' + facts + '</dl>' + (longs ? '<div class="longs">' + longs + '</div>' : '') + (empties.length ? '<p class="empties">비어 있는 항목: ' + esc(empties.join(', ')) + '</p>' : '') +
+      dueChip + (it.recurrence ? '<span class="chip-b">재발</span>' : '') + (it.severity ? '<span class="chip-b">심각도 ' + esc(it.severity) + '</span>' : '') + '</div>' +
+      '<dl class="facts">' + pre + facts + '</dl>' + (longs ? '<div class="longs">' + longs + '</div>' : '') + (empties.length ? '<p class="empties">비어 있는 항목: ' + esc(empties.join(', ')) + '</p>' : '') +
       '<div class="tl-h"><h3>진행 이력</h3><span>' + hist.length + '건 · 최신순</span></div>' +
-      '<div class="composer"><textarea id="cmp-text" rows="2" placeholder="진행 내용을 기록하세요. 예: 협력사 8D 회신 접수, 원인은 건조 공정 시간 단축"></textarea>' +
-      '<div class="cmp-row"><input class="inp date" type="date" id="cmp-date" value="' + t + '"><input class="inp au" id="cmp-author" list="dl-owner" placeholder="작성자" value="' + esc(lastAuthor() || it.owner || '') + '">' +
-      '<select class="sel" id="cmp-status"><option value="">상태 그대로</option>' + others.map(function (s) { return '<option value="' + s + '">' + s + '(으)로 변경</option>'; }).join('') + '</select><span class="sp"></span>' +
+      '<div class="composer"><textarea id="cmp-text" rows="2" placeholder="오늘 진행한 내용을 적으세요" aria-label="진행 내용"></textarea>' +
+      '<div class="cmp-row"><input class="inp date" type="date" id="cmp-date" aria-label="날짜" value="' + t + '"><input class="inp au" id="cmp-author" list="dl-owner" placeholder="작성자" aria-label="작성자" value="' + esc(lastAuthor() || it.owner || '') + '">' +
+      '<select class="sel" id="cmp-status" aria-label="상태 변경"><option value="">상태 그대로</option>' + others.map(function (s) { return '<option value="' + s + '">' + s + '(으)로 변경</option>'; }).join('') + '</select><span class="sp"></span>' +
       '<button class="btn sm primary" data-act="hist-add">기록</button></div></div>' +
-      '<ol class="tl">' + tl + '</ol></div>' +
-      '<div class="dr-foot"><button class="btn dark" data-act="edit-issue">' + ic('edit') + '수정</button><button class="btn" data-act="issue-report">' + ic('doc') + '이슈 보고서</button><button class="btn ghost" data-act="duplicate">' + ic('copy') + '복제</button><span class="sp"></span><button class="btn ghost danger" data-act="delete-issue">' + ic('trash') + '삭제</button></div></aside>' +
+      '<ol class="tl">' + tl + '</ol></div></aside>' +
       '<datalist id="dl-owner">' + uniq('owner').map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist>';
     var wasIn = root.classList.contains('dr-in'), body0 = $('.dr-body'), scr = body0 ? body0.scrollTop : 0;
     root.innerHTML = html;
@@ -2453,7 +2773,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       var data = obj && obj.data ? obj.data : obj;
       if (!data || !Array.isArray(data.issues)) { toast('이 프로그램의 백업 파일이 아니에요', 'error'); return; }
       if (!confirm('백업 파일(이슈 ' + data.issues.length + '건' + (obj.exportedAt ? ', ' + obj.exportedAt + ' 저장' : '') + ')로 지금 데이터(이슈 ' + st.issues.length + '건)를 바꿉니다.\n지금 데이터는 사라져요. 계속할까요?')) return;
-      st = RM.normalize(data); save(); closeDrawer(true); go('dash'); toast('백업 파일을 불러왔어요 (이슈 ' + st.issues.length + '건)');
+      st = RM.normalize(data); save(); closeDrawer(true); go('issues'); toast('백업 파일을 불러왔어요 (이슈 ' + st.issues.length + '건)');
     };
     r.readAsText(file, 'utf-8');
   }
@@ -2512,6 +2832,8 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     }
     var stm = $('#stmenu');
     if (stm && !e.target.closest('#stmenu')) stm.classList.remove('open');
+    var mm0 = $('#moremenu');
+    if (mm0 && !e.target.closest('#moremenu')) mm0.classList.remove('open');
     var navA = e.target.closest('[data-nav]');
     if (navA) { e.preventDefault(); go(navA.getAttribute('data-nav')); return; }
     var t = e.target.closest('[data-act]'); if (!t) return;
@@ -2521,7 +2843,15 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'nav': go(t.getAttribute('data-to')); break;
       case 'side-toggle': document.body.classList.toggle('side-open'); break;
       case 'open-mat': if (ui.drawer) closeDrawer(true); ui.matFilter = 'all'; go('material', id); break;
-      case 'tree-toggle': { var cat = t.getAttribute('data-cat'); ui.collapsed[cat] = !ui.collapsed[cat]; renderSide(); break; }
+      case 'tree-toggle': { var cat = t.getAttribute('data-cat'); ui.opened[cat] = !ui.opened[cat]; renderSide(); break; }
+      case 'brand': if (PORTAL.on && PORTAL.features) portalSay({ sqe: 'go', to: '#/home' }); else goHome(); break;
+      case 'side-search': { var ss = $('#side-search'); ss.hidden = !ss.hidden; if (!ss.hidden) $('#tree-q').focus(); else if (ui.treeQ) { ui.treeQ = ''; $('#tree-q').value = ''; renderSide(); } break; }
+      case 'quick': { var qk = t.getAttribute('data-q'), qsame = ui.view === 'issues' && ui.filters.quick === qk; ui.filters = blankFilters(); if (!qsame) ui.filters.quick = qk; go('issues'); break; }
+      case 'cat-filter': { var cf = t.getAttribute('data-cat'), csame = ui.view === 'issues' && ui.filters.category === cf; ui.filters = blankFilters(); if (!csame) ui.filters.category = cf; go('issues'); break; }
+      case 'clear-quick': ui.filters.quick = ''; render(); break;
+      case 'filt-toggle': ui.showFilters = !ui.showFilters; renderView(); break;
+      case 'grp-toggle': { var gk = t.getAttribute('data-g'); ui.gclosed[gk] = !ui.gclosed[gk]; renderIssueTable(); break; }
+      case 'more-menu': $('#moremenu').classList.toggle('open'); break;
       case 'open-issue': openDrawer(id); break;
       case 'drawer-close': closeDrawer(false); break;
       case 'drawer-bg': closeDrawer(false); break;
@@ -2590,14 +2920,14 @@ if (typeof module !== 'undefined') module.exports = RMExport;
         else if (f) ui.filters[f] = v;
         go('issues'); break;
       }
-      case 'sort': { var k = t.getAttribute('data-key'); if (k === '_urgent') ui.sort = { key: k, dir: 1 }; else if (ui.sort.key === k) ui.sort.dir = -ui.sort.dir; else ui.sort = { key: k, dir: (k === 'reportDate' || k === 'no' || k === '_delay') ? -1 : 1 }; renderIssueTable(); break; }
-      case 'reset-filters': ui.filters = blankFilters(); renderView(); break;
+      case 'sort': { var k = t.getAttribute('data-key'); if (k === '_urgent') ui.sort = { key: k, dir: 1 }; else if (ui.sort.key === k) ui.sort.dir = -ui.sort.dir; else ui.sort = { key: k, dir: (k === 'reportDate' || k === 'no' || k === '_delay') ? -1 : 1 }; renderView(); break; }
+      case 'reset-filters': ui.filters = blankFilters(); render(); break;
       case 'clear-sup': delete ui.filters.supplier; renderView(); break;
       case 'export': if (!st.issues.length) { toast('내보낼 이슈가 없어요'); break; } openExport(); break;
       case 'do-export': doExport(); break;
       case 'backup': backup(); break;
       case 'restore': $('#restore-file').click(); break;
-      case 'sample-add': { var n = RMSamples.addTo(st, RM.today(), nextNo); save(); go('dash'); render(); toast('샘플 이슈 ' + n + '건을 넣었어요. 데이터·백업에서 한 번에 지울 수 있어요'); break; }
+      case 'sample-add': { var n = RMSamples.addTo(st, RM.today(), nextNo); save(); go('issues'); render(); toast('샘플 이슈 ' + n + '건을 넣었어요. 데이터·백업에서 한 번에 지울 수 있어요'); break; }
       case 'sample-del': {
         var ns2 = st.issues.filter(function (i) { return i.sample; }).length;
         if (!confirm('샘플 이슈 ' + ns2 + '건을 지울까요? 직접 등록한 이슈는 그대로예요.')) break;
@@ -2686,7 +3016,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   /* ================= 입력 ================= */
   document.addEventListener('input', function (e) {
     var t = e.target;
-    if (t.id === 'q') { ui.filters.q = t.value; renderIssueTable(); return; }
+    if (t.id === 'q') { ui.filters.q = t.value; renderView(); return; }
     if (t.id === 'tree-q') { ui.treeQ = t.value; renderSide(); return; }
     if (t.hasAttribute('data-f') && ui.draft) {
       var k = t.getAttribute('data-f');
@@ -2713,10 +3043,15 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (t.hasAttribute('data-filter')) {
       var k = t.getAttribute('data-filter');
       ui.filters[k] = t.type === 'checkbox' ? t.checked : t.value;
-      if (k === 'category') { ui.filters.materialId = ''; renderView(); } else renderIssueTable();
+      if (k === 'category') ui.filters.materialId = '';
+      render();
       return;
     }
-    if (t.getAttribute('data-act-change') === 'group') { ui.group = t.checked; renderIssueTable(); return; }
+    if (t.hasAttribute('data-ui')) {
+      if (t.getAttribute('data-ui') === 'group') ui.group = t.value;
+      else ui.sort = { key: t.value, dir: (t.value === 'reportDate' || t.value === '_latest') ? -1 : 1 };
+      renderView(); return;
+    }
     if (t.hasAttribute('data-f') && ui.draft) {
       var key = t.getAttribute('data-f');
       ui.draft[key] = t.type === 'checkbox' ? t.checked : t.value;
@@ -2736,6 +3071,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       if ($('#stmenu.open')) { $('#stmenu').classList.remove('open'); return; }
+      if ($('#moremenu.open')) { $('#moremenu').classList.remove('open'); return; }
       if (ui.draft) { closeForm(false); return; }
       if ($('#modal-root').innerHTML) { $('#modal-root').innerHTML = ''; if (!ui.drawer) document.body.classList.remove('lock'); return; }
       if (ui.histEdit) { ui.histEdit = null; renderDrawer(); return; }
@@ -2751,8 +3087,41 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (dirty) { e.preventDefault(); e.returnValue = ''; }
   });
 
+
+  /* ---------- 포털 연결: 포털 안에서 열렸으면 왼쪽 위에 포털 메뉴(홈·다른 기능)를 보여 준다 ---------- */
+  var PORTAL = { on: window.parent !== window, features: null };
+  var SELF = { id: 'rm', name: '원자재 issue 관리 내역', icon: 'box' };
+  var PICON = {
+    home: '<path d="M2.5 7.2 8 2.8l5.5 4.4v5.6a.7.7 0 0 1-.7.7H9.9V9.8H6.1v3.7H3.2a.7.7 0 0 1-.7-.7z"/>',
+    box: '<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/>',
+    clip: '<rect x="3.2" y="2.8" width="9.6" height="11" rx="1.6"/><path d="M6 2.8V1.9h4v.9M5.8 8.4l1.6 1.6 2.9-3.1"/>',
+    doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3"/>'
+  };
+  function pic(n) { return '<svg class="i" viewBox="0 0 16 16" aria-hidden="true">' + (PICON[n] || PICON.doc) + '</svg>'; }
+  function renderPortalNav() {
+    var el = document.getElementById('pnav'); if (!el) return;
+    var fs = PORTAL.features || [SELF];
+    var h = PORTAL.features ? '<a href="#" data-portal="#/home">' + pic('home') + '<span class="lb">홈</span></a>' : '';
+    fs.forEach(function (f) {
+      var on = f.id === SELF.id, cnt = on ? selfCount() : f.count;
+      h += '<a href="#" class="' + (on && selfActive() ? 'on' : '') + '"' + (on ? ' data-portal-self="1"' : ' data-portal="#/app/' + esc(f.id) + '"') + '>' + pic(f.icon) +
+        '<span class="lb">' + esc(f.name) + '</span>' + (cnt ? '<em>' + esc(cnt) + '</em>' : '') + '</a>';
+    });
+    el.innerHTML = h;
+  }
+  function portalSay(msg) { if (PORTAL.on) { try { window.parent.postMessage(msg, '*'); } catch (x) { } } }
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (e.source !== window.parent || !d || d.sqe !== 'portal' || !Array.isArray(d.features)) return;
+    PORTAL.features = d.features; renderPortalNav();
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-portal],[data-portal-self]'); if (!a) return;
+    e.preventDefault();
+    if (a.hasAttribute('data-portal-self')) goHome(); else portalSay({ sqe: 'go', to: a.getAttribute('data-portal') });
+  });
+
   /* ---------- 시작 ---------- */
-  $('#today').textContent = RM.today().replace(/-/g, '.') + ' 기준';
+  portalSay({ sqe: 'hello', id: SELF.id });
   route();
   if (migratedCount) toast('이전 버전 데이터(이슈 ' + migratedCount + '건)를 새 구조로 옮겼어요', '', 5000);
   window.__RM = { state: function () { return st; }, ui: ui };
