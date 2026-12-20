@@ -540,6 +540,7 @@ body{background:var(--side);overflow:hidden;word-break:keep-all;overflow-wrap:br
 .side-sec{padding:16px 4px 5px 8px;font-size:12px;font-weight:600;color:var(--muted);flex:none}
 .side-sec button{width:22px;height:22px;border-radius:6px}
 .side-sec button:hover{background:#EAE8E2;color:var(--ink)}
+.side-sec .sec-b{display:flex;align-items:center;gap:1px}
 .side-search{padding:4px 0 2px;flex:none}
 .side-search input{height:30px;border:1px solid var(--line2);border-radius:7px;background:#fff;font-size:13px;padding:0 9px;width:100%}
 .side-scroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:1px;margin:0 -4px;padding:0 4px}
@@ -549,6 +550,11 @@ body{background:var(--side);overflow:hidden;word-break:keep-all;overflow-wrap:br
 .saved,.side-foot .saved{padding:6px 8px 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .saved i{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
 .saved.bad{color:var(--late)} .saved.bad i{background:var(--late)}
+/* 포털 안(iframe)에서 열렸을 때: 홈·기능 탭은 포털이 화면 맨 위에 그리므로 자기 상표 줄을 숨기고 위쪽 여백을 없앤다 */
+.in-portal .brand{display:none}
+.in-portal .side{padding-top:0}
+.in-portal .main{margin-top:0;height:calc(100vh - 8px)}
+.in-portal .side-scroll>.side-sec:first-child{padding-top:10px}
 
 /* 작업면 위쪽 막대 */
 .bar{position:sticky;top:0;z-index:15;height:auto;min-height:48px;flex-wrap:wrap;gap:8px 14px;padding:7px 16px 7px 20px;background:#fff;backdrop-filter:none;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
@@ -634,6 +640,7 @@ button.kpi:hover .kv{color:var(--ink)} button.kpi:hover .kl{color:var(--ink)}
   .side{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:50;background:var(--side);transform:translateX(-100%);transition:transform .2s}
   .side-open .side{transform:none;box-shadow:var(--shadow-pop)}
   .main{margin:6px;height:calc(100vh - 12px)}
+  .in-portal .main{margin-top:0;height:calc(100vh - 6px)}
   .bar{padding:7px 12px} .view{padding:14px 12px 50px}
   .bar .qbox{width:160px}
   .kpi{padding:0 12px}
@@ -791,18 +798,19 @@ button.chip-b:hover{background:var(--sunken);border-color:var(--line2)}
 .dsub.late{color:var(--late);font-weight:650}
 .ks{display:none}
 .cell-h p{display:none}
+.side-scroll .side-search{padding:0 0 4px}
 </style>
+<script>if (window.parent !== window) document.documentElement.className += ' in-portal';</script>
 </head>
 <body>
 <div class="app">
   <aside class="side" aria-label="메뉴">
-    <div class="brand"><a class="bk" href="#" data-act="brand" title="처음 화면으로"><span class="mark" aria-hidden="true">S</span><b>SQE 포털</b></a><button class="ib" data-act="side-search" title="원자재·협력사 찾기" aria-label="원자재·협력사 찾기"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.2"/><path d="m13 13-2.6-2.6"/></svg></button></div>
-    <nav class="nav" id="pnav" aria-label="포털 메뉴"></nav>
-    <div class="side-search" id="side-search" hidden><input type="search" id="tree-q" placeholder="원자재·협력사·품목코드 찾기" aria-label="원자재 찾기"></div>
+    <div class="brand"><a class="bk" href="#" data-act="brand" title="처음 화면으로"><span class="mark" aria-hidden="true">S</span><b>SQE 포털</b></a></div>
     <div class="side-scroll">
       <div class="side-sec"><span>모아 보기</span></div>
       <nav class="nav" id="quick" aria-label="모아 보기"></nav>
-      <div class="side-sec"><span>원자재 종류</span><button data-act="material-new" title="원자재 추가" aria-label="원자재 추가"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></button></div>
+      <div class="side-sec"><span>원자재 종류</span><span class="sec-b"><button data-act="side-search" title="원자재·협력사 찾기" aria-label="원자재·협력사 찾기"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.2"/><path d="m13 13-2.6-2.6"/></svg></button><button data-act="material-new" title="원자재 추가" aria-label="원자재 추가"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></button></span></div>
+      <div class="side-search" id="side-search" hidden><input type="search" id="tree-q" placeholder="원자재·협력사·품목코드 찾기" aria-label="원자재 찾기"></div>
       <div class="tree" id="tree"></div>
     </div>
     <div class="side-foot nav">
@@ -1915,12 +1923,9 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (k === 'd8') return it.report8d === '요청';
     return true;
   }
-  function selfCount() { return st.issues.filter(RM.isOpen).length || ''; }
-  function selfActive() { return ['issues', 'materials', 'material', 'dash'].indexOf(ui.view) >= 0 && !(ui.view === 'issues' && (ui.filters.quick || ui.filters.category)); }
   function goHome() { ui.filters = blankFilters(); go('issues'); }
   function renderSide() {
     $all('.nav a[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === ui.view); });
-    renderPortalNav();
     var q = ui.treeQ.trim().toLowerCase(), t = RM.today(), f8 = RM.fieldByKey(st, 'report8d');
     $('#quick').innerHTML = QUICK.filter(function (x) { return x[0] !== 'd8' || (f8 && (f8.options || []).indexOf('요청') >= 0); }).map(function (x) {
       var n = st.issues.filter(function (it) { return quickMatch(it, x[0], t); }).length, on = ui.view === 'issues' && ui.filters.quick === x[0];
@@ -2801,7 +2806,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'side-toggle': document.body.classList.toggle('side-open'); break;
       case 'open-mat': if (ui.drawer) closeDrawer(true); ui.matFilter = 'all'; go('material', id); break;
       case 'tree-toggle': { var cat = t.getAttribute('data-cat'); ui.opened[cat] = !ui.opened[cat]; renderSide(); break; }
-      case 'brand': if (PORTAL.on && PORTAL.features) portalSay({ sqe: 'go', to: '#/home' }); else goHome(); break;
+      case 'brand': goHome(); break;
       case 'side-search': { var ss = $('#side-search'); ss.hidden = !ss.hidden; if (!ss.hidden) $('#tree-q').focus(); else if (ui.treeQ) { ui.treeQ = ''; $('#tree-q').value = ''; renderSide(); } break; }
       case 'quick': { var qk = t.getAttribute('data-q'), qsame = ui.view === 'issues' && ui.filters.quick === qk; ui.filters = blankFilters(); if (!qsame) ui.filters.quick = qk; go('issues'); break; }
       case 'cat-filter': { var cf = t.getAttribute('data-cat'), csame = ui.view === 'issues' && ui.filters.category === cf; ui.filters = blankFilters(); if (!csame) ui.filters.category = cf; go('issues'); break; }
@@ -3046,38 +3051,13 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   });
 
 
-  /* ---------- 포털 연결: 포털 안에서 열렸으면 왼쪽 위에 포털 메뉴(홈·다른 기능)를 보여 준다 ---------- */
-  var PORTAL = { on: window.parent !== window, features: null };
-  var SELF = { id: 'rm', name: '원자재 issue 관리 내역', icon: 'box' };
-  var SELF_MORE = [];   /* 단독으로 열었을 때도 보이는 이 페이지의 다른 화면 */
-  var PICON = {
-    home: '<path d="M2.5 7.2 8 2.8l5.5 4.4v5.6a.7.7 0 0 1-.7.7H9.9V9.8H6.1v3.7H3.2a.7.7 0 0 1-.7-.7z"/>',
-    box: '<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/>',
-    clip: '<rect x="3.2" y="2.8" width="9.6" height="11" rx="1.6"/><path d="M6 2.8V1.9h4v.9M5.8 8.4l1.6 1.6 2.9-3.1"/>',
-    doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3"/>',
-    cal: '<rect x="2.5" y="3.4" width="11" height="10.2" rx="1.6"/><path d="M2.5 6.7h11M5.6 2v2.6M10.4 2v2.6"/>'
-  };
-  function pic(n) { return '<svg class="i" viewBox="0 0 16 16" aria-hidden="true">' + (PICON[n] || PICON.doc) + '</svg>'; }
-  function renderPortalNav() {
-    var el = document.getElementById('pnav'); if (!el) return;
-    var fs = PORTAL.features || [SELF].concat(SELF_MORE);
-    var h = PORTAL.features ? '<a href="#" data-portal="#/home">' + pic('home') + '<span class="lb">홈</span></a>' : '';
-    fs.forEach(function (f) {
-      var on = (f.app || f.id) === SELF.id, sub = f.sub || '', cnt = on ? selfCount(sub) : f.count;
-      h += '<a href="#" class="' + (on && selfActive(sub) ? 'on' : '') + '"' + (on ? ' data-portal-self="' + esc(sub) + '"' : ' data-portal="#/app/' + esc(f.app || f.id) + (sub ? '/' + esc(sub) : '') + '"') + '>' + pic(f.icon) +
-        '<span class="lb">' + esc(f.name) + '</span>' + (cnt ? '<em>' + esc(cnt) + '</em>' : '') + '</a>';
-    });
-    el.innerHTML = h;
-  }
+  /* ---------- 포털 연결: 포털 안에서 열렸으면 저장할 때마다 알리고, 포털이 시키면 처음 화면으로 간다 ---------- */
+  var PORTAL = { on: window.parent !== window };
+  var SELF = { id: 'rm' };
   function portalSay(msg) { if (PORTAL.on) { try { window.parent.postMessage(msg, '*'); } catch (x) { } } }
   window.addEventListener('message', function (e) {
-    var d = e.data; if (e.source !== window.parent || !d || d.sqe !== 'portal' || !Array.isArray(d.features)) return;
-    PORTAL.features = d.features; renderPortalNav();
-  });
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('[data-portal],[data-portal-self]'); if (!a) return;
-    e.preventDefault();
-    if (a.hasAttribute('data-portal-self')) goHome(a.getAttribute('data-portal-self')); else portalSay({ sqe: 'go', to: a.getAttribute('data-portal') });
+    var d = e.data; if (e.source !== window.parent || !d || d.sqe !== 'home') return;
+    goHome();
   });
 
   /* ---------- 시작 ---------- */

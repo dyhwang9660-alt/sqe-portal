@@ -17,7 +17,7 @@ h1,h2,h3,p{margin:0}
 svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .app{display:grid}
 .side{display:flex;flex-direction:column}
-.brand{display:flex;align-items:center}
+.gnav{display:flex;align-items:center}
 .nav{display:flex;flex-direction:column}
 .nav a{display:flex;align-items:center}
 .side-sec{display:flex;align-items:center;justify-content:space-between}
@@ -58,6 +58,7 @@ body{background:var(--side);overflow:hidden;word-break:keep-all;overflow-wrap:br
 .side-sec{padding:16px 4px 5px 8px;font-size:12px;font-weight:600;color:var(--muted);flex:none}
 .side-sec button{width:22px;height:22px;border-radius:6px}
 .side-sec button:hover{background:#EAE8E2;color:var(--ink)}
+.side-sec .sec-b{display:flex;align-items:center;gap:1px}
 .side-search{padding:4px 0 2px;flex:none}
 .side-search input{height:30px;border:1px solid var(--line2);border-radius:7px;background:#fff;font-size:13px;padding:0 9px;width:100%}
 .side-scroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:1px;margin:0 -4px;padding:0 4px}
@@ -67,6 +68,11 @@ body{background:var(--side);overflow:hidden;word-break:keep-all;overflow-wrap:br
 .saved,.side-foot .saved{padding:6px 8px 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .saved i{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
 .saved.bad{color:var(--late)} .saved.bad i{background:var(--late)}
+/* 포털 안(iframe)에서 열렸을 때: 홈·기능 탭은 포털이 화면 맨 위에 그리므로 자기 상표 줄을 숨기고 위쪽 여백을 없앤다 */
+.in-portal .brand{display:none}
+.in-portal .side{padding-top:0}
+.in-portal .main{margin-top:0;height:calc(100vh - 8px)}
+.in-portal .side-scroll>.side-sec:first-child{padding-top:10px}
 
 /* 작업면 위쪽 막대 */
 .bar{position:sticky;top:0;z-index:15;height:auto;min-height:48px;flex-wrap:wrap;gap:8px 14px;padding:7px 16px 7px 20px;background:#fff;backdrop-filter:none;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
@@ -152,14 +158,33 @@ button.kpi:hover .kv{color:var(--ink)} button.kpi:hover .kl{color:var(--ink)}
   .side{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:50;background:var(--side);transform:translateX(-100%);transition:transform .2s}
   .side-open .side{transform:none;box-shadow:var(--shadow-pop)}
   .main{margin:6px;height:calc(100vh - 12px)}
+  .in-portal .main{margin-top:0;height:calc(100vh - 6px)}
   .bar{padding:7px 12px} .view{padding:14px 12px 50px}
   .bar .qbox{width:160px}
   .kpi{padding:0 12px}
 }
 [hidden]{display:none!important}
 
+/* --- 위쪽 탭: 홈 · 기능 (2026-12-21, 왼쪽 메뉴에서 옮김). 아래 --top 높이만큼 홈과 기능 화면을 내림 --- */
+:root{--top:46px}
+.gnav{height:var(--top);padding:0 12px 0 18px}
+.gnav .bk{display:flex;align-items:center;gap:8px;width:218px;flex:none}
+.gnav .mark{width:22px;height:22px;border-radius:6px;background:var(--ink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.gnav .bk b{font-size:14.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.gtabs{display:flex;align-items:center;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.gtabs::-webkit-scrollbar{display:none}
+.gtabs a{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:7px;color:var(--muted);font-size:14px;font-weight:500;white-space:nowrap;flex:none}
+.gtabs a:hover{background:#EAE8E2;color:var(--ink)}
+.gtabs a.on{background:#E6E4DE;color:var(--ink);font-weight:600}
+.gtabs a em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted);margin-left:1px}
+.gtabs a:focus-visible{outline-offset:-2px}
+.app{height:calc(100vh - var(--top))}
+.side{height:auto;padding-top:0}
+.side-scroll>.side-sec:first-child{padding-top:10px}
+.main{margin-top:0;height:calc(100vh - var(--top) - 8px)}
+
 /* --- 포털 홈 --- */
-#stage{position:fixed;inset:0;pointer-events:none}
+#stage{position:fixed;inset:var(--top) 0 0 0;pointer-events:none}
 .app-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--side);pointer-events:auto}
 .side-foot.nav a{height:30px}
 .nav a i.rd{width:6px;height:6px;border-radius:50%;background:var(--late);flex:none;margin-left:auto}
@@ -226,7 +251,12 @@ a.pn-h:hover b{text-decoration:underline}
 .pn-b{height:10px}
 
 @media (max-width:1180px){.cols{grid-template-columns:1fr}}
+@media (max-width:640px){.gnav .bk b{display:none}.gtabs a{padding:0 9px}}
 @media (max-width:960px){
+  .gnav{padding:0 8px 0 12px}
+  .gnav .bk{width:auto;margin-right:12px}
+  .side{top:var(--top)}
+  .main{margin-top:0;height:calc(100vh - var(--top) - 6px)}
   .menu-b{display:grid}
   .view{padding:16px 12px 50px}
   .irow{grid-template-columns:16px minmax(0,1fr) auto}
@@ -235,10 +265,12 @@ a.pn-h:hover b{text-decoration:underline}
 </style>
 </head>
 <body>
+<header class="gnav">
+  <a class="bk" href="#/home" title="홈으로"><span class="mark" aria-hidden="true">S</span><b>SQE 포털</b></a>
+  <nav class="gtabs" id="gtabs" aria-label="기능"></nav>
+</header>
 <div class="app" id="home">
-  <aside class="side">
-    <div class="brand"><a class="bk" href="#/home"><span class="mark">S</span><b>SQE 포털</b></a></div>
-    <nav class="nav" id="pnav"></nav>
+  <aside class="side" aria-label="원자재 이슈 바로가기">
     <div class="side-scroll">
       <div class="side-sec" id="quick-h">모아 보기</div>
       <nav class="nav" id="quick"></nav>
@@ -267,9 +299,9 @@ a.pn-h:hover b{text-decoration:underline}
    기능 목록 — 새 기능을 추가하려면 여기에 한 줄을 넣으면 됩니다.
    file  : 이 포털 파일 기준 상대 경로 (pages 폴더에 HTML을 넣어 두기)
    icon  : box / clip / doc
-   count : 왼쪽 메뉴 이름 옆에 보일 숫자를 돌려주는 함수 (없어도 됨)
-   app·sub : 다른 기능 페이지 안의 한 화면을 메뉴에 따로 올릴 때 (file 대신). 예: AUDIT 관리 페이지의 #/plan 화면
-   기능 페이지는 화면 전체를 쓰고, 왼쪽 메뉴 위쪽에 이 목록(홈·기능)을 스스로 그립니다.
+   count : 탭 이름 옆에 보일 숫자를 돌려주는 함수 (없어도 됨)
+   이 목록은 화면 맨 위 탭(홈 · 기능)으로 보이고, 기능 페이지는 그 아래를 통째로 씁니다.
+   기능 안의 화면(예: AUDIT 일정)은 탭으로 올리지 않고 그 기능 페이지의 보기 탭에 둡니다.
    ===================================================================== */
 /* 자동 업데이트 실행 파일(SQE_portal.html)로 열었을 때는 기능 페이지도 같은 실행 파일을 거쳐 최신 코드를 받아 옴 */
 function pageURL(file, sub) {
@@ -281,26 +313,25 @@ var FEATURES = [
   { id: 'rm', name: '원자재 issue 관리 내역', icon: 'box', file: 'pages/rm_issue_v2.html',
     count: function () { var m = rmModel(); return m && m.open.length ? m.open.length : ''; } },
   { id: 'audit', name: 'AUDIT 관리', icon: 'clip', file: 'pages/audit.html',
-    count: function () { var a = auModel(); return a && a.openAudits ? a.openAudits : ''; } },
-  { id: 'plan', name: 'AUDIT 일정', icon: 'cal', app: 'audit', sub: 'plan',
-    count: function () { var a = auModel(); return a && a.sched.open ? a.sched.open : ''; } }
+    count: function () { var a = auModel(); return a && a.openAudits ? a.openAudits : ''; } }
 ];
+/* 예전에 따로 있던 메뉴의 주소 → 지금 자리 (AUDIT 일정은 AUDIT 관리 안의 화면) */
+var MOVED = { plan: '#/app/audit/plan' };
 function byId(id) { for (var i = 0; i < FEATURES.length; i++) if (FEATURES[i].id === id) return FEATURES[i]; return null; }
-function featureList() { return FEATURES.map(function (f) { return { id: f.id, name: f.name, icon: f.icon, app: f.app || '', sub: f.sub || '', count: f.count ? f.count() : '' }; }); }
-function featureHash(f) { return '#/app/' + (f.app || f.id) + (f.sub ? '/' + f.sub : ''); }
 
 var PICON = {
   home: '<path d="M2.5 7.2 8 2.8l5.5 4.4v5.6a.7.7 0 0 1-.7.7H9.9V9.8H6.1v3.7H3.2a.7.7 0 0 1-.7-.7z"/>',
   box: '<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/>',
   clip: '<rect x="3.2" y="2.8" width="9.6" height="11" rx="1.6"/><path d="M6 2.8V1.9h4v.9M5.8 8.4l1.6 1.6 2.9-3.1"/>',
   doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3"/>',
-  cal: '<rect x="2.5" y="3.4" width="11" height="10.2" rx="1.6"/><path d="M2.5 6.7h11M5.6 2v2.6M10.4 2v2.6"/>',
   plus: '<path d="M8 3.2v9.6M3.2 8h9.6"/>',
   chev: '<path d="m4 6 4 4 4-4"/>'
 };
 function pic(n) { return '<svg class="i" viewBox="0 0 16 16" aria-hidden="true">' + (PICON[n] || PICON.doc) + '</svg>'; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function $(id) { return document.getElementById(id); }
+/* 내용이 그대로면 다시 끼우지 않는다. 창을 다시 누르는 순간(focus)에 그리던 것을 갈아 끼우면 그 누름이 사라지기 때문 */
+function setHTML(id, h) { var el = $(id); if (el._h !== h) { el.innerHTML = h; el._h = h; } }
 
 /* ---------- 날짜 ---------- */
 function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -387,13 +418,19 @@ function avatar(name) {
   return '<span class="av" title="' + esc(name) + '" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(name.charAt(0)) + '</span>';
 }
 
-/* ---------- 왼쪽 메뉴 ---------- */
-function renderSide(m) {
-  var h = '<a class="on" href="#/home">' + pic('home') + '<span class="lb">홈</span></a>';
-  featureList().forEach(function (f) {
-    h += '<a href="' + featureHash(f) + '">' + pic(f.icon) + '<span class="lb">' + esc(f.name) + '</span>' + (f.count ? '<em>' + esc(f.count) + '</em>' : '') + '</a>';
+/* ---------- 위쪽 탭 (홈 · 기능) ---------- */
+var curId = '';   /* 지금 보고 있는 기능 id, 홈이면 빈 글자 */
+function renderTop() {
+  var h = '<a href="#/home"' + (curId ? '' : ' class="on" aria-current="page"') + '>' + pic('home') + '<span class="lb">홈</span></a>';
+  FEATURES.forEach(function (f) {
+    var n = f.count ? f.count() : '';
+    h += '<a href="#/app/' + f.id + '" data-f="' + f.id + '"' + (curId === f.id ? ' class="on" aria-current="page"' : '') + '>' + pic(f.icon) + '<span class="lb">' + esc(f.name) + '</span>' + (n ? '<em>' + esc(n) + '</em>' : '') + '</a>';
   });
-  $('pnav').innerHTML = h;
+  setHTML('gtabs', h);
+}
+
+/* ---------- 홈 왼쪽 메뉴 (원자재 이슈 바로가기) ---------- */
+function renderSide(m) {
   var q = '', c = '';
   if (m) {
     if (m.has8d) q += qa('d8', '8D 회신 대기', m.d8);
@@ -402,11 +439,11 @@ function renderSide(m) {
       c += '<a href="#/app/rm/issues/cat-' + encodeURIComponent(cat) + '"><span class="lb">' + esc(cat) + '</span><em>' + l.length + '</em></a>';
     });
   }
-  $('quick').innerHTML = q; $('quick-h').hidden = !q;
-  $('cats').innerHTML = c; $('cats-h').hidden = !c;
+  setHTML('quick', q); $('quick-h').hidden = !q;
+  setHTML('cats', c); $('cats-h').hidden = !c;
   var last = readText('rm-issue-manager:lastBackup') || readText('rm-issue-manager-v1:lastBackup');
   var d = last ? daysBetween(last.slice(0, 10), today()) : null;
-  $('saved').innerHTML = '<i></i>자동 저장 · ' + (d === null ? '백업한 적 없음' : d <= 0 ? '오늘 백업함' : '마지막 백업 ' + d + '일 전');
+  setHTML('saved', '<i></i>자동 저장 · ' + (d === null ? '백업한 적 없음' : d <= 0 ? '오늘 백업함' : '마지막 백업 ' + d + '일 전'));
 }
 function qa(k, label, n) { return '<a href="#/app/rm/issues/q-' + k + '"><span class="lb">' + label + '</span><em>' + n + '</em></a>'; }
 
@@ -424,7 +461,7 @@ function renderHome() {
   var m = rmModel(), a = auModel(), d = new Date();
   renderSide(m);
   $('today').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[d.getDay()] + '요일';
-  $('acts').innerHTML = '<a class="btn primary" href="#/app/rm/issues/new">' + pic('plus') + '이슈 등록</a>';
+  setHTML('acts', '<a class="btn primary" href="#/app/rm/issues/new">' + pic('plus') + '이슈 등록</a>');
 
   var h = '<div class="cols"><div class="c-main"><h2 class="hd">진행 중인 이슈</h2>';
   if (!m || !m.total) {
@@ -436,7 +473,7 @@ function renderHome() {
     h += '<div class="box list">' + body + (m.open.length > HOME_ROWS ? '<a class="more" href="#/app/rm/issues">진행 중 이슈 ' + m.open.length + '건 모두 보기</a>' : '') + '</div>';
   }
   h += '</div><div class="c-side">' + auditPanel(a) + (m ? supplierPanel(m) : '') + '</div></div>';
-  $('view').innerHTML = h;
+  setHTML('view', h);
 }
 function stat(q, n, label) { return '<a class="stat" href="#/app/rm/issues' + (q ? '/' + encodeURIComponent(q) : '') + '"><b>' + n + '</b>' + label + '</a>'; }
 
@@ -507,7 +544,8 @@ function showFeature(f, sub) {
 }
 function route() {
   var m = location.hash.match(/^#\/app\/([^\/]+)\/?(.*)$/), f = m ? byId(m[1]) : null;
-  if (f && f.app) { location.replace(featureHash(f)); return; }
+  if (m && !f && MOVED[m[1]]) { location.replace(MOVED[m[1]]); return; }
+  curId = f ? f.id : '';
   Object.keys(frames).forEach(function (k) { frames[k].hidden = !f || k !== f.id; });
   $('home').hidden = !!f;
   document.body.classList.remove('side-open');
@@ -520,28 +558,32 @@ function route() {
     if (location.hash !== '#/home') history.replaceState(null, '', '#/home');
     renderHome(); document.title = 'SQE 포털';
   }
+  renderTop();
 }
 
 /* ---------- 기능 페이지와 주고받는 메시지 ----------
-   페이지 → 포털 : {sqe:'hello'} 열렸음, {sqe:'go', to:'#/home'} 화면 이동, {sqe:'changed'} 데이터가 바뀜
-   포털 → 페이지 : {sqe:'portal', features:[{id,name,icon,count}]} 왼쪽 메뉴에 그릴 목록 */
+   페이지 → 포털 : {sqe:'hello'} 열렸음, {sqe:'go', to:'#/home'} 화면 이동, {sqe:'changed'} 데이터가 바뀜(탭의 숫자를 다시 셈)
+   포털 → 페이지 : {sqe:'home'} 그 기능의 처음 화면으로 (이미 보고 있는 기능의 탭을 다시 눌렀을 때) */
 function frameOf(win) { for (var k in frames) if (frames[k].contentWindow === win) return frames[k]; return null; }
-function tell(fr) { try { fr.contentWindow.postMessage({ sqe: 'portal', features: featureList() }, '*'); } catch (e) { } }
-function tellAll() { Object.keys(frames).forEach(function (k) { tell(frames[k]); }); }
 window.addEventListener('message', function (e) {
   var d = e.data, fr = frameOf(e.source); if (!fr || !d || typeof d.sqe !== 'string') return;
-  if (d.sqe === 'hello') tell(fr);
-  else if (d.sqe === 'changed') tellAll();
+  if (d.sqe === 'changed') renderTop();
   else if (d.sqe === 'go' && typeof d.to === 'string' && /^#\/(home$|app\/)/.test(d.to)) location.hash = d.to;
 });
 
 document.addEventListener('click', function (e) {
+  var tab = e.target.closest('#gtabs a[data-f]');
+  if (tab && tab.getAttribute('data-f') === curId && frames[curId]) {   /* 보고 있는 기능의 탭 → 그 기능의 처음 화면 */
+    e.preventDefault();
+    try { frames[curId].contentWindow.postMessage({ sqe: 'home' }, '*'); frames[curId].focus(); } catch (x) { }
+    return;
+  }
   if (e.target.closest('#btnMenu')) { document.body.classList.toggle('side-open'); return; }
   if (document.body.classList.contains('side-open') && !e.target.closest('.side')) document.body.classList.remove('side-open');
 });
 window.addEventListener('hashchange', route);
-window.addEventListener('storage', function () { tellAll(); if (!$('home').hidden) renderHome(); });
-window.addEventListener('focus', function () { if (!$('home').hidden) renderHome(); });
+window.addEventListener('storage', function () { renderTop(); if (!$('home').hidden) renderHome(); });
+window.addEventListener('focus', function () { renderTop(); if (!$('home').hidden) renderHome(); });
 if (!location.hash) history.replaceState(null, '', '#/home');
 route();
 </script>
