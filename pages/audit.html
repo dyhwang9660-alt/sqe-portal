@@ -594,6 +594,24 @@ button.kpi:hover .kv{color:var(--ink)} button.kpi:hover .kl{color:var(--ink)}
 .t-sup.on{background:#E6E4DE;color:var(--ink);font-weight:600}
 .t-sup .rd{width:6px;height:6px}
 .t-sup .ct{font-size:12.5px;font-weight:600}
+/* 왼쪽 협력사 목록: 검색 + 즐겨찾기·최근 본 업체 (2026-12-21) */
+.side-sec #supN{font-style:normal;font-weight:500;color:var(--faint);margin-left:3px}
+.side-scroll .side-search{padding:0 0 4px}
+.t-row{display:flex;align-items:center}
+.t-row .t-sup{flex:1;min-width:0;width:auto}
+.t-star{flex:none;width:24px;height:26px;margin-left:1px;border-radius:6px;display:grid;place-items:center;color:var(--faint);opacity:0}
+.t-star svg{width:14px;height:14px}
+.t-row:hover .t-star,.t-star:focus-visible,.t-star.on{opacity:1}
+.t-star:hover{background:#EAE8E2;color:var(--ink)}
+.t-star.on,.fav-i.on,.fav-b.on svg{color:var(--warn)}
+.t-star.on svg,.fav-i.on svg,.fav-b.on svg{fill:currentColor}
+@media (hover:none){.t-star{opacity:1}}
+.t-lab{padding:9px 8px 3px;font-size:11.5px;font-weight:600;color:var(--faint)}
+.t-lab:first-child{padding-top:2px}
+.t-all{display:flex;align-items:center;gap:6px;min-height:28px;margin-top:6px;padding:2px 8px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted)}
+.t-all .nm{flex:1}
+.t-all svg{width:14px;height:14px}
+.t-all:hover,.t-all.on{background:#EAE8E2;color:var(--ink)}
 .res{border-radius:6px;height:22px;font-weight:700;font-size:12.5px;min-width:44px}
 .res.none{box-shadow:inset 0 0 0 1px var(--line2);background:#fff;color:var(--muted);font-weight:500}
 .kd,.tag{border-radius:6px}
@@ -803,11 +821,11 @@ tr.pl-r.s-done .pl-d b{color:var(--muted)}
   <aside class="side" aria-label="메뉴">
     <div class="brand"><a class="bk" href="#" id="brandLink" title="처음 화면으로"><span class="mark" aria-hidden="true">S</span><b>SQE 포털</b></a><button class="ib" id="btnSideSearch" title="협력사 찾기" aria-label="협력사 찾기"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.2"/><path d="m13 13-2.6-2.6"/></svg></button></div>
     <nav class="nav" id="pnav" aria-label="포털 메뉴"></nav>
-    <div class="side-search" id="side-search" hidden><input id="supSearch" type="search" placeholder="협력사·원자재 찾기" aria-label="협력사 찾기"></div>
     <div class="side-scroll">
       <div class="side-sec"><span>모아 보기</span></div>
       <nav class="nav" id="quick" aria-label="모아 보기"></nav>
-      <div class="side-sec"><span>협력사</span><button id="btnAddSup" title="협력사 추가" aria-label="협력사 추가"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></button></div>
+      <div class="side-sec"><span>협력사 <i id="supN"></i></span><button id="btnAddSup" title="협력사 추가" aria-label="협력사 추가"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></button></div>
+      <div class="side-search" id="side-search"><input id="supSearch" type="search" placeholder="이름·원자재로 찾기" aria-label="협력사 찾기" autocomplete="off"></div>
       <div class="tree" id="tree"></div>
     </div>
     <div class="side-foot nav">
@@ -2280,20 +2298,71 @@ var AUPlan = (function () {
     $$('.side-foot a[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === cur.route); });
     renderPortalNav();
   }
-  function renderTree() {
-    var q = ($('#supSearch').value || '').trim().toLowerCase();
-    var list = st.suppliers.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); }).filter(function (s) {
-      if (!q) return true;
-      return (s.name + ' ' + s.code + ' ' + s.materials.map(function (m) { return m.name + ' ' + m.category; }).join(' ')).toLowerCase().indexOf(q) >= 0;
+  /* ---------- 왼쪽 협력사 목록: 검색 + 즐겨찾기·최근 본 업체 (2026-12-21) ----------
+     협력사가 많아도 왼쪽이 길어지지 않게, 찾지 않을 때는 별표한 업체와 최근 본 업체만 보여 준다.
+     SIDE_ALL 곳 이하면 예전처럼 전부 보인다. 즐겨찾기는 협력사의 fav, 최근 본 업체는 st.recentSup(id 목록). */
+  IC.star = '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/>';
+  var SIDE_ALL = 12, SIDE_RECENT = 5, SIDE_HITS = 30;
+  function supHay(s) { return (s.name + ' ' + (s.code || '') + ' ' + s.materials.map(function (m) { return m.name + ' ' + m.category; }).join(' ')).toLowerCase(); }
+  function byName(a, b) { return a.name.localeCompare(b.name, 'ko'); }
+  function supSearchList(q) {
+    var a = [], b = [], c = [];
+    st.suppliers.forEach(function (s) {
+      var n = s.name.toLowerCase(), i = n.indexOf(q);
+      if (i === 0) a.push(s); else if (i > 0) b.push(s); else if (supHay(s).indexOf(q) >= 0) c.push(s);
     });
-    $('#tree').innerHTML = list.length ? list.map(function (s) {
-      var l = AU.lastAudit(s.id), n = AU.auditsOf(s.id).length;
-      return '<a class="t-sup' + (cur.route === 'supplier' && cur.arg === s.id ? ' on' : '') + '" href="#/supplier/' + s.id + '" title="' + esc(s.materials.map(function (m) { return m.name; }).join(', ')) + '"><span class="rd ' + (l ? AU.resCls(l.result) : '') + '"></span><span class="nm">' + esc(s.name) + '</span><span class="ct">' + (n || '') + '</span></a>';
-    }).join('') : '<div class="t-empty">' + (q ? '검색 결과가 없습니다' : '협력사를 추가하세요') + '</div>';
+    return a.sort(byName).concat(b.sort(byName), c.sort(byName));
   }
+  function recentSups() {
+    var out = [];
+    (st.recentSup || []).forEach(function (id) { var s = AU.sup(id); if (s && !s.fav && out.indexOf(s) < 0) out.push(s); });
+    return out.slice(0, SIDE_RECENT);
+  }
+  function touchRecent(id) {
+    var r = st.recentSup || [];
+    if (r.slice(0, SIDE_RECENT).indexOf(id) >= 0) return;      // 이미 보이는 업체는 자리를 바꾸지 않는다
+    st.recentSup = [id].concat(r.filter(function (x) { return x !== id && AU.sup(x); })).slice(0, 20);
+    AU.save();
+  }
+  function favBtn(s, cls) { return '<button class="' + cls + (s.fav ? ' on' : '') + '" data-fav="' + s.id + '" aria-pressed="' + (s.fav ? 'true' : 'false') + '" title="' + (s.fav ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기') + '" aria-label="' + esc(s.name) + ' ' + (s.fav ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기') + '">' + ic('star') + '</button>'; }
+  function toggleFav(id) {
+    var s = AU.sup(id); if (!s) return;
+    if (s.fav) delete s.fav; else s.fav = true;
+    commit(s.fav ? '즐겨찾기에 넣었습니다' : '즐겨찾기에서 뺐습니다');
+    if (cur.route === 'supplier' || cur.route === 'materials') rerender(); else renderTree();
+  }
+  function supRow(s) {
+    var l = AU.lastAudit(s.id), n = AU.auditsOf(s.id).length;
+    return '<div class="t-row"><a class="t-sup' + (cur.route === 'supplier' && cur.arg === s.id ? ' on' : '') + '" href="#/supplier/' + s.id + '" title="' + esc(s.materials.map(function (m) { return m.name; }).join(', ')) + '"><span class="rd ' + (l ? AU.resCls(l.result) : '') + '"></span><span class="nm">' + esc(s.name) + '</span><span class="ct">' + (n || '') + '</span></a>' + favBtn(s, 't-star') + '</div>';
+  }
+  function renderTree() {
+    var q = ($('#supSearch').value || '').trim().toLowerCase(), total = st.suppliers.length, h = '';
+    $('#supN').textContent = total || '';
+    $('#side-search').hidden = !total;
+    if (q) {
+      var hits = supSearchList(q);
+      h = hits.length ? '<div class="t-lab">찾은 협력사 ' + hits.length + '곳</div>' + hits.slice(0, SIDE_HITS).map(supRow).join('') + (hits.length > SIDE_HITS ? '<div class="t-empty">' + (hits.length - SIDE_HITS) + '곳이 더 있습니다. 조금 더 입력해 보세요.</div>' : '')
+        : '<div class="t-empty">찾는 협력사가 없습니다</div>';
+    } else if (!total) {
+      h = '<div class="t-empty">협력사를 추가하세요</div>';
+    } else if (total <= SIDE_ALL) {
+      h = st.suppliers.slice().sort(function (a, b) { return (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || byName(a, b); }).map(supRow).join('');
+    } else {
+      var favs = st.suppliers.filter(function (s) { return s.fav; }).sort(byName), rec = recentSups();
+      if (favs.length) h += '<div class="t-lab">즐겨찾기</div>' + favs.map(supRow).join('');
+      if (rec.length) h += '<div class="t-lab">최근 본 업체</div>' + rec.map(supRow).join('');
+      if (!favs.length) h += '<div class="t-empty">자주 보는 업체는 이름 옆 별표를 눌러 여기에 고정할 수 있습니다.</div>';
+      h += '<a class="t-all' + (cur.route === 'materials' ? ' on' : '') + '" href="#/materials"><span class="nm">전체 ' + total + '곳 보기</span>' + ic('chev') + '</a>';
+    }
+    $('#tree').innerHTML = h;
+  }
+  $('#supSearch').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { var a = $('#tree a.t-sup'); if (a && this.value.trim()) { location.hash = a.getAttribute('href'); this.value = ''; renderTree(); } }
+    else if (e.key === 'Escape' && this.value) { this.value = ''; renderTree(); }
+  });
   $('#supSearch').addEventListener('input', renderTree);
   $('#btnAddSup').addEventListener('click', function () { supplierForm(null); });
-  $('#btnSideSearch').addEventListener('click', function () { var ss = $('#side-search'); ss.hidden = !ss.hidden; if (!ss.hidden) $('#supSearch').focus(); else if ($('#supSearch').value) { $('#supSearch').value = ''; renderTree(); } });
+  $('#btnSideSearch').addEventListener('click', function () { $('#side-search').hidden = false; $('#supSearch').focus(); $('#supSearch').select(); });
   $('#brandLink').addEventListener('click', function (e) { e.preventDefault(); if (PORTAL.on && PORTAL.features) portalSay({ sqe: 'go', to: '#/home' }); else goHome(); });
 
   function crumb(parts, acts) {
@@ -2540,7 +2609,7 @@ var AUPlan = (function () {
   function vMaterials() {
     var groups = AU.materialGroups();
     crumb([['원자재별 협력사']], '<button class="btn" data-act="import-xls">' + ic('upload') + '엑셀에서 불러오기</button><button class="btn" data-act="import-rm">' + ic('link') + '원자재 이슈관리에서 가져오기</button><button class="btn primary" data-act="new-sup">' + ic('plus') + '협력사 추가</button>');
-    var h = importBanner() + '<div class="page-h"><div><h1>원자재별 협력사</h1><p>원자재 종류 › 원자재 › 협력사 순으로 묶어, 협력사별 최근 AUDIT 결과를 보여 줍니다. 협력사 이름을 누르면 이력이 열립니다.</p></div></div>';
+    var h = importBanner() + '<div class="page-h"><div><h1>원자재별 협력사</h1><p>원자재 종류 › 원자재 › 협력사 순으로 묶어, 협력사별 최근 AUDIT 결과를 보여 줍니다. 협력사 이름을 누르면 이력이 열리고, 별표를 누르면 왼쪽 메뉴에 고정됩니다.</p></div></div>';
     if (!groups.length) h += '<div class="tbl-wrap"><div class="empty"><b>등록된 협력사가 없습니다</b>위 「엑셀에서 불러오기」로 가지고 있는 목록을 넣거나, 협력사를 하나씩 추가하세요.</div></div>';
     else {
       h += '<div class="tbl-wrap"><table class="list"><thead><tr><th>원자재</th><th>협력사</th><th>업체 코드</th><th class="c">AUDIT 횟수</th><th>최근 시행일</th><th>최근 유형</th><th class="c">최근 판정</th><th class="r">최근 점수</th><th>다음 예정일</th><th></th></tr></thead><tbody>';
@@ -2553,7 +2622,7 @@ var AUPlan = (function () {
             '<td class="sup-nm">' + esc(s.name) + (s.chemical ? ' <span class="tag">CHEMICAL</span>' : '') + '</td><td class="muted">' + esc(s.code) + '</td><td class="c">' + (n || '<span class="faint">0</span>') + '</td>' +
             '<td class="nowrap">' + (l ? esc(l.date) : '<span class="faint">이력 없음</span>') + '</td><td>' + (l ? esc(l.type) : '') + '</td><td class="c">' + (l ? res(l.result) : '') + '</td><td class="r">' + (l ? score(l) : '') + '</td>' +
             '<td class="nowrap">' + (l && l.nextDate ? (l.nextDate < t ? '<span class="late">' + esc(l.nextDate) + '</span>' : esc(l.nextDate)) : '<span class="faint">–</span>') + '</td>' +
-            '<td class="r"><button class="ib" data-edit-sup="' + s.id + '" title="협력사 수정">' + ic('edit') + '</button></td></tr>';
+            '<td class="r nowrap">' + favBtn(s, 'ib fav-i') + '<button class="ib" data-edit-sup="' + s.id + '" title="협력사 수정">' + ic('edit') + '</button></td></tr>';
         });
       });
       h += '</tbody></table></div>';
@@ -2565,8 +2634,9 @@ var AUPlan = (function () {
   function vSupplier() {
     var s = AU.sup(cur.arg);
     if (!s) { location.hash = '#/materials'; return; }
+    touchRecent(s.id);
     var list = AU.auditsOf(s.id), t = AU.today();
-    crumb([['원자재별 협력사', '#/materials'], [s.name]], '<button class="btn" data-act="xls-sup">' + ic('xls') + '엑셀 (이 협력사 이력)</button><button class="btn" data-edit-sup="' + s.id + '">' + ic('edit') + '협력사 수정</button><button class="btn primary" data-act="new-audit-sup">' + ic('plus') + 'AUDIT 등록</button>');
+    crumb([['원자재별 협력사', '#/materials'], [s.name]], '<button class="btn" data-act="xls-sup">' + ic('xls') + '엑셀 (이 협력사 이력)</button>' + favBtn(s, 'btn fav-b').replace('</button>', '즐겨찾기</button>') + '<button class="btn" data-edit-sup="' + s.id + '">' + ic('edit') + '협력사 수정</button><button class="btn primary" data-act="new-audit-sup">' + ic('plus') + 'AUDIT 등록</button>');
     var l = list[0], sc = list.filter(function (a) { return a.score !== null && a.score !== '' && a.score !== undefined; });
     var nP = list.filter(function (a) { return a.result === 'PASS'; }).length, nF = list.filter(function (a) { return a.result === 'FAIL'; }).length;
     var openF = 0; list.forEach(function (a) { openF += AU.openFindings(a).length; });
@@ -3628,6 +3698,7 @@ var AUPlan = (function () {
     var t = e.target;
     if (cur.route === 'config' && cfgClick(t)) return;
     if (planClick(t)) return;
+    var fv = t.closest('[data-fav]'); if (fv) { e.preventDefault(); toggleFav(fv.getAttribute('data-fav')); return; }
     var go = t.closest('[data-go]'); if (go && !t.closest('a') && !t.closest('[data-audit]') && !t.closest('[data-edit-sup]')) { closeModal(); location.hash = go.getAttribute('data-go'); return; }
     var au = t.closest('[data-audit]'); if (au) { openDrawer(au.getAttribute('data-audit')); return; }
     var es = t.closest('[data-edit-sup]'); if (es) { e.stopPropagation(); supplierForm(es.getAttribute('data-edit-sup')); return; }
