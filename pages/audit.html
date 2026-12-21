@@ -822,13 +822,276 @@ tr.pl-r.s-done .pl-d b{color:var(--muted)}
   #view.v-plan table.list tr{break-inside:avoid}
   #view.v-plan .pk,#view.v-plan .res,#view.v-plan .tag,#view.v-plan .pn,#view.v-plan tr.grp td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* ===== 회색 바탕 + 둥근 작업면 + 검은 강조 (2026-12-21 시안 적용) ===== */
+:root{
+  --bg:#D4D5DB; --pane:#EFEFF3; --hi:#FAFAFC;
+  --ink:#141416; --ink2:#3B3C42; --ink3:#62646C; --ink4:#8E9099;
+  --line:rgba(20,20,22,.09); --line2:rgba(20,20,22,.18); --row:rgba(20,20,22,.09);
+  --hover:rgba(255,255,255,.66);
+  --soft:0 1px 2px rgba(20,20,22,.05),0 6px 16px -8px rgba(20,20,22,.2);
+  --pop:0 0 0 1px rgba(20,20,22,.05),0 24px 56px -18px rgba(20,20,22,.38);
+  --canvas:var(--pane); --side:var(--pane); --sunken:rgba(20,20,22,.045);
+  --muted:#62646C; --faint:#8E9099;
+  --accent:#141416; --accent-ink:#000; --accent-weak:rgba(20,20,22,.07); --accent-line:rgba(20,20,22,.18);
+  --r-sm:12px; --r:14px; --r-lg:22px;
+  --shadow-pop:var(--pop);
+}
+body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg.i{stroke-width:1.4}
+
+/* 뼈대: 왼쪽 메뉴와 작업면을 둥근 판으로 */
+.app{display:flex;gap:12px;height:100vh;padding:14px}
+.side{position:relative;flex:none;width:276px;height:auto;background:var(--pane);border:1px solid var(--hi);border-radius:32px;padding:8px 12px 14px;gap:2px;overflow:hidden auto}
+.main{flex:1;min-width:0;margin:0;height:auto;background:var(--pane);border:1px solid var(--hi);border-radius:32px;overflow:auto}
+/* 포털 안: 포털의 왼쪽 메뉴가 대신하므로 자기 메뉴는 숨기고 작업면만 꽉 채운다 */
+.in-portal body{background:var(--pane)}
+.in-portal .app{display:block;padding:0;height:100vh}
+.in-portal .side{display:none}
+.in-portal .main{height:100vh;margin:0;border:0;border-radius:0}
+
+/* 왼쪽 메뉴 (따로 열었을 때) */
+.brand{height:62px;padding:0 4px 0 14px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.brand .mark{width:auto;height:auto;background:none;color:var(--ink);font-size:20px;border-radius:0}
+.brand b{font-size:17px;font-weight:700}
+.nav{gap:4px}
+.nav a{height:44px;padding:0 16px;border-radius:999px;gap:12px;font-size:15px;font-weight:500;color:var(--ink)}
+.nav a svg.i{width:19px;height:19px}
+.nav a:hover{background:var(--hover);color:var(--ink)}
+.nav a.on{background:var(--ink);color:#fff;font-weight:550}
+.nav a em{font-size:13.5px;color:var(--ink3)}
+.nav a.on em{color:#fff}
+.side-sec{padding:16px 6px 6px 16px;font-size:13.5px;font-weight:500;color:var(--ink3)}
+.side-sec button:hover{background:#fff}
+.side-search input{height:38px;border:1px solid transparent;border-radius:999px;background:#fff;box-shadow:var(--soft);font-size:14.5px;padding:0 14px}
+.side-search input:focus{outline:none;border-color:var(--ink)}
+.side-foot{padding:12px 0 0;margin-top:8px;border-top:1px solid var(--line)}
+.saved,.side-foot .saved{padding:8px 16px 0;font-size:13px;color:var(--ink3)}
+.saved i{background:var(--ink)}
+.vnav{margin-bottom:4px}
+
+/* 작업면 머리 */
+.bar{position:sticky;top:0;z-index:15;min-height:0;padding:22px 26px 14px;background:var(--pane);border:0;border-radius:0;gap:10px 18px;backdrop-filter:none}
+.bar .ttl{font-size:22px;font-weight:650;letter-spacing:-.02em}
+.bar .acts{gap:8px}
+.bar .menu-btn{display:none}
+.crumb{font-size:17px;gap:8px;color:var(--ink3)}
+.crumb a{color:var(--ink3)} .crumb a:hover{color:var(--ink)}
+.crumb b{color:var(--ink);font-weight:650;font-size:20px;letter-spacing:-.02em}
+.view{padding:2px 26px 40px}
+#view.flush{padding:2px 26px 40px}
+#notice{padding:0 26px}
+.notice{border:0;border-radius:18px;background:#fff;box-shadow:var(--soft);color:var(--ink2);font-size:14.5px;padding:10px 12px 10px 18px;margin-bottom:12px}
+.notice .btn{margin-left:auto}
+
+/* 버튼·입력 */
+.btn{height:42px;padding:0 18px;gap:7px;border:0;border-radius:999px;background:#fff;color:var(--ink);box-shadow:var(--soft);font-size:15px;font-weight:550}
+.btn:hover{background:#fff;box-shadow:0 1px 2px rgba(20,20,22,.08),0 8px 18px -8px rgba(20,20,22,.3)}
+.btn.primary,.btn.dark{background:var(--ink);color:#fff;padding:0 18px}
+.btn.primary:hover,.btn.dark:hover{background:#2A2B30}
+.btn.sm{height:36px;padding:0 14px;font-size:14.5px}
+.btn.ghost{background:none;box-shadow:none;color:var(--ink2);font-weight:500}
+.btn.ghost:hover{background:var(--hover);color:var(--ink);box-shadow:none}
+.btn.danger{color:#B3261A}
+.ib{border-radius:50%}
+.ib:hover{background:var(--hover)}
+.inp,.sel,.ta{border:1px solid var(--line2);border-radius:12px;background:#fff;font-size:15px}
+.inp:hover,.sel:hover,.ta:hover{border-color:rgba(20,20,22,.32)}
+.inp:focus,.sel:focus,.ta:focus{border-color:var(--ink);box-shadow:none;outline:none}
+.check input,.radio input{accent-color:var(--ink)}
+.segp{border-radius:12px;border-color:var(--line2)}
+.segp button.on,.segp.status button.on,.segp.sev button.on{background:var(--ink)!important;color:#fff}
+
+/* 지표 (이번 달 신규 · 전체 · 진행중 · 완료) */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;margin-bottom:14px;border-radius:22px;background:rgba(20,20,22,.055)}
+.stat{display:flex;align-items:center;justify-content:space-between;gap:10px;height:52px;padding:0 20px;border-radius:17px;min-width:0;text-align:left}
+.stat span{font-size:15px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat b{font-size:23px;font-weight:650;letter-spacing:-.02em;line-height:1}
+.stat:hover{background:var(--hover)}
+.stat.on{background:var(--ink);color:#fff}
+.stat.on span{color:#fff}
+
+/* 찾기 줄: 검색 + 조건 알약 */
+.fbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.search{position:relative;display:block;flex:1 1 200px;max-width:300px;min-width:180px}
+.search svg.i{position:absolute;left:15px;top:12px;width:18px;height:18px;color:var(--ink3)}
+.search input{width:100%;height:42px;padding:0 14px 0 42px;border:1px solid transparent;border-radius:999px;background:#fff;box-shadow:var(--soft);font-size:15px;outline:none}
+.search input::placeholder{color:var(--ink3)}
+.search input:focus{border-color:var(--ink)}
+.fsel{position:relative;display:inline-flex;align-items:center;height:38px;border-radius:999px;color:var(--ink2);font-size:15px;font-weight:500}
+.fsel select{appearance:none;-webkit-appearance:none;height:38px;max-width:190px;padding:0 32px 0 12px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-overflow:ellipsis;outline:none}
+.fsel select option,.fsel select optgroup{color:#141416;background:#fff}
+.fsel>svg.i{position:absolute;right:11px;top:11.5px;width:15px;height:15px;pointer-events:none}
+.fsel:hover{background:var(--hover);color:var(--ink)}
+.fsel.on{background:var(--ink);color:#fff;margin:0 2px}
+.fsel.on>svg.i{display:none}
+.fsel .fx{position:absolute;right:3px;top:4px;z-index:1;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff}
+.fsel .fx svg.i{width:14px;height:14px}
+.fsel .fx:hover{background:rgba(255,255,255,.18)}
+.fpill{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 12px;border-radius:999px;font-size:15px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.fpill svg.i{width:15px;height:15px}
+.fpill:hover{background:var(--hover);color:var(--ink)}
+.fpill.on{background:var(--ink);color:#fff}
+.frng{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink3);padding:0 6px}
+.frng .inp{height:36px;width:150px;border-radius:999px;padding:0 12px;font-size:14px}
+.fbar-r{margin-left:auto;display:flex;align-items:center;gap:2px}
+.fbar .count{font-size:15px;color:var(--ink2);white-space:nowrap;margin-right:6px}
+.fbar .count b{font-weight:650;color:var(--ink)}
+
+/* 작은 창 (표에서 바로 바꾸기) */
+.cpop{position:fixed;z-index:70;min-width:190px;max-width:320px;max-height:min(70vh,420px);overflow:auto;padding:8px;background:#fff;border-radius:22px;box-shadow:var(--pop);font-size:15px}
+.cpop .ph{padding:6px 12px 6px;font-size:13px;font-weight:500;color:var(--ink3)}
+.cpop button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:5px 12px;border-radius:14px;font-size:15px;font-weight:500;text-align:left}
+.cpop button:hover{background:#F0F0F3}
+.cpop button.sel{font-weight:650}
+.cpop button .chk{margin-left:auto;width:15px;height:15px}
+.cellbtn{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:34px;padding:0 6px 0 8px;margin-left:-8px;border-radius:999px;cursor:pointer}
+.cellbtn .car{width:13px;height:13px;color:var(--ink3);opacity:0}
+.cellbtn:hover{background:#fff;box-shadow:var(--soft)}
+.cellbtn:hover .car,.cellbtn:focus-visible .car{opacity:1}
+
+/* 상태·심각도·담당 표시 */
+.stc{display:inline-flex;align-items:center;gap:8px;font-weight:550;white-space:nowrap}
+.stc i{width:8px;height:8px;border-radius:50%;flex:none}
+.stc.s-on i{background:var(--ink)}
+.stc.s-ok i{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.stc.s-off{color:var(--ink3);font-weight:500}
+.stc.s-off i{box-shadow:inset 0 0 0 1.5px var(--ink4)}
+.stc.s-alert{height:26px;padding:0 11px;border-radius:999px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:600}
+.stc.s-alert i{display:none}
+.sbd{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:8px;font-size:13.5px;font-weight:550;white-space:nowrap}
+.sbd.b-solid{background:var(--ink);color:#fff}
+.sbd.b-line{box-shadow:inset 0 0 0 1px var(--line2);background:rgba(255,255,255,.5)}
+.sbd.b-soft{background:rgba(20,20,22,.07);color:var(--ink2)}
+.person{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.av{width:26px!important;height:26px!important;border-radius:50%;background:#fff!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px!important;font-weight:650}
+
+/* 모달·알림 */
+.mbg{background:rgba(20,20,22,.28)}
+.modal{background:#F4F4F7;border-radius:28px;box-shadow:var(--pop)}
+.mh{padding:22px 26px 14px}
+.mh h2{font-size:20px;font-weight:650}
+.mb{padding:0 26px 22px}
+.mf{background:transparent;border-top:1px solid var(--line);padding:14px 26px;border-radius:0 0 28px 28px}
+.f>label{font-size:13.5px;font-weight:500;color:var(--ink3)}
+.toast{border-radius:999px;background:var(--ink);padding:12px 20px;font-size:15px;box-shadow:var(--pop)}
+.toast.error{background:#A3262B}
+.empty-box{border:0;border-radius:22px;background:rgba(255,255,255,.6)}
+.tabs{border-bottom:0;gap:4px;padding:4px;border-radius:999px;background:rgba(20,20,22,.055);display:inline-flex;margin-bottom:18px}
+.tabs a{height:36px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:0;margin:0;font-size:15px;font-weight:500;color:var(--ink2)}
+.tabs a:hover{background:var(--hover);color:var(--ink)}
+.tabs a.on{background:var(--ink);color:#fff;border:0}
+.canvas{background:rgba(255,255,255,.45);border:0;border-radius:22px}
+.insp,.lcard{background:rgba(255,255,255,.6);border:0;border-radius:22px}
+.d-sec,.d-f{border-radius:14px}
+.collist,.items,.prev{border-radius:16px;border-color:var(--line);background:#fff}
+.collist li{background:#fff}
+.data dl{border-color:var(--line)}
+/* --- AUDIT: 판정·범위 표시를 검정·회색으로 --- */
+.res{height:auto;min-width:0;padding:0;border-radius:0;background:none!important;box-shadow:none!important;font-size:inherit;letter-spacing:0}
+.kd,.kd.QSA,.kd.QPA,.kd.etc{height:22px;padding:0 7px;border-radius:7px;background:rgba(20,20,22,.07);color:var(--ink2);font-size:12.5px;font-weight:600}
+.tag.warn,.tag.ok,.tag.bad{background:rgba(20,20,22,.07);color:var(--ink2)}
+.tag.warn{background:var(--ink);color:#fff}
+.late{color:var(--ink);font-weight:650}
+
+/* --- AUDIT: 목록 표 --- */
+.tbl-wrap{border:0;border-radius:0;background:none;overflow:auto;margin:0 -10px;padding:0 10px}
+table.list{font-size:14.5px}
+table.list th{height:42px;padding:0 10px;background:transparent;font-size:13.5px;font-weight:500;color:var(--ink3);border-bottom:1px solid var(--line2)}
+table.list th .sep{color:var(--ink4);margin:0 4px}
+table.list td{height:62px;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14.5px}
+table.list tr:last-child td{border-bottom:1px solid var(--line)}
+table.list tbody tr:hover td{background:var(--hover)}
+table.list tbody tr:hover td:first-child{border-radius:18px 0 0 18px}
+table.list tbody tr:hover td:last-child{border-radius:0 18px 18px 0}
+table.list .grp td{background:transparent;font-size:14.5px;font-weight:650;color:var(--ink);border-bottom:1px solid var(--line2);padding:14px 10px 6px}
+table.list .sup-nm{font-weight:600}
+table.list .sum{color:var(--ink);max-width:460px}
+table.list td.no{font-weight:600;white-space:nowrap}
+table.list .stack{display:flex;flex-direction:column;gap:1px;min-width:0}
+table.list .stack .s2{font-size:13.5px;color:#4D4F57;font-weight:400}
+table.list .stack .s2 b{color:var(--ink);font-weight:600}
+table.list .stack .sum{-webkit-line-clamp:1;min-width:220px}
+.empty{padding:48px 20px;text-align:center;color:var(--ink3)}
+.page-h h1{font-size:20px;font-weight:650}
+.page-h p{color:var(--ink3);font-size:14px}
+.filters{gap:6px}
+.filters .sel,.filters .inp{height:38px;border-radius:999px;border-color:transparent;background:#fff;box-shadow:var(--soft);font-size:14.5px}
+.filters .cnt{font-size:14.5px;color:var(--ink2)}
+
+/* --- AUDIT: 상세 (떠 있는 둥근 카드) --- */
+.scrim{background:transparent!important}
+.drawer{top:14px;right:14px;bottom:14px;width:min(520px,calc(100vw - 28px));background:#F4F4F7;border:1px solid #fff;border-radius:32px;box-shadow:var(--pop);overflow:hidden}
+.dr-h{padding:18px 16px 14px 26px;border-bottom:1px solid var(--line);align-items:center}
+.dr-h .t small{font-size:13.5px;color:var(--ink3);font-weight:500}
+.dr-h .t h2{font-size:19px;font-weight:650}
+.dr-b{padding:18px 26px 30px}
+.dr-f{padding:12px 16px 12px 26px;border-top:1px solid var(--line);background:transparent}
+.facts{background:none;border:0;border-radius:0;padding:0;gap:10px 20px;margin-bottom:18px}
+.facts div{background:none;padding:0}
+.facts span{font-size:13.5px;font-weight:500;color:var(--ink3)}
+.facts b{font-size:15px;font-weight:550}
+.blk h4{font-size:15px;font-weight:650;color:var(--ink)}
+.blk .txt{background:#fff;border-radius:16px;box-shadow:var(--soft);font-size:15px;line-height:1.55}
+.modal{background:#F4F4F7;border-radius:28px}
+.modal-wrap .scrim{background:rgba(20,20,22,.28)!important}
+
+/* --- 현황판·월별·일정 --- */
+.cell{background:rgba(255,255,255,.62);border:1px solid #fff;border-radius:22px}
+.kv{font-size:26px;font-weight:650}
+.kpi.warn .kv,.kpi.bad .kv{color:var(--ink)}
+.pk{border-radius:7px}
+
+/* 포털 안에서 협력사 목록(즐겨찾기·최근 본 업체)은 머리의 '협력사 목록' 단추로 꺼내 봄 */
+.sup-btn{display:none}
+.in-portal .sup-btn{display:inline-flex}
+.in-portal .side{display:flex;position:fixed;left:14px;top:14px;bottom:14px;z-index:60;box-shadow:var(--pop);transform:translateX(calc(-100% - 28px));transition:transform .2s;visibility:hidden}
+.in-portal body.side-open .side{transform:none;visibility:visible}
+.in-portal .side .brand,.in-portal .side .vnav,.in-portal .side .side-foot{display:none}
+.in-portal .side .side-scroll>.side-sec:first-child{padding-top:14px}
+
+@media (max-width:960px){
+  .app{padding:8px;gap:8px}
+  .side{position:fixed;left:8px;top:8px;bottom:8px;z-index:50;transform:translateX(calc(-100% - 16px));transition:transform .2s}
+  body.side-open .side{transform:none;box-shadow:var(--pop)}
+  .main{border-radius:26px}
+  .bar{padding:16px 16px 10px}
+  .view{padding:2px 16px 30px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .search{flex:1 1 100%;max-width:none}
+  .fbar-r{margin-left:0}
+}
+@media print{
+  body:has(#view.v-plan),.in-portal body:has(#view.v-plan){background:#fff}
+  body:has(#view.v-plan) .app,.in-portal body:has(#view.v-plan) .app{display:block;height:auto;padding:0}
+  body:has(#view.v-plan) .main,.in-portal body:has(#view.v-plan) .main{border:0;margin:0;height:auto;overflow:visible;border-radius:0;background:#fff}
+  body:has(#view.v-plan) .side{display:none!important}
+}
+@media (max-width:960px){.sup-btn{display:inline-flex}}
+.sup-btn .l-menu{display:none}
+html:not(.in-portal) .sup-btn .l-sup{display:none}
+html:not(.in-portal) .sup-btn .l-menu{display:inline}
+/* 색: 검정·회색만 (FAIL·기한 지남이 가장 진하게) */
+:root{--accent:#141416;--accent-ink:#141416;--accent-weak:rgba(20,20,22,.07);--accent-line:rgba(20,20,22,.22);
+  --pass:#62646C;--pass-w:rgba(20,20,22,.06);--pass-t:#3B3C42;
+  --fail:#141416;--fail-w:rgba(20,20,22,.14);--fail-t:#141416;--fail-line:rgba(20,20,22,.3);
+  --warn:#8E9099;--warn-w:rgba(20,20,22,.06);--warn-t:#3B3C42;
+  --none:#B5B7BE;--none-w:rgba(20,20,22,.05);--none-t:#62646C;
+  --qsa:#3B3C42;--qsa-w:rgba(20,20,22,.07);--qpa:#3B3C42;--qpa-w:rgba(20,20,22,.07);
+  --late:#141416;--late-weak:rgba(20,20,22,.08);--late-line:rgba(20,20,22,.25);
+  --soon-w:rgba(20,20,22,.06);--soon-t:#3B3C42;--ok:#62646C;--ok-w:rgba(20,20,22,.06);--ok-t:#3B3C42}
+.pk.k0,.pk.k3{background:rgba(20,20,22,.07);color:#3B3C42}
+.sc button.on.s1{background:#62646C;border-color:#62646C}
+.c-none{background:rgba(20,20,22,.13)}
+.toast.error{background:#141416}
 </style>
 <script>if (window.parent !== window) document.documentElement.className += ' in-portal';</script>
 </head>
 <body>
 <div class="app">
   <aside class="side" aria-label="메뉴">
-    <div class="brand"><a class="bk" href="#" id="brandLink" title="처음 화면으로"><span class="mark" aria-hidden="true">S</span><b>SQE 포털</b></a></div>
+    <div class="brand"><a class="bk" href="#" id="brandLink" title="처음 화면으로"><span class="mark" aria-hidden="true"><svg class="i mark" viewBox="0 0 16 16" aria-hidden="true" style="width:22px;height:22px;fill:currentColor;stroke:none"><path d="M8 .8c.5 3.9 2.8 6.2 7.2 7.2-4.4 1-6.7 3.3-7.2 7.2C7.5 11.3 5.2 9 .8 8 5.2 7 7.5 4.7 8 .8z"/></svg></span><b>SQE 포털</b></a></div>
+    <nav class="nav vnav" aria-label="보기"><a href="#/audits"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.6 4h.01M2.6 8h.01M2.6 12h.01"/></svg><span class="lb">AUDIT 이력</span></a><a href="#/plan"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.3" y="3.2" width="11.4" height="10.4" rx="1.6"/><path d="M2.3 6.6h11.4M5.5 1.9v2.6M10.5 1.9v2.6"/></svg><span class="lb">AUDIT 일정</span></a><a href="#/monthly"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5"/></svg><span class="lb">월별 현황</span></a><a href="#/materials"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13.5 4.8v6.4L8 14.2 2.5 11.2V4.8z"/><path d="M2.5 4.8 8 7.8l5.5-3M8 7.8v6.4"/></svg><span class="lb">원자재별 협력사</span></a><a href="#/library"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5A1.5 1.5 0 0 1 4.5 2H13v10H4.5A1.5 1.5 0 0 0 3 13.5zM3 13.5A1.5 1.5 0 0 0 4.5 15H13v-3"/></svg><span class="lb">QSA·QPA 질문</span></a><a href="#/sheets"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="2.6" width="9.6" height="11.4" rx="1.4"/><path d="M5.8 7.8l1.5 1.5 3-3.1"/></svg><span class="lb">체크시트</span></a><a href="#/dash"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg><span class="lb">현황판</span></a></nav>
     <div class="side-scroll">
       <div class="side-sec"><span>모아 보기</span></div>
       <nav class="nav" id="quick" aria-label="모아 보기"></nav>
@@ -843,7 +1106,7 @@ tr.pl-r.s-done .pl-d b{color:var(--muted)}
     </div>
   </aside>
   <div class="main">
-    <header class="bar"><div id="barLeft" style="display:contents"></div><div class="acts" id="barActs"></div></header>
+    <header class="bar"><div id="barLeft" style="display:contents"></div><button class="btn ghost sup-btn" id="btnSup" title="협력사 찾기 · 즐겨찾기 · 최근 본 업체"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg><span class="l-sup">협력사 목록</span><span class="l-menu">메뉴</span></button><div class="acts" id="barActs"></div></header>
     <div id="notice"></div>
     <main class="view" id="view"></main>
   </div>
@@ -2276,7 +2539,7 @@ var AUPlan = (function () {
     el.querySelector('span').textContent = ok ? '자동 저장됨 · ' + new Date().toTimeString().slice(0, 5) : '저장 실패 — 백업을 받아 두세요';
     if (msg) toast(msg);
   }
-  function res(r) { return '<span class="res ' + AU.resCls(r) + '">' + esc(r || '판정 전') + '</span>'; }
+  function res(r) { return '<span class="res ' + AU.resCls(r) + '"><span class="stc ' + (!r ? 's-off' : r === 'FAIL' ? 's-alert' : 's-ok') + '"><i></i>' + esc(r || '판정 전') + '</span></span>'; }
   function kd(k) { if (!k) return ''; return k.split('+').map(function (x) { return '<span class="kd ' + (x === 'QSA' || x === 'QPA' ? x : 'etc') + '">' + esc(x) + '</span>'; }).join(' '); }
   function score(a) { return a.score === null || a.score === undefined || a.score === '' ? '<span class="faint">–</span>' : '<span class="score">' + esc(a.score) + '<small>/' + (a.full || 100) + '</small></span>'; }
   function supName(id) { var s = AU.sup(id); return s ? s.name : '(삭제된 협력사)'; }
@@ -2303,6 +2566,8 @@ var AUPlan = (function () {
     var q = [['#/plan?ym=' + t.slice(0, 7), '이번 달 일정', pc.open, pc.late ? 'bad' : ''], ['#/audits?r=_none', '판정 전', none, ''], ['#/audits?open=1', '개선 미완료', openA, lateF ? 'bad' : ''], ['#/audits?y=' + y + '&r=FAIL', '올해 FAIL', fail, fail ? 'bad' : ''], ['#/monthly', '60일 안 예정', soon, '']];
     $('#quick').innerHTML = q.map(function (n) { return '<a href="' + n[0] + '"' + (n[3] && n[1] === '개선 미완료' ? ' title="개선 기한이 지난 지적이 ' + lateF + '건 있어요"' : n[3] && n[1] === '이번 달 일정' ? ' title="날짜가 지났는데 이력이 없는 일정이 ' + pc.late + '건 있어요"' : '') + '><span class="lb">' + n[1] + '</span><em class="' + n[3] + '">' + n[2] + '</em></a>'; }).join('');
     $$('.side-foot a[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === cur.route); });
+    var nk = { supplier: 'materials', sheet: 'sheets' }[cur.route] || cur.route;
+    $$('.vnav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#/' + nk); });
   }
   /* ---------- 왼쪽 협력사 목록: 검색 + 즐겨찾기·최근 본 업체 (2026-12-21) ----------
      협력사가 많아도 왼쪽이 길어지지 않게, 찾지 않을 때는 별표한 업체와 최근 본 업체만 보여 준다.
@@ -2373,7 +2638,7 @@ var AUPlan = (function () {
   function crumb(parts, acts) {
     var top = VTABS.some(function (v) { return v[0] === cur.route; });
     $('#barLeft').innerHTML = top
-      ? '<h1 class="ttl">AUDIT 관리</h1><nav class="vtabs" aria-label="보기">' + VTABS.map(function (v) { return '<a href="#/' + v[0] + '" class="' + (cur.route === v[0] ? 'on' : '') + '">' + v[1] + '</a>'; }).join('') + '</nav>'
+      ? '<h1 class="ttl">AUDIT 관리</h1>'
       : '<div class="crumb">' + (parts.length === 1 ? '<a href="#/audits">AUDIT 관리</a>' + ic('chev') : '') + parts.map(function (p, i) { return i < parts.length - 1 ? '<a href="' + p[1] + '">' + esc(p[0]) + '</a>' + ic('chev') : '<b>' + esc(p[0]) + '</b>'; }).join('') + '</div>';
     $('#barActs').innerHTML = acts || '';
     $('#view').className = 'view' + (top ? ' top' : '') + (cur.route === 'plan' ? ' v-plan' : '');
@@ -2396,6 +2661,8 @@ var AUPlan = (function () {
     V[cur.route]();
     renderNav(); renderTree(); renderNotice();
     $('.main').scrollTop = 0;
+    document.body.classList.remove('side-open');
+    portalSay({ sqe: 'view', v: cur.route });
   }
   function rerender() { var y = $('.main').scrollTop; var V = { dash: vDash, audits: vAudits, monthly: vMonthly, plan: vPlan, materials: vMaterials, supplier: vSupplier, library: vLibrary, sheets: vSheets, sheet: vSheet, config: vConfig, data: vData }; V[cur.route](); renderNav(); renderTree(); renderNotice(); $('.main').scrollTop = y; }
   window.addEventListener('hashchange', route);
@@ -2517,34 +2784,82 @@ var AUPlan = (function () {
     if (f && f.type === 'textarea') return '<td><div class="sum">' + esc(v) + '</div></td>';
     return '<td>' + esc(v) + '</td>';
   }
+  /* 두 항목을 한 칸에 위아래로 붙여 보여 줌 (열 수를 줄여 한눈에): 번호·시행일, 협력사·원자재, 유형·범위, 주요 내용·지적사항 */
+  var AU_UNDER = { no: 'date', supplierId: 'materials', type: 'scope', summary: 'findings' };
+  function tdInner(html) { var m = /^<td[^>]*>([\s\S]*)<\/td>$/.exec(html); return m ? m[1] : html; }
+  function findLine(a) { var nf = (a.findings || []).length, of = AU.openFindings(a).length; return esc(L('findings')) + (nf ? ' ' + nf + '건 · ' + (of ? '<b>미완료 ' + of + '</b>' : '완료') : ' 없음'); }
   function listTable(list) {
-    var cols = st.cfg.columns.filter(function (c) { return c.screen; });
-    var h = '<div class="tbl-wrap"><table class="list"><thead><tr>' + cols.map(function (c) { return '<th class="' + (['result', 'findings', 'open'].indexOf(c.key) >= 0 ? 'c' : c.key === 'score' ? 'r' : '') + '">' + esc(AUCFG.colLabel(st, c.key)) + '</th>'; }).join('') + '</tr></thead><tbody>';
-    list.forEach(function (a) { h += '<tr data-audit="' + a.id + '">' + cols.map(function (c) { return listCell(a, c.key); }).join('') + '</tr>'; });
+    var cols = st.cfg.columns.filter(function (c) { return c.screen; }).map(function (c) { return c.key; }), under = {};
+    Object.keys(AU_UNDER).forEach(function (k) { var u = AU_UNDER[k], i = cols.indexOf(u); if (cols.indexOf(k) >= 0 && i >= 0) { under[k] = u; cols.splice(i, 1); } });
+    var cls = function (k) { return ['result', 'findings', 'open'].indexOf(k) >= 0 ? 'c' : k === 'score' ? 'r' : ''; };
+    var h = '<div class="tbl-wrap"><table class="list"><thead><tr>' + cols.map(function (k) {
+      return '<th class="' + (under[k] ? '' : cls(k)) + '">' + esc(AUCFG.colLabel(st, k)) + (under[k] ? '<span class="sep">·</span>' + esc(AUCFG.colLabel(st, under[k])) : '') + '</th>';
+    }).join('') + '</tr></thead><tbody>';
+    list.forEach(function (a) {
+      h += '<tr data-audit="' + a.id + '">' + cols.map(function (k) {
+        if (!under[k]) return listCell(a, k);
+        var s2 = under[k] === 'findings' ? findLine(a) : tdInner(listCell(a, under[k]));
+        return '<td class="' + (k === 'no' ? 'no' : k === 'supplierId' ? 'sup-nm' : '') + '"><div class="stack"><div class="s1">' + tdInner(listCell(a, k)) + '</div><div class="s2">' + s2 + '</div></div></td>';
+      }).join('') + '</tr>';
+    });
     return h + '</tbody></table></div>';
   }
-  function vAudits() {
-    if (location.hash.indexOf('?') > 0) { var q = qs(); F = { y: q.y || '', m: q.m || '', cat: '', sup: q.s || '', type: '', r: q.r || '', q: '', open: q.open || '' }; history.replaceState(null, '', '#/audits'); }
-    var list = filtered();
-    crumb([['AUDIT 이력']], '<button class="btn ghost" data-go="#/config/columns">' + ic('gear') + '열 설정</button><button class="btn" data-act="xls-filter">' + ic('xls') + '엑셀 (현재 목록)</button><button class="btn primary" data-act="new-audit">' + ic('plus') + 'AUDIT 등록</button>');
-    var h = '<div class="page-h"><div><h1>AUDIT 이력</h1><p>협력사 방문 AUDIT의 시행일·참석자·판정·점수·내용을 한 줄씩 관리합니다. 행을 누르면 상세가 열립니다.</p></div></div>';
-    h += '<div class="filters">' +
-      '<select class="sel" data-f="y">' + opts(years(), F.y, '전체 연도') + '</select>' +
-      '<select class="sel" data-f="m">' + opts([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) { return [m, m + '월']; }), F.m, '전체 월') + '</select>' +
-      '<select class="sel" data-f="cat">' + opts(st.lists.categories, F.cat, '원자재 종류') + '</select>' +
-      '<select class="sel" data-f="sup">' + opts(st.suppliers.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); }).map(function (s) { return [s.id, s.name]; }), F.sup, '전체 협력사') + '</select>' +
-      '<select class="sel" data-f="type">' + opts(st.lists.types, F.type, 'AUDIT 유형') + '</select>' +
-      '<select class="sel" data-f="r">' + opts(st.lists.results.concat([['_none', '판정 전']]), F.r, '판정') + '</select>' +
-      '<label class="check"><input type="checkbox" data-f="open"' + (F.open ? ' checked' : '') + '>미완료 지적 있음</label>' +
-      '<input class="inp q" data-f="q" placeholder="내용·참석자·지적사항 검색" value="' + esc(F.q) + '">' +
-      ((F.y || F.m || F.cat || F.sup || F.type || F.r || F.q || F.open) ? '<button class="btn sm ghost" data-act="reset-f">필터 해제</button>' : '') +
-      '<span class="cnt">' + list.length + '건</span></div>';
-    if (!list.length) h += '<div class="tbl-wrap"><div class="empty"><b>조건에 맞는 AUDIT이 없습니다</b>필터를 바꾸거나 새 AUDIT을 등록하세요.</div></div>';
-    else {
-      h += listTable(list);
-    }
-    $('#view').innerHTML = h;
+  /* 목록 위 지표: 전체 · 판정 전 · 개선 미완료 · 올해 FAIL (누르면 그 조건으로 거름) */
+  var I16 = {
+    down: '<path d="m4 6 4 4 4-4"/>', x: '<path d="m4 4 8 8M12 4l-8 8"/>',
+    search: '<circle cx="7.2" cy="7.2" r="4.4"/><path d="m13.2 13.2-2.9-2.9"/>',
+    reset: '<path d="M3 8a5 5 0 1 0 1.6-3.7M3 3v3h3"/>',
+    sliders: '<path d="M2.5 4.6h5.2M11.3 4.6h2.2M2.5 11.4h2.2M8.3 11.4h5.2"/><circle cx="9.5" cy="4.6" r="1.7"/><circle cx="6.5" cy="11.4" r="1.7"/>'
+  };
+  function i16(n) { return '<svg class="i" viewBox="0 0 16 16" aria-hidden="true">' + I16[n] + '</svg>'; }
+  var AUSTATS = [['all', '전체'], ['none', '판정 전'], ['open', '개선 미완료'], ['fail', '올해 FAIL']];
+  function auStatOn() {
+    var y = AU.today().slice(0, 4);
+    if (F.r === '_none' && !F.open) return 'none';
+    if (F.open && !F.r) return 'open';
+    if (F.r === 'FAIL' && F.y === y && !F.open) return 'fail';
+    return !F.r && !F.open ? 'all' : '';
   }
+  function auStatCount(k) {
+    var y = AU.today().slice(0, 4);
+    return st.audits.filter(function (a) { return k === 'none' ? !a.result : k === 'open' ? AU.openFindings(a).length > 0 : k === 'fail' ? a.result === 'FAIL' && (a.date || '').slice(0, 4) === y : true; }).length;
+  }
+  function aufsel(k, label, list) {
+    var on = !!F[k];
+    return '<span class="fsel' + (on ? ' on' : '') + '"><select data-f="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + opts(list, F[k], label + (on ? ' 전체' : '')) + '</select>' + i16('down') +
+      (on ? '<button class="fx" data-auclr="' + k + '" title="' + esc(label) + ' 조건 빼기" aria-label="' + esc(label) + ' 조건 빼기">' + i16('x') + '</button>' : '') + '</span>';
+  }
+  function vAudits() {
+    var openA = null;
+    if (location.hash.indexOf('?') > 0) { var q = qs(); F = { y: q.y || '', m: q.m || '', cat: '', sup: q.s || '', type: '', r: q.r || '', q: '', open: q.open || '' }; openA = q.a || null; history.replaceState(null, '', '#/audits'); }
+    var list = filtered(), so = auStatOn(), active = F.y || F.m || F.cat || F.sup || F.type || F.r || F.q || F.open;
+    crumb([['AUDIT 이력']], '<button class="btn" data-act="xls-filter" title="지금 목록을 엑셀로">' + ic('xls') + '엑셀</button><button class="btn primary" data-act="new-audit">' + ic('plus') + 'AUDIT 등록</button>');
+    var h = '<div class="stats" role="group" aria-label="AUDIT 지표">' + AUSTATS.map(function (x) {
+      return '<button class="stat' + (so === x[0] ? ' on' : '') + '" data-austat="' + x[0] + '" aria-pressed="' + (so === x[0]) + '"><span>' + x[1] + '</span><b>' + auStatCount(x[0]) + '</b></button>';
+    }).join('') + '</div>';
+    h += '<div class="fbar"><label class="search">' + i16('search') + '<input type="search" data-f="q" placeholder="검색" title="내용·참석자·지적사항 등으로 찾기" aria-label="AUDIT 찾기" value="' + esc(F.q) + '"></label>' +
+      aufsel('sup', '협력사', st.suppliers.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); }).map(function (s) { return [s.id, s.name]; })) +
+      aufsel('type', 'AUDIT 유형', st.lists.types) + aufsel('r', '판정', st.lists.results.concat([['_none', '판정 전']])) +
+      aufsel('y', '연도', years()) + aufsel('m', '월', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) { return [m, m + '월']; })) + aufsel('cat', '원자재 종류', st.lists.categories) +
+      '<div class="fbar-r">' + (active ? '<button class="fpill" data-act="reset-f">' + i16('reset') + '초기화</button>' : '') +
+      '<span class="count"><b>' + list.length + '</b>건</span><button class="fpill" data-go="#/config/columns" title="목록에 보일 열 고르기">' + i16('sliders') + '열</button></div></div>';
+    h += list.length ? listTable(list) : '<div class="empty"><b>조건에 맞는 AUDIT이 없습니다</b><br>조건을 바꾸거나 새 AUDIT을 등록하세요.</div>';
+    $('#view').innerHTML = h;
+    if (openA && AU.audit(openA)) openDrawer(openA);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('#btnSup')) { document.body.classList.toggle('side-open'); return; }
+    if (document.body.classList.contains('side-open') && !t.closest('.side')) document.body.classList.remove('side-open');
+    var as = t.closest('[data-austat]');
+    if (as) {
+      var k = as.getAttribute('data-austat');
+      F.y = ''; F.m = ''; F.r = ''; F.open = '';
+      if (k === 'none') F.r = '_none'; else if (k === 'open') F.open = '1'; else if (k === 'fail') { F.y = AU.today().slice(0, 4); F.r = 'FAIL'; }
+      rerender(); return;
+    }
+    var cl = t.closest('[data-auclr]'); if (cl) { F[cl.getAttribute('data-auclr')] = ''; rerender(); }
+  });
   document.addEventListener('change', function (e) {
     var f = e.target.getAttribute && e.target.getAttribute('data-f');
     if (f && cur.route === 'audits') { F[f] = e.target.type === 'checkbox' ? (e.target.checked ? '1' : '') : e.target.value; if (f !== 'q') rerender(); }
@@ -3808,8 +4123,9 @@ var AUPlan = (function () {
   var SELF = { id: 'audit' };
   function portalSay(msg) { if (PORTAL.on) { try { window.parent.postMessage(msg, '*'); } catch (x) { } } }
   window.addEventListener('message', function (e) {
-    var d = e.data; if (e.source !== window.parent || !d || d.sqe !== 'home') return;
-    goHome();
+    var d = e.data; if (e.source !== window.parent || !d) return;
+    if (d.sqe === 'home') goHome();
+    else if (d.sqe === 'nav' && typeof d.hash === 'string' && /^#\/[^<>"]*$/.test(d.hash)) { if (location.hash === d.hash) route(); else location.hash = d.hash; }
   });
 
   portalSay({ sqe: 'hello', id: SELF.id });
