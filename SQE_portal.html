@@ -397,8 +397,8 @@ var FEATURES = [
     views: [['issues', '목록'], ['materials', '원자재별'], ['dash', '현황판']],
     alias: { material: 'materials' } },
   { id: 'audit', name: 'AUDIT 관리', icon: 'clip', file: 'pages/audit.html',
-    views: [['audits', 'AUDIT 이력'], ['plan', 'AUDIT 일정'], ['monthly', '월별 현황'], ['materials', '원자재별 협력사'], ['library', 'QSA·QPA 질문'], ['sheets', '체크시트'], ['dash', '현황판']],
-    alias: { supplier: 'materials', sheet: 'sheets' } }
+    views: [['audits', 'AUDIT 이력'], ['plan', 'AUDIT 일정'], ['materials', '원자재별 협력사'], ['library', 'QSA·QPA 질문'], ['sheets', '체크시트'], ['dash', '현황판']],
+    alias: { supplier: 'materials', sheet: 'sheets', monthly: 'plan' } }
 ];
 /* 예전에 따로 있던 메뉴의 주소 → 지금 자리 (AUDIT 일정은 AUDIT 관리 안의 화면) */
 var MOVED = { plan: '#/app/audit/plan' };

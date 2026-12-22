@@ -193,11 +193,9 @@ table.list .sup-nm{font-weight:650}
 .empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:13.5px}
 .empty b{display:block;color:var(--ink2);font-size:15px;margin-bottom:4px}
 
-/* ---------- 월별 매트릭스 ---------- */
+/* ---------- 연간 : 협력사 × 12개월 ---------- */
 .mx{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px;table-layout:fixed}
 .mx th{background:var(--sunken);color:var(--muted);font-weight:650;padding:8px 4px;border-bottom:1px solid var(--line2);text-align:center;position:sticky;top:0;z-index:1}
-.mx th.mh{cursor:pointer}
-.mx th.mh:hover,.mx th.mh.on{color:var(--accent-ink);background:var(--accent-weak)}
 .mx th:first-child,.mx td:first-child{text-align:left;padding-left:12px;width:200px}
 .mx td{border-bottom:1px solid #EEF0F2;border-left:1px solid #F2F3F5;padding:5px 3px;text-align:center;vertical-align:middle;height:44px}
 .mx td:first-child{border-left:0}
@@ -630,7 +628,6 @@ table.list tbody tr:hover td{background:var(--sunken)}
 table.list .grp td{background:var(--sunken);font-weight:700;color:var(--ink)}
 table.list .sup-nm{font-weight:600}
 .mx th{background:#fff;color:var(--faint);font-weight:500;border-bottom:1px solid var(--row)}
-.mx th.mh:hover,.mx th.mh.on{color:var(--ink);background:var(--accent-weak)}
 .mx td{border-bottom-color:var(--row);border-left-color:var(--row)}
 .mx td.now{background:var(--sunken)}
 .mx .sn:hover{color:var(--ink);text-decoration:underline}
@@ -763,13 +760,8 @@ tr.pl-r.s-cancel td{color:var(--faint)}
 tr.pl-r.s-cancel .sup-nm,tr.pl-r.s-cancel .pl-t,tr.pl-r.s-cancel .pl-d b{text-decoration:line-through;font-weight:500}
 tr.pl-r.s-cancel .pk,tr.pl-r.s-cancel .pn{opacity:.55}
 tr.pl-r.s-done .pl-d b{color:var(--muted)}
-.pl-tbl table.list tr.grp td{cursor:pointer;padding:6px 10px}
-.pl-tbl table.list tr.grp td b{margin-right:8px}
-.pl-tbl table.list tr.grp td span{font-weight:500;font-size:12.5px;color:var(--muted)}
-.pl-tbl table.list tr.grp.z td{background:#fff;color:var(--faint)}
-.pl-tbl table.list tr.grp.z td b{font-weight:500}
-.pl-un{margin-top:8px}
-.pl-un table.list td{vertical-align:middle}
+.pl-un{margin-top:12px;text-align:right}
+.pl-sm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pl-info{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:8px 10px 8px 12px;border-radius:9px;background:var(--sunken);font-size:13px;color:var(--ink2)}
 .pl-info.ok{background:var(--pass-w);color:var(--pass-t)}
 .pl-info span{flex:1}
@@ -784,13 +776,11 @@ tr.pl-r.s-done .pl-d b{color:var(--muted)}
 .pl-names button{height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line2);font-size:12.5px;color:var(--ink2);background:#fff}
 .pl-names button:hover{border-color:#BDB9B0;background:var(--sunken)}
 .pl-names button.on{background:var(--accent-weak);border-color:var(--accent-line);color:var(--ink);font-weight:600}
-.mx .plan.sch{border-style:solid;color:var(--ink2);cursor:pointer;display:inline-block;margin:1px 0}
-.mx .plan.sch:hover{background:var(--hover)}
 @media print{
   @page{size:A4 landscape;margin:12mm}
   html:has(#view.v-plan),body:has(#view.v-plan){height:auto;overflow:visible;background:#fff}
   body:has(#view.v-plan) .side,body:has(#view.v-plan) .bar,body:has(#view.v-plan) #notice,body:has(#view.v-plan) #drawer-root,body:has(#view.v-plan) #modal-root,body:has(#view.v-plan) .toast,
-  #view.v-plan .pl-bar,#view.v-plan .pl-months,#view.v-plan .cal-ag,#view.v-plan .ce.s-sug,#view.v-plan .ce.un,#view.v-plan .pl-sug,#view.v-plan .pl-un,#view.v-plan .pl-a{display:none!important}
+  #view.v-plan .pl-bar,#view.v-plan .pl-months,#view.v-plan .cal-ag,#view.v-plan .ce.s-sug,#view.v-plan .mx .plan[data-pl-sug],#view.v-plan .pl-sug,#view.v-plan .pl-un,#view.v-plan .pl-a{display:none!important}
   body:has(#view.v-plan) .app{display:block;height:auto}
   body:has(#view.v-plan) .main{border:0;margin:0;height:auto;overflow:visible;border-radius:0}
   #view.v-plan{padding:0}
@@ -808,8 +798,16 @@ tr.pl-r.s-done .pl-d b{color:var(--muted)}
   #view.v-plan .tbl-wrap{overflow:visible;border-color:#9A9A9A;border-radius:0}
   #view.v-plan table.list th{color:#000;font-weight:700;border-bottom:1px solid #9A9A9A;background:#F0F0F0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #view.v-plan table.list td{border-bottom:1px solid #C8C8C8;padding-top:7px;padding-bottom:7px}
-  #view.v-plan table.list tr{break-inside:avoid}
-  #view.v-plan .pk,#view.v-plan .res,#view.v-plan .tag,#view.v-plan .pn,#view.v-plan tr.grp td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #view.v-plan table.list tr,#view.v-plan .mx tr{break-inside:avoid}
+  #view.v-plan .mx{min-width:0;border-collapse:collapse}
+  #view.v-plan .mx th,#view.v-plan .mx td{position:static;border-color:#C8C8C8}
+  #view.v-plan .mx th{color:#000;font-weight:700;background:#F0F0F0}
+  #view.v-plan .mx th:first-child,#view.v-plan .mx td:first-child{width:46mm}
+  #view.v-plan .mx .sn,#view.v-plan .mx .sm{white-space:normal}
+  #view.v-plan .mx td:first-child{background:none}
+  #view.v-plan .mx .plan.sch{box-shadow:none;border:1px solid #9A9A9A}
+  #view.v-plan .mx *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #view.v-plan .pk,#view.v-plan .res,#view.v-plan .tag,#view.v-plan .pn{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 /* ===== 회색 바탕 + 둥근 작업면 + 검은 강조 (2026-12-21 시안 적용) ===== */
 :root{
@@ -1100,6 +1098,27 @@ html:not(.in-portal) .sup-btn .l-menu{display:inline}
 .pm.now{font-weight:700;color:var(--ink)}
 .pm.now.on{color:#fff}
 .pl-h{display:none}
+/* 연간 */
+.v-plan .mx{min-width:980px;font-size:14px}
+.v-plan .mx th{padding:0;height:42px;font-size:14px;color:var(--ink2)}
+.v-plan .mx th:first-child,.v-plan .mx td:first-child{padding-left:12px;width:190px;font-weight:500;position:sticky;left:0;z-index:1;background:var(--pane)}
+.v-plan .mx th:first-child{z-index:2}
+.v-plan .mx th.mh{background:var(--pane)}
+.v-plan .mx th.mh button{width:100%;height:34px;border-radius:10px;color:inherit;font-weight:inherit;transition:background-color .16s}
+.v-plan .mx th.mh button:hover{background:#fff;color:var(--ink)}
+.v-plan .mx th.mh.now{color:var(--ink);font-weight:700}
+.v-plan .mx td{height:58px;padding:6px 2px}
+.v-plan .mx .sn{max-width:100%;font-size:15px;text-align:left}
+.v-plan .mx .sm{font-size:12.5px;color:var(--ink3)}
+.v-plan .mx .dot{gap:3px;padding:4px 6px;border-radius:9px;transition:background-color .16s}
+.v-plan .mx .dot:hover{background:#fff}
+.v-plan .mx .dot b{font-size:12px;line-height:19px;padding:0 7px;border-radius:6px}
+.v-plan .mx .dot span{font-size:12.5px;color:var(--ink2)}
+.v-plan .mx .plan{display:inline-block;margin:2px 0;padding:4px 7px;font-size:12.5px;line-height:18px;border-radius:9px;color:var(--ink2);cursor:pointer;transition:background-color .16s}
+.v-plan .mx .plan.sch{background:#fff;border-color:transparent;box-shadow:var(--soft)}
+.v-plan .mx .plan.late{background:var(--ink);color:#fff}
+.v-plan .mx .plan:not(.sch):hover{background:#fff}
+@media (max-width:760px){.v-plan .mx th:first-child,.v-plan .mx td:first-child{width:112px;padding-left:2px}.v-plan .mx{min-width:860px}}
 .cal{display:flex;flex-direction:column;min-height:max(460px,calc(100vh - 234px - var(--nt,0px) - var(--tr,0px)));border-radius:22px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px #fff;overflow:hidden}
 .cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .cal-dow span{padding:10px 14px 8px;font-size:13.5px;font-weight:500;color:var(--ink3)}
@@ -1270,7 +1289,7 @@ window.SQEAsset = (function () {
 <div class="app">
   <aside class="side" aria-label="메뉴">
     <div class="brand"><a class="bk" href="#" id="brandLink" title="처음 화면으로"><span class="mark" aria-hidden="true"><svg class="i mark" viewBox="0 0 16 16" aria-hidden="true" style="width:22px;height:22px;fill:currentColor;stroke:none"><path d="M8 .8c.5 3.9 2.8 6.2 7.2 7.2-4.4 1-6.7 3.3-7.2 7.2C7.5 11.3 5.2 9 .8 8 5.2 7 7.5 4.7 8 .8z"/></svg></span><b>동욱용 포털</b></a></div>
-    <nav class="nav vnav" aria-label="보기"><a href="#/audits"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.6 4h.01M2.6 8h.01M2.6 12h.01"/></svg><span class="lb">AUDIT 이력</span></a><a href="#/plan"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.3" y="3.2" width="11.4" height="10.4" rx="1.6"/><path d="M2.3 6.6h11.4M5.5 1.9v2.6M10.5 1.9v2.6"/></svg><span class="lb">AUDIT 일정</span></a><a href="#/monthly"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5"/></svg><span class="lb">월별 현황</span></a><a href="#/materials"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13.5 4.8v6.4L8 14.2 2.5 11.2V4.8z"/><path d="M2.5 4.8 8 7.8l5.5-3M8 7.8v6.4"/></svg><span class="lb">원자재별 협력사</span></a><a href="#/library"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5A1.5 1.5 0 0 1 4.5 2H13v10H4.5A1.5 1.5 0 0 0 3 13.5zM3 13.5A1.5 1.5 0 0 0 4.5 15H13v-3"/></svg><span class="lb">QSA·QPA 질문</span></a><a href="#/sheets"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="2.6" width="9.6" height="11.4" rx="1.4"/><path d="M5.8 7.8l1.5 1.5 3-3.1"/></svg><span class="lb">체크시트</span></a><a href="#/dash"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg><span class="lb">현황판</span></a></nav>
+    <nav class="nav vnav" aria-label="보기"><a href="#/audits"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.6 4h.01M2.6 8h.01M2.6 12h.01"/></svg><span class="lb">AUDIT 이력</span></a><a href="#/plan"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.3" y="3.2" width="11.4" height="10.4" rx="1.6"/><path d="M2.3 6.6h11.4M5.5 1.9v2.6M10.5 1.9v2.6"/></svg><span class="lb">AUDIT 일정</span></a><a href="#/materials"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13.5 4.8v6.4L8 14.2 2.5 11.2V4.8z"/><path d="M2.5 4.8 8 7.8l5.5-3M8 7.8v6.4"/></svg><span class="lb">원자재별 협력사</span></a><a href="#/library"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5A1.5 1.5 0 0 1 4.5 2H13v10H4.5A1.5 1.5 0 0 0 3 13.5zM3 13.5A1.5 1.5 0 0 0 4.5 15H13v-3"/></svg><span class="lb">QSA·QPA 질문</span></a><a href="#/sheets"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="2.6" width="9.6" height="11.4" rx="1.4"/><path d="M5.8 7.8l1.5 1.5 3-3.1"/></svg><span class="lb">체크시트</span></a><a href="#/dash"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg><span class="lb">현황판</span></a></nav>
     <div class="side-scroll">
       <div class="side-sec"><span>모아 보기</span></div>
       <nav class="nav" id="quick" aria-label="모아 보기"></nav>
@@ -2057,7 +2076,7 @@ var AUExport = (function () {
   }
 
   /* 1) AUDIT 이력 전체/필터 */
-  function auditBook(audits, scopeLabel, year) {
+  function auditBook(audits, scopeLabel, year, withPlans) {
     var wb = new ExcelJS.Workbook(); wb.creator = 'AUDIT 관리';
     var ws = wb.addWorksheet('AUDIT 이력');
     var cols = auditCols();
@@ -2072,6 +2091,7 @@ var AUExport = (function () {
     setPrint(ws2, { titles: '4:4' });
     monthSheet(wb, year, audits);
     matSheet(wb);
+    if (withPlans) planSheet(wb, year + '년 연간', year + '년 협력사 AUDIT 연간 일정', AUPlan.ofYear(year), true);
     return wb;
   }
   /* 2) 협력사 한 곳 이력 */
@@ -2802,7 +2822,7 @@ var AUPlan = (function () {
   /* ---------- 왼쪽 메뉴 ---------- */
   var cur = { route: 'audits', arg: null };
   /* AUDIT 관리의 보기 탭. AUDIT 일정(#/plan)도 여기 하위 화면 (2026-12-21, 포털 메뉴에서 옮김) */
-  var VTABS = [['audits', 'AUDIT 이력'], ['plan', 'AUDIT 일정'], ['monthly', '월별 현황'], ['materials', '원자재별 협력사'], ['library', 'QSA·QPA 질문'], ['sheets', '체크시트'], ['dash', '현황판']];
+  var VTABS = [['audits', 'AUDIT 이력'], ['plan', 'AUDIT 일정'], ['materials', '원자재별 협력사'], ['library', 'QSA·QPA 질문'], ['sheets', '체크시트'], ['dash', '현황판']];
   function goHome() { location.hash = '#/audits'; }
   function renderNav() {
     var t = AU.today(), y = t.slice(0, 4), openA = 0, lateF = 0, none = 0, fail = 0;
@@ -2814,7 +2834,7 @@ var AUPlan = (function () {
     });
     var soon = AUPlan.upcoming().filter(function (u) { return AUPlan.daysLeft(u) <= 60; }).length;
     var pc = AUPlan.counts(AUPlan.ofMonth(t.slice(0, 7)));
-    var q = [['#/plan?ym=' + t.slice(0, 7), '이번 달 일정', pc.open, pc.late ? 'bad' : ''], ['#/audits?r=_none', '판정 전', none, ''], ['#/audits?open=1', '개선 미완료', openA, lateF ? 'bad' : ''], ['#/audits?y=' + y + '&r=FAIL', '올해 FAIL', fail, fail ? 'bad' : ''], ['#/monthly', '60일 안 예정', soon, '']];
+    var q = [['#/plan?ym=' + t.slice(0, 7), '이번 달 일정', pc.open, pc.late ? 'bad' : ''], ['#/audits?r=_none', '판정 전', none, ''], ['#/audits?open=1', '개선 미완료', openA, lateF ? 'bad' : ''], ['#/audits?y=' + y + '&r=FAIL', '올해 FAIL', fail, fail ? 'bad' : ''], ['#/plan/year', '60일 안 예정', soon, '']];
     $('#quick').innerHTML = q.map(function (n) { return '<a href="' + n[0] + '"' + (n[3] && n[1] === '개선 미완료' ? ' title="개선 기한이 지난 지적이 ' + lateF + '건 있어요"' : n[3] && n[1] === '이번 달 일정' ? ' title="날짜가 지났는데 이력이 없는 일정이 ' + pc.late + '건 있어요"' : '') + '><span class="lb">' + n[1] + '</span><em class="' + n[3] + '">' + n[2] + '</em></a>'; }).join('');
     $$('.side-foot a[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === cur.route); });
     var nk = { supplier: 'materials', sheet: 'sheets' }[cur.route] || cur.route;
@@ -2902,13 +2922,15 @@ var AUPlan = (function () {
   }
 
   /* ---------- 라우터 ---------- */
-  var VIEWS = function () { return { dash: vDash, audits: vAudits, monthly: vMonthly, plan: vPlan, materials: vMaterials, supplier: vSupplier, library: vLibrary, sheets: vSheets, sheet: vSheet, config: vConfig, data: vData }; };
+  var VIEWS = function () { return { dash: vDash, audits: vAudits, plan: vPlan, materials: vMaterials, supplier: vSupplier, library: vLibrary, sheets: vSheets, sheet: vSheet, config: vConfig, data: vData }; };
   /* 움직일 것들: 고른 지표·달·탭의 검은 알약, 표의 줄, 새로 켠 조건, 지표 숫자, 막대 */
   var PC = '#3B3C42', MOC = { pills: [['.stats', '.stat.on', '::before', PC], ['.pl-months', '.pm.on', '::before', PC], ['.pl-view', 'a.on', '::before', PC], ['.tabs', 'a.on', '::before', PC], ['.seg', 'button.on', '::before', PC], ['.vnav', 'a.on', '::before', PC]],
-    rows: 'table.list tbody tr', pops: ['.fsel.on', '.fpill.on', '.pchip.on', '.ce'], nums: '.stat b, .kpi .kv', barX: '.meter i', barY: '.mcol .stack i', skip: '.pl-bar, .pl-months, .tabs' };
+    rows: 'table.list tbody tr, .mx tbody tr', pops: ['.fsel.on', '.fpill.on', '.pchip.on', '.ce', '.mx .plan'], nums: '.stat b, .kpi .kv', barX: '.meter i', barY: '.mcol .stack i', skip: '.pl-bar, .pl-months, .tabs' };
   var shown = null, slide = 0;   /* 방금까지 보던 화면 · 달력을 넘긴 방향 */
   function route() {
     var h = location.hash.split('?')[0].replace(/^#\/?/, '').split('/'), app = $('.app'), s = MO.snap(app, MOC), from = shown;
+    /* 예전 '월별 현황' 주소 → AUDIT 일정의 연간 */
+    if (h[0] === 'monthly') { var o = qs(); plInit(); if (/^\d{4}$/.test(o.y || '')) PL.y = o.y; history.replaceState(null, '', '#/plan/year'); h = ['plan', 'year']; }
     cur = { route: h[0] || 'audits', arg: h[1] ? decodeURIComponent(h[1]) : null };
     var V = VIEWS();
     if (!V[cur.route]) { cur.route = 'audits'; }
@@ -2961,7 +2983,7 @@ var AUPlan = (function () {
       var h = '<div class="cell-h"><div><h3>' + y + '년 월별 AUDIT</h3><p>막대를 누르면 그 달의 이력으로 이동합니다</p></div><div class="legend"><span><i class="c-pass"></i>PASS</span><span><i class="c-fail"></i>FAIL</span><span><i class="c-etc"></i>기타 판정</span><span><i class="c-none"></i>판정 전</span></div></div><div class="months">';
       mc.forEach(function (o, i) {
         var tot = o.p + o.f + o.e + o.n, hh = function (n) { return (n / mx * 120) + 'px'; };
-        h += '<div class="mcol" data-go="#/monthly?y=' + y + '&m=' + (i + 1) + '"><span class="mv' + (tot ? '' : ' z') + '">' + tot + '</span><div class="stack">' +
+        h += '<div class="mcol" data-go="#/plan/list?ym=' + y + '-' + AU.pad(i + 1) + '"><span class="mv' + (tot ? '' : ' z') + '">' + tot + '</span><div class="stack">' +
           (o.p ? '<i class="c-pass" style="height:' + hh(o.p) + '"></i>' : '') + (o.f ? '<i class="c-fail" style="height:' + hh(o.f) + '"></i>' : '') +
           (o.e ? '<i class="c-etc" style="height:' + hh(o.e) + '"></i>' : '') + (o.n ? '<i class="c-none" style="height:' + hh(o.n) + '"></i>' : '') +
           '</div><span class="ml' + (+t.slice(5, 7) === i + 1 ? ' now' : '') + '">' + (i + 1) + '월</span></div>';
@@ -3136,56 +3158,6 @@ var AUPlan = (function () {
       window._qh = setTimeout(function () { var p = e.target.selectionStart; rerender(); var i = $('[data-f=q]'); i.focus(); i.setSelectionRange(p, p); }, 250);
     }
   });
-
-  /* ---------- 월별 현황 ---------- */
-  var MY = { y: '', m: '' };
-  function vMonthly() {
-    var t = AU.today();
-    if (location.hash.indexOf('?') > 0) { var q = qs(); MY.y = q.y || ''; MY.m = q.m || ''; history.replaceState(null, '', '#/monthly'); }
-    if (!MY.y) MY.y = t.slice(0, 4);
-    if (!MY.m) MY.m = String(+t.slice(5, 7));
-    var y = MY.y, nowM = t.slice(0, 4) === y ? +t.slice(5, 7) : 0;
-    crumb([['월별 현황']], '<button class="btn" data-act="xls-year">' + ic('xls') + '엑셀 (' + y + '년)</button><button class="btn primary" data-act="new-audit">' + ic('plus') + 'AUDIT 등록</button>');
-    var h = '<div class="page-h"><div><h1>월별 방문 현황</h1><p>협력사별로 어느 달에 AUDIT을 했는지 한 표로 봅니다. 실선 칸은 AUDIT 일정표의 일정, 점선 칸은 다음 예정일입니다.</p></div><div class="acts"><select class="sel" id="mY" style="width:auto">' + opts(years().concat(String(+t.slice(0, 4) + 1)).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort().reverse(), y) + '</select></div></div>';
-    var sups = st.suppliers.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
-    h += '<div class="tbl-wrap"><table class="mx"><thead><tr><th>협력사</th>';
-    for (var m = 1; m <= 12; m++) h += '<th class="mh' + (+MY.m === m ? ' on' : '') + '" data-m="' + m + '">' + m + '월</th>';
-    h += '</tr></thead><tbody>';
-    if (!sups.length) h += '<tr><td colspan="13"><div class="empty">협력사가 없습니다</div></td></tr>';
-    sups.forEach(function (s) {
-      h += '<tr><td><span class="sn" data-go="#/supplier/' + s.id + '">' + esc(s.name) + '</span><span class="sm">' + esc(s.materials.map(function (x) { return x.name; }).join(', ')) + '</span></td>';
-      for (var mm = 1; mm <= 12; mm++) {
-        var key = y + '-' + AU.pad(mm);
-        var hit = st.audits.filter(function (a) { return a.supplierId === s.id && (a.date || '').slice(0, 7) === key; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-        var pl = st.audits.filter(function (a) { return a.supplierId === s.id && (a.nextDate || '').slice(0, 7) === key; });
-        var pp = st.plans.filter(function (p) { return p.supplierId === s.id && p.ym === key && AUPlan.isOpen(p); });
-        h += '<td' + (mm === nowM ? ' class="now"' : '') + '>';
-        hit.forEach(function (a) { h += '<span class="dot" data-audit="' + a.id + '" title="' + esc(a.type + ' · ' + (a.result || '판정 전') + (a.score !== null && a.score !== '' && a.score !== undefined ? ' · ' + a.score + '점' : '')) + '"><b class="' + AU.resCls(a.result) + '">' + esc(a.result || '대기') + '</b><span>' + +a.date.slice(8) + '일</span></span>'; });
-        if (pp.length) pp.forEach(function (p) { h += '<span class="plan sch" data-go="#/plan?ym=' + key + '" title="AUDIT 일정' + esc([' ' + p.kind, p.topic].filter(function (x) { return x && x.trim(); }).join(' · ')) + '">일정 ' + (p.date ? +p.date.slice(8) + '일' : '미정') + '</span>'; });
-        else if (!hit.length && pl.length) h += '<span class="plan" title="다음 예정일 (' + esc(pl[0].no) + '에서 입력)">예정 ' + +pl[0].nextDate.slice(8) + '일</span>';
-        h += '</td>';
-      }
-      h += '</tr>';
-    });
-    h += '</tbody></table></div>';
-    /* 선택한 달 목록 */
-    var key2 = y + '-' + AU.pad(+MY.m);
-    var ml = st.audits.filter(function (a) { return (a.date || '').slice(0, 7) === key2; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-    var mp = st.audits.filter(function (a) { return (a.nextDate || '').slice(0, 7) === key2; });
-    h += '<div class="sec-h"><div><h2>' + y + '년 ' + +MY.m + '월 방문 이력</h2><p>표 위쪽의 월을 누르면 바뀝니다 · 시행 ' + ml.length + '건' + (mp.length ? ' · 예정 ' + mp.length + '건' : '') + '</p></div></div>';
-    if (!ml.length && !mp.length) h += '<div class="tbl-wrap"><div class="empty">이 달에는 AUDIT 기록이 없습니다</div></div>';
-    else {
-      h += '<div class="tbl-wrap"><table class="list"><thead><tr><th>시행일</th><th>협력사</th><th>원자재</th><th>유형 · 범위</th><th>참석자 (당사 / 협력사)</th><th class="c">판정</th><th class="r">점수</th><th>주요 내용</th></tr></thead><tbody>';
-      ml.forEach(function (a) {
-        h += '<tr data-audit="' + a.id + '"><td class="nowrap">' + esc(a.date) + '</td><td class="sup-nm nowrap">' + esc(supName(a.supplierId)) + '</td><td>' + esc((a.materials || []).join(', ')) + '</td><td><div class="nowrap">' + esc(a.type) + '</div><div style="margin-top:3px">' + kd(a.scope) + '</div></td><td><div>' + esc(a.ours || '–') + '</div><div class="muted">' + esc(a.theirs || '') + '</div></td><td class="c">' + res(a.result) + '</td><td class="r">' + score(a) + '</td><td><div class="sum">' + esc(a.summary) + '</div></td></tr>';
-      });
-      mp.forEach(function (a) { h += '<tr data-go="#/supplier/' + a.supplierId + '"><td class="nowrap">' + esc(a.nextDate) + '</td><td class="sup-nm nowrap">' + esc(supName(a.supplierId)) + '</td><td>' + esc((a.materials || []).join(', ')) + '</td><td colspan="5"><span class="tag">예정</span> <span class="muted">' + esc(a.no) + ' (' + esc(a.date) + ')에서 입력한 다음 AUDIT 예정일</span></td></tr>'; });
-      h += '</tbody></table></div>';
-    }
-    $('#view').innerHTML = h;
-    $('#mY').onchange = function () { MY.y = this.value; rerender(); };
-    $$('.mx th.mh').forEach(function (th) { th.onclick = function () { MY.m = th.getAttribute('data-m'); rerender(); }; });
-  }
 
   /* ---------- 원자재별 협력사 ---------- */
   function vMaterials() {
@@ -3601,7 +3573,7 @@ var AUPlan = (function () {
   IC.print = '<path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="9" rx="2"/><path d="M7 14h10v6.5H7z"/>';
   IC.left = '<path d="m15 6-6 6 6 6"/>';
   IC.check = '<path d="m5 12.5 4.5 4.5L19 7.5"/>';
-  var PL = { y: '', m: '', mode: 'cal' };
+  var PL = { y: '', m: '' };
   function plInit() { if (!PL.y) { var t = AU.today(); PL.y = t.slice(0, 4); PL.m = String(+t.slice(5, 7)); } }
   function plYm() { plInit(); return PL.y + '-' + AU.pad(+PL.m); }
   function plYearMode() { return cur.route === 'plan' && cur.arg === 'year'; }
@@ -3612,7 +3584,7 @@ var AUPlan = (function () {
   function plNames(s) { var n = AUPlan.splitNames(s); return n.length ? n.map(function (x) { return '<span class="pn">' + esc(x) + '</span>'; }).join('') : '<span class="faint">–</span>'; }
   function plStateCell(p) {
     var s = AUPlan.state(p);
-    if (s.k === 'done') return '<span class="tag ok">완료</span>' + (s.audit.result ? ' ' + res(s.audit.result) : '') + '<small class="pl-sub">' + esc(s.audit.no) + (s.audit.date && s.audit.date !== p.date ? ' · ' + AUPlan.md(s.audit.date) + ' 시행' : '') + '</small>';
+    if (s.k === 'done') return '<span class="tag ok">완료</span><small class="pl-sub"><span class="nowrap">' + esc(s.audit.no) + '</span>' + (s.audit.date && s.audit.date !== p.date ? ' <span class="nowrap">' + AUPlan.md(s.audit.date) + ' 시행</span>' : '') + '</small>';
     if (s.k === 'cancel') return '<span class="tag">취소</span>';
     if (s.k === 'late') return '<span class="tag bad">일정 지남</span><small class="pl-sub">이력 미등록</small>';
     var d = p.date ? AU.daysBetween(AU.today(), p.date) : null;
@@ -3626,13 +3598,31 @@ var AUPlan = (function () {
       : s.k === 'cancel' ? '' : '<button class="btn sm" data-pl-done="' + esc(p.id) + '" title="다녀온 뒤 누르면, 이 일정 내용이 채워진 AUDIT 이력 등록 화면이 열립니다">' + ic('check') + '시행 등록</button>';
     return '<tr class="pl-r s-' + s.k + '" data-plan="' + esc(p.id) + '"><td class="pl-d nowrap">' + dt + '</td><td class="sup-nm">' + esc(AUPlan.supName(p)) + (p.sample ? ' <span class="tag smp">샘플</span>' : '') + '</td>' +
       '<td>' + (mats ? esc(mats) : '<span class="faint">–</span>') + '</td><td class="c">' + plKind(p.kind) + '</td>' +
-      '<td class="pl-t">' + (p.topic ? esc(p.topic) : '<span class="faint">–</span>') + (p.memo ? '<small class="pl-sub">' + esc(p.memo) + '</small>' : '') + '</td>' +
-      '<td class="pl-o">' + plNames(p.ours) + '</td><td class="pl-s nowrap">' + plStateCell(p) + '</td><td class="r pl-a nowrap">' + act + '</td></tr>';
+      '<td class="pl-t">' + (p.topic ? esc(p.topic) : '<span class="faint">–</span>') + (p.memo ? '<small class="pl-sub">' + esc(p.memo) + '</small>' : '') + (s.audit ? plSum(s.audit) : '') + '</td>' +
+      '<td class="pl-o">' + plNames(p.ours) + '</td><td class="pl-s nowrap">' + plStateCell(p) + '</td>' + plRes(s.audit) + '<td class="r pl-a nowrap">' + act + '</td></tr>';
   }
-  var PL_HEAD = '<thead><tr><th>일자</th><th>협력사</th><th>원자재</th><th class="c">구분</th><th>AUDIT 주제</th><th>참석자</th><th>상태</th><th class="pl-a"></th></tr></thead>';
+  function plSum(a) { return a.summary ? '<small class="pl-sub pl-sm">' + esc(a.summary) + '</small>' : ''; }
+  function plRes(a) { return '<td class="c nowrap">' + (a ? res(a.result) : '') + '</td><td class="r nowrap">' + (a ? score(a) : '') + '</td>'; }
+  /* 그 달 일정에 없는 시행 이력 : 일정 없이 다녀왔거나, 다른 달 일정을 이 달에 시행한 것 */
+  function plExtra(ym) { return st.audits.filter(function (a) { var p; return (a.date || '').slice(0, 7) === ym && !((p = AUPlan.ofAudit(a.id)) && p.ym === ym); }); }
+  function plExtraRow(a) {
+    var p = AUPlan.ofAudit(a.id);
+    return '<tr class="pl-r s-done" data-audit="' + esc(a.id) + '"><td class="pl-d nowrap"><b>' + +a.date.slice(8) + '일</b><span class="dw">' + AUPlan.dow(a.date) + '</span>' + (a.endDate && a.endDate > a.date ? '<small class="pl-sub">~ ' + AUPlan.md(a.endDate) + ' (' + AUPlan.dow(a.endDate) + ')</small>' : '') + '</td>' +
+      '<td class="sup-nm">' + esc(supName(a.supplierId)) + (a.sample ? ' <span class="tag smp">샘플</span>' : '') + '</td><td>' + (esc((a.materials || []).join(', ')) || '<span class="faint">–</span>') + '</td><td class="c">' + plKind(AUPlan.kindFor(a.type)) + '</td>' +
+      '<td class="pl-t">' + (esc(a.topic || a.type) || '<span class="faint">–</span>') + plSum(a) + '</td><td class="pl-o">' + plNames(a.ours) + '</td>' +
+      '<td class="pl-s nowrap"><span class="tag ok">완료</span><small class="pl-sub"><span class="nowrap">' + esc(a.no) + '</span> <span class="nowrap">' + (p ? +p.ym.slice(5) + '월 일정' : '일정 없이 시행') + '</span></small></td>' + plRes(a) +
+      '<td class="r pl-a nowrap">' + (p ? '<button class="btn sm ghost" data-audit="' + esc(a.id) + '">이력 보기</button>' : '<button class="btn sm" data-pl-adopt="' + esc(a.id) + '" title="복사·엑셀로 공유하는 일정표에도 넣습니다">일정표에 넣기</button>') + '</td></tr>';
+  }
+  /* 보고 있는 달·해의 건수. 완료는 실제 시행한 달로 센다 */
+  function plCount(key) {
+    var c = AUPlan.counts(key.length === 4 ? AUPlan.ofYear(key) : AUPlan.ofMonth(key));
+    c.done = st.audits.filter(function (a) { return (a.date || '').slice(0, key.length) === key; }).length;
+    return c;
+  }
+  var PL_HEAD = '<thead><tr><th>일자</th><th>협력사</th><th>원자재</th><th class="c">구분</th><th>AUDIT 주제</th><th>참석자</th><th>상태</th><th class="c">판정</th><th class="r">점수</th><th class="pl-a"></th></tr></thead>';
 
   /* ---------- 일정 달력 ---------- */
-  /* 보기: #/plan 달력(처음 화면) · #/plan/list 표 · #/plan/year 연간 */
+  /* 보기: #/plan 달력(처음 화면) · #/plan/list 표(일정 + 시행 이력) · #/plan/year 연간(협력사 × 12개월) */
   function dayStr(u) { return u.getUTCFullYear() + '-' + AU.pad(u.getUTCMonth() + 1) + '-' + AU.pad(u.getUTCDate()); }
   function dayAdd(d, n) { var u = AU.toUTCDate(d); u.setUTCDate(u.getUTCDate() + n); return dayStr(u); }
   /* from~to 에 걸리는 것 모두: 일정 + 일정표에 없이 시행한 AUDIT + (그 달의) 다음 예정일 */
@@ -3640,9 +3630,10 @@ var AUPlan = (function () {
     var out = [], linked = {};
     st.plans.forEach(function (p) {
       if (p.auditId) linked[p.auditId] = 1;
-      if (!p.date) return;
-      var e = p.endDate && p.endDate > p.date ? p.endDate : p.date;
-      if (p.date <= to && e >= from) out.push({ s: p.date, e: e, plan: p });
+      var a = AUPlan.auditOf(p), d = a && a.date ? a : p;   /* 다녀온 일정은 실제 시행일 자리에 */
+      if (!d.date) return;
+      var e = d.endDate && d.endDate > d.date ? d.endDate : d.date;
+      if (d.date <= to && e >= from) out.push({ s: d.date, e: e, plan: p });
     });
     st.audits.forEach(function (a) {
       if (linked[a.id] || !a.date) return;
@@ -3660,7 +3651,7 @@ var AUPlan = (function () {
       var p = x.plan, s = AUPlan.state(p), mats = (p.materials || []).join(', ');
       k = s.k; nm = AUPlan.supName(p); r = s.audit ? s.audit.result : '';
       l2 = [p.kind, p.topic || mats].filter(Boolean).join(' · ');
-      tip = [AUPlan.dateLabel(p), nm, p.kind ? plKindName(p.kind) : '', p.topic, mats, p.ours ? '참석 ' + p.ours : '', AUPlan.stateLabel(p), p.memo];
+      tip = [AUPlan.dateLabel(p), nm, p.kind ? plKindName(p.kind) : '', p.topic, mats, p.ours ? '참석 ' + p.ours : '', AUPlan.stateLabel(p), AUPlan.note(p)];
       b = 'data-plan="' + esc(p.id) + '"';
     } else if (x.audit) {
       var a = x.audit; k = 'done un'; nm = supName(a.supplierId); r = a.result;
@@ -3708,6 +3699,41 @@ var AUPlan = (function () {
     return h;
   }
 
+  /* 연간: 협력사마다 어느 달에 다녀왔고 언제 갈지. 달을 누르면 그 달 달력 */
+  function yearHtml(y) {
+    var t = AU.today(), now = t.slice(0, 4) === y ? +t.slice(5, 7) : 0, au = {}, pl = {}, sg = {}, m;
+    function put(o, sup, ym, x) { var k = sup + '|' + ym; (o[k] = o[k] || []).push(x); }
+    st.audits.forEach(function (a) { if (a.date) put(au, a.supplierId, a.date.slice(0, 7), a); });
+    AUPlan.ofYear(y).forEach(function (p) { if (AUPlan.isOpen(p)) put(pl, p.supplierId, p.ym, p); });
+    var h = '<div class="tbl-wrap"><table class="mx" data-y="' + y + '"><thead><tr><th>협력사</th>';
+    for (m = 1; m <= 12; m++) {
+      var ym = y + '-' + AU.pad(m);
+      h += '<th class="mh' + (m === now ? ' now' : '') + '"><button data-go="#/plan?ym=' + ym + '" title="' + m + '월 달력 보기">' + m + '월</button></th>';
+      AUPlan.suggestions(ym).forEach(function (x) { put(sg, x.sup.id, ym, x.audit); });
+    }
+    h += '</tr></thead><tbody>';
+    if (!st.suppliers.length) h += '<tr><td colspan="13"><div class="empty">협력사가 없습니다</div></td></tr>';
+    st.suppliers.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); }).forEach(function (s) {
+      h += '<tr><td><button class="sn" data-go="#/supplier/' + esc(s.id) + '">' + esc(s.name) + '</button><span class="sm">' + esc(s.materials.map(function (x) { return x.name; }).join(', ')) + '</span></td>';
+      for (var i = 1; i <= 12; i++) {
+        var k = s.id + '|' + y + '-' + AU.pad(i), hit = (au[k] || []).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+        h += '<td' + (i === now ? ' class="now"' : '') + '>';
+        hit.forEach(function (a) {
+          var sc = a.score !== null && a.score !== '' && a.score !== undefined ? a.score + '점' : '';
+          h += '<button class="dot" data-audit="' + esc(a.id) + '" title="' + esc([a.type, a.result || '판정 전', sc].filter(Boolean).join(' · ')) + '"><b class="' + AU.resCls(a.result) + '">' + esc(a.result || '대기') + '</b><span>' + +a.date.slice(8) + '일</span></button>';
+        });
+        (pl[k] || []).forEach(function (p) {
+          var late = AUPlan.state(p).k === 'late';
+          h += '<button class="plan sch' + (late ? ' late' : '') + '" data-plan="' + esc(p.id) + '" title="' + esc([late ? '일정 지남' : '예정', p.kind ? plKindName(p.kind) : '', p.topic].filter(Boolean).join(' · ')) + '">일정 ' + (p.date ? +p.date.slice(8) + '일' : '미정') + '</button>';
+        });
+        if (!hit.length) (sg[k] || []).forEach(function (a) { h += '<button class="plan" data-pl-sug="' + esc(a.id) + '" title="지난 AUDIT 때 잡아 둔 다음 예정일입니다. 누르면 일정으로 넣습니다">예정 ' + +a.nextDate.slice(8) + '일</button>'; });
+        h += '</td>';
+      }
+      h += '</tr>';
+    });
+    return h + '</tbody></table></div>';
+  }
+
   /* 좁은 화면: 고른 달이 보이도록 달 줄을 밀어 둔다 */
   function plScroll() { var g = $('.pl-months'), o = g && g.querySelector('.on'); if (o && g.scrollWidth > g.clientWidth) g.scrollLeft = o.offsetLeft - g.offsetLeft - (g.clientWidth - o.offsetWidth) / 2; }
   function vPlan() {
@@ -3717,65 +3743,51 @@ var AUPlan = (function () {
       history.replaceState(null, '', '#/plan' + (mode === 'cal' ? '' : '/' + mode));
     }
     plInit();
-    if (!yearMode) PL.mode = mode;
     var y = PL.y, ym = plYm(), nowYm = t.slice(0, 7);
     crumb([['AUDIT 일정']], '<button class="btn" data-act="pl-copy" title="일정표를 복사해 메일·메신저·엑셀에 붙여 넣습니다">' + ic('copy') + '표 복사</button><button class="btn" data-act="pl-print">' + ic('print') + '인쇄</button>' +
-      '<button class="btn" data-act="pl-xls" title="' + +PL.m + '월 일정과 ' + y + '년 연간 일정을 엑셀 파일로 받습니다">' + ic('xls') + '엑셀</button><button class="btn primary" data-act="pl-new">' + ic('plus') + '일정 추가</button>');
-    var list = plList(), c = AUPlan.counts(list), nav = yearMode ? '해' : '달';
+      '<button class="btn" data-act="pl-xls" title="' + (yearMode ? y + '년 AUDIT 이력·월별 현황·연간 일정을' : +PL.m + '월 일정과 ' + y + '년 연간 일정을') + ' 엑셀 파일로 받습니다">' + ic('xls') + '엑셀</button><button class="btn primary" data-act="pl-new">' + ic('plus') + '일정 추가</button>');
+    var list = plList(), c = plCount(yearMode ? y : ym), nav = yearMode ? '해' : '달';
     var here = yearMode ? y === t.slice(0, 4) : ym === nowYm;
     var h = '<div class="pl-bar"><button class="ib" data-act="pl-prev" title="이전 ' + nav + '" aria-label="이전 ' + nav + '">' + ic('left') + '</button><h2>' + y + '년' + (yearMode ? '' : ' ' + +PL.m + '월') + '</h2><button class="ib" data-act="pl-next" title="다음 ' + nav + '" aria-label="다음 ' + nav + '">' + ic('chev') + '</button>' +
       '<button class="btn sm" data-act="pl-today"' + (here ? ' disabled' : '') + '>오늘</button>' +
-      (c.n ? '<div class="pl-cnt"><span class="s-plan"><i></i>예정 <b>' + c.plan + '</b></span><span class="s-done"><i></i>완료 <b>' + c.done + '</b></span>' + (c.late ? '<span class="s-late"><i></i>일정 지남 <b>' + c.late + '</b></span>' : '') + (c.cancel ? '<span class="s-cancel"><i></i>취소 <b>' + c.cancel + '</b></span>' : '') + '</div>' : '') +
+      (c.n || c.done ? '<div class="pl-cnt"><span class="s-plan"><i></i>예정 <b>' + c.plan + '</b></span><span class="s-done"><i></i>완료 <b>' + c.done + '</b></span>' + (c.late ? '<span class="s-late"><i></i>일정 지남 <b>' + c.late + '</b></span>' : '') + (c.cancel && !yearMode ? '<span class="s-cancel"><i></i>취소 <b>' + c.cancel + '</b></span>' : '') + '</div>' : '') +
       '<nav class="pl-view" aria-label="보기 바꾸기">' + [['cal', '달력', '#/plan'], ['list', '표', '#/plan/list'], ['year', '연간', '#/plan/year']].map(function (x) { return '<a href="' + x[2] + '"' + (mode === x[0] ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</nav></div>';
     if (!yearMode) {
       h += '<div class="pl-months">';
       for (m = 1; m <= 12; m++) {
-        var k = y + '-' + AU.pad(m), cm = AUPlan.counts(AUPlan.ofMonth(k)), act = cm.open + cm.done;
+        var k = y + '-' + AU.pad(m), cm = plCount(k), act = cm.open + cm.done;
         h += '<button class="pm' + (+PL.m === m ? ' on' : '') + (k === nowYm ? ' now' : '') + '" data-plm="' + m + '" aria-pressed="' + (+PL.m === m) + '" title="' + y + '년 ' + m + '월' + (act ? ' · ' + act + '건' : '') + (cm.late ? ' · 일정 지남 ' + cm.late + '건' : '') + '">' + m + '월' + (act ? '<em' + (cm.late ? ' class="bad"' : '') + '>' + act + '</em>' : '') + '</button>';
       }
       h += '</div>';
     }
     /* 인쇄할 때만 나오는 머리 */
-    h += '<div class="pl-h"><h2>' + esc(plTitle()) + '</h2><span>출력일 ' + t + '</span></div>';
+    h += '<div class="pl-h"><h2>' + esc(yearMode ? y + '년 협력사 AUDIT 연간 현황' : plTitle()) + '</h2><span>출력일 ' + t + '</span></div>';
 
     if (mode === 'cal') {
-      var nod = list.filter(function (p) { return !p.date; });
+      var nod = list.filter(function (p) { return !p.date && !AUPlan.auditOf(p); });
       if (nod.length) h += '<div class="pl-tray"><span class="lb">일자 미정</span>' + nod.map(function (p) { return calChip({ plan: p }, '', ''); }).join('') + '</div>';
       h += calHtml(ym);
       $('#view').innerHTML = h; plScroll();
       return;
     }
 
-    if (!yearMode) {
-      var sg = AUPlan.suggestions(ym);
-      if (sg.length) h += '<div class="pl-sug"><span class="lb">지난 AUDIT 때 다음 예정일을 ' + +PL.m + '월로 잡아 둔 협력사가 있습니다. 누르면 일정으로 넣습니다.</span>' +
-        sg.map(function (x) { return '<button class="btn sm" data-pl-sug="' + esc(x.audit.id) + '">' + ic('plus') + esc(x.sup.name) + '<span class="muted">' + AUPlan.md(x.audit.nextDate) + '</span></button>'; }).join('') + '</div>';
-    }
-
     if (yearMode) {
-      h += '<div class="tbl-wrap pl-tbl"><table class="list">' + PL_HEAD + '<tbody>';
-      for (m = 1; m <= 12; m++) {
-        var k2 = y + '-' + AU.pad(m), ml = list.filter(function (p) { return p.ym === k2; });
-        h += '<tr class="grp' + (ml.length ? '' : ' z') + '" data-plm="' + m + '" title="' + m + '월 일정만 보기"><td colspan="8"><b>' + m + '월</b>' + (ml.length ? '<span>' + ml.length + '건</span>' : '<span class="faint">일정 없음</span>') + '</td></tr>' + ml.map(plRow).join('');
-      }
-      h += '</tbody></table></div>';
-    } else if (!list.length) {
-      h += '<div class="tbl-wrap pl-tbl"><div class="empty"><b>' + +PL.m + '월에 잡힌 AUDIT 일정이 없습니다</b><div style="margin-top:14px"><button class="btn primary" data-act="pl-new">' + ic('plus') + '일정 추가</button></div></div></div>';
-    } else {
-      h += '<div class="tbl-wrap pl-tbl"><table class="list">' + PL_HEAD + '<tbody>' + list.map(plRow).join('') + '</tbody></table></div>';
+      /* 좁은 화면: 보던 자리를 그대로 두고, 처음이면 이번 달이 보이게 */
+      var w = $('.mx'), keep = w && w.getAttribute('data-y') === y ? w.parentNode.scrollLeft : -1;
+      $('#view').innerHTML = h + yearHtml(y);
+      w = $('.mx').parentNode; m = w.querySelector('th.now');
+      if (w.scrollWidth > w.clientWidth) w.scrollLeft = keep >= 0 ? keep : m ? m.offsetLeft + m.offsetWidth - w.clientWidth : 0;
+      return;
     }
 
-    if (!yearMode) {
-      var un = AUPlan.unplanned(ym);
-      if (un.length) {
-        h += '<div class="pl-un"><div class="sec-h"><div><h2>일정표에 없이 시행한 AUDIT ' + un.length + '건</h2><p>' + +PL.m + '월 AUDIT 이력 가운데 일정표와 이어지지 않은 건입니다. 일정표에 넣으면 공유하는 표에도 함께 나옵니다.</p></div>' +
-          (un.length > 1 ? '<button class="btn sm" data-act="pl-adopt-all">모두 일정표에 넣기</button>' : '') + '</div><div class="tbl-wrap"><table class="list"><tbody>' +
-          un.map(function (a) {
-            return '<tr data-audit="' + esc(a.id) + '"><td class="nowrap">' + esc(a.date) + '</td><td class="sup-nm">' + esc(supName(a.supplierId)) + '</td><td>' + esc((a.materials || []).join(', ')) + '</td><td class="nowrap">' + esc(a.type) + '</td><td class="c">' + res(a.result) + '</td>' +
-              '<td class="r"><button class="btn sm" data-pl-adopt="' + esc(a.id) + '">일정표에 넣기</button></td></tr>';
-          }).join('') + '</tbody></table></div></div>';
-      }
-    }
+    var sg = AUPlan.suggestions(ym), un = AUPlan.unplanned(ym);
+    if (sg.length) h += '<div class="pl-sug"><span class="lb">지난 AUDIT 때 다음 예정일을 ' + +PL.m + '월로 잡아 둔 협력사가 있습니다. 누르면 일정으로 넣습니다.</span>' +
+      sg.map(function (x) { return '<button class="btn sm" data-pl-sug="' + esc(x.audit.id) + '">' + ic('plus') + esc(x.sup.name) + '<span class="muted">' + AUPlan.md(x.audit.nextDate) + '</span></button>'; }).join('') + '</div>';
+    var rows = list.map(function (p) { return { d: p.date || '9999', h: plRow(p) }; }).concat(plExtra(ym).map(function (a) { return { d: a.date, h: plExtraRow(a) }; }));
+    rows.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    if (!rows.length) h += '<div class="tbl-wrap pl-tbl"><div class="empty"><b>' + +PL.m + '월에 잡힌 일정도, 시행한 AUDIT도 없습니다</b><div style="margin-top:14px"><button class="btn primary" data-act="pl-new">' + ic('plus') + '일정 추가</button></div></div></div>';
+    else h += '<div class="tbl-wrap pl-tbl"><table class="list">' + PL_HEAD + '<tbody>' + rows.map(function (x) { return x.h; }).join('') + '</tbody></table></div>';
+    if (un.length > 1) h += '<div class="pl-un"><button class="btn sm" data-act="pl-adopt-all">일정 없이 시행한 ' + un.length + '건 모두 일정표에 넣기</button></div>';
     $('#view').innerHTML = h; plScroll();
   }
 
@@ -3964,7 +3976,9 @@ var AUPlan = (function () {
     plInit();
     switch (act) {
       case 'pl-new': planForm(null, cur.route === 'supplier' ? { supplierId: cur.arg } : null); return true;
-      case 'pl-xls': xls(function () { return AUExport.planBook(PL.y, PL.m); }, 'AUDIT일정_' + PL.y + '년' + AU.pad(+PL.m) + '월_' + AU.today() + '.xlsx'); return true;
+      case 'pl-xls':
+        if (plYearMode()) { var y = PL.y; xls(function () { return AUExport.auditBook(st.audits.filter(function (a) { return (a.date || '').slice(0, 4) === y; }).sort(AU.byDateDesc), y + '년', y, true); }, 'AUDIT_' + y + '년_월별현황.xlsx'); }
+        else xls(function () { return AUExport.planBook(PL.y, PL.m); }, 'AUDIT일정_' + PL.y + '년' + AU.pad(+PL.m) + '월_' + AU.today() + '.xlsx'); return true;
       case 'pl-print': window.print(); return true;
       case 'pl-copy': planCopy(); return true;
       case 'pl-prev': plMove(-1); return true;
@@ -3986,7 +4000,7 @@ var AUPlan = (function () {
     if (cur.route !== 'plan') return false;
     if ((b = t.closest('[data-plm]'))) {
       var pm = b.getAttribute('data-plm');
-      if (cur.arg === 'year') { PL.m = pm; location.hash = '#/plan' + (PL.mode === 'list' ? '/list' : ''); } else plSet(PL.y + '-' + AU.pad(+pm)); return true;
+      plSet(PL.y + '-' + AU.pad(+pm)); return true;
     }
     if (t.closest('[data-audit]') || t.closest('[data-go]') || t.closest('[data-act]') || t.closest('a')) return false;
     if ((b = t.closest('[data-plan]'))) { planForm(b.getAttribute('data-plan')); return true; }
@@ -4460,7 +4474,6 @@ var AUPlan = (function () {
       case 'restore': $('#restoreFile').click(); break;
       case 'xls-all': xls(function () { return AUExport.auditBook(st.audits.slice().sort(AU.byDateDesc), '전체', AU.today().slice(0, 4)); }, 'AUDIT이력_전체_' + AU.today() + '.xlsx'); break;
       case 'xls-filter': xls(function () { return AUExport.auditBook(filtered(), filterLabel(), F.y || AU.today().slice(0, 4)); }, 'AUDIT이력_' + AU.today() + '.xlsx'); break;
-      case 'xls-year': var ya = st.audits.filter(function (x) { return (x.date || '').slice(0, 4) === MY.y; }).sort(AU.byDateDesc); xls(function () { return AUExport.auditBook(ya, MY.y + '년', MY.y); }, 'AUDIT_' + MY.y + '년_월별현황.xlsx'); break;
       case 'xls-sup': var s2 = AU.sup(cur.arg); xls(function () { return AUExport.supplierBook(s2); }, 'AUDIT이력_' + s2.name + '_' + AU.today() + '.xlsx'); break;
       case 'xls-lib': xls(function () { return AUExport.libBook(); }, 'QSA_QPA_질문목록_' + AU.today() + '.xlsx'); break;
       case 'xls-sheet': case 'xls-sheet-blank':
