@@ -845,6 +845,440 @@ var MO = (function () {
 })();
 </script>
 <script>
+/* ===== 원자재 raw data 연결 (모든 화면이 같은 코드, 2026-12-22) =====
+   원자재·업체의 기준은 '원자재 raw data' 화면(pages/materials.html)의 자료 하나다. 한 줄 = 어느 공장에 어느 업체가 납품하는 원자재.
+   sqe-mat-v1 : { id, n, rows:[줄], lists:{ categories, plants }, log:[바꾼 일], cfg }
+   줄 : { id, category 원자재 종류, name 원자재명, supplier 업체, plant 공장, itemCode 품목코드, spec 규격, memo, at 넣은 날, cf 직접 만든 항목의 값,
+          code 업체코드, contact 담당자·연락처 (같은 업체의 줄은 값이 같다), nk 1이면 KPI 평가 제외 (같은 업체·공장의 줄은 값이 같다),
+          off 거래 종료일, chk 다른 화면에서 자동으로 들어와 확인이 필요한 줄 ('rm'·'audit'·'kpi') }
+   이슈·AUDIT·KPI 화면은 예전처럼 자기 자료를 따로 두고, 열 때와 저장할 때 MD.sync(화면, 자료)로 맞춘다.
+     1. raw data에서 바꾼 이름·지운 줄(log)을 자기 자료에 똑같이 적용하고  2. raw data에 없는 것은 '확인 필요' 줄로 올리고  3. raw data의 것을 내려받는다.
+   어디까지 맞췄는지는 각 자료의 md:{ id, n }에 적는다. 샘플은 올리지 않는다. 이름은 (주)·띄어쓰기·대소문자를 빼고 견준다. */
+var MD = (function () {
+  var KEY = 'sqe-mat-v1', APPS = { rm: 'rm-issue-manager-v2', audit: 'sqe-audit-v1', kpi: 'sqe-kpi-v1' }, NOSUP = '(협력사 미지정)';
+  var LISTS0 = { categories: ['에폭시 수지', '경화제', '유리섬유(Glass Cloth)', '동박(Copper Foil)', '무기 필러', '용제', '첨가제', '이형필름·포장재'], plants: ['A공장', 'B공장', 'C공장', 'D공장'] };
+  var TEXT = ['category', 'name', 'supplier', 'plant', 'itemCode', 'spec', 'memo', 'code', 'contact'], KEYS = ['category', 'name', 'supplier', 'plant'];
+  var raw = null, mem = null, kept = {}, nm = Object.create(null);
+
+  /* ---------- 작은 도구 ---------- */
+  function norm(s) { s = s == null ? '' : String(s); return s in nm ? nm[s] : (nm[s] = s.replace(/\(주\)|㈜|주식회사|\s+/g, '').toLowerCase()); }
+  function same(a, b) { return norm(a) === norm(b); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function by(l, k, v) { for (var i = 0; i < l.length; i++) if (l[i] && same(l[i][k], v)) return l[i]; return null; }
+  function drop(l, x) { var i = l.indexOf(x); if (i >= 0) l.splice(i, 1); }
+  function real(l) { return (l || []).filter(function (x) { return x && !x.sample; }); }
+  function put(l, v) { if (v && !l.some(function (x) { return same(x, v); })) l.push(v); }
+  function swap(l, a, b) {      /* 목록에서 a를 b로. 이미 b가 있으면 하나만 남긴다 */
+    var had = l.some(function (x) { return same(x, b) && !same(x, a); }), out = [];
+    l.forEach(function (x) { if (!same(x, a)) out.push(x); else if (!had && out.indexOf(b) < 0) out.push(b); });
+    l.length = 0; Array.prototype.push.apply(l, out);
+  }
+
+  /* ---------- raw data 읽고 쓰기 ---------- */
+  function fresh() { return { version: 1, id: uid('m'), n: 0, rows: [], lists: { categories: [], plants: [] }, log: [] }; }
+  function fix(d) {
+    d.version = 1; d.id = d.id || uid('m'); d.n = d.n || 0; d.log = Array.isArray(d.log) ? d.log : []; d.lists = d.lists || {};
+    ['categories', 'plants'].forEach(function (k) { if (!Array.isArray(d.lists[k])) d.lists[k] = LISTS0[k].slice(); });
+    d.rows = d.rows.filter(function (r) { return r && typeof r === 'object'; });
+    d.rows.forEach(function (r) { r.id = r.id || uid('r'); TEXT.forEach(function (k) { r[k] = r[k] == null ? '' : String(r[k]).trim(); }); put(d.lists.categories, r.category); put(d.lists.plants, r.plant); });
+    return d;
+  }
+  function read() {
+    var t = null, d; try { t = localStorage.getItem(KEY); } catch (e) { }
+    if (!t) { raw = mem = null; return null; }
+    if (t !== raw) { try { d = JSON.parse(t); } catch (e) { d = null; } if (!d || !Array.isArray(d.rows)) return null; raw = t; mem = fix(d); }
+    return mem;
+  }
+  function write(d) {
+    var t = JSON.stringify(d); if (t === raw) return true;
+    try { localStorage.setItem(KEY, t); } catch (e) { return false; }
+    raw = t; mem = d; return true;
+  }
+  /* 다른 화면이 저장해 둔 자료 (읽기만 한다. 바뀌지 않았으면 다시 풀지 않는다) */
+  function store(app) {
+    var t = null, k = kept[app]; try { t = localStorage.getItem(APPS[app]); } catch (e) { }
+    if (!k || k.t !== t) { k = kept[app] = { t: t, d: null }; try { k.d = shape(app, JSON.parse(t)); } catch (e) { } }
+    return k.d;
+  }
+  function shape(app, st) {      /* 맞출 수 있는 모양인지 보고, 빠진 칸은 빈 목록으로 */
+    function arr(o, k) { if (!Array.isArray(o[k])) o[k] = []; }
+    if (!st || typeof st !== 'object') return null;
+    if (app === 'kpi') { if (!Array.isArray(st.vendors) || !Array.isArray(st.plants)) return null; st.vendors.forEach(function (v) { arr(v, 'cats'); }); return st; }
+    if (app === 'rm' ? st.version !== 2 || !Array.isArray(st.issues) || !Array.isArray(st.materials) : !Array.isArray(st.audits) || !Array.isArray(st.suppliers)) return null;
+    st.lists = st.lists || {}; arr(st.lists, 'categories'); if (app === 'rm') arr(st.lists, 'plants');
+    (app === 'rm' ? st.materials : st.suppliers).forEach(function (x) { arr(x, app === 'rm' ? 'suppliers' : 'materials'); });
+    return st;
+  }
+
+  /* ---------- 줄 찾기·넣기 ---------- */
+  function Ctx(d, boot) {
+    var c = { d: d, boot: boot };
+    c.index = function () { c.ns = Object.create(null); c.s = Object.create(null); c.n = Object.create(null); d.rows.forEach(c.note); };
+    c.note = function (r) { var n = norm(r.name), s = norm(r.supplier); (c.ns[n + '|' + s] = c.ns[n + '|' + s] || []).push(r); (c.s[s] = c.s[s] || []).push(r); (c.n[n] = c.n[n] || []).push(r); };
+    c.of = function (name, sup) { return c.ns[norm(name) + '|' + norm(sup)] || []; };
+    c.sup = function (sup) { return c.s[norm(sup)] || []; };
+    c.mat = function (cat, name) { return (c.n[norm(name)] || []).filter(function (r) { return same(r.category, cat); }); };
+    c.index(); return c;
+  }
+  function add(c, app, q, plant, guess) {      /* 표기는 이미 있는 줄의 것을 따른다 */
+    var o = c.sup(q.supplier)[0] || {}, m = c.n[norm(q.name)] || [], r = { id: uid('r'), category: q.category || '', name: q.name && m.length ? m[0].name : q.name || '', supplier: q.supplier && o.supplier || q.supplier || '', plant: plant || '', itemCode: q.itemCode || '', spec: q.spec || '', memo: '', code: (q.supplier && o.code) || q.code || '', contact: (q.supplier && o.contact) || q.contact || '', at: today() };
+    if (q.supplier && c.sup(q.supplier).some(function (x) { return x.nk && same(x.plant, r.plant); })) r.nk = 1;
+    if (!c.boot || guess || !r.name || !r.supplier || !r.plant || !r.category) r.chk = app;
+    c.d.rows.push(r); c.note(r); put(c.d.lists.categories, r.category); put(c.d.lists.plants, r.plant); return r;
+  }
+  /* 그 원자재·업체의 줄이 있게 한다. 덜 적힌 줄(원자재명이나 업체가 빈 줄)이 있으면 그 줄을 채운다 */
+  function ensure(c, app, q, plants) {
+    function cat(r) { return !r.category || !q.category || same(r.category, q.category); }
+    var l = c.of(q.name, q.supplier).filter(app === 'rm' ? cat : function () { return true; }), h;
+    if (!l.length && norm(q.name) && norm(q.supplier)) {
+      h = c.of('', q.supplier).concat(c.of(q.name, '')).filter(function (r) { return cat(r) && (!r.plant || !plants.length || plants.some(function (p) { return same(p, r.plant); })); })[0];
+      if (h) { ['category', 'name', 'supplier', 'itemCode', 'code', 'contact'].forEach(function (k) { if (!h[k]) h[k] = q[k] || ''; }); c.index(); l = [h]; }
+    }
+    if (l.length && !l[0].category && q.category) l.forEach(function (r) { if (!r.category) r.category = q.category; });
+    if (!l.length && !plants.length) { h = []; c.sup(q.supplier).forEach(function (r) { if (r.plant) put(h, r.plant); }); plants = q.supplier && h.length === 1 ? h : ['']; }
+    plants.forEach(function (p) {
+      if (!p && l.length || l.some(function (r) { return same(r.plant, p); })) return;
+      var b = l.filter(function (r) { return !r.plant; })[0];
+      if (b) { b.plant = p; put(c.d.lists.plants, p); } else l.push(add(c, app, l[0] || q, p));
+    });
+  }
+  function names(st, id) {      /* AUDIT 자료에서 그 업체에 걸린 원자재명. 걸린 것이 없으면 null */
+    var o = null; [st.audits, st.plans, st.sheets].forEach(function (l) { real(l).forEach(function (a) { if (a.supplierId === id) { o = o || []; (a.materials || []).forEach(function (n) { put(o, n); }); } }); }); return o;
+  }
+
+  /* ---------- 1. raw data에서 바꾼 일을 그 화면의 자료에 적용 ----------
+     sup·mat·cat·plant : 이름 바꾸기 { from, to } (이미 있는 이름이면 하나로 합침) · row : 한 줄만 고침 · del : 줄 지움 */
+  function matOf(st, k) { return st.materials.filter(function (m) { return !m.sample && same(m.name, k.name) && same(m.category, k.category); })[0] || null; }
+  function rmSup(st, m, from, to) {
+    from = from || NOSUP; to = to || NOSUP;
+    var f = by(m.suppliers, 'name', from), t = by(m.suppliers, 'name', to);
+    if (f && t && f !== t) { t.code = t.code || f.code; drop(m.suppliers, f); } else if (f) f.name = to;
+    st.issues.forEach(function (i) { if (i.materialId === m.id && same(i.supplier || NOSUP, from)) i.supplier = to; });
+  }
+  function rmMat(st, m, to) {
+    var t = matOf(st, to); if (!t || t === m) { m.name = to.name; m.category = to.category; return; }
+    m.suppliers.forEach(function (s) { var x = by(t.suppliers, 'name', s.name); if (!x) t.suppliers.push(s); else x.code = x.code || s.code; });
+    st.issues.forEach(function (i) { if (i.materialId === m.id) i.materialId = t.id; });
+    if (m.memo && m.memo !== t.memo) t.memo = (t.memo ? t.memo + '\n' : '') + m.memo;
+    drop(st.materials, m);
+  }
+  function auMat(st, s, from, to) {
+    var f = s.materials.filter(function (m) { return same(m.name, from.name) && (!from.category || !m.category || same(m.category, from.category)); })[0], t; if (!f) return;
+    t = s.materials.filter(function (m) { return m !== f && same(m.name, to.name); })[0];
+    if (t) drop(s.materials, f); else { f.name = to.name; f.category = to.category || f.category; }
+    [st.audits, st.plans, st.sheets].forEach(function (l) { (l || []).forEach(function (a) { if (a.supplierId === s.id && a.materials) swap(a.materials, from.name, to.name); }); });
+  }
+  /* KPI 업체를 다른 이름·공장으로. 그 자리에 이미 있으면 달마다의 기록을 옮기되, 같은 달 기록이 둘 다 있으면 아무것도 하지 않는다 */
+  function kpMove(st, v, plant, name) {
+    var t = st.vendors.filter(function (x) { return x !== v && x.plant === plant && same(x.name, name); })[0], ms = Object.keys(st.rec || {}).filter(function (m) { return st.rec[m][v.id]; });
+    if (!t) { v.plant = plant; v.name = name; return; }
+    if (ms.some(function (m) { return st.rec[m][t.id]; })) return;
+    ms.forEach(function (m) { st.rec[m][t.id] = st.rec[m][v.id]; delete st.rec[m][v.id]; });
+    t.from = t.from && v.from ? (t.from < v.from ? t.from : v.from) : ''; t.to = t.to && v.to ? (t.to > v.to ? t.to : v.to) : ''; drop(st.vendors, v);
+  }
+  function kpPlant(st, name) { return by(st.plants, 'name', name); }
+  function hasRec(st, id) { return Object.keys(st.rec || {}).some(function (m) { return !!st.rec[m][id]; }); }
+
+  var APPLY = {
+    rm: function (st, o, c) {
+      var f = o.from, t = o.to, m, tm, hit;
+      if (o.op === 'sup') st.materials.forEach(function (m) { if (!m.sample) rmSup(st, m, f, t); });
+      else if (o.op === 'mat') { if (m = matOf(st, f)) rmMat(st, m, t); }
+      else if (o.op === 'cat') { st.materials.filter(function (m) { return !m.sample && same(m.category, f); }).forEach(function (m) { rmMat(st, m, { category: t, name: m.name }); }); swap(st.lists.categories, f, t); }
+      else if (o.op === 'plant') { real(st.issues).forEach(function (i) { if (same(i.plant, f)) i.plant = t; }); swap(st.lists.plants, f, t); }
+      else {
+        if (!(m = matOf(st, f))) return;
+        hit = real(st.issues).filter(function (i) { return i.materialId === m.id && same(i.supplier === NOSUP ? '' : i.supplier, f.supplier) && (!f.plant || same(i.plant, f.plant)); });
+        if (t && hit.length) {
+          tm = m; if (!same(f.name, t.name) || !same(f.category, t.category)) { tm = matOf(st, t); if (!tm) st.materials.push(tm = { id: uid('m'), category: t.category, name: t.name, suppliers: [], memo: '' }); }
+          hit.forEach(function (i) { i.materialId = tm.id; i.supplier = t.supplier || NOSUP; if (f.plant && t.plant) i.plant = t.plant; });
+        }
+        if (!c.mat(m.category, m.name).some(function (r) { return same(r.supplier, f.supplier); }) && !st.issues.some(function (i) { return i.materialId === m.id && same(i.supplier, f.supplier || NOSUP); })) { var s = by(m.suppliers, 'name', f.supplier || NOSUP); if (s) drop(m.suppliers, s); }
+        if (!m.suppliers.length && !c.mat(m.category, m.name).length && !st.issues.some(function (i) { return i.materialId === m.id; })) drop(st.materials, m);
+      }
+    },
+    audit: function (st, o, c) {
+      var f = o.from, t = o.to, s, x, u;
+      if (o.op === 'sup') {
+        s = by(real(st.suppliers), 'name', f); x = by(real(st.suppliers), 'name', t); if (!s) return;
+        if (!x || x === s) { s.name = t; return; }
+        [st.audits, st.plans, st.sheets].forEach(function (l) { (l || []).forEach(function (a) { if (a.supplierId === s.id) a.supplierId = x.id; }); });
+        s.materials.forEach(function (m) { if (!by(x.materials, 'name', m.name)) x.materials.push(m); });
+        ['code', 'contact', 'memo'].forEach(function (k) { x[k] = x[k] || s[k] || ''; }); drop(st.suppliers, s);
+      } else if (o.op === 'mat') real(st.suppliers).forEach(function (s) { auMat(st, s, f, t); });
+      else if (o.op === 'cat') { real(st.suppliers).forEach(function (s) { s.materials.forEach(function (m) { if (same(m.category, f)) m.category = t; }); }); swap(st.lists.categories, f, t); }
+      else if (o.op !== 'plant') {
+        s = by(real(st.suppliers), 'name', f.supplier); if (!s) return;
+        if (t && same(t.supplier, f.supplier) && f.name && !same(t.name, f.name) && !c.of(f.name, f.supplier).length) auMat(st, s, f, t);
+        u = names(st, s.id); x = by(s.materials, 'name', f.name);
+        if (x && !c.of(f.name, f.supplier).length && !(u && u.some(function (n) { return same(n, f.name); }))) drop(s.materials, x);
+        if (!u && !c.sup(f.supplier).length) drop(st.suppliers, s);
+      }
+    },
+    kpi: function (st, o, c) {
+      var f = o.from, t = o.to, p, v, q;
+      if (o.op === 'sup') st.vendors.filter(function (v) { return same(v.name, f); }).forEach(function (v) { kpMove(st, v, v.plant, t); });
+      else if (o.op === 'cat') st.vendors.forEach(function (v) { swap(v.cats, f, t); });
+      else if (o.op === 'plant') { if (p = kpPlant(st, f)) p.name = t; }
+      else if (o.op !== 'mat' && (p = kpPlant(st, f.plant))) {
+        v = st.vendors.filter(function (x) { return x.plant === p.id && same(x.name, f.supplier); })[0];
+        if (!v || c.sup(f.supplier).some(function (r) { return same(r.plant, f.plant); })) return;
+        if (!hasRec(st, v.id)) drop(st.vendors, v);
+        else if (t && t.plant && same(t.supplier, f.supplier)) { q = kpPlant(st, t.plant); if (!q) st.plants.push(q = { id: uid('p'), name: t.plant }); kpMove(st, v, q.id, v.name); }
+      }
+    }
+  };
+
+  /* ---------- 2. raw data에 없는 것을 올린다 (자료는 바꾸지 않는다) ---------- */
+  var PUSH = {
+    rm: function (st, c) {
+      var used = Object.create(null);
+      real(st.issues).forEach(function (i) { var m = used[i.materialId] = used[i.materialId] || Object.create(null), s = i.supplier || NOSUP; m[s] = m[s] || []; if (i.plant) put(m[s], i.plant); });
+      st.materials.forEach(function (m) {
+        var u = used[m.id], l; if (!norm(m.name) || m.sample && !u) return; u = u || {};
+        l = m.suppliers.filter(function (s) { return norm(s.name) && (u[s.name] || !m.sample && !s.sample); }).map(function (s) { return s.name; });
+        Object.keys(u).forEach(function (n) { put(l, n); });
+        if (!l.length) { if (!c.mat(m.category, m.name).length) ensure(c, 'rm', { category: m.category, name: m.name }, []); return; }
+        l.forEach(function (n) { ensure(c, 'rm', { category: m.category, name: m.name, supplier: n === NOSUP ? '' : n, itemCode: (by(m.suppliers, 'name', n) || {}).code }, u[n] || []); });
+      });
+    },
+    audit: function (st, c) {
+      st.suppliers.forEach(function (s) {
+        var u = s.sample || !s.name ? names(st, s.id) : null, l; if (!norm(s.name) || s.sample && !u) return;
+        l = (s.materials || []).filter(function (m) { return norm(m.name) && (s.sample ? u.some(function (n) { return same(n, m.name); }) : !m.sample); });
+        if (!l.length && !c.sup(s.name).length) add(c, 'audit', { supplier: s.name, code: s.code, contact: s.contact }, '');
+        l.forEach(function (m) { ensure(c, 'audit', { category: m.category, name: m.name, supplier: s.name, code: s.code, contact: s.contact }, []); });
+      });
+    },
+    kpi: function (st, c) {
+      st.vendors.forEach(function (v) {
+        var p = (st.plants.filter(function (x) { return x.id === v.plant; })[0] || {}).name, l = c.sup(v.name), b, done = [];
+        if (!norm(v.name) || !p || l.some(function (r) { return same(r.plant, p); })) return;
+        b = l.filter(function (r) { return !r.plant; });
+        if (b.length) { b.forEach(function (r) { r.plant = p; if (c.boot && r.name && r.category) delete r.chk; }); put(c.d.lists.plants, p); }
+        else if (l.length && c.boot) l.slice().forEach(function (r) { var k = norm(r.category) + '|' + norm(r.name); if (done.indexOf(k) < 0) { done.push(k); add(c, 'kpi', r, p, true); } });
+        else ((v.cats || []).length ? v.cats : ['']).forEach(function (k) { add(c, 'kpi', { category: k, supplier: v.name }, p); });
+      });
+    }
+  };
+
+  /* ---------- 3. raw data의 것을 내려받는다 ---------- */
+  /* 두 화면에서 다 고칠 수 있는 값(업체코드·담당자·품목코드): 지난번에 맞춘 값(e.md)과 다르면 그 화면에서 고친 것이므로 올리고, 아니면 내려받는다 */
+  function both(e, k, rows, rk) {
+    var b = (e.md || {})[k], v = String(e[k] || '').trim(), m = '';
+    rows.forEach(function (r) { m = m || r[rk]; });
+    if (v && (b === undefined ? !m : v !== b)) rows.forEach(function (r) { if (!r[rk] || r[rk] === m || rk !== 'itemCode') r[rk] = v; }); else v = m;
+    e[k] = v; (e.md = e.md || {})[k] = v;
+  }
+  function flag(e, k, v) { if (v) e[k] = v; else delete e[k]; }
+  function allOff(l) { return l.every(function (r) { return r.off; }); }
+  function groups(rows, key) { var o = [], k = Object.create(null); rows.forEach(function (r) { var x = key(r); if (x == null) return; if (!k[x]) o.push(k[x] = []); k[x].push(r); }); return o; }
+  function lists(own, d, used) { var o = d.slice(); own.forEach(function (x) { if (used.some(function (u) { return same(u, x); })) put(o, x); }); own.length = 0; Array.prototype.push.apply(own, o); }
+  var PULL = {
+    rm: function (st, d) {
+      groups(d.rows, function (r) { return norm(r.name) && norm(r.category) ? norm(r.category) + '|' + norm(r.name) : null; }).forEach(function (l) {
+        var r = l[0], m = st.materials.filter(function (x) { return same(x.name, r.name) && same(x.category, r.category); })[0];
+        if (!m) st.materials.push(m = { id: uid('m'), category: r.category, name: r.name, suppliers: [], memo: '' });
+        if (m.sample) { delete m.sample; m.suppliers.forEach(function (s) { s.sample = true; }); }
+        m.name = r.name; m.category = r.category; flag(m, 'off', allOff(l) ? 1 : 0);
+        groups(l, function (r) { return norm(r.supplier) || null; }).forEach(function (g) {
+          var s = by(m.suppliers, 'name', g[0].supplier);
+          if (!s) m.suppliers.push(s = { name: g[0].supplier, code: '' }); else if (s.name !== g[0].supplier) rmSup(st, m, s.name, g[0].supplier);
+          delete s.sample; both(s, 'code', g, 'itemCode'); flag(s, 'off', allOff(g) ? 1 : 0);
+        });
+      });
+      lists(st.lists.categories, d.lists.categories, st.materials.map(function (m) { return m.category; }));
+      lists(st.lists.plants, d.lists.plants, st.issues.map(function (i) { return i.plant; }));
+    },
+    audit: function (st, d) {
+      groups(d.rows, function (r) { return norm(r.supplier) || null; }).forEach(function (l) {
+        var n = l[0].supplier, s = by(st.suppliers, 'name', n);
+        if (!s) st.suppliers.push(s = { id: uid('s'), name: n, code: '', chemical: true, contact: '', memo: '', materials: [] });
+        if (s.sample) { delete s.sample; s.materials.forEach(function (m) { m.sample = true; }); }
+        s.name = n; both(s, 'code', l, 'code'); both(s, 'contact', l, 'contact'); flag(s, 'off', allOff(l) ? 1 : 0);
+        groups(l, function (r) { return norm(r.name) || null; }).forEach(function (g) {
+          var m = by(s.materials, 'name', g[0].name), c = g.filter(function (r) { return r.category; })[0];
+          if (!m) s.materials.push(m = { category: '', name: g[0].name }); else if (m.name !== g[0].name) auMat(st, s, { name: m.name }, { name: g[0].name });
+          delete m.sample; if (c) m.category = c.category; flag(m, 'off', allOff(g) ? 1 : 0);
+        });
+      });
+      var used = []; st.suppliers.forEach(function (s) { s.materials.forEach(function (m) { put(used, m.category); }); }); lists(st.lists.categories, d.lists.categories, used);
+    },
+    kpi: function (st, d) {
+      var last = Object.keys(st.rec || {}).filter(function (m) { return Object.keys(st.rec[m]).length; }).sort().pop() || '', ym = today().slice(0, 7), old = st.plants.slice();
+      st.plants.length = 0; st.own = true;
+      d.lists.plants.forEach(function (n) { var p = by(old, 'name', n); if (p) { drop(old, p); p.name = n; } st.plants.push(p || { id: uid('p'), name: n }); });
+      old.forEach(function (p) { if (st.vendors.some(function (v) { return v.plant === p.id; })) st.plants.push(p); });
+      groups(d.rows, function (r) { return norm(r.supplier) && norm(r.plant) ? norm(r.supplier) + '|' + norm(r.plant) : null; }).forEach(function (l) {
+        var p = kpPlant(st, l[0].plant), v = st.vendors.filter(function (x) { return x.plant === p.id && same(x.name, l[0].supplier); })[0], cats = [], on = l.filter(function (r) { return !r.off; });
+        /* 새 업체는 지금 평가하고 있는 달부터. 이미 끝난 달의 업체 수와 평균이 바뀌지 않게 */
+        if (!v) st.vendors.push(v = { id: uid('v'), plant: p.id, name: '', cats: [], from: last && (last < ym ? last : ym), to: '' });
+        v.name = l[0].supplier; (on.length ? on : l).forEach(function (r) { put(cats, r.category); }); if (cats.length) v.cats = cats;
+        flag(v, 'nk', l.some(function (r) { return r.nk; }) ? 1 : 0); flag(v, 'off', on.length ? '' : l.map(function (r) { return String(r.off); }).sort().pop().slice(0, 7));
+      });
+    }
+  };
+
+  /* ---------- 맞추기 ---------- */
+  function make(app, st) {      /* raw data가 아직 없으면 세 화면에 있는 것을 모아 처음 자료를 만든다 */
+    var d = fresh(), c = Ctx(d, true), a = {};
+    ['rm', 'audit', 'kpi'].forEach(function (k) { a[k] = k === app ? st : store(k); });
+    var own = a.audit && real(a.audit.suppliers).length;
+    d.lists.categories = (a.rm ? a.rm.lists.categories : own ? a.audit.lists.categories : LISTS0.categories).slice();
+    d.lists.plants = (a.rm ? a.rm.lists.plants : LISTS0.plants).slice(); if (a.kpi) a.kpi.plants.forEach(function (p) { put(d.lists.plants, p.name); });
+    ['rm', 'audit', 'kpi'].forEach(function (k) { if (a[k]) PUSH[k](a[k], c); });
+    return d;
+  }
+  /* 그 화면의 자료(st)를 raw data와 맞춘다. st가 바뀌었으면 true (저장은 부른 쪽이 한다) */
+  function sync(app, st) {
+    if (!shape(app, st)) return false;
+    var was = JSON.stringify(st), d = read() || make(app, st), c = Ctx(d), l = st.md || {}, n = l.id === d.id ? l.n : 0;
+    d.log.forEach(function (o) { if (o.n > n) APPLY[app](st, o, c); });
+    PUSH[app](st, c); PULL[app](st, d); st.md = { id: d.id, n: d.n }; write(d);
+    return JSON.stringify(st) !== was;
+  }
+  /* 아직 열지 않은 화면의 저장된 자료를 맞춘다 (포털이 부른다). 바꿔 저장했으면 true */
+  function syncStored(app) {
+    var st = null; try { st = JSON.parse(localStorage.getItem(APPS[app])); } catch (e) { }
+    if (!sync(app, st)) return false;
+    try { localStorage.setItem(APPS[app], JSON.stringify(st)); return true; } catch (e) { return false; }
+  }
+
+  /* ---------- 고치기 (원자재 raw data 화면이 부른다. 저장은 MD.write) ---------- */
+  function log(d, o) { o.n = ++d.n; o.at = today(); d.log.push(o); }
+  function keyOf(r) { return KEYS.map(function (k) { return norm(r[k]); }).join('|'); }
+  function pick(r) { var o = {}; KEYS.forEach(function (k) { o[k] = r[k]; }); return o; }
+  function level(d, sup) {      /* 같은 업체의 업체코드·담당자를 한 값으로 */
+    var l = d.rows.filter(function (r) { return norm(sup) && same(r.supplier, sup); });
+    ['code', 'contact'].forEach(function (k) { var v = ''; l.forEach(function (r) { v = v || r[k]; }); l.forEach(function (r) { r[k] = v; }); });
+  }
+  function dedupe(d) {      /* 똑같은 줄은 빈칸을 서로 채워 하나로 */
+    var k = Object.create(null);
+    d.rows = d.rows.filter(function (r) { var x = keyOf(r), o = k[x]; if (!o) { k[x] = r; return true; } Object.keys(r).forEach(function (f) { if (f !== 'off' && f !== 'chk' && f !== 'nk' && !o[f]) o[f] = r[f]; }); if (!r.off) delete o.off; return false; });
+  }
+  /* 이름 바꾸기. t: 'sup'(업체) · 'mat'(원자재, from·to는 { category, name }) · 'cat'(원자재 종류) · 'plant'(공장). 있던 이름으로 바꾸면 합쳐진다 */
+  function rename(d, t, from, to) {
+    var k = { sup: 'supplier', cat: 'category', plant: 'plant' }[t];
+    d.rows.forEach(function (r) { if (k) { if (same(r[k], from)) r[k] = to; } else if (same(r.name, from.name) && same(r.category, from.category)) { r.name = to.name; r.category = to.category; } });
+    if (t === 'cat' || t === 'plant') swap(d.lists[t === 'cat' ? 'categories' : 'plants'], from, to);
+    if (t === 'mat') put(d.lists.categories, to.category);
+    if (t === 'sup') level(d, to);
+    dedupe(d); log(d, { op: t, from: from, to: to });
+  }
+  /* 한 줄의 종류·원자재명·업체·공장만 고친다. 그 줄에 걸린 이슈도 따라간다. 같은 줄이 이미 있으면 false */
+  function move(d, r, to) {
+    var f = pick(r), n = {}; KEYS.forEach(function (k) { n[k] = to[k] === undefined ? r[k] : String(to[k]).trim(); });
+    if (d.rows.some(function (x) { return x !== r && keyOf(x) === keyOf(n); })) return false;
+    KEYS.forEach(function (k) { r[k] = n[k]; });
+    if (!same(f.supplier, r.supplier)) { var o = d.rows.filter(function (x) { return x !== r && norm(r.supplier) && same(x.supplier, r.supplier); })[0]; if (o) { r.code = o.code; r.contact = o.contact; } }
+    put(d.lists.categories, r.category); put(d.lists.plants, r.plant); log(d, { op: 'row', from: f, to: n }); return true;
+  }
+  /* 새 줄. 같은 줄이 있으면 넣지 않고 null */
+  function insert(d, v) {
+    var r = { id: uid('r'), at: today() }; TEXT.forEach(function (k) { r[k] = v[k] == null ? '' : String(v[k]).trim(); }); if (v.cf) r.cf = v.cf; if (v.off) r.off = v.off;
+    if (d.rows.some(function (x) { return keyOf(x) === keyOf(r); })) return null;
+    /* 예전에 지운 줄을 다시 넣으면 지운 일은 없던 것으로 */
+    d.log = d.log.filter(function (o) { return o.op !== 'del' || keyOf(o.from) !== keyOf(r); });
+    var peers = d.rows.filter(function (x) { return norm(r.supplier) && same(x.supplier, r.supplier); });
+    if (v.nk || peers.some(function (x) { return x.nk && same(x.plant, r.plant); })) r.nk = 1;
+    d.rows.push(r); put(d.lists.categories, r.category); put(d.lists.plants, r.plant);
+    ['code', 'contact'].forEach(function (k) { if (r[k]) peers.forEach(function (x) { x[k] = r[k]; }); }); level(d, r.supplier); return r;
+  }
+  /* 이름이 아닌 값 고치기. 업체코드·담당자는 그 업체의 모든 줄, KPI 평가 제외는 그 업체·공장의 모든 줄에 같이 적는다 */
+  function set(d, r, k, v) {
+    d.rows.forEach(function (x) {
+      if (x !== r && !(norm(r.supplier) && same(x.supplier, r.supplier) && (k === 'code' || k === 'contact' || k === 'nk' && same(x.plant, r.plant)))) return;
+      if (/^c_/.test(k)) { x.cf = x.cf || {}; if (v === '' || v == null || v === false) delete x.cf[k]; else x.cf[k] = v; } else if (k === 'nk' || k === 'off' || k === 'chk') flag(x, k, v); else x[k] = String(v == null ? '' : v).trim();
+    });
+  }
+  function remove(d, ids) { d.rows = d.rows.filter(function (r) { if (ids.indexOf(r.id) < 0) return true; log(d, { op: 'del', from: pick(r) }); return false; }); }
+  /* 이 줄들을 지우면 기준이 없어지는 자료의 수. { 줄 id: { rm, audit, kpi } }, 지워도 되는 줄은 빠진다 */
+  function why(d, ids) {
+    var left = Ctx({ rows: d.rows.filter(function (r) { return ids.indexOf(r.id) < 0; }), lists: d.lists }), rm = store('rm'), au = store('audit'), kp = store('kpi'), mats = Object.create(null), out = {};
+    if (rm) rm.materials.forEach(function (m) { mats[m.id] = m; });
+    d.rows.forEach(function (r) {
+      if (ids.indexOf(r.id) < 0) return; var o = {}, n = 0, s, p, v;
+      if (rm) n = real(rm.issues).filter(function (i) {
+        var m = mats[i.materialId]; if (!m || !same(m.name, r.name) || !same(m.category, r.category) || !same(i.supplier === NOSUP ? '' : i.supplier, r.supplier) || r.plant && !same(i.plant, r.plant)) return false;
+        return !left.of(m.name, r.supplier).some(function (x) { return same(x.category, m.category) && same(x.plant, i.plant); });
+      }).length; if (n) o.rm = n;
+      s = au && norm(r.supplier) && by(real(au.suppliers), 'name', r.supplier); n = 0;
+      if (s && !left.of(r.name, r.supplier).length) [au.audits, au.plans, au.sheets].forEach(function (l) { real(l).forEach(function (a) { if (a.supplierId === s.id && (!left.sup(r.supplier).length || (a.materials || []).some(function (x) { return norm(r.name) && same(x, r.name); }))) n++; }); }); if (n) o.audit = n;
+      p = kp && kpPlant(kp, r.plant); v = p && kp.vendors.filter(function (x) { return x.plant === p.id && same(x.name, r.supplier); })[0];
+      if (v && !left.sup(r.supplier).some(function (x) { return same(x.plant, r.plant); })) { n = Object.keys(kp.rec || {}).filter(function (m) { return kp.rec[m][v.id]; }).length; if (n) o.kpi = n; }
+      if (o.rm || o.audit || o.kpi) out[r.id] = o;
+    });
+    return out;
+  }
+  /* 두 업체를 합칠 때 KPI에 같은 공장·같은 달의 평가가 둘 다 있는 달. 있으면 합치지 말고 알려야 한다 */
+  function clash(from, to) {
+    var k = store('kpi'), o = []; if (!k) return o;
+    k.vendors.forEach(function (a) { if (same(a.name, from)) k.vendors.forEach(function (b) { if (a !== b && a.plant === b.plant && same(b.name, to)) Object.keys(k.rec || {}).forEach(function (m) { if (k.rec[m][a.id] && k.rec[m][b.id] && o.indexOf(m) < 0) o.push(m); }); }); });
+    return o.sort();
+  }
+  /* 백업에서 되돌리기. 백업한 뒤에 바꾼 이름은 되돌린 줄에도 적용해 다른 화면과 어긋나지 않게 한다 */
+  function restore(b) {
+    var cur = read(), l; b = fix(clone(b));
+    if (cur && cur.id === b.id && cur.n > b.n) {
+      l = cur.log.filter(function (o) { return o.n > b.n && o.op !== 'del'; });
+      l.forEach(function (o) { if (o.op === 'row') { var r = b.rows.filter(function (x) { return keyOf(x) === keyOf(o.from); })[0]; if (r) KEYS.forEach(function (k) { r[k] = o.to[k]; }); } else rename(b, o.op, o.from, o.to); });
+      b.log = cur.log.filter(function (o) { return o.n <= b.n || o.op !== 'del'; }); b.n = cur.n; dedupe(b);
+    }
+    return write(b);
+  }
+
+  /* ---------- KPI 점수 (협력사 KPI 화면과 포털 홈이 같이 쓴다) ---------- */
+  function rules0() {      /* 협력사 등급 평가 기준표. max는 그 칸의 끝 값(없으면 그 위로 전부), s는 점수 */
+    return { rate: [{ max: 0, s: 50 }, { max: 3, s: 45 }, { max: 5, s: 40 }, { max: null, s: 35 }],
+      claim: [{ max: 0, s: 25 }, { max: 50, s: 20 }, { max: 80, s: 15 }, { max: null, s: 5 }],
+      reply: { full: 25, days: 21, minus: 10, min: 5 }, audit: { max: 70, minus: 10 }, grade: [90, 80, 70] };
+  }
+  /* 기준표가 소수 첫째 자리라 거기에 맞춰 반올림한다. 0보다 크면 아무리 작아도 0 칸에는 넣지 않는다 */
+  function band(n, l) {
+    if (!n) return l[0].s;
+    n = Math.round(n * 10 + 1e-6) / 10;
+    for (var i = 1; i < l.length; i++) if (l[i].max == null || n <= l[i].max) return l[i].s;
+    return l[l.length - 1].s;
+  }
+  /* k: KPI 자료, a: AUDIT 자료 */
+  function scorer(k, a) {
+    var au = Object.create(null), id = {};
+    if (a) {      /* AUDIT 관리에 적힌 점수: 그 달 말일까지의 가장 최근 것 (100점으로 환산) */
+      real(a.suppliers).forEach(function (s) { id[s.id] = norm(s.name); });
+      real(a.audits).forEach(function (x) { var n = id[x.supplierId], s = parseFloat(x.score), f = parseFloat(x.full) || 100; if (n && x.date && !isNaN(s)) (au[n] = au[n] || []).push({ date: x.date, v: Math.round(s / f * 1000) / 10 }); });
+      Object.keys(au).forEach(function (n) { au[n].sort(function (x, y) { return x.date < y.date ? 1 : -1; }); });
+    }
+    function rec(ym, vid) { return ((k.rec || {})[ym] || {})[vid]; }
+    function R() { return k.rules || rules0(); }
+    function lates(r) { return ((r && r.late) || []).filter(function (x) { return x.d > R().reply.days; }); }
+    function auditOf(v, ym) { return (au[norm(v.name)] || []).filter(function (x) { return x.date.slice(0, 7) <= ym; })[0] || null; }
+    /* 그 달에 평가하는 업체인지. 평가 제외·거래 종료여도 그 달에 적은 기록이 있으면 보인다 */
+    function active(v, ym) { return (!v.from || v.from <= ym) && (!v.to || ym <= v.to) && (!v.nk && (!v.off || ym <= v.off) || !!rec(ym, v.id)); }
+    function score(v, ym) {
+      var r = rec(ym, v.id) || {}, o = { late: lates(r).length }, a = auditOf(v, ym), q = R();
+      o.q = band(r.rate, q.rate); o.c = band(r.claim, q.claim);
+      o.r = o.late ? Math.max(q.reply.min, q.reply.full - q.reply.minus * o.late) : q.reply.full;
+      o.audit = r.audit != null ? { v: r.audit, own: true } : a;
+      o.a = o.audit && o.audit.v <= q.audit.max ? -q.audit.minus : 0;
+      o.dq = o.q - q.rate[0].s; o.dc = o.c - q.claim[0].s; o.dr = o.r - q.reply.full;
+      o.total = o.q + o.c + o.r + o.a; o.low = o.dq + o.dc + o.dr + o.a < 0;
+      o.g = ['A', 'B', 'C', 'D'][q.grade.filter(function (n) { return o.total < n; }).length];
+      return o;
+    }
+    return { score: score, active: active, lates: lates, auditOf: auditOf };
+  }
+
+  /* 원자재 raw data 화면의 그 자리로 간다 (예: 'list?sup=업체명'). 포털 안이면 포털이 화면을 바꾼다 */
+  function open(to) { if (window.parent !== window) window.parent.postMessage({ sqe: 'go', to: '#/app/mat/' + to }, '*'); else location.href = 'materials.html#/' + to; }
+
+  return { KEY: KEY, APPS: APPS, NOSUP: NOSUP, TEXT: TEXT, norm: norm, same: same, uid: uid, today: today, fresh: fresh, fix: fix, read: read, write: write, store: store, sync: sync, syncStored: syncStored,
+    rename: rename, move: move, insert: insert, set: set, remove: remove, why: why, clash: clash, restore: restore, keyOf: keyOf, rules0: rules0, scorer: scorer, open: open };
+})();
+</script>
+<script>
 /* ===== 저장·점수 계산 =====
    sqe-kpi-v1 : { plants:[{id,name}], vendors:[{id,plant,name,cats,from,to}], rules, cfg, rec:{ '2026-12': { 업체id: 기록 } } }
    기록 : { rate 불량률(%), claim 금액(백만원), late:[{id, d 회신까지 걸린 날수, p, t, a}], bad:{p,t,a}, why 감점 이유, audit 직접 적은 Audit 점수 }
