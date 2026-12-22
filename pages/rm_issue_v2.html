@@ -1033,7 +1033,7 @@ table.list td,.list td,.mtable td{transition:background-color .14s}
 .in-portal .side{transition:transform .22s ease-in,visibility 0s .22s}
 .in-portal body.side-open .side{transition:transform .34s var(--e),visibility 0s}
 .cpop{transform-origin:20px 0}
-/* ---------- 구성 편집 (원자재·AUDIT 화면이 같은 모양): 왼쪽 실제 화면, 오른쪽 설정 ---------- */
+/* ---------- 구성 편집 (원자재·AUDIT·KPI 화면이 같은 모양): 왼쪽 실제 화면, 오른쪽 설정 ---------- */
 .ce-i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .main:has(>.v-cfg){overflow:hidden;display:flex;flex-direction:column}
 .main:has(>.v-cfg)>:not(.v-cfg){flex:none}
@@ -1168,6 +1168,7 @@ table.list td,.list td,.mtable td{transition:background-color .14s}
 .ce-addop .ce-in{margin:0}
 .ce-panel .btn{box-shadow:inset 0 0 0 1px var(--line2)}
 .ce-pos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ce-note{margin:14px 0 0;font-size:14px;color:var(--ink3)}
 .ce-all{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
 .ce-all th{font-size:13px;font-weight:500;color:var(--ink3);padding:0 0 6px;text-align:center;white-space:nowrap}
 .ce-all th:first-child,.ce-all td:first-child{text-align:left}
@@ -1607,9 +1608,10 @@ var MO = (function () {
 })();
 </script>
 <script>
-/* ===== 구성 편집 (원자재·AUDIT 화면이 같은 코드, 2026-12-22) =====
+/* ===== 구성 편집 (원자재·AUDIT·KPI 화면이 같은 코드, 2026-12-22) =====
    왼쪽은 실제 화면 모양, 오른쪽은 고른 항목의 설정. 고칠 때마다 네 화면을 앞뒤로 견줘 바뀐 곳을 알려 주고 되돌릴 수 있게 한다.
-   화면마다 다른 것(항목·값·저장)은 A로 받는다. 저장 형식은 예전 그대로이고, 목록 칸 순서(scr)와 고친 열 이름(names)만 더해진다. */
+   화면마다 다른 것(항목·값·저장)은 A로 받는다. 저장 형식은 예전 그대로이고, 목록 칸 순서(scr)와 고친 열 이름(names)만 더해진다.
+   탭이 다른 화면은 A.tabs로 바꾼다. 표가 둘이면 두 번째 표는 reply이고 칸 순서는 rep에 적는다. */
 var CE = function (A) {
   var PATH = {
     plus: '<path d="M12 5v14M5 12h14"/>', undo: '<path d="M8.5 5 4 9.5 8.5 14M4.5 9.5h10a5 5 0 0 1 0 10H10"/>', reset: '<path d="M5 12a7 7 0 1 0 2.3-5.2M5 5v4h4"/>',
@@ -1620,10 +1622,10 @@ var CE = function (A) {
   function ic(n) { return '<svg class="ce-i" viewBox="0 0 24 24" aria-hidden="true">' + PATH[n] + '</svg>'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function josa(w, a, b) { var c = String(w).charCodeAt(String(w).length - 1) - 44032; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); }
-  var GRIP = '<span class="ce-grip" title="끌어서 옮기기">' + ic('dots') + '</span>', PL = ['form', 'list', 'excel'];
-  var TABS = [['form', '등록 창'], ['list', '목록'], ['excel', '엑셀'], ['dash', '현황판']].concat(A.etc ? [['etc', A.etc.tab]] : []), TN = {};
+  var GRIP = '<span class="ce-grip" title="끌어서 옮기기">' + ic('dots') + '</span>', LS = { list: ['scr', 'screen'], reply: ['rep', 'reply'] };   /* 표 모양 화면: [칸 순서, 보이는지]를 적는 이름 */
+  var TABS = (A.tabs || [['form', '등록 창'], ['list', '목록'], ['excel', '엑셀'], ['dash', '현황판']]).concat(A.etc ? [['etc', A.etc.tab]] : []), TN = {};
   TABS.forEach(function (t) { TN[t[0]] = t[1]; });
-  var tab = 'form', sel = null, hist = [], marks = {}, live = null, last = null, ref = null, pend = null, nav = false;
+  var PL = ['form', 'list', 'reply', 'excel'].filter(function (p) { return TN[p]; }), tab = TABS[0][0], sel = null, hist = [], marks = {}, live = null, last = null, ref = null, pend = null, nav = false;
   var root = null, stage = null, panel = null, timer = 0, dragged = false, D = null;
 
   function all(s, r) { return Array.prototype.slice.call((r || root).querySelectorAll(s)); }
@@ -1645,15 +1647,17 @@ var CE = function (A) {
     return out.concat(Object.keys(A.autos).map(field));
   }
   function col(k) { var c = ck(k); return C().columns.filter(function (x) { return x.key === c; })[0] || {}; }
-  function has(p, k) { return p === 'form' ? inForm(k) : p === 'list' ? !!col(k).screen : !!col(k).excel || !!A.excelFix[k]; }
-  function lock(f, p) { return p === 'form' ? !!f.core || f.type === 'auto' : p === 'excel' && !!A.excelFix[f.key]; }
+  function has(p, k) { return p === 'form' ? inForm(k) : LS[p] ? !!col(k)[LS[p][1]] : !!col(k).excel || !!A.excelFix[k]; }
+  function can(f, p) { return A.can ? A.can(f, p) : !(p === 'form' && f.type === 'auto'); }                /* 그 화면에 나올 수 있는 항목인지 */
+  function lock(f, p) { return p === 'form' ? !!f.core || f.type === 'auto' : p === 'excel' ? !!A.excelFix[f.key] : !!A.listFix && !!A.listFix[p][f.key]; }
   function excelKeys() {
     var on = C().columns.filter(function (c) { return c.excel; }).map(function (c) { return ik(c.key); });
     Object.keys(A.excelFix).forEach(function (k) { if (on.indexOf(k) < 0) on.unshift(k); });
     return on;
   }
-  function cells() { return A.cells().map(function (c) { return c.map(ik); }); }
-  function setCells(fn) { var c = cells(); fn(c); C().scr = c.filter(function (x) { return x.length; }).map(function (x) { return x.map(ck); }); }
+  function lt(p) { return LS[p] ? p : LS[tab] ? tab : 'list'; }
+  function cells(p) { return A.cells(lt(p)).map(function (c) { return c.map(ik); }); }
+  function setCells(fn, p) { p = lt(p); var c = cells(p); fn(c); C()[LS[p][0]] = c.filter(function (x) { return x.length; }).map(function (x) { return x.map(ck); }); }
   function setName(k, v) { var f = field(k); if (f.type !== 'auto') f.label = v; if (f.type === 'auto' || A.alias[k]) { C().names = C().names || {}; C().names[ck(k)] = v; } }
   /* 선택지: 목록(여러 항목이 함께 씀) 또는 직접 만든 항목의 선택지 */
   function opts(id) { return A.lists(id) || (field(id).options = field(id).options || []); }
@@ -1668,7 +1672,7 @@ var CE = function (A) {
       (adds ? '<div class="ce-adds">' + adds + '</div>' : '') + '</div>';
   }
   function offTray(p, name, more) {
-    return tray(name + '에 없는 항목', items().filter(function (f) { return !has(p, f.key) && !(p === 'form' && f.type === 'auto'); }).map(function (f) { return ['on:' + p + ':' + f.key, f.label]; }),
+    return tray(name + '에 없는 항목', items().filter(function (f) { return !has(p, f.key) && can(f, p); }).map(function (f) { return ['on:' + p + ':' + f.key, f.label]; }),
       '<button class="btn sm" data-ce="new">' + ic('plus') + '새 항목</button>' + (more || ''));
   }
   function letter(i) { return (i > 25 ? String.fromCharCode(64 + Math.floor(i / 26)) : '') + String.fromCharCode(65 + i % 26); }
@@ -1684,14 +1688,15 @@ var CE = function (A) {
       }).join('') + '</div><div class="ce-mf"><span class="btn">취소</span><span class="btn primary">' + A.okLabel + '</span></div></div>',
         t: offTray('form', '등록 창', '<button class="btn sm" data-ce="newsec">' + ic('plus') + '새 구역</button>') };
     },
-    list: function () {
-      var cs = cells(), raw = A.cells(), rows = A.rows('list');
-      return { m: '<div class="ce-sheet"><table class="list ce-ls"><thead><tr>' + cs.map(function (c, i) {
+    list: function (p) {
+      p = p || 'list'; var cs = cells(p), raw = A.cells(p), rows = A.rows(p);
+      return { m: '<div class="ce-sheet"><table class="list ce-ls' + (p === 'list' ? '' : ' ' + p) + '"><thead><tr>' + cs.map(function (c, i) {
         return '<th class="' + pickC(c) + '" data-i="' + i + '"><div>' + c.map(function (k) { return headBtn(k, A.listLabel(ck(k))); }).join('<i>·</i>') + GRIP + '</div></th>';
       }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.map(function (r) {
-        return '<tr>' + A.tds(r, raw).map(function (t, i) { return '<td class="' + t.c + pickC(cs[i]) + '" data-c="' + i + '" data-f="' + cs[i].join(' ') + '"><div inert>' + t.h + '</div></td>'; }).join('') + '</tr>';
-      }).join('') : '<tr><td class="ce-none" colspan="' + (cs.length || 1) + '">' + A.empty + '</td></tr>') + '</tbody></table></div>', t: offTray('list', '목록') };
+        return '<tr>' + A.tds(r, raw, p).map(function (t, i) { return '<td class="' + t.c + pickC(cs[i]) + '" data-c="' + i + '" data-f="' + cs[i].join(' ') + '"><div inert>' + t.h + '</div></td>'; }).join('') + '</tr>';
+      }).join('') : '<tr><td class="ce-none" colspan="' + (cs.length || 1) + '">' + (p === 'list' ? A.empty : A.empty2) + '</td></tr>') + '</tbody></table></div>', t: offTray(p, TN[p]) };
     },
+    reply: function () { return VIEW.list('reply'); },
     excel: function () {
       var ks = excelKeys(), rows = A.rows('excel'), n = A.excelHead, runs = [];
       if (A.excelGroup) ks.forEach(function (k) { var g = A.excelGroup(ck(k)), l = runs[runs.length - 1]; if (l && l[0] === g) l[1]++; else runs.push([g, 1]); });
@@ -1716,14 +1721,14 @@ var CE = function (A) {
   function txt(label, id, kind, v, max) { return '<label class="ce-fl">' + label + '<input class="ce-in" id="' + id + '" data-live="' + kind + '" value="' + esc(v) + '" maxlength="' + max + '" autocomplete="off"></label>'; }
   function seg(a, list, v) { return '<div class="ce-seg n' + list.length + '">' + list.map(function (o) { return '<button class="' + (o[0] == v ? 'on' : '') + '" aria-pressed="' + (o[0] == v) + '" data-ce="' + a + ':' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
   function idx() {
-    var t = sel.slice(0, 1), k = sel.slice(2), i, a = tab === 'form' ? C().layout : tab === 'list' ? cells() : tab === 'excel' ? excelKeys() : C().dash;
-    for (i = 0; i < a.length; i++) if (tab === 'form' ? (t === 's' ? a[i].t === 'sec' && a[i].id === k : a[i].t !== 'sec' && a[i].key === k) : tab === 'list' ? a[i].indexOf(k) >= 0 : tab === 'excel' ? a[i] === k : a[i].key === k) return i;
+    var t = sel.slice(0, 1), k = sel.slice(2), i, a = tab === 'form' ? C().layout : LS[tab] ? cells() : tab === 'excel' ? excelKeys() : C().dash;
+    for (i = 0; i < a.length; i++) if (tab === 'form' ? (t === 's' ? a[i].t === 'sec' && a[i].id === k : a[i].t !== 'sec' && a[i].key === k) : LS[tab] ? a[i].indexOf(k) >= 0 : tab === 'excel' ? a[i] === k : a[i].key === k) return i;
     return -1;
   }
   /* 새로 만든 것이 들어갈 자리: 고른 것 바로 뒤, 없으면 맨 끝 */
   function spot() { var i = tab === 'form' && sel ? idx() : -1; return i < 0 ? C().layout.length : i + 1; }
   function near(i, d) {
-    var a = tab === 'form' ? C().layout : tab === 'list' ? cells() : tab === 'excel' ? excelKeys() : C().dash, j = i + d;
+    var a = tab === 'form' ? C().layout : LS[tab] ? cells() : tab === 'excel' ? excelKeys() : C().dash, j = i + d;
     while (tab === 'dash' && a[j] && !a[j].visible) j += d;
     return a[j] ? j : -1;
   }
@@ -1736,24 +1741,24 @@ var CE = function (A) {
     return '<section data-f="g:' + id + '"><h3>' + esc(title) + '</h3>' + list.map(function (o, i) {
       var v = on(o), n = A.used(id, v), fix = A.fixed(id, v);
       return '<div class="ce-op"><input data-live="op" data-g="' + id + '" data-n="' + i + '" value="' + esc(v) + '" aria-label="' + esc(title) + ' ' + (i + 1) + '" maxlength="40" autocomplete="off"' + (fix ? ' readonly title="집계에 쓰여서 이름을 바꿀 수 없어요"' : '') + '>' + (n ? '<small>' + n + '</small>' : '') +
-        '<button class="ce-ib" data-ce="opup:' + id + ':' + i + '" aria-label="' + esc(v) + ' 위로"' + (i ? '' : ' disabled') + '>' + ic('up') + '</button><button class="ce-ib" data-ce="opdel:' + id + ':' + i + '" aria-label="' + esc(v) + ' 지우기"' + (fix || list.length < 2 ? ' disabled' : '') + '>' + ic('x') + '</button></div>';
-    }).join('') + '<div class="ce-addop"><input class="ce-in" data-new="' + id + '" placeholder="새 선택지" aria-label="' + esc(title) + ' 추가" maxlength="40" autocomplete="off"><button class="btn sm" data-ce="opadd:' + id + '">추가</button></div></section>';
+        '<button class="ce-ib" data-ce="opup:' + id + ':' + i + '" aria-label="' + esc(v) + ' 위로"' + (i ? '' : ' disabled') + '>' + ic('up') + '</button><button class="ce-ib" data-ce="opdel:' + id + ':' + i + '" aria-label="' + esc(v) + ' 지우기"' + (fix || list.length < 2 || A.hold && A.hold(id, v) ? ' disabled' : '') + '>' + ic('x') + '</button></div>';
+    }).join('') + '<div class="ce-addop"><input class="ce-in" data-new="' + id + '" placeholder="새 ' + word(id) + '" aria-label="' + esc(title) + ' 추가" maxlength="40" autocomplete="off"><button class="btn sm" data-ce="opadd:' + id + '">추가</button></div></section>';
   }
   function panelHTML() {
     var k, t, x, f;
-    if (tab === 'etc') return A.etc.lists.map(function (l) { return '<div class="ce-box">' + optBox(l[0], l[1]) + '</div>'; }).join('') + '<div class="ce-box"><section data-f="set"><h3>' + A.etc.setTitle + '</h3>' + A.etc.sets.map(function (s) {
+    if (tab === 'etc') return (A.etc.html ? A.etc.html() : '') + A.etc.lists.map(function (l) { return '<div class="ce-box">' + optBox(l[0], l[1]) + '</div>'; }).join('') + (!A.etc.sets ? '' : '<div class="ce-box"><section data-f="set"><h3>' + A.etc.setTitle + '</h3>' + A.etc.sets.map(function (s) {
       var v = A.settings()[s.key];
       return s.unit ? '<label class="ce-rw"><div><b>' + s.label + '</b></div><input class="ce-in num" type="number" min="0" max="100" data-set="' + s.key + '" value="' + esc(v) + '">' + s.unit + '</label>' : swRow(s.label, 'set:' + s.key, v);
-    }).join('') + '</section></div>';
+    }).join('') + '</section></div>');
     if (tab === 'dash') {
       x = sel && C().dash.filter(function (c) { return 'k:' + c.key === sel; })[0];
-      if (!x) return '<h2>현황판 카드</h2>' + C().dash.filter(function (c) { return A.cards[c.key]; }).map(function (c) { return swRow(A.cards[c.key].title, 'card:' + c.key, c.visible); }).join('');
-      return back('전체 카드') + '<h2>' + esc(A.cards[x.key].title) + '</h2>' + swRow('현황판에 보이기', 'card:' + x.key, x.visible) + (x.visible ? '<section><h3>너비</h3>' + seg('size', [['half', '절반'], ['full', '전체']], x.size) + '</section>' + pos('위치') : '');
+      if (!x) return '<h2>' + TN.dash + ' 카드</h2>' + C().dash.filter(function (c) { return A.cards[c.key]; }).map(function (c) { return swRow(A.cards[c.key].title, 'card:' + c.key, c.visible); }).join('');
+      return back('전체 카드') + '<h2>' + esc(A.cards[x.key].title) + '</h2>' + swRow(TN.dash + '에 보이기', 'card:' + x.key, x.visible) + (x.visible ? (A.cards[x.key].fix ? '' : '<section><h3>너비</h3>' + seg('size', [['half', '절반'], ['full', '전체']], x.size) + '</section>') + pos('위치') : '');
     }
     t = sel ? sel.slice(0, 1) : ''; k = sel ? sel.slice(2) : '';
     if (t === 's') return back('전체 항목') + txt('구역 이름', 'ce-nm', 'name', secOf(k).label, 24) + (tab === 'form' ? pos('위치') : '') + '<section><button class="btn sm danger" data-ce="delsec">구역 지우기</button></section>';
-    if (t !== 'f') return '<h2>전체 항목</h2><table class="ce-all"><thead><tr><th>이름</th>' + PL.map(function (p) { return '<th>' + TN[p] + '</th>'; }).join('') + '</tr></thead><tbody>' + items().map(function (f) {
-      return '<tr><td><button data-ce="sel:' + f.key + '">' + esc(f.label) + '</button></td>' + PL.map(function (p) { return '<td><button class="ce-ck" role="checkbox" aria-checked="' + has(p, f.key) + '" aria-label="' + esc(f.label) + ' ' + TN[p] + '" data-ce="tg:' + p + ':' + f.key + '"' + (lock(f, p) ? ' disabled' : '') + '><i>' + ic('check') + '</i></button></td>'; }).join('') + '</tr>';
+    if (t !== 'f') return '<h2>전체 항목</h2><table class="ce-all"><thead><tr><th>이름</th>' + PL.map(function (p) { return '<th>' + TN[p] + '</th>'; }).join('') + '</tr></thead><tbody>' + order(items()).map(function (f) {
+      return '<tr><td><button data-ce="sel:' + f.key + '">' + esc(f.label) + '</button></td>' + PL.map(function (p) { return !can(f, p) && p !== 'form' ? '<td></td>' : '<td><button class="ce-ck" role="checkbox" aria-checked="' + has(p, f.key) + '" aria-label="' + esc(f.label) + ' ' + TN[p] + '" data-ce="tg:' + p + ':' + f.key + '"' + (lock(f, p) ? ' disabled' : '') + '><i>' + ic('check') + '</i></button></td>'; }).join('') + '</tr>';
     }).join('') + '</tbody></table>';
     f = field(k); x = C().layout.filter(function (l) { return l.t !== 'sec' && l.key === k; })[0];
     var cs = cells(), ci = -1; cs.forEach(function (c, i) { if (c.indexOf(k) >= 0) ci = i; });
@@ -1761,16 +1766,20 @@ var CE = function (A) {
     return back('전체 항목') + txt('이름', 'ce-nm', 'name', f.label, 24) +
       (f.custom ? '<label class="ce-fl">입력 방식<select class="ce-in" data-ch="type">' + A.types.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === f.type ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label>' : '') +
       (x && A.phLabel(f) ? txt(A.phLabel(f), 'ce-ph', 'ph', f.placeholder || '', 80) : '') +
-      (x && A.canReq(f) ? swRow('필수 입력', 'req', f.required, A.fixReq(f), A.fixReq(f) ? '항상 입력하는 항목' : '') : '') +
-      '<section><h3>보이는 곳</h3>' + PL.map(function (p) {
+      ((x || !TN.form) && A.canReq(f) ? swRow('필수 입력', 'req', f.required, A.fixReq(f), A.fixReq(f) ? '항상 입력하는 항목' : '') : '') +
+      '<section><h3>보이는 곳</h3>' + PL.filter(function (p) { return p === 'form' || can(f, p); }).map(function (p) {
         return swRow(TN[p], 'tg:' + p + ':' + k, has(p, k), lock(f, p), lock(f, p) ? (f.type === 'auto' && p === 'form' ? f.note : '항상 보이는 항목') : '', has(p, k) && p !== tab ? '<a class="ce-see" href="#/config/' + p + '" data-ce="see:' + p + '">보기</a>' : '');
       }).join('') + '</section>' +
       (here && tab === 'form' ? '<section><h3>칸 너비</h3>' + seg('w', [[1, '1칸'], [2, '2칸'], [3, '3칸'], [4, '한 줄']], x.w || 1) + '</section>' : '') +
-      (here && tab === 'list' && (second || cs[ci].length === 1 && ci > 0 && cs[ci - 1].length === 1) ? '<section><h3>칸 나누기</h3>' + seg('pair', [[0, '따로 한 칸'], [1, '앞 칸 아래']], second ? 1 : 0) + '</section>' : '') +
+      (here && LS[tab] && !A.noPair && (second || cs[ci].length === 1 && ci > 0 && cs[ci - 1].length === 1) ? '<section><h3>칸 나누기</h3>' + seg('pair', [[0, '따로 한 칸'], [1, '앞 칸 아래']], second ? 1 : 0) + '</section>' : '') +
       (here ? pos(TN[tab] + '에서 위치') : '') +
+      (A.about && A.about(f) ? '<p class="ce-note">' + A.about(f) + '</p>' : '') +
       groups(f).map(function (g) { return optBox(g[0], g[1]); }).join('') +
       (f.custom ? '<section><button class="btn sm danger" data-ce="del">항목 지우기</button></section>' : '');
   }
+  /* 이 탭에 나올 수 있는 항목을 위로 */
+  function order(l) { return A.can ? l.filter(function (f) { return can(f, tab); }).concat(l.filter(function (f) { return !can(f, tab); })) : l; }
+  function word(id) { return A.optWord && A.optWord(id) || '선택지'; }
   function secOf(id) { return C().layout.filter(function (l) { return l.t === 'sec' && l.id === id; })[0]; }
 
   /* ---------- 그리기 ---------- */
@@ -1780,6 +1789,7 @@ var CE = function (A) {
     stage.hidden = tab === 'etc'; if (tab === 'etc') return;
     put(stage, v.m + v.t);
     all('.ce-card>*:not(.ce-grip)', stage).forEach(function (e) { e.inert = true; });
+    if (A.drawn) A.drawn(stage);
     s = stage.querySelector('.ce-sheet'); if (s && x) s.scrollLeft = x;
   }
   function draw(noPanel) {
@@ -1792,14 +1802,15 @@ var CE = function (A) {
       var a = was[e.getAttribute('data-d')], b = e.getBoundingClientRect(); if (!a) return;
       var x = a.left - b.left, y = a.top - b.top; if (Math.abs(x) + Math.abs(y) > 2) MO.an(e, { transform: 'translate(' + x + 'px,' + y + 'px)' }, 300);
     });
-    if (!noPanel) {
+    if (noPanel) panel._h = null;   /* 고친 칸은 그대로 두고, 다음에 그릴 때는 꼭 새로 그린다 */
+    else {
       var same = panel._s === tab + sel, y = panel.scrollTop, a = document.activeElement, q = a && panel.contains(a) && a.getAttribute('data-ce');
       put(panel, panelHTML()); panel._s = tab + sel; panel.scrollTop = same ? y : 0;
       panel.classList.toggle('wide', tab === 'etc');
       if (q) { q = all('[data-ce]', panel).filter(function (e) { return e.getAttribute('data-ce') === q; })[0]; if (q) q.focus({ preventScroll: true }); }
     }
     root.querySelector('[data-ce="undo"]').disabled = !hist.length;
-    root.querySelector('[data-ce="reset"]').hidden = tab === 'etc';
+    root.querySelector('[data-ce="reset"]').hidden = tab === 'etc' && !A.etc.reset;
     root.querySelector('.ce-hint').hidden = tab === 'etc';
     all('.tabs a').forEach(function (e) {
       var k = e.getAttribute('data-k'), m = marks[k] && k !== tab, b = e.querySelector('b');
@@ -1853,11 +1864,11 @@ var CE = function (A) {
   }
   function toggle(p, k) {
     var f = field(k), off = has(p, k);
-    if (off && p !== 'form' && (p === 'list' ? cells().join().split(',') : excelKeys()).length < 2) { toast(TN[p] + '에는 항목이 하나 이상 있어야 해요'); return; }
+    if (off && p !== 'form' && (LS[p] ? cells(p).join().split(',') : excelKeys()).length < 2) { toast(TN[p] + '에는 항목이 하나 이상 있어야 해요'); return; }
     edit(TN[p] + '에' + (off ? '서' : '') + ' ' + josa(f.label, '을', '를') + ' ' + (off ? '뺐어요' : '넣었어요'), k, function () {
       if (p === 'form') { if (off) C().layout = C().layout.filter(function (l) { return l.t === 'sec' || l.key !== k; }); else C().layout.push({ t: 'f', key: k, w: A.width(f) }); }
       if (p === 'excel') col(k).excel = !off;
-      if (p === 'list') { setCells(function (c) { if (off) c.forEach(function (x, i) { c[i] = x.filter(function (y) { return y !== k; }); }); else c.push([k]); }); col(k).screen = !off; }
+      if (LS[p]) { setCells(function (c) { if (off) c.forEach(function (x, i) { c[i] = x.filter(function (y) { return y !== k; }); }); else c.push([k]); }, p); col(k)[LS[p][1]] = !off; }
     });
   }
   /* from 번호를 to 번호 앞으로 */
@@ -1865,14 +1876,14 @@ var CE = function (A) {
     if (to === undefined || to === from || to === from + 1) return;
     var key, nm, x, at = to > from ? to - 1 : to, ks;
     if (tab === 'form') { x = C().layout[from]; key = x.t === 'sec' ? 's:' + x.id : x.key; nm = x.t === 'sec' ? x.label : field(x.key).label; }
-    else if (tab === 'list') { x = cells()[from]; key = x[0]; nm = x.map(function (k) { return field(k).label; }).join('·'); }
+    else if (LS[tab]) { x = cells()[from]; key = x[0]; nm = x.map(function (k) { return field(k).label; }).join('·'); }
     else if (tab === 'excel') { ks = excelKeys(); key = ks[from]; nm = field(key).label; }
     else { x = C().dash[from]; key = 'k:' + x.key; nm = A.cards[x.key].title; }
     edit(josa(nm, '을', '를') + ' 옮겼어요', key, function () {
       function mv(a) { a.splice(at, 0, a.splice(from, 1)[0]); }
       if (tab === 'form') mv(C().layout);
       else if (tab === 'dash') mv(C().dash);
-      else if (tab === 'list') setCells(mv);
+      else if (LS[tab]) setCells(mv);
       else {
         /* 엑셀에 안 나오는 열은 제자리에 둔 채 보이는 열끼리만 옮긴다. 목록 순서는 따라 움직이지 않게 먼저 적어 둔다 */
         setCells(function () { }); ks.forEach(function (k) { col(k).excel = true; });
@@ -1893,7 +1904,7 @@ var CE = function (A) {
     size: function (z) { var k = sel; edit('카드 너비를 바꿨어요', k, function () { C().dash.forEach(function (c) { if ('k:' + c.key === k) c.size = z; }); }); },
     card: function (k) {
       var c = C().dash.filter(function (x) { return x.key === k; })[0], off = c.visible;
-      edit('현황판에' + (off ? '서' : '') + ' ' + josa(A.cards[k].title, '을', '를') + ' ' + (off ? '뺐어요' : '넣었어요'), 'k:' + k, function () { c.visible = !off; });
+      edit(TN.dash + '에' + (off ? '서' : '') + ' ' + josa(A.cards[k].title, '을', '를') + ' ' + (off ? '뺐어요' : '넣었어요'), 'k:' + k, function () { c.visible = !off; });
     },
     req: function () { var f = field(sel.slice(2)); edit(josa(f.label, '을', '를') + ' ' + (f.required ? '필수에서 뺐어요' : '필수로 바꿨어요'), f.key, function () { f.required = f.required ? 0 : 1; }); },
     pair: function (v) {
@@ -1901,11 +1912,11 @@ var CE = function (A) {
       edit(+v ? '앞 칸 아래로 붙였어요' : '따로 한 칸으로 나눴어요', k, function () { setCells(function (c) { if (+v) { c[i - 1].push(k); c.splice(i, 1); } else { c[i].pop(); c.splice(i + 1, 0, [k]); } }); });
     },
     'new': function () {
-      var f = A.newField(), n = 2, label = '새 항목', list = items(); while (list.some(function (x) { return x.label === label; })) label = '새 항목 ' + n++;
-      f.label = label; var inList = tab === 'list', at = spot(); sel = 'f:' + f.key;
+      var f = A.newField(tab), n = 2, label = '새 항목', list = items(); while (list.some(function (x) { return x.label === label; })) label = '새 항목 ' + n++;
+      f.label = label; var lp = LS[tab] ? tab : TN.form ? '' : 'list', at = spot(); sel = 'f:' + f.key;
       edit('새 항목을 만들었어요', f.key, function () {
-        C().fields.push(f); C().layout.splice(at, 0, { t: 'f', key: f.key, w: A.width(f) }); C().columns.push({ key: f.key, screen: false, excel: true });
-        if (inList) { setCells(function (c) { c.push([f.key]); }); col(f.key).screen = true; }
+        C().fields.push(f); if (TN.form) C().layout.splice(at, 0, { t: 'f', key: f.key, w: A.width(f) }); C().columns.push({ key: f.key, screen: false, excel: can(f, 'excel') });
+        if (lp) { setCells(function (c) { c.push([f.key]); }, lp); col(f.key)[LS[lp][1]] = true; }
       });
       var i = root.querySelector('#ce-nm'); if (i && matchMedia('(pointer:fine)').matches) { i.focus({ preventScroll: true }); i.select(); }
     },
@@ -1917,21 +1928,21 @@ var CE = function (A) {
     del: function () {
       var f = field(sel.slice(2)), k = f.key, n = A.filled(k);
       edit(josa(f.label, '을', '를') + ' 지웠어요', '', function (un) {
-        setCells(function (c) { c.forEach(function (x, i) { c[i] = x.filter(function (y) { return y !== k; }); }); });
+        Object.keys(LS).forEach(function (p) { if (TN[p]) setCells(function (c) { c.forEach(function (x, i) { c[i] = x.filter(function (y) { return y !== k; }); }); }, p); });
         C().fields = C().fields.filter(function (x) { return x.key !== k; }); C().layout = C().layout.filter(function (l) { return l.t === 'sec' || l.key !== k; }); C().columns = C().columns.filter(function (c) { return c.key !== k; });
         A.dropValues(k, un);
       }, { note: n ? '적어 둔 값 ' + n + '건도 함께 지웠어요' : '' });
     },
-    reset: function () { sel = null; edit(TN[tab] + '을 기본값으로 바꿨어요', '', function () { A.reset(tab); }, { same: '이미 기본값이에요' }); },
-    opup: function (id, i) { edit('선택지 순서를 바꿨어요', optKey(id), function () { var o = opts(id); o.splice(i - 1, 0, o.splice(+i, 1)[0]); }); },
+    reset: function () { sel = null; edit(josa(TN[tab], '을', '를') + ' 기본값으로 바꿨어요', '', function () { A.reset(tab); }, { same: '이미 기본값이에요', note: tab === 'etc' ? A.etc.note : '' }); },
+    opup: function (id, i) { edit(word(id) + ' 순서를 바꿨어요', optKey(id), function () { var o = opts(id); o.splice(i - 1, 0, o.splice(+i, 1)[0]); if (A.optMoved) A.optMoved(id); }); },
     opdel: function (id, i) {
       var o = opts(id)[+i], n = A.used(id, on(o));
-      edit('선택지 ' + josa(on(o), '을', '를') + ' 지웠어요', optKey(id), function (un) { opts(id).splice(+i, 1); A.optGone(id, o, un); }, { note: A.goneNote(id) || (n ? '이미 등록된 ' + n + '은 그대로 남아요' : '') });
+      edit(word(id) + ' ' + josa(on(o), '을', '를') + ' 지웠어요', optKey(id), function (un) { opts(id).splice(+i, 1); A.optGone(id, o, un); }, { note: A.goneNote(id) || (n ? '이미 등록된 ' + n + '은 그대로 남아요' : '') });
     },
     opadd: function (id) {
       var i = all('[data-new]', panel).filter(function (e) { return e.getAttribute('data-new') === id; })[0], v = i.value.trim(); if (!v) { i.focus(); return; }
-      if (opts(id).some(function (o) { return on(o) === v; })) { toast('이미 있는 선택지예요'); return; }
-      edit('선택지 ' + josa(v, '을', '를') + ' 추가했어요', optKey(id), function () { opts(id).push(A.optNew(id, v)); });
+      if (opts(id).some(function (o) { return on(o) === v; })) { toast('이미 있는 ' + josa(word(id), '이에요', '예요')); return; }
+      edit(word(id) + ' ' + josa(v, '을', '를') + ' 추가했어요', optKey(id), function () { opts(id).push(A.optNew(id, v)); });
       i = all('[data-new]', panel).filter(function (e) { return e.getAttribute('data-new') === id; })[0]; if (i) i.focus({ preventScroll: true });
     },
     set: function (k) { var v = !A.settings()[k]; edit('기준을 바꿨어요', 'set', function () { A.settings()[k] = v; }); }
@@ -1982,7 +1993,12 @@ var CE = function (A) {
       var f = field(sel.slice(2)); v = t.value;
       edit('입력 방식을 바꿨어요: ' + t.options[t.selectedIndex].text, f.key, function () { f.type = v; if (v === 'select' && !(f.options || []).length) f.options = ['선택지 1', '선택지 2']; if (v === 'check') f.required = 0; });
     }
-    if (t.hasAttribute('data-set')) { v = Math.max(0, Math.min(100, Math.round(+t.value) || 0)); t.value = v; edit('기준을 바꿨어요', 'set', function () { A.settings()[t.getAttribute('data-set')] = v; }, { noPanel: true }); }
+    if (t.hasAttribute('data-set') && A.etc.put) {   /* 값을 읽고 넣는 법이 따로 있는 화면 */
+      var sk = t.getAttribute('data-set'), was = A.etc.get(sk); v = A.etc.read(sk, t.value);
+      if (v.say) { t.value = was; toast(v.say); return; }
+      t.value = v.v; if (v.v !== was) edit('기준을 바꿨어요', 'set', function () { A.etc.put(sk, v.v); }, { noPanel: true, note: A.etc.note });
+      A.etc.sync(panel);
+    } else if (t.hasAttribute('data-set')) { v = Math.max(0, Math.min(100, Math.round(+t.value) || 0)); t.value = v; edit('기준을 바꿨어요', 'set', function () { A.settings()[t.getAttribute('data-set')] = v; }, { noPanel: true }); }
   });
   window.addEventListener('pagehide', finish);
 
