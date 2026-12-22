@@ -295,7 +295,6 @@ table.list .sup-nm{font-weight:650}
 .rows{display:flex;flex-direction:column;gap:6px}
 .rowe{display:grid;gap:6px;align-items:start}
 .rowe.fd{grid-template-columns:minmax(0,1fr) 88px 128px 96px 28px}
-.rowe.mt2{grid-template-columns:130px minmax(0,1fr) 28px}
 .rowe .ta{min-height:34px;height:34px}
 .rowe .act{grid-column:1/-2}
 .add-row{align-self:flex-start;margin-top:2px}
@@ -572,93 +571,6 @@ table.list .sup-nm{font-weight:600}
 .blk .txt{border-radius:8px}
 .pchip{border-radius:7px}
 .pchip.on{background:var(--ink);border-color:var(--ink)}
-/* --- 엑셀에서 협력사 불러오기 --- */
-.modal.xl{width:min(1040px,100%)}
-.imp-safe{display:flex;align-items:flex-start;gap:8px;background:var(--sunken);border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--ink2);line-height:1.5}
-.imp-safe .i{width:15px;height:15px;flex:none;margin-top:2px;color:var(--muted)}
-.imp-pick{margin-top:14px}
-.imp-drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed var(--line2);border-radius:10px;padding:22px 16px;cursor:pointer;text-align:center;transition:background .12s,border-color .12s}
-.imp-drop:hover,.imp-drop.over,.imp-drop:focus-within{border-color:var(--ink);background:var(--sunken)}
-.imp-drop.busy{opacity:.55;pointer-events:none}
-.imp-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.imp-drop .i{width:22px;height:22px;color:var(--muted)}
-.imp-drop b{font-size:14.5px}
-.imp-drop span{font-size:12.5px;color:var(--muted)}
-.imp-or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--faint);font-size:12px}
-.imp-or:before,.imp-or:after{content:"";flex:1;height:1px;background:var(--line)}
-.imp-paste>label{display:block;font-size:12.5px;font-weight:650;color:var(--ink2);margin-bottom:5px}
-.imp-paste .ta{font-family:inherit;font-size:12.5px;min-height:96px;white-space:pre;overflow:auto}
-.imp-paste-f{display:flex;align-items:center;gap:10px;margin-top:6px}
-.imp-paste-f .hint{flex:1;font-size:11.5px;color:var(--faint)}
-.imp-err{margin:12px 0 0;padding:9px 12px;border-radius:8px;background:var(--fail-w);color:var(--fail-t);font-size:13px;white-space:pre-wrap;line-height:1.55}
-.imp-src{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;font-size:13px}
-.imp-src .imp-file{display:inline-flex;align-items:center;gap:6px;min-width:0}
-.imp-src .imp-file .i{width:16px;height:16px;color:var(--muted)}
-.imp-src label{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:12.5px;white-space:nowrap}
-.imp-src .sel{height:30px;width:auto;max-width:340px;font-size:12.5px}
-.imp-src .imp-cnt{margin-left:auto;color:var(--faint);font-size:12.5px}
-.imp-sec{margin-top:16px}
-.imp-sec h4{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:14px;font-weight:700}
-.imp-sec h4 i{flex:none;display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--ink);color:#fff;font-size:11.5px;font-style:normal;font-weight:700;transform:translateY(-1px)}
-.imp-sec h4 small{font-size:12px;font-weight:400;color:var(--muted)}
-.imp-cols{border:1px solid var(--line);border-radius:10px;max-height:198px;overflow:auto}
-.imp-map,.imp-pre{width:100%;border-collapse:collapse;font-size:13px}
-.imp-map th,.imp-pre th{position:sticky;top:0;z-index:1;background:#fff;text-align:left;font-size:12px;font-weight:500;color:var(--faint);padding:7px 10px;border-bottom:1px solid var(--line)}
-.imp-map td,.imp-pre td{padding:5px 10px;border-bottom:1px solid var(--row,#EFEDE8);vertical-align:middle}
-.imp-map tr:last-child td,.imp-pre tr:last-child td{border-bottom:0}
-.imp-map td:first-child{white-space:nowrap;color:var(--muted)}
-.imp-map td:first-child small{margin-left:6px;color:var(--faint);font-size:11.5px}
-.imp-map tr.on td:first-child{color:var(--ink)}
-.imp-map tr:not(.on) .smp{opacity:.6}
-.imp-map td:last-child{width:190px}
-.imp-map .sel{height:30px;font-size:12.5px}
-.imp-map tr.on .sel{border-color:var(--ink);font-weight:600}
-.imp-map .smp span{display:inline-block;margin:1px 5px 1px 0;padding:1px 7px;border-radius:5px;background:var(--sunken);font-size:12px;color:var(--ink2);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
-.imp-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.imp-mode label{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;align-items:center;border:1px solid var(--line2);border-radius:10px;padding:8px 12px;cursor:pointer}
-.imp-mode label.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.imp-mode input{accent-color:var(--ink);margin:0;width:15px;height:15px}
-.imp-mode b{font-size:13.5px}
-.imp-mode span{grid-column:2;font-size:12px;color:var(--muted);line-height:1.5}
-.imp-fine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
-.imp-fine label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
-.imp-fine .sel{height:32px;font-size:12.5px}
-.imp-checks{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px}
-.imp-checks:empty{display:none}
-.imp-checks .check{font-size:13px}
-.imp-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.imp-sum span{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:7px;background:var(--sunken);font-size:12.5px;color:var(--ink2)}
-.imp-sum span b{font-size:13.5px}
-.imp-sum span.zero{color:var(--faint);background:none;box-shadow:inset 0 0 0 1px var(--line)}
-.imp-sum span.new:not(.zero){background:var(--pass-w);color:var(--pass-t)}
-.imp-sum span.del:not(.zero){background:var(--fail-w);color:var(--fail-t)}
-.imp-sum span.warn:not(.zero){background:var(--warn-w);color:var(--warn-t)}
-.imp-warn{margin:0 0 8px;padding:8px 12px;border-radius:8px;background:var(--warn-w);color:var(--warn-t);font-size:12.5px}
-.imp-skip{margin:0 0 8px;font-size:12.5px;color:var(--ink2)}
-.imp-skip summary{cursor:pointer;color:var(--warn-t)}
-.imp-skip p{margin:6px 0 0}
-.imp-skip p span{display:inline-block;margin:0 6px 4px 0;padding:1px 7px;border-radius:5px;background:var(--sunken)}
-.imp-skip .hint{color:var(--muted)}
-.imp-tbl{border:1px solid var(--line);border-radius:10px;max-height:300px;overflow:auto}
-.imp-pre td.nm{font-weight:600;white-space:nowrap}
-.imp-pre td:first-child{width:84px}
-.imp-pre tr.k-same td.nm,.imp-pre tr.k-del td.nm{font-weight:500;color:var(--muted)}
-.imp-pre tr.k-del td.nm{text-decoration:line-through}
-.imp-k{display:inline-flex;align-items:center;justify-content:center;height:21px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:650;white-space:nowrap}
-.imp-k.new{background:var(--pass-w);color:var(--pass-t)}
-.imp-k.upd{background:var(--warn-w);color:var(--warn-t)}
-.imp-k.same{box-shadow:inset 0 0 0 1px var(--line2);color:var(--muted);font-weight:500}
-.imp-k.del{background:var(--fail-w);color:var(--fail-t)}
-.imp-mat{display:inline-flex;align-items:center;gap:5px;margin:1px 4px 1px 0;padding:1px 7px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line);font-size:12px;color:var(--ink2);white-space:nowrap}
-.imp-mat small{color:var(--faint);font-size:11px}
-.imp-mat.new{background:var(--pass-w);box-shadow:none;color:var(--pass-t)}
-.imp-mat.new small{color:var(--pass-t);opacity:.75}
-.imp-empty{border:1px dashed var(--line2);border-radius:10px;padding:22px;text-align:center;color:var(--muted);font-size:13px}
-.imp-done{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:8px 8px 8px 14px;border-radius:9px;background:var(--pass-w);color:var(--pass-t);font-size:13px}
-.imp-done span{flex:1}
-.imp-done .btn{background:#fff}
-.imp-done .ib{color:var(--pass-t)}
-@media (max-width:760px){.imp-mode,.imp-fine{grid-template-columns:1fr}}
 /* --- 월별 AUDIT 일정 --- */
 .pl-sug{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:8px 10px 8px 14px;border-radius:9px;background:var(--sunken);font-size:13px;color:var(--ink2)}
 .pl-sug .lb{margin-right:6px}
@@ -692,9 +604,16 @@ tr.pl-r.s-done .pl-d b{color:var(--muted)}
 .pl-info .btn{background:#fff;color:var(--ink)}
 .pl-info .btn.ghost{background:transparent;color:inherit}
 .pl-ym{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#pSupNew{margin-top:6px}
+.sup-new{margin-top:6px}
 .pl-kinds label.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .pl-newmat{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px;margin-top:8px}
+.sup-src{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.fld.sup-src .hint{font-size:13px;color:var(--ink3)}
+.md-go{text-decoration:underline;text-underline-offset:3px;color:var(--ink);cursor:pointer}
+.tag.off{background:none;color:var(--ink3);font-weight:500}
+.t-sup.end .nm{color:var(--faint)}.t-sup .nm small{font-size:11.5px}
+.sup-twin{margin:18px 0 0}
+.sup-rows .sup-nm{min-width:120px}
+@media (max-width:760px){.sstats{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 0}.sstats div{margin-left:0;padding-left:12px}.sstats div:nth-child(3n+1){border-left:0;padding-left:0}}
 .pl-names{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .pl-names button{height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line2);font-size:12.5px;color:var(--ink2);background:#fff}
 .pl-names button:hover{border-color:#BDB9B0;background:var(--sunken)}
@@ -1886,6 +1805,500 @@ var MO = (function () {
 })();
 </script>
 <script>
+/* ===== 원자재 raw data 연결 (모든 화면이 같은 코드, 2026-12-22) =====
+   원자재·업체의 기준은 '원자재 raw data' 화면(pages/materials.html)의 자료 하나다. 한 줄 = 어느 공장에 어느 업체가 납품하는 원자재.
+   sqe-mat-v1 : { id, n, rows:[줄], lists:{ categories, plants }, log:[바꾼 일], cfg }
+   줄 : { id, category 원자재 종류, name 원자재명, supplier 업체, plant 공장, itemCode 품목코드, spec 규격, memo, at 넣은 날, cf 직접 만든 항목의 값,
+          code 업체코드, contact 담당자·연락처 (같은 업체의 줄은 값이 같다), nk 1이면 KPI 평가 제외 (같은 업체·공장의 줄은 값이 같다),
+          off 거래 종료일, chk 다른 화면에서 자동으로 들어와 확인이 필요한 줄 ('rm'·'audit'·'kpi') }
+   이슈·AUDIT·KPI 화면은 예전처럼 자기 자료를 따로 두고, 열 때와 저장할 때 MD.sync(화면, 자료)로 맞춘다.
+     1. raw data에서 바꾼 이름·지운 줄(log)을 자기 자료에 똑같이 적용하고  2. raw data에 없는 것은 '확인 필요' 줄로 올리고  3. raw data의 것을 내려받는다.
+   어디까지 맞췄는지는 각 자료의 md:{ id, n }에 적는다. 샘플은 올리지 않는다. 이름은 (주)·띄어쓰기·대소문자를 빼고 견준다. */
+var MD = (function () {
+  var KEY = 'sqe-mat-v1', APPS = { rm: 'rm-issue-manager-v2', audit: 'sqe-audit-v1', kpi: 'sqe-kpi-v1' }, NOSUP = '(협력사 미지정)';
+  var AU0 = ['용제', '수지', '첨가제', '안료', '기타'];      /* AUDIT 화면에 처음부터 있는 종류 */
+  var LISTS0 = { categories: ['에폭시 수지', '경화제', '유리섬유(Glass Cloth)', '동박(Copper Foil)', '무기 필러', '용제', '첨가제', '이형필름·포장재'], plants: ['A공장', 'B공장', 'C공장', 'D공장'] };
+  var TEXT = ['category', 'name', 'supplier', 'plant', 'itemCode', 'spec', 'memo', 'code', 'contact'], KEYS = ['category', 'name', 'supplier', 'plant'];
+  var raw = null, mem = null, kept = {}, nm = Object.create(null);
+
+  /* ---------- 작은 도구 ---------- */
+  function norm(s) { s = s == null ? '' : String(s); return s in nm ? nm[s] : (nm[s] = s.replace(/\(주\)|㈜|주식회사|\s+/g, '').toLowerCase()); }
+  function same(a, b) { return norm(a) === norm(b); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function by(l, k, v) { for (var i = 0; i < l.length; i++) if (l[i] && same(l[i][k], v)) return l[i]; return null; }
+  function drop(l, x) { var i = l.indexOf(x); if (i >= 0) l.splice(i, 1); }
+  function real(l) { return (l || []).filter(function (x) { return x && !x.sample; }); }
+  function put(l, v) { if (v && !l.some(function (x) { return same(x, v); })) l.push(v); }
+  function swap(l, a, b) {      /* 목록에서 a를 b로. 이미 b가 있으면 하나만 남긴다 */
+    var had = l.some(function (x) { return same(x, b) && !same(x, a); }), out = [];
+    l.forEach(function (x) { if (!same(x, a)) out.push(x); else if (!had && out.indexOf(b) < 0) out.push(b); });
+    l.length = 0; Array.prototype.push.apply(l, out);
+  }
+
+  /* ---------- raw data 읽고 쓰기 ---------- */
+  function fresh() { return { version: 1, id: uid('m'), n: 0, rows: [], lists: { categories: [], plants: [] }, log: [] }; }
+  function fix(d) {
+    d.version = 1; d.id = d.id || uid('m'); d.n = d.n || 0; d.log = Array.isArray(d.log) ? d.log : []; d.lists = d.lists || {};
+    ['categories', 'plants'].forEach(function (k) { if (!Array.isArray(d.lists[k])) d.lists[k] = LISTS0[k].slice(); });
+    d.rows = d.rows.filter(function (r) { return r && typeof r === 'object'; });
+    d.rows.forEach(function (r) { r.id = r.id || uid('r'); TEXT.forEach(function (k) { r[k] = r[k] == null ? '' : String(r[k]).trim(); }); put(d.lists.categories, r.category); put(d.lists.plants, r.plant); });
+    return d;
+  }
+  function read() {
+    var t = null, d; try { t = localStorage.getItem(KEY); } catch (e) { }
+    if (!t) { raw = mem = null; return null; }
+    if (t !== raw) { try { d = JSON.parse(t); } catch (e) { d = null; } if (!d || !Array.isArray(d.rows)) { try { localStorage.setItem(KEY + '-broken', t); } catch (e) { } return null; } raw = t; mem = fix(d); }      /* 읽지 못하는 글은 덮어쓰기 전에 사본을 남긴다 */
+    return mem;
+  }
+  function write(d) {
+    var t = JSON.stringify(d); if (t === raw) return true;
+    try { localStorage.setItem(KEY, t); } catch (e) { raw = mem = null; return false; }
+    raw = t; mem = d; return true;
+  }
+  /* 다른 화면이 저장해 둔 자료 (읽기만 한다. 바뀌지 않았으면 다시 풀지 않는다) */
+  function store(app) {
+    var t = null, k = kept[app]; try { t = localStorage.getItem(APPS[app]); } catch (e) { }
+    if (!k || k.t !== t) { k = kept[app] = { t: t, d: null }; try { k.d = shape(app, JSON.parse(t)); } catch (e) { } }
+    return k.d;
+  }
+  function shape(app, st) {      /* 맞출 수 있는 모양인지 보고, 빠진 칸은 빈 목록으로 */
+    function arr(o, k) { if (!Array.isArray(o[k])) o[k] = []; }
+    if (!st || typeof st !== 'object') return null;
+    if (app === 'kpi') { if (!Array.isArray(st.vendors) || !Array.isArray(st.plants)) return null; st.vendors.forEach(function (v) { arr(v, 'cats'); }); return st; }
+    if (app === 'rm' ? st.version !== 2 || !Array.isArray(st.issues) || !Array.isArray(st.materials) : !Array.isArray(st.audits) || !Array.isArray(st.suppliers)) return null;
+    st.lists = st.lists || {}; arr(st.lists, 'categories'); if (app === 'rm') arr(st.lists, 'plants');
+    (app === 'rm' ? st.materials : st.suppliers).forEach(function (x) { arr(x, app === 'rm' ? 'suppliers' : 'materials'); });
+    return st;
+  }
+
+  /* ---------- 줄 찾기·넣기 ---------- */
+  function Ctx(d, boot) {
+    var c = { d: d, boot: boot };
+    c.index = function () { c.ns = Object.create(null); c.s = Object.create(null); c.n = Object.create(null); d.rows.forEach(c.note); };
+    c.note = function (r) { var n = norm(r.name), s = norm(r.supplier); (c.ns[n + '|' + s] = c.ns[n + '|' + s] || []).push(r); (c.s[s] = c.s[s] || []).push(r); (c.n[n] = c.n[n] || []).push(r); };
+    c.of = function (name, sup) { return c.ns[norm(name) + '|' + norm(sup)] || []; };
+    c.sup = function (sup) { return c.s[norm(sup)] || []; };
+    c.mat = function (cat, name) { return (c.n[norm(name)] || []).filter(function (r) { return same(r.category, cat); }); };
+    c.index(); return c;
+  }
+  function add(c, app, q, plant, guess) {      /* 표기는 이미 있는 줄의 것을 따른다 */
+    var o = c.sup(q.supplier)[0] || {}, m = c.n[norm(q.name)] || [], r = { id: uid('r'), category: q.category || '', name: q.name && m.length ? m[0].name : q.name || '', supplier: q.supplier && o.supplier || q.supplier || '', plant: plant || '', itemCode: q.itemCode || '', spec: q.spec || '', memo: '', code: (q.supplier && o.code) || q.code || '', contact: (q.supplier && o.contact) || q.contact || '', at: today() };
+    if (q.supplier && c.sup(q.supplier).some(function (x) { return x.nk && same(x.plant, r.plant); })) r.nk = 1;
+    if (!c.boot || guess || !r.name || !r.supplier || !r.plant || !r.category) r.chk = app;
+    c.d.rows.push(r); c.note(r); put(c.d.lists.categories, r.category); put(c.d.lists.plants, r.plant); return r;
+  }
+  /* 그 원자재·업체의 줄이 있게 한다. 덜 적힌 줄(원자재명이나 업체가 빈 줄)이 있으면 그 줄을 채운다 */
+  function ensure(c, app, q, plants) {
+    function cat(r) { return !r.category || !q.category || same(r.category, q.category); }
+    var l = c.of(q.name, q.supplier).filter(app === 'rm' ? cat : function () { return true; }), h;
+    if (!l.length && norm(q.name) && norm(q.supplier)) {
+      h = c.of('', q.supplier).concat(c.of(q.name, '')).filter(function (r) { return cat(r) && (!r.plant || !plants.length || plants.some(function (p) { return same(p, r.plant); })); })[0];
+      if (h) { ['category', 'name', 'supplier', 'itemCode', 'code', 'contact'].forEach(function (k) { if (!h[k]) h[k] = q[k] || ''; }); c.index(); l = [h]; }
+    }
+    if (l.length && !l[0].category && q.category) l.forEach(function (r) { if (!r.category) r.category = q.category; });
+    if (!l.length && !plants.length) { h = []; c.sup(q.supplier).forEach(function (r) { if (r.plant) put(h, r.plant); }); plants = q.supplier && h.length === 1 ? h : ['']; }
+    plants.forEach(function (p) {
+      if (!p && l.length || l.some(function (r) { return same(r.plant, p); })) return;
+      var b = l.filter(function (r) { return !r.plant; })[0];
+      if (b) { b.plant = p; put(c.d.lists.plants, p); return; }
+      b = add(c, app, l[0] || q, p); if (l.length && allOff(l)) b.off = l[0].off;      /* 거래가 끝난 업체의 남은 재고에서 나온 이슈일 수 있다 */
+      l.push(b);
+    });
+  }
+  function names(st, id) {      /* AUDIT 자료에서 그 업체에 걸린 원자재명. 걸린 것이 없으면 null */
+    var o = null; [st.audits, st.plans, st.sheets].forEach(function (l) { real(l).forEach(function (a) { if (a.supplierId === id) { o = o || []; (a.materials || []).forEach(function (n) { put(o, n); }); } }); }); return o;
+  }
+
+  /* ---------- 1. raw data에서 바꾼 일을 그 화면의 자료에 적용 ----------
+     sup·mat·cat·plant : 이름 바꾸기 { from, to } (이미 있는 이름이면 하나로 합침) · row : 한 줄만 고침 · del : 줄 지움 */
+  /* 예전 자료에는 띄어쓰기나 (주)만 다른 같은 이름이 둘 이상 있을 수 있다. 모두 바꿔 하나로 합친다 */
+  function all(l, k, v) { return l.filter(function (x) { return same(x[k], v); }); }
+  function matsOf(st, k) { return st.materials.filter(function (m) { return !m.sample && same(m.name, k.name) && same(m.category, k.category); }); }
+  function matOf(st, k) { return matsOf(st, k)[0] || null; }
+  /* 원자재·업체가 없어질 때 그 화면에만 적어 둔 값(메모, CHEMICAL, 즐겨찾기, 평가 기간)을 보관해 두었다가, 되돌리기로 그 줄(raw data의 줄 id)이 같은 이름으로 돌아오면 돌려준다. 같은 이름을 새로 등록한 것이면 돌려주지 않고 버린다 */
+  function key2(a, b) { return norm(a) + '|' + norm(b); }
+  function join(a, b) { return !b || a && a.indexOf(b) >= 0 ? a || '' : a ? a + '\n' + b : b; }
+  function bury(st, t, k, e, row, into) {      /* row: 없어진 줄의 id, into: 메모를 이어 붙인 곳 */
+    var b, o = clone(e), was = into ? into.memo || '' : ''; st.md = st.md || {}; b = st.md.bin = st.md.bin || {}; ['suppliers', 'materials', 'code', 'contact', 'md'].forEach(function (x) { delete o[x]; }); o.r = row;
+    if (into && e.memo) { into.memo = join(was, e.memo); if (into.memo !== was) o._ = [into.id, into.memo, was]; }
+    delete b[t + k]; b[t + k] = o; k = Object.keys(b); if (k.length > 800) delete b[k[0]];
+  }
+  function dig(st, t, k, l, rows) {
+    var b = st.md && st.md.bin, o = b && b[t + k], x; if (!o) return null; delete b[t + k]; x = o.r; delete o.r; if (!x || !rows.some(function (r) { return r.id === x; })) return null;
+    if (o._) { x = l.filter(function (y) { return y.id === o._[0]; })[0]; if (x && x.memo === o._[1]) x.memo = o._[2]; delete o._; }
+    if (l.some(function (y) { return y.id === o.id; })) delete o.id; return o;
+  }
+  function make1(o, d) { Object.keys(o || {}).forEach(function (k) { d[k] = o[k]; }); return d; }
+  function newMat(st, cat, name, rows) { var m = make1(dig(st, 'm', key2(cat, name), st.materials, rows), { id: uid('m'), category: cat, name: name, suppliers: [], memo: '' }); m.category = cat; m.name = name; st.materials.push(m); return m; }
+  function rmSup(st, m, from, to) {
+    from = from || NOSUP; to = to || NOSUP;
+    all(m.suppliers, 'name', from).forEach(function (f) {
+      var t = all(m.suppliers, 'name', to).filter(function (x) { return x !== f; })[0];
+      if (t) { t.code = t.code || f.code; t.name = to; drop(m.suppliers, f); } else f.name = to;
+    });
+    st.issues.forEach(function (i) { if (i.materialId === m.id && same(i.supplier || NOSUP, from)) i.supplier = to; });
+  }
+  function rmMat(st, m, to) {
+    var t = matsOf(st, to).filter(function (x) { return x !== m; })[0]; m.name = to.name; m.category = to.category; if (!t) return;
+    m.suppliers.forEach(function (s) { var x = by(t.suppliers, 'name', s.name); if (!x) t.suppliers.push(s); else x.code = x.code || s.code; });
+    st.issues.forEach(function (i) { if (i.materialId === m.id) i.materialId = t.id; });
+    t.memo = join(t.memo, m.memo);
+    drop(st.materials, m);
+  }
+  function auMat(st, s, from, to) {
+    var l = s.materials.filter(function (m) { return same(m.name, from.name) && (!from.category || !m.category || same(m.category, from.category)); }); if (!l.length) return;
+    l.forEach(function (f) { if (s.materials.some(function (m) { return m !== f && same(m.name, to.name); })) drop(s.materials, f); else { f.name = to.name; f.category = to.category || f.category; } });
+    [st.audits, st.plans, st.sheets].forEach(function (l) { (l || []).forEach(function (a) { if (a.supplierId === s.id && a.materials) swap(a.materials, from.name, to.name); }); });
+  }
+  /* KPI 업체를 다른 이름·공장으로. 그 자리에 이미 있으면 달마다의 기록을 옮기되, 같은 달 기록이 둘 다 있으면 아무것도 하지 않는다 */
+  function kpMove(st, v, plant, name) {
+    var t = st.vendors.filter(function (x) { return x !== v && x.plant === plant && same(x.name, name); })[0], ms = Object.keys(st.rec || {}).filter(function (m) { return st.rec[m][v.id]; });
+    if (!t) { v.plant = plant; v.name = name; return; }
+    if (ms.some(function (m) { return st.rec[m][t.id]; })) return;
+    ms.forEach(function (m) { st.rec[m][t.id] = st.rec[m][v.id]; delete st.rec[m][v.id]; });
+    t.from = t.from && v.from ? (t.from < v.from ? t.from : v.from) : ''; t.to = t.to && v.to ? (t.to > v.to ? t.to : v.to) : ''; drop(st.vendors, v);
+  }
+  function kpPlant(st, name) { return by(st.plants, 'name', name); }
+  function hasRec(st, id) { return Object.keys(st.rec || {}).some(function (m) { return !!st.rec[m][id]; }); }
+
+  var APPLY = {
+    rm: function (st, o, c) {
+      var f = o.from, t = o.to;
+      if (o.op === 'sup') st.materials.forEach(function (m) { if (!m.sample) rmSup(st, m, f, t); });
+      else if (o.op === 'mat') matsOf(st, f).forEach(function (m) { rmMat(st, m, t); });
+      else if (o.op === 'cat') { st.materials.filter(function (m) { return !m.sample && same(m.category, f); }).forEach(function (m) { rmMat(st, m, { category: t, name: m.name }); }); swap(st.lists.categories, f, t); }
+      else if (o.op === 'plant') { real(st.issues).forEach(function (i) { if (same(i.plant, f)) i.plant = t; }); swap(st.lists.plants, f, t); }
+      else matsOf(st, f).forEach(function (m) {
+        var tm, hit = real(st.issues).filter(function (i) { return i.materialId === m.id && same(i.supplier === NOSUP ? '' : i.supplier, f.supplier) && (f.plant ? same(i.plant, f.plant)
+          : !c.mat(f.category, f.name).some(function (r) { return same(r.supplier, f.supplier) && same(r.plant, i.plant); })); });      /* 공장이 빈 줄에는 공장이 적힌 다른 줄의 이슈가 걸려 있지 않다 */
+        if (t && hit.length) {
+          tm = m; if (!same(f.name, t.name) || !same(f.category, t.category)) { tm = matOf(st, t) || newMat(st, t.category, t.name, c.mat(t.category, t.name)); }
+          hit.forEach(function (i) { i.materialId = tm.id; i.supplier = t.supplier || NOSUP; if (f.plant && t.plant) i.plant = t.plant; });
+        }
+        if (!c.mat(m.category, m.name).some(function (r) { return same(r.supplier, f.supplier); }) && !st.issues.some(function (i) { return i.materialId === m.id && same(i.supplier, f.supplier || NOSUP); })) all(m.suppliers, 'name', f.supplier || NOSUP).forEach(function (s) { drop(m.suppliers, s); });
+        if (m.suppliers.length || c.mat(m.category, m.name).length || st.issues.some(function (i) { return i.materialId === m.id; })) return;
+        drop(st.materials, m); if (m.memo) bury(st, 'm', key2(m.category, m.name), m, o.id, t && matOf(st, t));
+      });
+    },
+    audit: function (st, o, c) {
+      var f = o.from, t = o.to;
+      if (o.op === 'sup') all(real(st.suppliers), 'name', f).forEach(function (s) {
+        var x = all(real(st.suppliers), 'name', t).filter(function (y) { return y !== s; })[0]; s.name = t; if (!x) return;
+        [st.audits, st.plans, st.sheets].forEach(function (l) { (l || []).forEach(function (a) { if (a.supplierId === s.id) a.supplierId = x.id; }); });
+        s.materials.forEach(function (m) { if (!by(x.materials, 'name', m.name)) x.materials.push(m); });
+        ['code', 'contact'].forEach(function (k) { x[k] = x[k] || s[k] || ''; }); x.memo = join(x.memo, s.memo); if (s.fav) x.fav = s.fav; drop(st.suppliers, s);
+      });
+      else if (o.op === 'mat') real(st.suppliers).forEach(function (s) { auMat(st, s, f, t); });
+      else if (o.op === 'cat') { real(st.suppliers).forEach(function (s) { s.materials.forEach(function (m) { if (same(m.category, f)) m.category = t; }); }); swap(st.lists.categories, f, t); }
+      else if (o.op !== 'plant') {
+        all(real(st.suppliers), 'name', f.supplier).forEach(function (s) {
+          if (t && same(t.supplier, f.supplier) && f.name && !same(t.name, f.name) && !c.of(f.name, f.supplier).length) auMat(st, s, f, t);
+          var u = names(st, s.id);
+          if (!c.of(f.name, f.supplier).length && !(u && u.some(function (n) { return same(n, f.name); }))) all(s.materials, 'name', f.name).forEach(function (m) { drop(s.materials, m); });
+          if (u || c.sup(f.supplier).length) return;
+          drop(st.suppliers, s); bury(st, 's', norm(s.name), s, o.id, t && !same(t.supplier, f.supplier) && by(real(st.suppliers), 'name', t.supplier));
+        });
+      }
+    },
+    kpi: function (st, o, c) {
+      var f = o.from, t = o.to, p, v, q;
+      if (o.op === 'sup') st.vendors.filter(function (v) { return same(v.name, f); }).forEach(function (v) { kpMove(st, v, v.plant, t); });
+      else if (o.op === 'cat') st.vendors.forEach(function (v) { swap(v.cats, f, t); });
+      else if (o.op === 'plant') {
+        if (!(p = kpPlant(st, f))) return;
+        q = st.plants.filter(function (x) { return x !== p && same(x.name, t); })[0]; if (!q) { p.name = t; return; }
+        /* 있던 공장과 합친다. 같은 달 기록이 양쪽에 다 있는 업체는 예전 공장에 남긴다 */
+        st.vendors.filter(function (v) { return v.plant === p.id; }).forEach(function (v) { kpMove(st, v, q.id, v.name); });
+        if (!st.vendors.some(function (v) { return v.plant === p.id; })) drop(st.plants, p);
+      }
+      else if (o.op !== 'mat' && (p = kpPlant(st, f.plant))) {
+        v = st.vendors.filter(function (x) { return x.plant === p.id && same(x.name, f.supplier); })[0];
+        if (!v || c.sup(f.supplier).some(function (r) { return same(r.plant, f.plant); })) return;
+        q = t && t.plant && same(t.supplier, f.supplier) ? kpPlant(st, t.plant) || (st.plants.push({ id: uid('p'), name: t.plant }), st.plants[st.plants.length - 1]) : null;
+        /* 옮겨 갈 공장에 이미 있는 업체면 그쪽의 평가 기간을 건드리지 않는다 */
+        if (q && (hasRec(st, v.id) || !st.vendors.some(function (x) { return x.plant === q.id && same(x.name, v.name); }))) kpMove(st, v, q.id, v.name);
+        else if (!hasRec(st, v.id)) { drop(st.vendors, v); bury(st, 'v', key2(p.name, v.name), v, o.id); }
+      }
+    }
+  };
+
+  /* ---------- 2. raw data에 없는 것을 올린다 (자료는 바꾸지 않는다) ---------- */
+  var PUSH = {
+    rm: function (st, c) {
+      var used = Object.create(null);
+      real(st.issues).forEach(function (i) { var m = used[i.materialId] = used[i.materialId] || Object.create(null), s = i.supplier || NOSUP, k = norm(s); m[k] = m[k] || { n: s, p: [] }; if (i.plant) put(m[k].p, i.plant); });      /* 이슈에 적힌 표기가 달라도 같은 협력사로 */
+      st.materials.forEach(function (m) {
+        var u = used[m.id], l; if (!norm(m.name) || m.sample && !u) return; u = u || {};
+        l = m.suppliers.filter(function (s) { return norm(s.name) && (u[norm(s.name)] || !m.sample && !s.sample); }).map(function (s) { return s.name; });
+        Object.keys(u).forEach(function (k) { put(l, u[k].n); });
+        if (!l.length) { if (!c.mat(m.category, m.name).length) ensure(c, 'rm', { category: m.category, name: m.name }, []); return; }
+        l.forEach(function (n) { ensure(c, 'rm', { category: m.category, name: m.name, supplier: n === NOSUP ? '' : n, itemCode: (by(m.suppliers, 'name', n) || {}).code }, (u[norm(n)] || { p: [] }).p); });
+      });
+    },
+    audit: function (st, c) {
+      st.suppliers.forEach(function (s) {
+        var u, l; if (!norm(s.name)) return;
+        u = s.sample || (s.materials || []).some(function (m) { return m.sample; }) ? names(st, s.id) : null; if (s.sample && !u) return;
+        l = (s.materials || []).filter(function (m) { return norm(m.name) && (!s.sample && !m.sample || !!u && u.some(function (n) { return same(n, m.name); })); });      /* 샘플도 실제 AUDIT에 쓰면 올린다 */
+        if (!l.length && !c.sup(s.name).length) add(c, 'audit', { supplier: s.name, code: s.code, contact: s.contact }, '');
+        l.forEach(function (m) { ensure(c, 'audit', { category: m.category, name: m.name, supplier: s.name, code: s.code, contact: s.contact }, []); });
+      });
+    },
+    kpi: function (st, c) {
+      st.vendors.forEach(function (v) {
+        var p = (st.plants.filter(function (x) { return x.id === v.plant; })[0] || {}).name, l = c.sup(v.name), b, done = [];
+        if (!norm(v.name) || !p || !c.boot && l.some(function (r) { return same(r.plant, p); })) return;
+        b = l.filter(function (r) { return !r.plant; });
+        if (l.some(function (r) { return same(r.plant, p); })) { }
+        else if (b.length) { b.forEach(function (r) { r.plant = p; if (c.boot && r.name && r.category) delete r.chk; }); put(c.d.lists.plants, p); }
+        else if (l.length && c.boot) l.slice().forEach(function (r) { var k = norm(r.category) + '|' + norm(r.name); if (done.indexOf(k) < 0) { done.push(k); add(c, 'kpi', r, p, true); } });
+        else { ((v.cats || []).length ? v.cats : ['']).forEach(function (k) { add(c, 'kpi', { category: k, supplier: v.name }, p); }); return; }
+        /* 처음 모을 때 KPI에만 적혀 있던 분류도 남긴다 */
+        if (c.boot) (v.cats || []).forEach(function (k) { if (norm(k) && !c.sup(v.name).some(function (r) { return same(r.plant, p) && same(r.category, k); })) add(c, 'kpi', { category: k, supplier: v.name }, p); });
+      });
+    }
+  };
+
+  /* ---------- 3. raw data의 것을 내려받는다 ---------- */
+  /* 두 화면에서 다 고칠 수 있는 값(업체코드·담당자·품목코드): 지난번에 맞춘 값(e.md)과 다르면 그 화면에서 고친 것이므로 올리고, 아니면 내려받는다 */
+  var tape = [];      /* raw data를 저장하지 못했을 때 되돌릴 '지난번에 맞춘 값' */
+  function both(e, k, rows, rk) {
+    var b = (e.md || {})[k], v = String(e[k] || '').trim(), m = '';
+    rows.forEach(function (r) { m = m || r[rk]; });
+    if (v && (b === undefined ? !m : v !== b)) rows.forEach(function (r) { if (!r[rk] || r[rk] === m || rk !== 'itemCode') r[rk] = v; }); else v = m;
+    e[k] = v; tape.push([e, k, b]); (e.md = e.md || {})[k] = v;
+  }
+  function flag(e, k, v) { if (v) e[k] = v; else delete e[k]; }
+  function allOff(l) { return l.every(function (r) { return r.off; }); }
+  function groups(rows, key) { var o = [], k = Object.create(null); rows.forEach(function (r) { var x = key(r); if (x == null) return; if (!k[x]) o.push(k[x] = []); k[x].push(r); }); return o; }
+  function lists(own, d, used) { var o = d.slice(); own.forEach(function (x) { if (used.some(function (u) { return same(u, x); })) put(o, x); }); own.length = 0; Array.prototype.push.apply(own, o); }
+  var PULL = {
+    rm: function (st, d) {
+      groups(d.rows, function (r) { return norm(r.name) && norm(r.category) ? norm(r.category) + '|' + norm(r.name) : null; }).forEach(function (l) {
+        var r = l[0], m = st.materials.filter(function (x) { return same(x.name, r.name) && same(x.category, r.category); })[0];
+        if (!m) m = newMat(st, r.category, r.name, l);
+        if (m.sample) { delete m.sample; m.suppliers.forEach(function (s) { s.sample = true; }); }
+        m.name = r.name; m.category = r.category; flag(m, 'off', allOff(l) ? 1 : 0);
+        groups(l, function (r) { return norm(r.supplier) || null; }).forEach(function (g) {
+          var s = by(m.suppliers, 'name', g[0].supplier);
+          if (!s) m.suppliers.push(s = { name: g[0].supplier, code: '' }); else if (s.name !== g[0].supplier) { rmSup(st, m, s.name, g[0].supplier); s = by(m.suppliers, 'name', g[0].supplier); }
+          delete s.sample; both(s, 'code', g, 'itemCode'); flag(s, 'off', allOff(g) ? 1 : 0);
+        });
+      });
+      lists(st.lists.categories, d.lists.categories, st.materials.map(function (m) { return m.category; }));
+      lists(st.lists.plants, d.lists.plants, st.issues.map(function (i) { return i.plant; }));
+    },
+    audit: function (st, d) {
+      groups(d.rows, function (r) { return norm(r.supplier) || null; }).forEach(function (l) {
+        var n = l[0].supplier, s = by(st.suppliers, 'name', n);
+        if (!s) st.suppliers.push(s = make1(dig(st, 's', norm(n), st.suppliers, l), { id: uid('s'), name: n, code: '', chemical: true, contact: '', memo: '', materials: [] }));
+        if (s.sample) { delete s.sample; s.materials.forEach(function (m) { m.sample = true; }); }
+        s.name = n; both(s, 'code', l, 'code'); both(s, 'contact', l, 'contact'); flag(s, 'off', allOff(l) ? 1 : 0);
+        groups(l, function (r) { return norm(r.name) || null; }).forEach(function (g) {
+          var m = by(s.materials, 'name', g[0].name), c = g.filter(function (r) { return r.category; })[0];
+          if (!m) s.materials.push(m = { category: '', name: g[0].name }); else if (m.name !== g[0].name) { auMat(st, s, { name: m.name }, { name: g[0].name }); m = by(s.materials, 'name', g[0].name); }
+          delete m.sample; if (c) m.category = c.category; flag(m, 'off', allOff(g) ? 1 : 0);
+        });
+      });
+      var used = []; st.suppliers.forEach(function (s) { s.materials.forEach(function (m) { put(used, m.category); }); }); lists(st.lists.categories, d.lists.categories, used);
+    },
+    kpi: function (st, d) {
+      var last = Object.keys(st.rec || {}).filter(function (m) { return Object.keys(st.rec[m]).length; }).sort().pop() || '', ym = today().slice(0, 7), old = st.plants.slice();
+      old.forEach(function (p) {
+        var q = by(old, 'name', p.name); if (q === p) return;      /* 띄어쓰기만 다른 공장이 둘이면 하나로 */
+        st.vendors.filter(function (v) { return v.plant === p.id; }).forEach(function (v) { kpMove(st, v, q.id, v.name); });
+      });
+      st.plants.length = 0; st.own = true;
+      d.lists.plants.forEach(function (n) { var p = by(old, 'name', n); if (p) { drop(old, p); p.name = n; } st.plants.push(p || { id: uid('p'), name: n }); });
+      old.forEach(function (p) { if (st.vendors.some(function (v) { return v.plant === p.id; })) st.plants.push(p); });
+      groups(d.rows, function (r) { return norm(r.supplier) && norm(r.plant) ? norm(r.supplier) + '|' + norm(r.plant) : null; }).forEach(function (l) {
+        var p = kpPlant(st, l[0].plant), v = st.vendors.filter(function (x) { return x.plant === p.id && same(x.name, l[0].supplier); })[0], cats = [], on = l.filter(function (r) { return !r.off; });
+        /* 새 업체는 이번 달부터. 이미 적어 둔 달의 업체 수와 평균이 바뀌지 않게. 앞당기려면 KPI 화면에서 시작 달을 고친다 */
+        if (!v) { v = make1(dig(st, 'v', key2(l[0].plant, l[0].supplier), st.vendors, l), { id: uid('v'), cats: [], from: last && ym, to: '' }); v.plant = p.id; st.vendors.push(v); }
+        v.name = l[0].supplier; (on.length ? on : l).forEach(function (r) { put(cats, r.category); });
+        if (cats.length) v.cats = v.cats.map(function (k) { return cats.filter(function (x) { return same(x, k); })[0]; }).filter(Boolean).concat(cats.filter(function (x) { return !v.cats.some(function (k) { return same(x, k); }); }));      /* 적어 둔 차례는 그대로 */
+        flag(v, 'nk', l.some(function (r) { return r.nk; }) ? 1 : 0); flag(v, 'off', on.length ? '' : l.map(function (r) { return String(r.off); }).sort().pop().slice(0, 7));
+      });
+    }
+  };
+
+  /* ---------- 맞추기 ---------- */
+  function make(app, st) {      /* raw data가 아직 없으면 세 화면에 있는 것을 모아 처음 자료를 만든다 */
+    var d = fresh(), c = Ctx(d, true), a = {};
+    ['rm', 'audit', 'kpi'].forEach(function (k) { a[k] = k === app ? st : store(k); });
+    var own = a.audit && real(a.audit.suppliers).length;
+    d.lists.categories = (a.rm ? a.rm.lists.categories : own ? a.audit.lists.categories : LISTS0.categories).slice();
+    d.lists.plants = (a.rm ? a.rm.lists.plants : a.kpi && a.kpi.plants.length ? [] : LISTS0.plants).slice(); if (a.kpi) a.kpi.plants.forEach(function (p) { put(d.lists.plants, p.name); });
+    if (a.rm && own) a.audit.lists.categories.forEach(function (k) { if (AU0.indexOf(k) < 0) put(d.lists.categories, k); });      /* AUDIT에서 직접 만든 종류 */
+    ['rm', 'audit', 'kpi'].forEach(function (k) { if (a[k]) PUSH[k](a[k], c); });
+    groups(d.rows, function (r) { return norm(r.supplier) || null; }).forEach(function (l) { level(d, l[0].supplier); }); return d;
+  }
+  /* 어디까지 맞췄는지. 백업을 화면마다 따로 되돌리면 raw data의 id가 잠깐 달라졌다가 돌아오므로, 예전 id의 자리도 p에 남긴다 */
+  function mark(st, d, l) {
+    var p = {}, k; Object.keys(l.p || {}).slice(-5).forEach(function (x) { p[x] = l.p[x]; }); if (l.id) p[l.id] = l.n; delete p[d.id];
+    k = st.md && st.md.bin; st.md = { id: d.id, n: d.n }; if (Object.keys(p).length) st.md.p = p; if (k && Object.keys(k).length) st.md.bin = k;
+  }
+  /* 그 화면의 자료(st)를 raw data와 맞춘다. st가 바뀌었으면 true (저장은 부른 쪽이 한다) */
+  function sync(app, st) {
+    if (!shape(app, st)) return false;
+    var was = JSON.stringify(st), d = read() || make(app, st), c = Ctx(d), l = st.md || {}, n = l.id === d.id ? l.n : (l.p || {})[d.id] || 0, ok, had = !!read(), n0 = d.n, l0; tape = [];
+    d.log.forEach(function (o) { if (o.n > n) APPLY[app](st, o, c); });
+    PUSH[app](st, c); PULL[app](st, d); ok = write(d);
+    /* raw data를 저장하지 못했으면(저장 공간 부족) 처음 만든 것은 없던 일로. 그러지 않으면 맞출 때마다 새로 만들어 끝없이 저장한다 */
+    if (!ok) while (tape.length) { l0 = tape.pop(); if (l0[2] === undefined) delete l0[0].md[l0[1]]; else l0[0].md[l0[1]] = l0[2]; }      /* 이 화면에서 고친 코드·담당자가 다음에 다시 올라가게 */
+    if (!ok && !had) { if (st.md && !st.md.id) delete st.md; return false; }
+    mark(st, ok ? d : { id: d.id, n: n0 }, l); return JSON.stringify(st) !== was;
+  }
+  /* 아직 열지 않은 화면의 저장된 자료를 맞춘다 (포털이 부른다). 바꿔 저장했으면 true */
+  function syncStored(app) {
+    var st = null; try { st = JSON.parse(localStorage.getItem(APPS[app])); } catch (e) { }
+    if (!sync(app, st)) return false;
+    try { localStorage.setItem(APPS[app], JSON.stringify(st)); return true; } catch (e) { return false; }
+  }
+
+  /* ---------- 고치기 (원자재 raw data 화면이 부른다. 저장은 MD.write) ---------- */
+  function log(d, o) { o.n = ++d.n; o.at = today(); d.log.push(o); }
+  function keyOf(r) { return KEYS.map(function (k) { return norm(r[k]); }).join('|'); }
+  function pick(r) { var o = {}; KEYS.forEach(function (k) { o[k] = r[k]; }); return o; }
+  function level(d, sup) {      /* 같은 업체의 업체코드·담당자를 한 값으로 */
+    var l = d.rows.filter(function (r) { return norm(sup) && same(r.supplier, sup); });
+    ['code', 'contact'].forEach(function (k) { var v = ''; l.forEach(function (r) { v = v || r[k]; }); l.forEach(function (r) { r[k] = v; }); });
+  }
+  function dedupe(d) {      /* 똑같은 줄은 빈칸을 서로 채워 하나로 */
+    var k = Object.create(null);
+    d.rows = d.rows.filter(function (r) { var x = keyOf(r), o = k[x]; if (!o) { k[x] = r; return true; } Object.keys(r).forEach(function (f) { if (f !== 'off' && f !== 'chk' && f !== 'nk' && !o[f]) o[f] = r[f]; }); if (!r.off) delete o.off; return false; });
+  }
+  /* 이름 바꾸기. t: 'sup'(업체) · 'mat'(원자재, from·to는 { category, name }) · 'cat'(원자재 종류) · 'plant'(공장). 있던 이름으로 바꾸면 합쳐진다 */
+  function rename(d, t, from, to) {
+    var k = { sup: 'supplier', cat: 'category', plant: 'plant' }[t], o = t === 'sup' && !same(from, to) && d.rows.filter(function (r) { return same(r.supplier, to); }).map(function (r) { return { code: r.code, contact: r.contact }; })[0];
+    d.rows.forEach(function (r) { if (k) { if (same(r[k], from)) r[k] = to; } else if (same(r.name, from.name) && same(r.category, from.category)) { r.name = to.name; r.category = to.category; } });
+    if (t === 'cat' || t === 'plant') swap(d.lists[t === 'cat' ? 'categories' : 'plants'], from, to);
+    if (t === 'mat') put(d.lists.categories, to.category);
+    if (t === 'sup') { level(d, to); if (o) ['code', 'contact'].forEach(function (f) { if (o[f]) d.rows.forEach(function (r) { if (same(r.supplier, to)) r[f] = o[f]; }); }); }
+    /* 합쳐진 자리에 평가 제외인 줄과 아닌 줄이 섞이면 평가한다 */
+    if (t === 'sup' || t === 'plant') groups(d.rows, function (r) { return same(r[k], to) && norm(r.supplier) ? norm(r.supplier) + '|' + norm(r.plant) : null; }).forEach(function (l) { if (!l.every(function (r) { return r.nk; })) l.forEach(function (r) { delete r.nk; }); });
+    dedupe(d); log(d, { op: t, from: from, to: to });
+  }
+  /* 한 줄의 종류·원자재명·업체·공장만 고친다. 그 줄에 걸린 이슈도 따라간다. 같은 줄이 이미 있으면 false */
+  function move(d, r, to) {
+    var f = pick(r), n = {}; KEYS.forEach(function (k) { n[k] = to[k] === undefined ? r[k] : String(to[k]).trim(); });
+    if (d.rows.some(function (x) { return x !== r && keyOf(x) === keyOf(n); })) return false;
+    KEYS.forEach(function (k) { r[k] = n[k]; });
+    if (!same(f.supplier, r.supplier)) { var o = d.rows.filter(function (x) { return x !== r && norm(r.supplier) && same(x.supplier, r.supplier); })[0]; if (o) { r.code = o.code; r.contact = o.contact; } }
+    if (!same(f.supplier, r.supplier) || !same(f.plant, r.plant)) { var w = d.rows.filter(function (x) { return x !== r && norm(r.supplier) && same(x.supplier, r.supplier) && same(x.plant, r.plant); })[0]; if (w) flag(r, 'nk', w.nk); else if (!same(f.supplier, r.supplier)) delete r.nk; }
+    put(d.lists.categories, r.category); put(d.lists.plants, r.plant); log(d, { op: 'row', id: r.id, from: f, to: n }); return true;
+  }
+  /* 새 줄. 같은 줄이 있으면 넣지 않고 null */
+  function insert(d, v) {
+    var r = { id: uid('r'), at: today() }; TEXT.forEach(function (k) { r[k] = v[k] == null ? '' : String(v[k]).trim(); }); if (v.cf) r.cf = v.cf; if (v.off) r.off = v.off;
+    if (d.rows.some(function (x) { return keyOf(x) === keyOf(r); })) return null;
+    /* 예전에 지운 줄을 다시 넣으면 지운 일은 없던 것으로 */
+    d.log = d.log.filter(function (o) { return o.op !== 'del' || keyOf(o.from) !== keyOf(r); });
+    var peers = d.rows.filter(function (x) { return norm(r.supplier) && same(x.supplier, r.supplier); });
+    if (v.nk || peers.some(function (x) { return x.nk && same(x.plant, r.plant); })) r.nk = 1;
+    d.rows.push(r); put(d.lists.categories, r.category); put(d.lists.plants, r.plant);
+    ['code', 'contact'].forEach(function (k) { if (r[k]) peers.forEach(function (x) { x[k] = r[k]; }); }); level(d, r.supplier); return r;
+  }
+  /* 이름이 아닌 값 고치기. 업체코드·담당자는 그 업체의 모든 줄, KPI 평가 제외는 그 업체·공장의 모든 줄에 같이 적는다 */
+  function set(d, r, k, v) {
+    d.rows.forEach(function (x) {
+      if (x !== r && !(norm(r.supplier) && same(x.supplier, r.supplier) && (k === 'code' || k === 'contact' || k === 'nk' && same(x.plant, r.plant)))) return;
+      if (/^c_/.test(k)) { x.cf = x.cf || {}; if (v === '' || v == null || v === false) delete x.cf[k]; else x.cf[k] = v; } else if (k === 'nk' || k === 'off' || k === 'chk') flag(x, k, v); else x[k] = String(v == null ? '' : v).trim();
+    });
+  }
+  /* 없어진 줄을 적어 세 화면에서도 빠지게 한다 */
+  function gone(d, l) { l.forEach(function (r) { log(d, { op: 'del', id: r.id, from: pick(r) }); }); }
+  function remove(d, ids) { gone(d, d.rows.filter(function (r) { return ids.indexOf(r.id) >= 0; })); d.rows = d.rows.filter(function (r) { return ids.indexOf(r.id) < 0; }); }
+  /* 이 줄들을 지우면 기준이 없어지는 자료의 수. { 줄 id: { rm, audit, kpi } }, 지워도 되는 줄은 빠진다 */
+  function why(d, ids) {
+    var left = Ctx({ rows: d.rows.filter(function (r) { return ids.indexOf(r.id) < 0; }), lists: d.lists }), rm = store('rm'), au = store('audit'), kp = store('kpi'), mats = Object.create(null), out = {};
+    if (rm) rm.materials.forEach(function (m) { mats[m.id] = m; });
+    d.rows.forEach(function (r) {
+      if (ids.indexOf(r.id) < 0) return; var o = {}, n = 0, s, p, v;
+      if (rm) n = real(rm.issues).filter(function (i) {
+        var m = mats[i.materialId]; if (!m || !same(m.name, r.name) || !same(m.category, r.category) || !same(i.supplier === NOSUP ? '' : i.supplier, r.supplier) || r.plant && !same(i.plant, r.plant)) return false;
+        return !left.of(m.name, r.supplier).some(function (x) { return same(x.category, m.category) && same(x.plant, i.plant); });
+      }).length; if (n) o.rm = n;
+      s = au && norm(r.supplier) ? all(real(au.suppliers), 'name', r.supplier).map(function (x) { return x.id; }) : []; n = 0;
+      if (s.length && !left.of(r.name, r.supplier).length) [au.audits, au.plans, au.sheets].forEach(function (l) { real(l).forEach(function (a) { if (s.indexOf(a.supplierId) >= 0 && (!left.sup(r.supplier).length || (a.materials || []).some(function (x) { return norm(r.name) && same(x, r.name); }))) n++; }); }); if (n) o.audit = n;
+      p = kp && kpPlant(kp, r.plant); v = p && kp.vendors.filter(function (x) { return x.plant === p.id && same(x.name, r.supplier); })[0];
+      if (v && !left.sup(r.supplier).some(function (x) { return same(x.plant, r.plant); })) { n = Object.keys(kp.rec || {}).filter(function (m) { return kp.rec[m][v.id]; }).length; if (n) o.kpi = n; }
+      if (o.rm || o.audit || o.kpi) out[r.id] = o;
+    });
+    return out;
+  }
+  /* 두 업체를 합칠 때 KPI에 같은 공장·같은 달의 평가가 둘 다 있는 달. 있으면 합치지 말고 알려야 한다 */
+  function clash(from, to) {
+    var k = store('kpi'), o = []; if (!k) return o;
+    k.vendors.forEach(function (a) { if (same(a.name, from)) k.vendors.forEach(function (b) { if (a !== b && a.plant === b.plant && same(b.name, to)) Object.keys(k.rec || {}).forEach(function (m) { if (k.rec[m][a.id] && k.rec[m][b.id] && o.indexOf(m) < 0) o.push(m); }); }); });
+    return o.sort();
+  }
+  /* 백업에서 되돌리기. 백업한 뒤에 바꾼 이름은 되돌린 줄에도 적용해 다른 화면과 어긋나지 않게 한다 */
+  function restore(b) {
+    var cur = read(), l, n; b = fix(clone(b)); n = b.n;
+    if (cur && cur.id === b.id && cur.n > b.n) {
+      l = cur.log.filter(function (o) { return o.n > b.n && o.op !== 'del'; });
+      l.forEach(function (o) { if (o.op === 'row') { var r = b.rows.filter(function (x) { return keyOf(x) === keyOf(o.from); })[0]; if (r) KEYS.forEach(function (k) { r[k] = o.to[k]; }); } else rename(b, o.op, o.from, o.to); });
+      b.log = cur.log.filter(function (o) { return o.n <= n || o.op !== 'del'; }); b.n = cur.n; dedupe(b);
+    }
+    if (cur && cur.id === b.id) {      /* 백업한 뒤에 넣은 줄은 지운 것으로 적어 세 화면에서도 뺀다. 이슈·AUDIT·KPI 기록이 있으면 '확인 필요'로 다시 올라온다 */
+      l = Object.create(null); b.rows.forEach(function (r) { l[keyOf(r)] = 1; }); gone(b, cur.rows.filter(function (r) { return !l[keyOf(r)]; }));
+    }
+    return write(fix(b));
+  }
+
+  /* ---------- KPI 점수 (협력사 KPI 화면과 포털 홈이 같이 쓴다) ---------- */
+  function rules0() {      /* 협력사 등급 평가 기준표. max는 그 칸의 끝 값(없으면 그 위로 전부), s는 점수 */
+    return { rate: [{ max: 0, s: 50 }, { max: 3, s: 45 }, { max: 5, s: 40 }, { max: null, s: 35 }],
+      claim: [{ max: 0, s: 25 }, { max: 50, s: 20 }, { max: 80, s: 15 }, { max: null, s: 5 }],
+      reply: { full: 25, days: 21, minus: 10, min: 5 }, audit: { max: 70, minus: 10 }, grade: [90, 80, 70] };
+  }
+  /* 기준표가 소수 첫째 자리라 거기에 맞춰 반올림한다. 0보다 크면 아무리 작아도 0 칸에는 넣지 않는다 */
+  function band(n, l) {
+    if (!n) return l[0].s;
+    n = Math.round(n * 10 + 1e-6) / 10;
+    for (var i = 1; i < l.length; i++) if (l[i].max == null || n <= l[i].max) return l[i].s;
+    return l[l.length - 1].s;
+  }
+  /* k: KPI 자료, a: AUDIT 자료 */
+  function scorer(k, a) {
+    var au = Object.create(null), id = {};
+    if (a) {      /* AUDIT 관리에 적힌 점수: 그 달 말일까지의 가장 최근 것 (100점으로 환산) */
+      real(a.suppliers).forEach(function (s) { id[s.id] = norm(s.name); });
+      real(a.audits).forEach(function (x) { var n = id[x.supplierId], s = parseFloat(x.score), f = parseFloat(x.full) || 100; if (n && x.date && !isNaN(s)) (au[n] = au[n] || []).push({ date: x.date, v: Math.round(s / f * 1000) / 10 }); });
+      Object.keys(au).forEach(function (n) { au[n].sort(function (x, y) { return x.date < y.date ? 1 : -1; }); });
+    }
+    function rec(ym, vid) { return ((k.rec || {})[ym] || {})[vid]; }
+    function R() { return k.rules || rules0(); }
+    function lates(r) { return ((r && r.late) || []).filter(function (x) { return x.d > R().reply.days; }); }
+    function auditOf(v, ym) { return (au[norm(v.name)] || []).filter(function (x) { return x.date.slice(0, 7) <= ym; })[0] || null; }
+    /* 그 달에 평가하는 업체인지. 평가 제외·거래 종료여도 그 달에 적은 기록이 있으면 보인다 */
+    function active(v, ym) { return (!v.from || v.from <= ym) && (!v.to || ym <= v.to) && (!v.nk && (!v.off || ym <= v.off) || !!rec(ym, v.id)); }
+    function score(v, ym) {
+      var r = rec(ym, v.id) || {}, o = { late: lates(r).length }, a = auditOf(v, ym), q = R();
+      o.q = band(r.rate, q.rate); o.c = band(r.claim, q.claim);
+      o.r = o.late ? Math.max(q.reply.min, q.reply.full - q.reply.minus * o.late) : q.reply.full;
+      o.audit = r.audit != null ? { v: r.audit, own: true } : a;
+      o.a = o.audit && o.audit.v <= q.audit.max ? -q.audit.minus : 0;
+      o.dq = o.q - q.rate[0].s; o.dc = o.c - q.claim[0].s; o.dr = o.r - q.reply.full;
+      o.total = o.q + o.c + o.r + o.a; o.low = o.dq + o.dc + o.dr + o.a < 0;
+      o.g = ['A', 'B', 'C', 'D'][q.grade.filter(function (n) { return o.total < n; }).length];
+      return o;
+    }
+    return { score: score, active: active, lates: lates, auditOf: auditOf };
+  }
+
+  /* 원자재 raw data 화면의 그 자리로 간다 (예: 'list?sup=업체명'). 포털 안이면 포털이 화면을 바꾼다 */
+  function open(to) { if (window.parent !== window) window.parent.postMessage({ sqe: 'go', to: '#/app/mat/' + to }, '*'); else location.href = 'materials.html#/' + to; }
+
+  return { KEY: KEY, APPS: APPS, NOSUP: NOSUP, TEXT: TEXT, norm: norm, same: same, uid: uid, today: today, fresh: fresh, fix: fix, read: read, write: write, store: store, sync: sync, syncStored: syncStored,
+    rename: rename, move: move, insert: insert, set: set, remove: remove, gone: gone, why: why, clash: clash, restore: restore, keyOf: keyOf, rules0: rules0, scorer: scorer, open: open };
+})();
+</script>
+<script>
 /* ===== 기본 QSA / QPA 항목과 목적별 질문 (CHEMICAL 협력사용) =====
    [구분, 분야, 항목명, 확인 포인트, 공통 질문[], 신규 등록[], 정기 점검[], 품질 이슈[], 변경점(4M)[]]
    중요도(lv): 'core' 핵심 · 없음 일반 · 'opt' 해당 시(그런 공정이 있는 업체에만 묻는 것, 고를 때 꺼진 채로 시작) */
@@ -2275,7 +2688,7 @@ var CE = function (A) {
         return '<div class="ce-fd w' + (x.w || 1) + cls('f:' + f.key) + '" data-d="f:' + f.key + '" data-f="' + f.key + '" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(f.label) + ' 고치기"><div class="lb"><span>' + esc(f.label) + '</span>' + (f.required ? '<em>*</em>' : '') + GRIP + '</div>' +
           '<div class="' + A.fcls + '" inert>' + A.control(f, d) + '</div></div>';
       }).join('') + '</div><div class="ce-mf"><span class="btn">취소</span><span class="btn primary">' + A.okLabel + '</span></div></div>',
-        t: offTray('form', '등록 창', '<button class="btn sm" data-ce="newsec">' + ic('plus') + '새 구역</button>') };
+        t: offTray('form', TN.form, '<button class="btn sm" data-ce="newsec">' + ic('plus') + '새 구역</button>') };
     },
     list: function (p) {
       p = p || 'list'; var cs = cells(p), raw = A.cells(p), rows = A.rows(p);
@@ -2679,13 +3092,14 @@ var AU = (function () {
       lastBackup: null, createdAt: t
     };
   }
-  var st = null, saveOk = true;
+  var st = null, saveOk = true, text = null;   /* text: 마지막으로 읽거나 쓴 글 */
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function load() {
-    var raw = null;
-    try { raw = localStorage.getItem(KEY); } catch (e) { }
-    if (raw) { try { st = JSON.parse(raw); } catch (e) { st = null; } }
-    if (!st || !st.version) { st = fresh(); numberAll(); save(); }
+    var raw = stored(), first;
+    if (raw) { text = raw; try { st = JSON.parse(raw); } catch (e) { st = null; } }
+    if (first = !st || !st.version) { st = fresh(); numberAll(); }
     fixup();
+    if (match() || first) write();
     return st;
   }
   function fixup() {
@@ -2700,9 +3114,57 @@ var AU = (function () {
     st.audits.forEach(function (a) { a.findings = a.findings || []; a.materials = a.materials || []; });
     AUCFG.ensure(st);
   }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(st)); saveOk = true; } catch (e) { saveOk = false; }
+  function write() {
+    var t = JSON.stringify(st);
+    try { localStorage.setItem(KEY, t); text = t; saveOk = true; } catch (e) { saveOk = false; }
     return saveOk;
+  }
+  function save() { match(); return write(); }
+
+  /* ---------- 원자재 raw data와 맞추기 ----------
+     협력사·원자재의 이름과 코드·담당자는 raw data가 기준이다. raw data에서 업체를 합치거나 지우면 여기 협력사도 없어지므로,
+     그 이름을 seen에 남겨 두고 열려 있는 창·목록 조건이 지금의 협력사를 찾게 한다 (now) */
+  var seen = {}, upto = 0;
+  function match() {
+    var used = usedMats(), fav = [], on = false, d;
+    st.suppliers.forEach(function (s) {
+      if (s.fav) fav.push(s.id);
+      if (!s.sample) s.materials.forEach(function (m) { if (m.sample && used[s.id + '|' + m.name]) { delete m.sample; on = true; } });   /* 실제 기록에 쓴 원자재는 샘플이 아니다 */
+    });
+    on = MD.sync('audit', st) || on; d = MD.read();
+    Object.keys(seen).forEach(function (id) {
+      if (!sup(id) && d) d.log.forEach(function (o) { if (o.op === 'sup' && o.n > upto && MD.same(o.from, seen[id])) seen[id] = o.to; });
+    });
+    upto = (st.md || {}).n || 0; st.suppliers.forEach(function (s) { seen[s.id] = s.name; });
+    fav.forEach(function (id) { var s = sup(id) ? null : now(id); if (s && !s.fav) s.fav = on = true; });
+    return on;
+  }
+  /* 샘플이 아닌 이력·일정·체크시트에 적힌 원자재 */
+  function usedMats() {
+    var o = {}; [st.audits, st.plans, st.sheets].forEach(function (l) { l.forEach(function (a) { if (!a.sample) (a.materials || []).forEach(function (n) { o[a.supplierId + '|' + n] = 1; }); }); }); return o;
+  }
+  /* 다른 화면이나 탭에서 바뀐 것을 받는다. 자기 자료가 새로 저장됐으면 그것부터 읽는다 */
+  function pull() {
+    var t = stored(); if (t && t !== text) { load(); return true; }
+    return match() && (write(), true);
+  }
+  function now(id) { return sup(id) || (seen[id] && supLike(seen[id])) || null; }
+  /* 이름으로 찾기: 똑같은 이름, 없으면 (주)·띄어쓰기만 다른 이름 */
+  function supLike(n) {
+    if (!MD.norm(n)) return null;
+    var l = st.suppliers.filter(function (s) { return MD.same(s.name, n); });
+    return l.filter(function (s) { return s.name === n; })[0] || l.filter(function (s) { return !s.sample; })[0] || l[0] || null;
+  }
+  function matLike(s, n) { var l = s ? s.materials.filter(function (m) { return MD.norm(n) && MD.same(m.name, n); }) : []; return l.filter(function (m) { return m.name === n; })[0] || l[0] || null; }
+  /* 적고 있던 원자재 이름 list를 협력사 s의 지금 이름으로. n번 뒤에 raw data에서 바꾼 이름을 차례로 따라간다 */
+  function matsNow(list, s, n) {
+    var d = MD.read(), out = [];
+    list.forEach(function (x) {
+      var m = matLike(s, x), y = x;
+      if (!m && d) { d.log.forEach(function (o) { if (o.n > n && (o.op === 'mat' || o.op === 'row') && MD.same(o.from.name, y)) y = o.to.name; }); m = matLike(s, y); }
+      x = m ? m.name : x; if (out.indexOf(x) < 0) out.push(x);
+    });
+    return out;
   }
   function numberAll() {
     st.audits.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (a) { if (!a.no) a.no = nextNo('AU', a.date, st.audits); });
@@ -2768,39 +3230,22 @@ var AU = (function () {
     return { pct: pct, done: done, total: total, zero: zero, rec: rec };
   }
 
-  /* 원자재 이슈관리 페이지 데이터에서 원자재·협력사 가져오기 */
-  function importFromRM() {
-    var raw; try { raw = localStorage.getItem('rm-issue-manager-v2'); } catch (e) { }
-    if (!raw) return { ok: false, msg: '원자재 issue 관리 내역 데이터가 이 브라우저에 없습니다.' };
-    var rm; try { rm = JSON.parse(raw); } catch (e) { return { ok: false, msg: '원자재 데이터를 읽지 못했습니다.' }; }
-    var addS = 0, addM = 0;
-    (rm.materials || []).forEach(function (m) {
-      if (st.lists.categories.indexOf(m.category) < 0 && m.category) st.lists.categories.push(m.category);
-      (m.suppliers || []).forEach(function (rs) {
-        if (!rs.name) return;
-        var s = null;
-        st.suppliers.forEach(function (x) { if (x.name === rs.name) s = x; });
-        if (!s) { s = { id: uid('s'), name: rs.name, code: rs.code || '', chemical: true, contact: '', memo: '', materials: [] }; st.suppliers.push(s); addS++; }
-        if (!s.materials.some(function (x) { return x.name === m.name; })) { s.materials.push({ category: m.category || '', name: m.name }); addM++; }
-      });
-    });
-    save();
-    return { ok: true, msg: '협력사 ' + addS + '곳 추가, 원자재 연결 ' + addM + '건 추가했습니다.' };
-  }
   function clearSamples() {
-    st.suppliers = st.suppliers.filter(function (s) { return !s.sample; });
     st.audits = st.audits.filter(function (a) { return !a.sample; });
     st.sheets = st.sheets.filter(function (s) { return !s.sample; });
     st.plans = st.plans.filter(function (p) { return !p.sample; });
+    var used = usedMats();
+    st.suppliers = st.suppliers.filter(function (s) { return !s.sample; });
+    st.suppliers.forEach(function (s) { s.materials = s.materials.filter(function (m) { return !m.sample || used[s.id + '|' + m.name]; }); });
     save();
   }
-  function hasSamples() { return st.suppliers.some(function (s) { return s.sample; }) || st.audits.some(function (a) { return a.sample; }) || st.plans.some(function (p) { return p.sample; }); }
+  function hasSamples() { return st.suppliers.some(function (s) { return s.sample || s.materials.some(function (m) { return m.sample; }); }) || st.audits.some(function (a) { return a.sample; }) || st.plans.some(function (p) { return p.sample; }); }
 
   return {
-    KEY: KEY, get st() { return st; }, set st(v) { st = v; }, load: load, save: save, fixup: fixup, saveOk: function () { return saveOk; },
+    KEY: KEY, get st() { return st; }, set st(v) { st = v; }, load: load, save: save, pull: pull, now: now, supLike: supLike, matLike: matLike, matsNow: matsNow, nameOf: function (id) { return seen[id] || ''; }, fixup: fixup, saveOk: function () { return saveOk; },
     pad: pad, today: today, parseYMD: parseYMD, toUTCDate: toUTCDate, daysBetween: daysBetween, uid: uid, clone: clone, nextNo: nextNo,
     sup: sup, audit: audit, sheet: sheet, auditsOf: auditsOf, byDateDesc: byDateDesc, resCls: resCls, resShort: resShort, sheetRes: sheetRes, openFindings: openFindings, lastAudit: lastAudit,
-    materialGroups: materialGroups, matCategory: matCategory, secs: secs, repText: repText, sheetScore: sheetScore, importFromRM: importFromRM, clearSamples: clearSamples, hasSamples: hasSamples
+    materialGroups: materialGroups, matCategory: matCategory, secs: secs, repText: repText, sheetScore: sheetScore, clearSamples: clearSamples, hasSamples: hasSamples
   };
 })();
 
@@ -3388,352 +3833,6 @@ var AUExport = (function () {
 })();
 
 /* ============================================================
-   엑셀·표에서 협력사 목록 불러오기 (읽기·짝짓기·반영 계산)
-   파일은 이 브라우저 안에서만 읽고, 어디로도 보내지 않는다.
-   ============================================================ */
-var AUImport = (function () {
-  var FIELDS = [['', '가져오지 않음'], ['name', '협력사명'], ['code', '업체 코드'], ['category', '원자재 종류'], ['material', '원자재명'], ['chemical', 'CHEMICAL 여부'], ['contact', '담당자·연락처'], ['memo', '메모']];
-  var MAX_ROWS = 20000, MAX_COLS = 80;
-
-  /* ---------- 값 → 글자 ---------- */
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function valText(v) {
-    if (v === null || v === undefined) return '';
-    if (v instanceof Date) return isNaN(v) ? '' : v.getUTCFullYear() + '-' + pad2(v.getUTCMonth() + 1) + '-' + pad2(v.getUTCDate());
-    if (typeof v === 'number') return isFinite(v) ? String(+v.toPrecision(15)) : '';
-    if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
-    if (typeof v === 'object') {
-      if (v.richText) return v.richText.map(function (t) { return t && t.text != null ? t.text : ''; }).join('');
-      if (v.text !== undefined) return valText(v.text);
-      if (v.result !== undefined) return valText(v.result);
-      return '';
-    }
-    return String(v);
-  }
-  function clean(s) { return String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[\u00a0\u3000]/g, ' ').replace(/[ \t]+\n/g, '\n').trim(); }
-
-  /* ---------- 표 모양 맞추기 ---------- */
-  function makeSheet(name, rows) {
-    var ncol = 0;
-    rows = rows.filter(function (r) { return r.c.some(function (x) { return x !== ''; }); });
-    rows.forEach(function (r) { for (var i = r.c.length - 1; i >= 0; i--) if (r.c[i] !== '') { if (i + 1 > ncol) ncol = i + 1; break; } });
-    ncol = Math.min(ncol, MAX_COLS);
-    rows.forEach(function (r) { r.c = r.c.slice(0, ncol); while (r.c.length < ncol) r.c.push(''); });
-    return { name: name, rows: rows, ncol: ncol };
-  }
-
-  /* ---------- 엑셀(.xlsx) ---------- */
-  function readXlsx(buf) {
-    var wb;
-    return SQEAsset.excel().then(function () { wb = new ExcelJS.Workbook(); return wb.xlsx.load(buf); }).then(function () {
-      var out = [];
-      wb.worksheets.forEach(function (ws) {
-        var rows = [];
-        ws.eachRow({ includeEmpty: false }, function (row, n) {
-          if (rows.length >= MAX_ROWS) return;
-          var c = [];
-          row.eachCell({ includeEmpty: false }, function (cell, col) {
-            if (col > MAX_COLS) return;
-            var t = ''; try { t = clean(valText(cell.value)); } catch (e) { }
-            while (c.length < col - 1) c.push('');
-            c[col - 1] = t;
-          });
-          rows.push({ n: n, c: c });
-        });
-        var sh = makeSheet(ws.name, rows);
-        sh.hidden = ws.state && ws.state !== 'visible';
-        if (sh.rows.length) out.push(sh);
-      });
-      return out;
-    });
-  }
-
-  /* ---------- 글자로 된 표 (복사해 붙인 표, CSV) ---------- */
-  function parseText(text) {
-    text = String(text || '').replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
-    var first = text.split('\n', 1)[0], d = '\t';
-    if (text.indexOf('\t') < 0) d = (first.split(';').length > first.split(',').length) ? ';' : ',';
-    var rows = [], row = [], cur = '', q = false, i = 0, n = text.length, startOfField = true;
-    while (i < n) {
-      var ch = text[i];
-      if (q) {
-        if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i += 2; continue; } q = false; i++; continue; }
-        cur += ch; i++; continue;
-      }
-      if (ch === '"' && startOfField) { q = true; startOfField = false; i++; continue; }
-      if (ch === d) { row.push(cur); cur = ''; startOfField = true; i++; continue; }
-      if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; startOfField = true; i++; continue; }
-      cur += ch; startOfField = false; i++;
-    }
-    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
-    return makeSheet('', rows.slice(0, MAX_ROWS).map(function (r, k) { return { n: k + 1, c: r.map(clean) }; }));
-  }
-
-  function decode(u8) {
-    if (u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8);
-    if (u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8);
-    try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); } catch (e) { }
-    try { return new TextDecoder('euc-kr').decode(u8); } catch (e2) { }
-    return new TextDecoder('utf-8').decode(u8);
-  }
-
-  var MSG_LOCKED = '이 파일은 읽을 수 없습니다. 회사 문서보안(DRM)이 걸려 있거나 암호가 있는 파일일 수 있습니다.\n엑셀에서 표를 선택해 복사(Ctrl+C)한 다음 「표 붙여넣기」로 넣어 보세요.';
-  var MSG_XLS = '옛 엑셀 형식(.xls)이거나 암호·문서보안이 걸린 파일이라 바로 읽을 수 없습니다.\n엑셀에서 「다른 이름으로 저장 → Excel 통합 문서(.xlsx)」로 바꾸거나, 표를 복사해 「표 붙여넣기」로 넣어 보세요.';
-
-  /* 파일(ArrayBuffer) → 시트 목록 */
-  function readBuffer(buf) {
-    var u8 = new Uint8Array(buf);
-    if (!u8.length) return Promise.reject(new Error('빈 파일입니다.'));
-    if (u8[0] === 0x50 && u8[1] === 0x4B) {
-      return readXlsx(buf).then(function (sheets) {
-        if (!sheets.length) throw new Error('엑셀 파일에 내용이 있는 시트가 없습니다.');
-        return sheets;
-      }, function (e) { throw e && e.tool ? e : new Error(MSG_LOCKED); });
-    }
-    if (u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0) return Promise.reject(new Error(MSG_XLS));
-    var text = decode(u8), bad = 0, lim = Math.min(text.length, 4000);
-    for (var i = 0; i < lim; i++) { var c = text.charCodeAt(i); if (c === 0xFFFD || (c < 32 && c !== 9 && c !== 10 && c !== 13)) bad++; }
-    if (lim && bad / lim > 0.02) return Promise.reject(new Error(MSG_LOCKED));
-    var sh = parseText(text);
-    if (!sh.rows.length || sh.ncol < 1) return Promise.reject(new Error('표로 읽을 수 있는 내용이 없습니다.'));
-    return Promise.resolve([sh]);
-  }
-  function readFile(file) {
-    return new Promise(function (ok, no) {
-      var fr = new FileReader();
-      fr.onload = function () { readBuffer(fr.result).then(ok, no); };
-      fr.onerror = function () { no(new Error('파일을 열지 못했습니다.')); };
-      fr.readAsArrayBuffer(file);
-    });
-  }
-
-  /* ---------- 제목 줄·열 짝 추측 ---------- */
-  var RX = {
-    code: /(협력|업체|공급|거래처|vendor|supplier|maker|제조).*(코드|code|번호|no\.?$|id$)|^(코드|code)$/i,
-    name: /협력사|협력업체|업체|공급사|공급업체|공급처|거래처|제조사|제조업체|maker|vendor|supplier|회사명/i,
-    category: /종류|구분|분류|유형|category|group|그룹|type/i,
-    material: /원자재|원재료|원료|자재|품명|품목|제품명|material|item|소재/i,
-    chemical: /chemical|케미칼|화학/i,
-    contact: /담당|연락|contact|전화|tel|e-?mail|메일/i,
-    memo: /비고|메모|remark|note|특이|참고/i
-  };
-  function guessField(h) {
-    h = clean(h).replace(/\s+/g, ' ');
-    if (!h) return '';
-    if (RX.contact.test(h)) return 'contact';
-    if (RX.memo.test(h)) return 'memo';
-    if (RX.code.test(h)) return 'code';
-    if (RX.chemical.test(h) && !RX.name.test(h)) return 'chemical';
-    if (RX.name.test(h)) return 'name';
-    if (RX.material.test(h) && RX.category.test(h)) return 'category';
-    if (RX.material.test(h)) return /코드|code|번호/i.test(h) ? '' : 'material';
-    if (RX.category.test(h)) return 'category';
-    return '';
-  }
-  function detectHeader(sheet) {
-    var best = -1, bestScore = 0, firstMulti = -1;
-    for (var i = 0; i < Math.min(sheet.rows.length, 30); i++) {
-      /* 가로로 병합된 제목(같은 글자가 여러 칸에 반복)은 한 칸으로 센다 */
-      var c = sheet.rows[i].c, filled = 0, hit = 0, seen = {};
-      c.forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; filled++; if (x.length <= 30 && guessField(x)) hit++; } });
-      if (filled >= 2 && firstMulti < 0) firstMulti = i;
-      var score = hit * 3 + (filled >= 2 ? 1 : 0);
-      if (hit && score > bestScore) { bestScore = score; best = i; }
-    }
-    return best >= 0 ? best : (firstMulti >= 0 ? firstMulti : 0);
-  }
-  function colLetter(i) { var s = ''; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
-  function hkey(h) { return clean(h).replace(/\s+/g, '').toLowerCase(); }
-  /* 열 정보: 이름, 예시 값, 추측한 포털 칸 */
-  function columns(sheet, headerIdx, remembered) {
-    var cols = [], data = sheet.rows.slice(headerIdx + 1);
-    for (var i = 0; i < sheet.ncol; i++) {
-      var h = headerIdx >= 0 ? sheet.rows[headerIdx].c[i] : '', samples = [], filled = 0;
-      for (var r = 0; r < data.length; r++) { var v = data[r].c[i]; if (v) { filled++; if (samples.length < 3 && samples.indexOf(v) < 0) samples.push(v); } }
-      var rem = remembered && h && remembered[hkey(h)];
-      cols.push({ i: i, letter: colLetter(i), header: h, samples: samples, filled: filled, field: !filled ? '' : (rem !== undefined && rem !== null && rem !== false ? rem : guessField(h)) });
-    }
-    return cols;
-  }
-
-  /* ---------- 이름 비교 ---------- */
-  function nkey(name) {
-    var k = String(name || '').toLowerCase().replace(/\s+/g, '').replace(/\(주\)|㈜|주식회사|\(유\)|유한회사|\(株\)/g, '');
-    return k || String(name || '').toLowerCase().replace(/\s+/g, '');
-  }
-  function mkey(name) { return String(name || '').toLowerCase().replace(/\s+/g, ''); }
-  function truthy(v) {
-    v = String(v || '').trim().toLowerCase();
-    if (!v) return false;
-    return !/^(n|no|x|false|0|아니오|아니요|해당없음|해당 없음|비해당|비화학|일반|non-?chemical|-|–|—|×)$/.test(v);
-  }
-  function splitCell(v, sep) {
-    if (!v) return [];
-    if (!sep) return [v.replace(/\n+/g, ' ')];
-    return v.split(sep === '\n' ? /\n+/ : sep).map(function (x) { return x.replace(/\n+/g, ' ').trim(); }).filter(Boolean);
-  }
-  var SKIP_NAME = /^(합계|소계|총계|계|total|sum|-|–|—)$/i;
-
-  /* 빈 칸 채우기·여러 값 나누기 기본값 추측 */
-  function suggest(sheet, headerIdx, cols) {
-    var data = sheet.rows.slice(headerIdx + 1), nameC = [], matC = [];
-    cols.forEach(function (c) { if (c.field === 'name') nameC.push(c.i); if (c.field === 'material' || c.field === 'category') matC.push(c.i); });
-    var nameGap = 0, matGap = 0, nl = false;
-    data.forEach(function (r) {
-      var hasN = nameC.some(function (i) { return r.c[i]; }), hasM = matC.some(function (i) { return r.c[i]; });
-      if (hasN && !hasM && matC.length) matGap++;
-      if (hasM && !hasN && nameC.length) nameGap++;
-      /* 협력사 칸에 줄바꿈이 있으면 여러 곳을 적은 것으로 본다 (원자재명의 줄바꿈은 긴 이름일 수 있어 제외) */
-      cols.forEach(function (c) { if (c.field === 'name' && r.c[c.i].indexOf('\n') >= 0) nl = true; });
-    });
-    /* 협력사 칸만 비는 경우는 잘못 이어 붙일 수 있어 자동으로 채우지 않는다(건너뛴 줄로 보여 줌) */
-    return { fill: (nameGap && !matGap) ? 'none' : 'mat', split: nl ? '\n' : '', nameGap: nameGap, matGap: matGap };
-  }
-
-  /* ---------- 엑셀 줄 → 협력사 묶음 ---------- */
-  function collect(sheet, headerIdx, cols, opt) {
-    var by = {}, order = [], skipped = [], used = 0;
-    var F = {}; FIELDS.forEach(function (f) { if (f[0]) F[f[0]] = []; });
-    cols.forEach(function (c) { if (c.field && F[c.field]) F[c.field].push(c.i); });
-    var fillMat = opt.fill === 'mat' || opt.fill === 'both', fillSup = opt.fill === 'sup' || opt.fill === 'both';
-    var lastCat = '', lastMat = null, lastSup = null;
-    sheet.rows.slice(headerIdx + 1).forEach(function (r) {
-      var c = r.c, mapped = cols.filter(function (x) { return x.field; });
-      if (!mapped.some(function (x) { return c[x.i]; })) return;
-      function cell(i) { return c[i] || ''; }
-      var cat = ''; F.category.forEach(function (i) { if (!cat && cell(i)) cat = cell(i).replace(/\n+/g, ' '); });
-      if (cat && cat !== lastCat) lastMat = null;
-      var mats = []; F.material.forEach(function (i) { splitCell(cell(i), opt.split).forEach(function (m) { if (mats.indexOf(m) < 0) mats.push(m); }); });
-      if (!mats.length && fillMat && lastMat && F.material.length) { mats = lastMat.slice(); if (!cat) cat = lastCat; }
-      else if (mats.length) lastMat = mats.slice();
-      if (!cat && opt.fill !== 'none' && F.category.length) cat = lastCat;
-      if (cat) lastCat = cat;
-      /* 협력사 (열이 여러 개면 열 순서대로 코드·담당자 등을 짝지음) */
-      var sups = [];
-      function attr(field, k) {
-        var cs = F[field]; if (!cs.length) return '';
-        if (cs.length === F.name.length) return cell(cs[k]);
-        if (F.name.length === 1) return cs.map(cell).filter(Boolean).join(field === 'memo' ? '\n' : ' / ');
-        return '';
-      }
-      F.name.forEach(function (i, k) {
-        var names = splitCell(cell(i), opt.split); if (!names.length) return;
-        var codeRaw = attr('code', k), codes = splitCell(codeRaw, opt.split);
-        names.forEach(function (nm, j) {
-          sups.push({
-            name: nm, code: names.length === 1 ? codeRaw.replace(/\n+/g, ' ') : (codes.length === names.length ? codes[j] : ''),
-            contact: names.length === 1 ? attr('contact', k).replace(/\n+/g, ' ') : '', memo: names.length === 1 ? attr('memo', k) : '',
-            chem: F.chemical.length ? truthy(attr('chemical', k) || (F.chemical.length === 1 ? cell(F.chemical[0]) : '')) : null
-          });
-        });
-      });
-      if (!sups.length && fillSup && lastSup) sups = lastSup;
-      else if (sups.length) lastSup = sups;
-      sups = sups.filter(function (s) { return !SKIP_NAME.test(s.name); });
-      if (!sups.length) { if (mats.length || cat) skipped.push({ n: r.n, why: '협력사명 없음', text: (cat ? cat + ' · ' : '') + mats.join(', ') }); return; }
-      used++;
-      sups.forEach(function (s) {
-        var k = nkey(s.name), e = by[k];
-        if (!e) { e = by[k] = { key: k, name: s.name, code: '', contact: '', memo: '', chem: null, materials: [], rows: [] }; order.push(e); }
-        if (s.code && !e.code) e.code = s.code;
-        if (s.contact && !e.contact) e.contact = s.contact;
-        if (s.memo && e.memo.indexOf(s.memo) < 0) e.memo = e.memo ? e.memo + '\n' + s.memo : s.memo;
-        if (s.chem !== null) e.chem = e.chem || s.chem;
-        mats.forEach(function (m) {
-          var ex = null; e.materials.forEach(function (x) { if (mkey(x.name) === mkey(m)) ex = x; });
-          if (!ex) e.materials.push({ category: cat || opt.defCat || '', name: m });
-          else if (!ex.category && cat) ex.category = cat;
-        });
-        e.rows.push(r.n);
-      });
-    });
-    return { entries: order, skipped: skipped, used: used, has: { name: F.name.length > 0, material: F.material.length > 0, category: F.category.length > 0, code: F.code.length > 0, contact: F.contact.length > 0, memo: F.memo.length > 0, chemical: F.chemical.length > 0 } };
-  }
-
-  /* ---------- 지금 데이터와 비교해 반영 계획 만들기 ----------
-     mode 'add'     : 기존은 그대로, 새 협력사·새 원자재 연결만 더함 (빈 코드·담당자·메모는 채움)
-     mode 'replace' : 협력사 목록을 엑셀 내용으로 맞춤. 엑셀에 없는 협력사는 지우되 AUDIT 이력·체크시트가 있으면 남김 */
-  function plan(st, col, opt) {
-    var mode = opt.mode, items = [], usedIds = {};
-    var base = st.suppliers.filter(function (s) { return !(opt.dropSamples && s.sample); });
-    col.entries.forEach(function (e) {
-      var ex = null;
-      if (e.code) base.forEach(function (s) { if (!ex && !usedIds[s.id] && s.code && String(s.code).trim().toLowerCase() === e.code.toLowerCase()) ex = s; });
-      if (!ex) base.forEach(function (s) { if (!ex && !usedIds[s.id] && nkey(s.name) === e.key) ex = s; });
-      var chem = e.chem === null ? !!opt.chemDefault : e.chem;
-      if (!ex) { items.push({ kind: 'new', e: e, next: { name: e.name, code: e.code, chemical: chem, contact: e.contact, memo: e.memo, materials: e.materials.map(function (m) { return { category: m.category, name: m.name }; }) }, addM: e.materials.slice(), notes: [] }); return; }
-      usedIds[ex.id] = 1;
-      var next = { name: ex.name, code: ex.code || '', chemical: !!ex.chemical, contact: ex.contact || '', memo: ex.memo || '', materials: (ex.materials || []).map(function (m) { return { category: m.category, name: m.name }; }) }, notes = [], addM = [];
-      if (mode === 'replace') {
-        if (e.name !== ex.name) { next.name = e.name; notes.push('이름'); }
-        if (e.code && e.code !== next.code) { next.code = e.code; notes.push('코드'); }
-        if (e.contact && e.contact !== next.contact) { next.contact = e.contact; notes.push('담당자'); }
-        if (e.memo && e.memo !== next.memo) { next.memo = e.memo; notes.push('메모'); }
-        if (e.chem !== null && e.chem !== next.chemical) { next.chemical = e.chem; notes.push('CHEMICAL'); }
-        if (col.has.material) {
-          var before = next.materials.map(function (m) { return mkey(m.name) + '|' + (m.category || ''); }).sort().join('\n');
-          addM = e.materials.filter(function (m) { return !next.materials.some(function (x) { return mkey(x.name) === mkey(m.name); }); });
-          next.materials = e.materials.map(function (m) {
-            var old = null; ex.materials.forEach(function (x) { if (mkey(x.name) === mkey(m.name)) old = x; });
-            return { category: m.category || (old ? old.category : '') || '', name: m.name };
-          });
-          var after = next.materials.map(function (m) { return mkey(m.name) + '|' + (m.category || ''); }).sort().join('\n');
-          if (before !== after) notes.push('원자재');
-        }
-      } else {
-        if (e.code && !next.code) { next.code = e.code; notes.push('코드'); }
-        if (e.contact && !next.contact) { next.contact = e.contact; notes.push('담당자'); }
-        if (e.memo && !next.memo) { next.memo = e.memo; notes.push('메모'); }
-        e.materials.forEach(function (m) {
-          var old = null; next.materials.forEach(function (x) { if (mkey(x.name) === mkey(m.name)) old = x; });
-          if (!old) { next.materials.push({ category: m.category, name: m.name }); addM.push(m); }
-          else if (!old.category && m.category) { old.category = m.category; if (notes.indexOf('원자재 종류') < 0) notes.push('원자재 종류'); }
-        });
-        if (addM.length) notes.unshift('원자재 ' + addM.length + '건');
-      }
-      items.push({ kind: notes.length ? 'upd' : 'same', e: e, id: ex.id, next: next, addM: addM, notes: notes });
-    });
-    var removed = [], kept = [];
-    if (mode === 'replace') base.forEach(function (s) {
-      if (usedIds[s.id]) return;
-      var n = st.audits.filter(function (a) { return a.supplierId === s.id; }).length + (st.sheets || []).filter(function (k) { return k.supplierId === s.id; }).length + (st.plans || []).filter(function (k) { return k.supplierId === s.id; }).length;
-      (n ? kept : removed).push({ id: s.id, name: s.name, code: s.code, n: n });
-    });
-    var cnt = { 'new': 0, upd: 0, same: 0 };
-    items.forEach(function (it) { cnt[it.kind]++; });
-    return {
-      mode: mode, items: items, removed: removed, kept: kept, skipped: col.skipped, dropSamples: !!opt.dropSamples,
-      n: { 'new': cnt['new'], upd: cnt.upd, same: cnt.same, removed: removed.length, kept: kept.length, links: items.reduce(function (a, it) { return a + it.addM.length; }, 0), rows: col.used }
-    };
-  }
-
-  /* ---------- 반영 ---------- */
-  function apply(st, p) {
-    var snap = JSON.stringify({ suppliers: st.suppliers, audits: st.audits, sheets: st.sheets, plans: st.plans || [], categories: st.lists.categories });
-    if (p.dropSamples) {
-      st.suppliers = st.suppliers.filter(function (s) { return !s.sample; });
-      st.audits = st.audits.filter(function (a) { return !a.sample; });
-      st.sheets = (st.sheets || []).filter(function (s) { return !s.sample; });
-      st.plans = (st.plans || []).filter(function (x) { return !x.sample; });
-    }
-    if (p.removed.length) { var rm = {}; p.removed.forEach(function (r) { rm[r.id] = 1; }); st.suppliers = st.suppliers.filter(function (s) { return !rm[s.id]; }); }
-    p.items.forEach(function (it) {
-      it.next.materials.forEach(function (m) { if (m.category && st.lists.categories.indexOf(m.category) < 0) st.lists.categories.push(m.category); });
-      if (it.kind === 'new') { st.suppliers.push(Object.assign({ id: AU.uid('s') }, it.next)); return; }
-      if (it.kind === 'same') return;
-      var s = AU.sup(it.id); if (s) Object.assign(s, it.next);
-    });
-    return snap;
-  }
-  function undo(st, snap) {
-    var d = JSON.parse(snap);
-    st.suppliers = d.suppliers; st.audits = d.audits; st.sheets = d.sheets; if (d.plans) st.plans = d.plans; st.lists.categories = d.categories;
-  }
-
-  return { FIELDS: FIELDS, readFile: readFile, readBuffer: readBuffer, parseText: parseText, detectHeader: detectHeader, columns: columns, suggest: suggest, collect: collect, plan: plan, apply: apply, undo: undo, hkey: hkey, colLetter: colLetter };
-})();
-
-/* ============================================================
    월별 AUDIT 일정 (2026-12-20) — 계산·글자 만들기
    일정 한 건: { id, ym:'2026-12', date, endDate, supplierId, materials:[], kind:'정기'|'승인', topic, ours, memo, status:'예정'|'취소', auditId, from }
    · date 는 비어 있을 수 있음(일자 미정). auditId 가 있으면 그 AUDIT 이력과 연결된 '완료' 일정.
@@ -3806,11 +3905,11 @@ var AUPlan = (function () {
     var l = unplanned(p.ym).filter(function (a) { return a.supplierId === p.supplierId; });
     return l[0] || null;
   }
-  /* 지난 AUDIT 에서 '다음 예정일'을 이 달로 잡아 두었는데 아직 일정표에 없는 협력사 */
+  /* 지난 AUDIT 에서 '다음 예정일'을 이 달로 잡아 두었는데 아직 일정표에 없는 협력사 (거래 종료된 곳은 뺀다) */
   function suggestions(ym) {
     var out = [];
     S().suppliers.forEach(function (s) {
-      var a = AU.lastAudit(s.id);
+      var a = s.off ? null : AU.lastAudit(s.id);
       if (!a || !a.nextDate || a.nextDate.slice(0, 7) !== ym) return;
       if (S().plans.some(function (p) { return p.supplierId === s.id && p.ym === ym; })) return;
       out.push({ audit: a, sup: s });
@@ -3826,7 +3925,7 @@ var AUPlan = (function () {
       (has[p.supplierId] = has[p.supplierId] || []).push(p.ym);
     });
     S().suppliers.forEach(function (s) {
-      var a = AU.lastAudit(s.id); if (!a || !a.nextDate) return;
+      var a = s.off ? null : AU.lastAudit(s.id); if (!a || !a.nextDate) return;
       var ym = a.nextDate.slice(0, 7);
       if ((has[s.id] || []).some(function (x) { return x >= ym; })) return;
       out.push({ audit: a, supplierId: s.id, date: a.nextDate, key: a.nextDate });
@@ -3998,9 +4097,10 @@ var AUPlan = (function () {
     commit(s.fav ? '즐겨찾기에 넣었습니다' : '즐겨찾기에서 뺐습니다');
     if (cur.route === 'supplier' || cur.route === 'materials') rerender(); else renderTree();
   }
+  function offTag(x) { return x && x.off ? ' <span class="tag off">거래 종료</span>' : ''; }
   function supRow(s) {
     var l = AU.lastAudit(s.id), n = AU.auditsOf(s.id).length;
-    return '<div class="t-row"><a class="t-sup' + (cur.route === 'supplier' && cur.arg === s.id ? ' on' : '') + '" href="#/supplier/' + s.id + '" title="' + esc(s.materials.map(function (m) { return m.name; }).join(', ')) + '"><span class="rd ' + (l ? AU.resCls(l.result) : '') + '"></span><span class="nm">' + esc(s.name) + '</span><span class="ct">' + (n || '') + '</span></a>' + favBtn(s, 't-star') + '</div>';
+    return '<div class="t-row"><a class="t-sup' + (s.off ? ' end' : '') + (cur.route === 'supplier' && cur.arg === s.id ? ' on' : '') + '" href="#/supplier/' + s.id + '" title="' + esc((s.off ? '거래 종료 · ' : '') + s.materials.map(function (m) { return m.name; }).join(', ')) + '"><span class="rd ' + (l ? AU.resCls(l.result) : '') + '"></span><span class="nm">' + esc(s.name) + (s.off ? ' <small>거래 종료</small>' : '') + '</span><span class="ct">' + (n || '') + '</span></a>' + favBtn(s, 't-star') + '</div>';
   }
   function renderTree() {
     var q = ($('#supSearch').value || '').trim().toLowerCase(), total = st.suppliers.length, h = '';
@@ -4028,7 +4128,7 @@ var AUPlan = (function () {
     else if (e.key === 'Escape' && this.value) { this.value = ''; renderTree(); }
   });
   $('#supSearch').addEventListener('input', renderTree);
-  $('#btnAddSup').addEventListener('click', function () { supplierForm(null); });
+  $('#btnAddSup').addEventListener('click', function () { MD.open('new'); });
   $('#brandLink').addEventListener('click', function (e) { e.preventDefault(); goHome(); });
 
   function crumb(parts, acts) {
@@ -4060,7 +4160,6 @@ var AUPlan = (function () {
     cur = { route: h[0] || 'audits', arg: h[1] ? decodeURIComponent(h[1]) : null, tab: h[2] || '' };
     var V = VIEWS();
     if (!V[cur.route]) { cur.route = 'audits'; }
-    if (cur.route !== 'materials') IMP_UNDO = null;
     closeDrawer(true);
     V[cur.route]();
     renderNav(); renderTree(); renderNotice();
@@ -4168,6 +4267,8 @@ var AUPlan = (function () {
   function qs() { var q = {}; (location.hash.split('?')[1] || '').split('&').forEach(function (p) { if (p) { var kv = p.split('='); q[kv[0]] = decodeURIComponent(kv[1] || ''); } }); return q; }
   function filtered() {
     var q = F.q.trim().toLowerCase();
+    if (F.sup && !AU.sup(F.sup)) F.sup = (AU.now(F.sup) || {}).id || '';   /* raw data에서 합쳐졌거나 이름이 바뀐 조건 */
+    if (F.cat && st.lists.categories.indexOf(F.cat) < 0) F.cat = '';
     return st.audits.filter(function (a) {
       if (F.y && (a.date || '').slice(0, 4) !== F.y) return false;
       if (F.m && +(a.date || '').slice(5, 7) !== +F.m) return false;
@@ -4245,8 +4346,8 @@ var AUPlan = (function () {
       (on ? '<button class="fx" data-auclr="' + k + '" title="' + esc(label) + ' 조건 빼기" aria-label="' + esc(label) + ' 조건 빼기">' + i16('x') + '</button>' : '') + '</span>';
   }
   function vAudits() {
-    var openA = null;
-    if (location.hash.indexOf('?') > 0) { var q = qs(); F = { y: q.y || '', m: q.m || '', cat: '', sup: q.s || '', type: '', r: q.r || '', q: '', open: q.open || '' }; openA = q.a || null; history.replaceState(null, '', '#/audits'); }
+    var openA = null, newS = null;
+    if (location.hash.indexOf('?') > 0) { var q = qs(); F = { y: q.y || '', m: q.m || '', cat: '', sup: q.s || '', type: '', r: q.r || '', q: '', open: q.open || '' }; openA = q.a || null; newS = q['new'] || null; history.replaceState(null, '', '#/audits'); }
     var list = filtered(), so = auStatOn(), active = F.y || F.m || F.cat || F.sup || F.type || F.r || F.q || F.open;
     crumb([['AUDIT 이력']], '<button class="btn" data-act="xls-filter" title="지금 목록을 엑셀로">' + ic('xls') + '엑셀</button><button class="btn primary" data-act="new-audit">' + ic('plus') + 'AUDIT 등록</button>');
     var h = '<div class="stats" role="group" aria-label="AUDIT 지표">' + AUSTATS.map(function (x) {
@@ -4261,6 +4362,7 @@ var AUPlan = (function () {
     h += list.length ? listTable(list) : '<div class="empty"><b>조건에 맞는 AUDIT이 없습니다</b><br>조건을 바꾸거나 새 AUDIT을 등록하세요.</div>';
     $('#view').innerHTML = h;
     if (openA && AU.audit(openA)) openDrawer(openA);
+    if (newS) { if ($('#modal-root').innerHTML) toast('작성하던 창이 열려 있어요. 닫고 다시 눌러 주세요', true); else auditFor(AU.now(newS)); }
   }
   document.addEventListener('click', function (e) {
     var t = e.target;
@@ -4289,9 +4391,9 @@ var AUPlan = (function () {
   /* ---------- 원자재별 협력사 ---------- */
   function vMaterials() {
     var groups = AU.materialGroups();
-    crumb([['원자재별 협력사']], '<button class="btn" data-act="import-xls">' + ic('upload') + '엑셀에서 불러오기</button><button class="btn" data-act="import-rm">' + ic('link') + '원자재 이슈관리에서 가져오기</button><button class="btn primary" data-act="new-sup">' + ic('plus') + '협력사 추가</button>');
-    var h = importBanner() + '<div class="page-h"><div><h1>원자재별 협력사</h1><p>원자재 종류 › 원자재 › 협력사 순으로 묶어, 협력사별 최근 AUDIT 결과를 보여 줍니다. 협력사 이름을 누르면 이력이 열리고, 별표를 누르면 왼쪽 메뉴에 고정됩니다.</p></div></div>';
-    if (!groups.length) h += '<div class="tbl-wrap"><div class="empty"><b>등록된 협력사가 없습니다</b>위 「엑셀에서 불러오기」로 가지고 있는 목록을 넣거나, 협력사를 하나씩 추가하세요.</div></div>';
+    crumb([['원자재별 협력사']], '<button class="btn" data-md="import">' + ic('upload') + '엑셀에서 불러오기</button><button class="btn" data-md="list">' + ic('box') + 'raw data에서 고치기</button><button class="btn primary" data-md="new">' + ic('plus') + '협력사 추가</button>');
+    var h = '<div class="page-h"><div><h1>원자재별 협력사</h1><p>원자재 종류 › 원자재 › 협력사 순으로 묶어, 협력사별 최근 AUDIT 결과를 보여 줍니다. 협력사 이름을 누르면 이력이 열리고, 별표를 누르면 왼쪽 메뉴에 고정됩니다.</p></div></div>';
+    if (!groups.length) h += '<div class="tbl-wrap"><div class="empty"><b>등록된 협력사가 없습니다</b>협력사와 원자재는 원자재 raw data에서 넣어요. AUDIT을 등록하면서 적어도 돼요.</div></div>';
     else {
       h += '<div class="tbl-wrap"><table class="list"><thead><tr><th>원자재</th><th>협력사</th><th>업체 코드</th><th class="c">AUDIT 횟수</th><th>최근 시행일</th><th>최근 유형</th><th class="c">최근 판정</th><th class="r">최근 점수</th><th>다음 예정일</th><th></th></tr></thead><tbody>';
       var lastCat = null, t = AU.today();
@@ -4300,10 +4402,10 @@ var AUPlan = (function () {
         g.sups.forEach(function (s, i) {
           var l = AU.lastAudit(s.id), n = AU.auditsOf(s.id).length;
           h += '<tr data-go="#/supplier/' + s.id + '"><td>' + (i === 0 ? '<b>' + esc(g.name) + '</b>' + (g.sups.length > 1 ? ' <span class="faint">(' + g.sups.length + '개사)</span>' : '') : '') + '</td>' +
-            '<td class="sup-nm">' + esc(s.name) + (s.chemical ? ' <span class="tag">CHEMICAL</span>' : '') + '</td><td class="muted">' + esc(s.code) + '</td><td class="c">' + (n || '<span class="faint">0</span>') + '</td>' +
+            '<td class="sup-nm">' + esc(s.name) + (s.chemical ? ' <span class="tag">CHEMICAL</span>' : '') + offTag(s.off ? s : AU.matLike(s, g.name)) + '</td><td class="muted">' + esc(s.code) + '</td><td class="c">' + (n || '<span class="faint">0</span>') + '</td>' +
             '<td class="nowrap">' + (l ? esc(l.date) : '<span class="faint">이력 없음</span>') + '</td><td>' + (l ? esc(l.type) : '') + '</td><td class="c">' + (l ? res(l.result) : '') + '</td><td class="r">' + (l ? score(l) : '') + '</td>' +
             '<td class="nowrap">' + (l && l.nextDate ? (l.nextDate < t ? '<span class="late">' + esc(l.nextDate) + '</span>' : esc(l.nextDate)) : '<span class="faint">–</span>') + '</td>' +
-            '<td class="r nowrap">' + favBtn(s, 'ib fav-i') + '<button class="ib" data-edit-sup="' + s.id + '" title="협력사 수정">' + ic('edit') + '</button></td></tr>';
+            '<td class="r nowrap">' + favBtn(s, 'ib fav-i') + '<button class="ib" data-edit-sup="' + s.id + '" title="업체 구분·메모 고치기" aria-label="' + esc(s.name) + ' 업체 구분·메모 고치기">' + ic('edit') + '</button></td></tr>';
         });
       });
       h += '</tbody></table></div>';
@@ -4313,19 +4415,22 @@ var AUPlan = (function () {
 
   /* ---------- 협력사 상세 (같은 업체 이력) ---------- */
   function vSupplier() {
-    var s = AU.sup(cur.arg);
+    var s = AU.now(cur.arg);
     if (!s) { location.hash = '#/materials'; return; }
+    if (s.id !== cur.arg) { cur.arg = s.id; history.replaceState(null, '', '#/supplier/' + s.id); }   /* 다른 업체와 합쳐졌으면 합친 업체로 */
     touchRecent(s.id);
-    var list = AU.auditsOf(s.id), t = AU.today();
-    crumb([['원자재별 협력사', '#/materials'], [s.name]], '<button class="btn" data-act="xls-sup">' + ic('xls') + '엑셀 (이 협력사 이력)</button>' + favBtn(s, 'btn fav-b').replace('</button>', '즐겨찾기</button>') + '<button class="btn" data-edit-sup="' + s.id + '">' + ic('edit') + '협력사 수정</button><button class="btn primary" data-act="new-audit-sup">' + ic('plus') + 'AUDIT 등록</button>');
+    var list = AU.auditsOf(s.id), t = AU.today(), rows = supRows(s), twin = twins(s);
+    crumb([['원자재별 협력사', '#/materials'], [s.name]], '<button class="btn" data-act="xls-sup" title="이 협력사의 AUDIT 이력을 엑셀로">' + ic('xls') + '엑셀</button>' + favBtn(s, 'btn fav-b').replace('</button>', '즐겨찾기</button>') + (PORTAL.on && !s.sample ? '<button class="btn" data-act="sup-home" title="이 업체의 이슈·AUDIT·KPI를 한 화면에서 봐요">' + ic('dash') + '한눈에 보기</button>' : '') + '<button class="btn" data-edit-sup="' + s.id + '">' + ic('edit') + '업체 구분·메모</button><button class="btn primary" data-act="new-audit-sup">' + ic('plus') + 'AUDIT 등록</button>');
     var l = list[0], sc = list.filter(function (a) { return a.score !== null && a.score !== '' && a.score !== undefined; });
     var nP = list.filter(function (a) { return a.result === 'PASS'; }).length, nF = list.filter(function (a) { return a.result === 'FAIL'; }).length, nC = list.filter(function (a) { return AU.resCls(a.result) === 'etc'; }).length;
     var openF = 0; list.forEach(function (a) { openF += AU.openFindings(a).length; });
     var cats = []; s.materials.forEach(function (m) { if (cats.indexOf(m.category) < 0) cats.push(m.category); });
-    var h = '<div class="sp-h"><div><div class="cat">' + esc(cats.join(' · ') || '원자재 미지정') + (s.code ? ' · ' + esc(s.code) : '') + (s.chemical ? ' <span class="tag">CHEMICAL</span>' : '') + (s.sample ? ' <span class="tag smp">샘플</span>' : '') + '</div><h1>' + esc(s.name) + '</h1>' +
+    var h = '<div class="sp-h"><div><div class="cat">' + esc(cats.join(' · ') || '원자재 미지정') + (s.code ? ' · ' + esc(s.code) : '') + (s.chemical ? ' <span class="tag">CHEMICAL</span>' : '') + offTag(s) + (s.sample ? ' <span class="tag smp">샘플</span>' : '') + '</div><h1>' + esc(s.name) + '</h1>' +
       (s.contact ? '<p class="memo">담당: ' + esc(s.contact) + '</p>' : '') + (s.memo ? '<p class="memo">' + esc(s.memo) + '</p>' : '') +
-      '<div class="mats">' + s.materials.map(function (m) { return '<span class="mat">' + esc(m.name) + '<small>' + esc(m.category) + '</small></span>'; }).join('') + '</div></div>' +
+      (rows ? '' : '<div class="mats">' + s.materials.map(function (m) { return '<span class="mat">' + esc(m.name) + '<small>' + esc(m.category) + '</small></span>'; }).join('') + '</div>') + '</div>' +
       '<div class="sstats"><div><span>AUDIT</span><b>' + list.length + '회</b></div><div><span>PASS / ' + (nC ? '조건부 / ' : '') + 'FAIL</span><b>' + nP + ' / ' + (nC ? nC + ' / ' : '') + '<em style="font-style:normal;color:' + (nF ? 'var(--fail)' : 'inherit') + '">' + nF + '</em></b></div><div><span>최근 점수</span><b>' + (l && l.score !== null && l.score !== '' && l.score !== undefined ? esc(l.score) : '–') + '</b></div><div><span>미완료 지적</span><b' + (openF ? ' style="color:var(--fail)"' : '') + '>' + openF + '</b></div><div><span>다음 예정</span><b style="font-size:16px;padding-top:5px">' + (l && l.nextDate ? esc(l.nextDate) : '–') + '</b></div></div></div>';
+    if (twin.length) h += '<div class="pl-info sup-twin"><span>이름이 같은 협력사가 더 있어요: <b>' + esc(twin.map(function (x) { return x.name; }).join(', ')) + '</b></span><button class="btn sm" data-act="sup-join">하나로 합치기</button></div>';
+    h += rows;
     if (sc.length >= 2) h += '<div class="sec-h"><div><h2>점수 추이</h2><p>시행일 순 · 점선은 PASS 기준 ' + st.settings.passScore + '점</p></div></div><div class="trend" id="trend"></div>';
     h += supPlans(s);
     h += '<div class="sec-h"><div><h2>AUDIT 이력</h2><p>언제, 무슨 목적으로, 어떤 내용이 있었는지 최신 순으로 보여 줍니다</p></div></div>';
@@ -4349,6 +4454,29 @@ var AUPlan = (function () {
     $('#view').innerHTML = h;
     var tr = $('#trend'); if (tr) tr.innerHTML = trendSvg(sc.slice().reverse(), tr.clientWidth - 36);
   }
+  /* 납품 원자재: raw data에서 이 업체의 줄. 고치는 것은 raw data 화면에서 한다 */
+  var ROWS = 8;
+  function supRows(s) {
+    var d = MD.read(), l = d && !s.sample ? d.rows.filter(function (r) { return MD.same(r.supplier, s.name); }) : [], to = esc('list?sup=' + encodeURIComponent(s.name));
+    if (!l.length) return '';
+    function td(v, c) { return '<td' + (c ? ' class="' + c + '"' : '') + '>' + (v ? esc(v) : '<span class="faint">–</span>') + '</td>'; }
+    return '<div class="sec-h"><div><h2>납품 원자재</h2><p>원자재 raw data에 적힌 내용이에요</p></div><button class="btn sm" data-md="' + to + '">' + ic('edit') + 'raw data에서 고치기</button></div>' +
+      '<div class="tbl-wrap"><table class="list sup-rows"><thead><tr><th>원자재</th><th>종류</th><th>공장</th><th>품목코드</th><th>규격</th><th></th></tr></thead><tbody>' +
+      l.slice(0, ROWS).map(function (r) {
+        return '<tr data-md="' + esc('list?row=' + encodeURIComponent(r.id)) + '"><td class="sup-nm">' + (r.name ? esc(r.name) : '<span class="faint">원자재 미지정</span>') + '</td>' + td(r.category) + td(r.plant, 'nowrap') + td(r.itemCode) + td(r.spec) +
+          '<td class="r nowrap">' + (r.off ? '<span class="tag off">거래 종료</span>' : r.chk ? '<span class="tag">확인 필요</span>' : '') + '</td></tr>';
+      }).join('') + (l.length > ROWS ? '<tr data-md="' + to + '" data-mk="more"><td colspan="6" class="muted">' + (l.length - ROWS) + '줄 더 보기</td></tr>' : '') + '</tbody></table></div>';
+  }
+  /* (주)·띄어쓰기만 다른 협력사가 따로 등록돼 있던 예전 자료. raw data에서는 한 업체라 여기서만 합칠 수 있다 */
+  function twins(s) { return s.sample ? [] : st.suppliers.filter(function (x) { return x !== s && !x.sample && MD.same(x.name, s.name); }); }
+  function joinSups(s) {
+    twins(s).forEach(function (x) {
+      [st.audits, st.plans, st.sheets].forEach(function (l) { l.forEach(function (a) { if (a.supplierId === x.id) a.supplierId = s.id; }); });
+      x.materials.forEach(function (m) { if (!AU.matLike(s, m.name)) s.materials.push(m); });
+      ['code', 'contact', 'memo'].forEach(function (k) { s[k] = s[k] || x[k] || ''; }); if (x.fav) s.fav = true;
+      st.suppliers.splice(st.suppliers.indexOf(x), 1);
+    });
+  }
   function trendSvg(arr, cw) {
     var W = Math.max(400, Math.round(cw || 1000)), H = 300, pl = 40, pr = 40, pt = 24, pb = 30, n = arr.length;
     var x = function (i) { return pl + (n === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (n - 1)); };
@@ -4370,7 +4498,7 @@ var AUPlan = (function () {
     var a = AU.audit(id); if (!a) return;
     var s = AU.sup(a.supplierId), t = AU.today();
     var sh = a.sheetId ? AU.sheet(a.sheetId) : null;
-    var h = '<div class="scrim" data-act="close-drawer"></div><aside class="drawer" role="dialog" aria-label="AUDIT 상세"><div class="dr-h"><div class="t"><small>' + esc(a.no) + ' · ' + esc(a.type) + '</small><h2>' + esc(s ? s.name : '') + ' <span class="muted" style="font-weight:600;font-size:15px">' + esc(a.date) + '</span></h2></div>' + res(a.result) + '<button class="ib" data-act="close-drawer" title="닫기">' + ic('x') + '</button></div><div class="dr-b">';
+    var h = '<div class="scrim" data-act="close-drawer"></div><aside class="drawer" role="dialog" aria-label="AUDIT 상세"><div class="dr-h"><div class="t"><small>' + esc(a.no) + ' · ' + esc(a.type) + '</small><h2>' + esc(s ? s.name : '') + offTag(s) + ' <span class="muted" style="font-weight:600;font-size:15px">' + esc(a.date) + '</span></h2></div>' + res(a.result) + '<button class="ib" data-act="close-drawer" title="닫기">' + ic('x') + '</button></div><div class="dr-b">';
     h += '<div class="facts">' +
       '<div><span>' + esc(L('date')) + '</span><b>' + esc(a.date) + (a.endDate && a.endDate !== a.date ? ' ~ ' + esc(a.endDate) : '') + '</b></div><div><span>' + esc(L('score')) + '</span><b>' + (a.score === null || a.score === '' || a.score === undefined ? '–' : esc(a.score) + ' / ' + (a.full || 100)) + '</b></div>' +
       '<div><span>AUDIT 유형 · 범위</span><b>' + esc(a.type) + ' · ' + esc(a.scope || '') + '</b></div><div><span>' + esc(L('purpose')) + '</span><b>' + esc(a.purpose || '–') + '</b></div>' +
@@ -4402,13 +4530,15 @@ var AUPlan = (function () {
 
   /* ---------- 모달 공통 ---------- */
   function modal(title, body, foot, cls) {
-    var root = $('#modal-root');
+    var root = $('#modal-root'); PICK = null; root._typed = false;
     root.innerHTML = '<div class="modal-wrap"><div class="scrim"></div><div class="modal ' + (cls || '') + '" role="dialog" aria-label="' + esc(title) + '"><div class="md-h"><h3>' + esc(title) + '</h3><button class="ib" data-act="close-modal">' + ic('x') + '</button></div><div class="md-b">' + body + '</div><div class="md-f">' + foot + '</div></div></div>';
     document.body.classList.add('lock');
     requestAnimationFrame(function () { root.classList.add('md-in'); });
     return root.querySelector('.modal');
   }
-  function closeModal() { var root = $('#modal-root'); root.classList.remove('md-in'); root.innerHTML = ''; if (!$('#drawer-root').innerHTML) document.body.classList.remove('lock'); }
+  /* 창에 무엇을 적었는지. 다른 화면으로 옮겨 갈 때 물어보는 데 쓴다 */
+  ['input', 'change', 'click'].forEach(function (t) { $('#modal-root').addEventListener(t, function (e) { if (t !== 'click' || e.target.closest('.md-b button')) this._typed = true; }, true); });
+  function closeModal() { var root = $('#modal-root'); PICK = null; root.classList.remove('md-in'); root.innerHTML = ''; if (!$('#drawer-root').innerHTML) document.body.classList.remove('lock'); }
   function confirmBox(msg, okLabel, fn) {
     var m = modal('확인', '<p style="margin:0;font-size:14px;white-space:pre-wrap">' + esc(msg) + '</p>', '<button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="cfOk">' + esc(okLabel || '확인') + '</button>', 'sm');
     m.querySelector('#cfOk').onclick = function () { closeModal(); fn(); };
@@ -4419,11 +4549,88 @@ var AUPlan = (function () {
     var sc = st.lists.scopes;
     return { id: null, supplierId: '', materials: [], type: st.lists.types[0], scope: sc.indexOf('QSA+QPA') >= 0 ? 'QSA+QPA' : sc[0], purpose: '', date: AU.today(), endDate: '', ours: '', theirs: '', result: '', score: '', full: 100, summary: '', findings: [], nextDate: '', memo: '', topic: '', cf: {} };
   }
-  function matsHtml(a) {
-    var s = AU.sup(a.supplierId);
-    if (!s) return '<span class="faint" style="font-size:12.5px">협력사를 먼저 고르세요</span>';
-    if (!s.materials.length) return '<span class="faint" style="font-size:12.5px">이 협력사에 등록된 원자재가 없습니다 (협력사 수정에서 추가)</span>';
-    return s.materials.map(function (m) { var on = a.materials.indexOf(m.name) >= 0; return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" value="' + esc(m.name) + '"' + (on ? ' checked' : '') + '>' + esc(m.name) + ' <span class="faint">' + esc(m.category) + '</span></label>'; }).join('');
+  /* ---------- 협력사·원자재 고르기 (AUDIT 등록·일정·체크시트가 같이 쓴다) ----------
+     목록은 원자재 raw data의 것이다. 거래 종료된 것은 이미 적힌 것만 보인다. 없는 이름은 그 자리에서 적고, 저장하면 raw data에 '확인 필요'로 올라간다.
+     k: 칸 이름의 앞 글자 (#fSup·#fSupNew·#fMats·#fNewCat·#fNewMat), o: 적고 있는 것 { supplierId, materials } */
+  var PICK = null, ADDED = '저장하면 원자재 raw data에 ‘확인 필요’로 추가돼요';
+  function supCtl(k, v, o) {
+    o = o || {};
+    return '<select class="sel"' + (o.attr || '') + ' id="' + k + 'Sup">' + supOpts(v, o) + '</select>' + (o.pick ? '' : '<input class="inp sup-new" id="' + k + 'SupNew" placeholder="새 협력사 이름" aria-label="새 협력사 이름" autocomplete="off" hidden><span class="hint" id="' + k + 'SupHint" hidden></span>');
+  }
+  function supOpts(v, o) {
+    var l = st.suppliers.filter(function (s) { return !s.off || s.id === v; }).sort(o.sort || byName);
+    return opts(l.map(function (s) { return [s.id, s.name + (o.tail ? o.tail(s) : s.code ? ' (' + s.code + ')' : '') + (s.off ? ' · 거래 종료' : '')]; }).concat(o.pick ? [] : [['_new', '＋ 목록에 없는 협력사 직접 입력']]), v, o.empty || '협력사 선택');
+  }
+  /* 새로 고를 수 있는 원자재. 업체 전체가 거래 종료면 모두 */
+  function liveMats(s) { var l = s ? s.materials.filter(function (m) { return !m.off; }) : []; return l.length || !s ? l : s.materials; }
+  function matNames(s) { return liveMats(s).map(function (m) { return m.name; }); }
+  function matsHtml(o) {
+    var s = AU.sup(o.supplierId), say = function (t) { return '<span class="faint" style="font-size:12.5px">' + t + '</span>'; };
+    if (o.supplierId === '_new') return say('아래 칸에 원자재 이름을 적으면 새 협력사와 함께 등록돼요');
+    if (!s) return say('협력사를 먼저 고르세요');
+    var l = s.materials.filter(function (m) { return liveMats(s).indexOf(m) >= 0 || o.materials.indexOf(m.name) >= 0; });
+    l = l.concat(o.materials.filter(function (n) { return !l.some(function (m) { return m.name === n; }); }).map(function (n) { return { name: n, category: '' }; }));
+    if (!l.length) return say('등록된 원자재가 없어요. 아래 칸에 적어 주세요');
+    return l.map(function (m) { var on = o.materials.indexOf(m.name) >= 0; return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" value="' + esc(m.name) + '"' + (on ? ' checked' : '') + '>' + esc(m.name) + ' <span class="faint">' + esc(m.category) + (m.off ? ' · 거래 종료' : '') + '</span></label>'; }).join('');
+  }
+  function matCtl(k, o) {
+    var d = MD.read(), names = [];
+    (d ? d.rows : []).forEach(function (r) { if (r.name && !r.off && names.indexOf(r.name) < 0) names.push(r.name); });
+    return '<div class="mchk" id="' + k + 'Mats">' + matsHtml(o) + '</div><div class="pl-newmat"><select class="sel sm" id="' + k + 'NewCat" aria-label="새 원자재 종류">' + opts(st.lists.categories, '', '종류') + '</select><input class="inp sm" id="' + k + 'NewMat" list="' + k + 'MatL" placeholder="목록에 없는 원자재는 여기에 이름을 적으세요" aria-label="새 원자재 이름" autocomplete="off"><datalist id="' + k + 'MatL">' + names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div><span class="hint" id="' + k + 'MatHint" hidden></span>';
+  }
+  /* 창 m의 고르는 칸들을 잇는다. had: 고치기 전부터 적혀 있던 원자재 */
+  function picker(m, k, o, had) {
+    var el = function (n) { return m.querySelector('#' + k + n); }, at = (st.md || {}).n || 0, P, so = {};
+    function val(n) { var e = el(n); return e && !e.hidden ? e.value.trim() : ''; }
+    function mats() { if (el('Mats')) el('Mats').innerHTML = matsHtml(o); }
+    /* raw data에 있는 같은 이름의 원자재 줄 (다른 업체가 납품하는 것 포함) */
+    function known(n) { var d = MD.read(), l = d && MD.norm(n) ? d.rows.filter(function (r) { return MD.same(r.name, n); }) : []; return l.filter(function (r) { return r.category; })[0] || l[0] || null; }
+    function hint(n, t) { var h = el(n); if (h) { h.textContent = t; h.hidden = !t; } }
+    function hints() {
+      var v = val('SupNew'), s = AU.supLike(v), n = val('NewMat'), x = AU.matLike(o.supplierId === '_new' ? s : AU.sup(o.supplierId), n);
+      hint('SupHint', !v ? '' : s ? (s.off ? '거래 종료된 협력사예요: ' : '이미 있는 협력사예요: ') + s.name : ADDED);
+      hint('MatHint', !n ? '' : x ? '이미 있는 원자재예요: ' + x.name : ADDED);
+    }
+    function show() { var on = o.supplierId === '_new'; if (el('SupNew')) el('SupNew').hidden = !on; mats(); hints(); }
+    P = {
+      opt: so,
+      /* 저장하기 전에: 빠진 것이 있으면 그 말을 돌려준다 */
+      err: function () {
+        if (el('Sup')) o.supplierId = el('Sup').value;
+        if (o.supplierId === '_new' && !MD.norm(val('SupNew'))) return '새 협력사 이름을 입력하세요';
+        return o.supplierId ? '' : '협력사를 고르세요';
+      },
+      mat: function () { return val('NewMat'); },
+      /* 저장할 때: 새로 적은 협력사·원자재를 만든다. 이미 있는 이름이면 그것을 쓴다 */
+      take: function () {
+        var s, n = val('NewMat'), c = el('NewCat') ? el('NewCat').value : '';
+        if (o.supplierId === '_new') { s = AU.supLike(val('SupNew')); if (!s) st.suppliers.push(s = { id: AU.uid('s'), name: val('SupNew'), code: '', chemical: true, contact: '', memo: '', materials: [] }); o.supplierId = s.id; }
+        s = AU.sup(o.supplierId); if (!s) return;
+        if (MD.norm(n)) o.materials.push((AU.matLike(s, n) || { name: n }).name);
+        o.materials = o.materials.filter(function (x, i) { return o.materials.indexOf(x) === i; });
+        o.materials.forEach(function (x) { var r; if (AU.matLike(s, x) || (had || []).indexOf(x) >= 0) return; r = known(x); s.materials.push({ category: x === n && c || (r ? r.category : ''), name: x }); });
+      },
+      /* 창을 열어 둔 사이 raw data나 다른 탭에서 바뀌었을 때: 고른 업체와 원자재를 지금 이름으로 잇고, 적던 글은 그대로 둔다 */
+      sync: function () {
+        var s, id = el('Sup') ? el('Sup').value : o.supplierId, e = el('SupNew');
+        if (id && id !== '_new') {
+          s = AU.now(id); if (s) o.supplierId = s.id; else if (e) { o.supplierId = '_new'; e.value = AU.nameOf(id); }
+          if (s) o.materials = AU.matsNow(o.materials, s, at); if (had && s) had = AU.matsNow(had, s, at);
+        }
+        at = (st.md || {}).n || 0;
+        if (el('Sup')) el('Sup').innerHTML = supOpts(o.supplierId, so);
+        if (el('NewCat')) { var c = el('NewCat').value; el('NewCat').innerHTML = opts(st.lists.categories, c, '종류'); }
+        show();
+      }
+    };
+    if (el('Sup')) el('Sup').addEventListener('change', function () {
+      o.supplierId = this.value; var l = matNames(AU.sup(o.supplierId)); o.materials = l.length === 1 ? l : [];
+      show(); if (o.supplierId === '_new' && el('SupNew')) el('SupNew').focus();
+    });
+    if (el('Mats')) el('Mats').onchange = function (e) { var v = e.target.value, i = o.materials.indexOf(v); if (e.target.checked && i < 0) o.materials.push(v); if (!e.target.checked && i >= 0) o.materials.splice(i, 1); e.target.parentNode.classList.toggle('on', e.target.checked); };
+    if (el('SupNew')) el('SupNew').oninput = hints;
+    if (el('NewMat')) el('NewMat').oninput = function () { var r = known(this.value), c = el('NewCat'); if (r && r.category && !c.value) c.value = r.category; hints(); };
+    return PICK = P;
   }
   function fdRow(f, i) {
     return '<div class="rowe fd" data-i="' + i + '"><textarea class="ta" data-k="text" placeholder="지적 내용">' + esc(f.text) + '</textarea><select class="sel" data-k="grade">' + opts(st.lists.grades, f.grade) + '</select><input class="inp" type="date" data-k="due" value="' + esc(f.due) + '" title="개선 기한"><select class="sel" data-k="status">' + opts(st.lists.fstatus, f.status) + '</select><button class="ib del" data-fdel="' + i + '" title="삭제">' + ic('trash') + '</button>' +
@@ -4434,8 +4641,8 @@ var AUPlan = (function () {
     var k = f.key, v = AUCFG.val(a, k), ph = f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '';
     if (v === null || v === undefined) v = '';
     switch (f.type) {
-      case 'supplier': return '<select class="sel" data-fk="' + k + '" id="fSup">' + opts(st.suppliers.slice().sort(function (x, y) { return x.name.localeCompare(y.name, 'ko'); }).map(function (s) { return [s.id, s.name + (s.code ? ' (' + s.code + ')' : '')]; }), v, '협력사 선택') + '</select>';
-      case 'mats': return '<div class="mchk" id="fMats">' + matsHtml(a) + '</div>';
+      case 'supplier': return supCtl('f', v, { attr: ' data-fk="' + k + '"' });
+      case 'mats': return matCtl('f', a);
       case 'result': return '<div class="radios" id="fRes">' + st.lists.results.concat(['']).map(function (r) { return '<label class="' + AU.resCls(r) + (a.result === r ? ' on' : '') + '"><input type="radio" name="res" value="' + esc(r) + '"' + (a.result === r ? ' checked' : '') + '>' + esc(r || '판정 전') + '</label>'; }).join('') + '</div>';
       case 'findings': return '<div class="rows" id="fFds">' + a.findings.map(fdRow).join('') + '</div><button class="btn sm add-row" id="fAddF">' + ic('plus') + '지적사항 추가</button>';
       case 'textarea': return '<textarea class="ta" rows="' + (k === 'summary' ? 5 : 3) + '" data-fk="' + k + '"' + ph + '>' + esc(v) + '</textarea>';
@@ -4464,8 +4671,7 @@ var AUPlan = (function () {
       if (!q('#fFds')) return;
       a.findings = $$('#fFds .rowe', m).map(function (row) { var o = { id: '' }; $$('[data-k]', row).forEach(function (el) { o[el.getAttribute('data-k')] = el.value.trim(); }); return o; });
     }
-    if (q('#fSup')) q('#fSup').onchange = function () { a.supplierId = this.value; var s = AU.sup(a.supplierId); a.materials = s && s.materials.length === 1 ? [s.materials[0].name] : []; if (q('#fMats')) q('#fMats').innerHTML = matsHtml(a); };
-    if (q('#fMats')) q('#fMats').onchange = function (e) { var v = e.target.value, i = a.materials.indexOf(v); if (e.target.checked && i < 0) a.materials.push(v); if (!e.target.checked && i >= 0) a.materials.splice(i, 1); e.target.parentNode.classList.toggle('on', e.target.checked); };
+    var pk = picker(m, 'f', a, id ? a.materials.slice() : null);
     if (q('#fRes')) q('#fRes').onchange = function () { $$('label', this).forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); };
     if (q('#fAddF')) q('#fAddF').onclick = function () { readF(); a.findings.push({ text: '', grade: st.lists.grades[1] || st.lists.grades[0] || '', due: '', status: st.lists.fstatus[0], action: '' }); q('#fFds').innerHTML = a.findings.map(fdRow).join(''); var tt = $$('#fFds textarea', m); tt[tt.length - 1].focus(); };
     if (q('#fFds')) q('#fFds').onclick = function (e) { var b = e.target.closest('[data-fdel]'); if (!b) return; readF(); a.findings.splice(+b.getAttribute('data-fdel'), 1); this.innerHTML = a.findings.map(fdRow).join(''); };
@@ -4482,225 +4688,47 @@ var AUPlan = (function () {
       st.cfg.layout.forEach(function (l) {
         if (miss || l.t !== 'f') return; var f = AUCFG.field(st, l.key); if (!f || !f.required) return;
         var v = AUCFG.val(a, f.key);
-        if (f.type === 'mats' ? !(a.materials || []).length : f.type === 'findings' ? !a.findings.some(function (x) { return x.text; }) : (v === '' || v === null || v === undefined || v === false)) miss = f.label;
+        if (f.type === 'mats' ? !(a.materials || []).length && !pk.mat() : f.type === 'findings' ? !a.findings.some(function (x) { return x.text; }) : (v === '' || v === null || v === undefined || v === false)) miss = f.label;
       });
+      if (a.supplierId === '_new' && pk.err()) { toast(pk.err(), true); q('#fSupNew').focus(); return; }
       if (!a.supplierId) miss = miss || '협력사';
       if (!a.date) miss = miss || '시행일';
       if (miss) { toast(miss + '을(를) 입력하세요', true); return; }
       a.full = +a.full || 100;
       a.findings = a.findings.filter(function (f) { return f.text; }).map(function (f) { f.id = f.id || AU.uid('f'); return f; });
-      if (id) { var o = AU.audit(id), keep = { id: o.id, no: o.no, sample: o.sample, sheetId: o.sheetId }; for (var k in o) delete o[k]; Object.assign(o, a, keep); }
+      pk.take();
+      var o = id && AU.audit(id);
+      if (o) { var keep = { id: o.id, no: o.no, sample: o.sample, sheetId: o.sheetId }; for (var k in o) delete o[k]; Object.assign(o, a, keep); }
+      else if (id) st.audits.push(a);   /* 고치는 사이 다른 탭에서 지웠으면 다시 넣는다 */
       else { a.id = AU.uid('a'); a.no = AU.nextNo('AU', a.date, st.audits); st.audits.push(a); if (a.sheetId) { var shx = AU.sheet(a.sheetId); if (shx) shx.auditId = a.id; } }
-      var plMsg = id ? '' : planLink(a);
-      closeModal(); commit(id ? '수정했습니다' : a.no + ' 등록했습니다' + plMsg); rerender(); openDrawer(id || a.id);
+      var plMsg = id ? '' : planLink(a), raw0 = MD.read(), n0 = raw0 ? raw0.rows.length : 0;
+      closeModal(); commit(); raw0 = MD.read();
+      toast((id ? '수정했습니다' : a.no + ' 등록했습니다' + plMsg) + (raw0 && raw0.rows.length > n0 ? '. raw data에 확인 필요로 추가했어요' : '')); rerender(); openDrawer(id || a.id);
     };
   }
 
-  /* ---------- 협력사 입력·수정 ---------- */
+  /* 그 협력사가 골라진 등록 창 */
+  function auditFor(s) { auditForm(null, s ? { supplierId: s.id, materials: matNames(s) } : null); }
+
+  /* ---------- 업체 구분·메모 ----------
+     이름·코드·담당자·납품 원자재는 원자재 raw data에서 고치고, 여기에만 있는 값만 고친다 */
   function supplierForm(id) {
-    var s = id ? AU.clone(AU.sup(id)) : { name: '', code: '', chemical: true, contact: '', memo: '', materials: [{ category: st.lists.categories[0], name: '' }] };
-    function mRow(m, i) { return '<div class="rowe mt2"><select class="sel" data-k="category">' + opts(st.lists.categories, m.category) + '</select><input class="inp" data-k="name" value="' + esc(m.name) + '" placeholder="원자재명"><button class="ib del" data-mdel="' + i + '" title="삭제">' + ic('trash') + '</button></div>'; }
+    var s = AU.sup(id); if (!s) return;
     var body = '<div class="form">' +
-      '<div class="fld w2"><label>협력사명<em>*</em></label><input class="inp" id="sName" value="' + esc(s.name) + '"></div>' +
-      '<div class="fld"><label>업체 코드</label><input class="inp" id="sCode" value="' + esc(s.code) + '"></div>' +
-      '<div class="fld"><label>업체 구분</label><label class="check" style="height:36px"><input type="checkbox" id="sChem"' + (s.chemical ? ' checked' : '') + '>CHEMICAL 업체</label></div>' +
-      '<div class="fld w4"><label>공급 원자재</label><div class="rows" id="sMats">' + s.materials.map(mRow).join('') + '</div><button class="btn sm add-row" id="sAddM">' + ic('plus') + '원자재 추가</button><span class="hint">원자재 종류 목록은 구성 편집에서 바꿀 수 있습니다</span></div>' +
-      '<div class="fld w4"><label>담당자 · 연락처</label><input class="inp" id="sContact" value="' + esc(s.contact) + '"></div>' +
-      '<div class="fld w4"><label>메모</label><textarea class="ta" id="sMemo" rows="3">' + esc(s.memo) + '</textarea></div></div>';
-    var m = modal(id ? '협력사 수정' : '협력사 추가', body, (id ? '<button class="btn danger l" id="sDel">' + ic('trash') + '삭제</button>' : '') + '<button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="sSave">저장</button>', 'sm');
-    function readM() { s.materials = $$('#sMats .rowe', m).map(function (r) { return { category: r.querySelector('[data-k=category]').value, name: r.querySelector('[data-k=name]').value.trim() }; }); }
-    m.querySelector('#sAddM').onclick = function () { readM(); s.materials.push({ category: st.lists.categories[0], name: '' }); m.querySelector('#sMats').innerHTML = s.materials.map(mRow).join(''); };
-    m.querySelector('#sMats').onclick = function (e) { var b = e.target.closest('[data-mdel]'); if (!b) return; readM(); s.materials.splice(+b.getAttribute('data-mdel'), 1); this.innerHTML = s.materials.map(mRow).join(''); };
-    if (id) m.querySelector('#sDel').onclick = function () {
-      var n = AU.auditsOf(id).length, np = st.plans.filter(function (x) { return x.supplierId === id; }).length;
-      confirmBox(s.name + ' 협력사를 삭제할까요?' + (n ? '\nAUDIT 이력 ' + n + '건도 함께 삭제됩니다.' : '') + (np ? '\nAUDIT 일정 ' + np + '건도 함께 삭제됩니다.' : ''), '삭제', function () {
-        st.suppliers = st.suppliers.filter(function (x) { return x.id !== id; }); st.audits = st.audits.filter(function (x) { return x.supplierId !== id; }); st.plans = st.plans.filter(function (x) { return x.supplierId !== id; });
-        commit('삭제했습니다'); location.hash = '#/materials'; rerender();
-      });
-    };
+      (s.sample ? '' : '<div class="fld w4 sup-src"><span class="hint">이름·코드·담당자·납품 원자재는 원자재 raw data에서 고쳐요</span><button class="btn sm" data-md="' + esc('list?sup=' + encodeURIComponent(s.name)) + '">raw data에서 고치기</button></div>') +
+      '<div class="fld w4"><label>업체 구분</label><label class="check" style="height:36px"><input type="checkbox" id="sChem"' + (s.chemical ? ' checked' : '') + '>CHEMICAL 업체</label></div>' +
+      '<div class="fld w4"><label>메모</label><textarea class="ta" id="sMemo" rows="4">' + esc(s.memo) + '</textarea></div></div>';
+    var m = modal(s.name + ' · 업체 구분·메모', body, '<button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="sSave">저장</button>', 'sm');
     m.querySelector('#sSave').onclick = function () {
-      readM(); s.name = m.querySelector('#sName').value.trim();
-      if (!s.name) { toast('협력사명을 입력하세요', true); return; }
-      if (st.suppliers.some(function (x) { return x.name === s.name && x.id !== id; })) { toast('같은 이름의 협력사가 이미 있습니다', true); return; }
-      s.code = m.querySelector('#sCode').value.trim(); s.chemical = m.querySelector('#sChem').checked; s.contact = m.querySelector('#sContact').value.trim(); s.memo = m.querySelector('#sMemo').value.trim();
-      s.materials = s.materials.filter(function (x) { return x.name; });
-      if (id) Object.assign(AU.sup(id), s); else { s.id = AU.uid('s'); st.suppliers.push(s); }
-      closeModal(); commit('저장했습니다');
-      if (!id) location.hash = '#/supplier/' + s.id; else rerender();
+      var x = AU.now(id), chem = m.querySelector('#sChem').checked, memo = m.querySelector('#sMemo').value.trim();
+      if (!x) { toast('raw data에서 지운 협력사예요', true); return; }
+      x.chemical = chem; x.memo = memo;
+      closeModal(); commit('저장했습니다'); rerender();
     };
-  }
-
-  /* ---------- 엑셀·표에서 협력사 불러오기 (화면) ---------- */
-  var IMP = null, IMP_UNDO = null;
-  IC.upload = '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>';
-  IC.lock = '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>';
-  IC.undo = '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>';
-  var IMP_SAFE = '<div class="imp-safe">' + ic('lock') + '<span>파일과 붙여 넣은 표는 <b>이 PC의 브라우저 안에서만</b> 읽습니다. 인터넷으로 보내거나 다른 곳에 올리지 않습니다.</span></div>';
-
-  function importStart(err) {
-    var body = IMP_SAFE +
-      '<div class="imp-pick">' +
-      '<label class="imp-drop" id="impDrop"><input type="file" id="impFile" accept=".xlsx,.xlsm,.csv,.tsv,.txt">' + ic('upload') + '<b>엑셀 파일 고르기</b><span>파일을 여기로 끌어다 놓아도 됩니다 (.xlsx, .csv)</span></label>' +
-      '<div class="imp-or"><span>또는</span></div>' +
-      '<div class="imp-paste"><label for="impText">표 붙여넣기</label><textarea class="ta" id="impText" rows="5" placeholder="엑셀에서 표를 제목 줄까지 선택해 복사(Ctrl+C)한 다음, 여기를 누르고 붙여넣기(Ctrl+V)"></textarea>' +
-      '<div class="imp-paste-f"><span class="hint">파일이 열리지 않을 때(문서보안·옛 .xls 형식)도 이 방법은 됩니다.</span><button class="btn sm" id="impTextGo">붙인 표 읽기</button></div></div>' +
-      '</div><p class="imp-err" id="impErr"' + (err ? '' : ' hidden') + '>' + esc(err || '') + '</p>';
-    var m = modal('엑셀에서 협력사 불러오기', body, '<button class="btn" data-act="close-modal">닫기</button>', 'sm');
-    function fail(msg) { var e = m.querySelector('#impErr'); e.textContent = msg; e.hidden = false; m.querySelector('#impDrop').classList.remove('busy'); }
-    function opened(src, sheets) {
-      var si = 0; sheets.forEach(function (s, i) { if (sheets[si].hidden && !s.hidden) si = i; });
-      IMP = { src: src, sheets: sheets, si: si, opt: { mode: 'add', defCat: '', chemDefault: true, dropSamples: AU.hasSamples() } };
-      importSheet(true); importMap();
-    }
-    function take(file) {
-      if (!file) return;
-      m.querySelector('#impErr').hidden = true; m.querySelector('#impDrop').classList.add('busy');
-      AUImport.readFile(file).then(function (sheets) { opened(file.name, sheets); }, function (e) { fail(e && e.message ? e.message : '파일을 읽지 못했습니다.'); });
-    }
-    function takeText() {
-      var sh = AUImport.parseText(m.querySelector('#impText').value);
-      if (!sh.rows.length) { fail('붙여 넣은 내용이 없습니다. 엑셀에서 표를 복사한 뒤 붙여 넣어 주세요.'); return; }
-      if (sh.ncol < 2 && sh.rows.length < 2) { fail('표로 보이지 않습니다. 제목 줄을 포함해 여러 칸을 선택해 복사해 주세요.'); return; }
-      opened('붙여 넣은 표', [sh]);
-    }
-    m.querySelector('#impFile').onchange = function () { take(this.files[0]); this.value = ''; };
-    var drop = m.querySelector('#impDrop');
-    drop.ondragover = function (e) { e.preventDefault(); drop.classList.add('over'); };
-    drop.ondragleave = function () { drop.classList.remove('over'); };
-    drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove('over'); take(e.dataTransfer.files[0]); };
-    m.querySelector('#impTextGo').onclick = takeText;
-    m.querySelector('#impText').onpaste = function () { setTimeout(takeText, 0); };
-  }
-
-  /* 시트·제목 줄이 정해지면 열 짝과 기본 옵션을 다시 추측 */
-  function importSheet(resetHeader) {
-    var I = IMP, sh = I.sheets[I.si];
-    if (resetHeader) I.hi = AUImport.detectHeader(sh);
-    I.cols = AUImport.columns(sh, I.hi, (st.importMap || {}).h);
-    var sg = AUImport.suggest(sh, I.hi, I.cols);
-    I.opt.fill = sg.fill; I.opt.split = sg.split;
-  }
-
-  function importMap() {
-    var I = IMP;
-    var body = IMP_SAFE + '<div class="imp-src" id="impSrc"></div>' +
-      '<div class="imp-sec"><h4><i>1</i>열 짝짓기 <small>엑셀의 각 열이 포털의 어느 칸인지 골라 주세요. 필요 없는 열은 「가져오지 않음」으로 둡니다.</small></h4><div class="imp-cols" id="impCols"></div></div>' +
-      '<div class="imp-sec"><h4><i>2</i>반영 방식</h4><div class="imp-opts" id="impOpts"></div></div>' +
-      '<div class="imp-sec"><h4><i>3</i>미리보기 <small>아직 저장되지 않았습니다. 아래 내용을 확인하고 「불러오기」를 누르면 반영됩니다.</small></h4><div id="impPrev"></div></div>';
-    var m = modal('엑셀에서 협력사 불러오기', body, '<button class="btn l" id="impBack">' + ic('upload') + '다른 파일·표 고르기</button><button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="impGo">불러오기</button>', 'xl');
-    var q = function (s) { return m.querySelector(s); };
-
-    function drawSrc() {
-      var sh = I.sheets[I.si], rows = sh.rows.slice(0, 15);
-      q('#impSrc').innerHTML = '<span class="imp-file">' + ic('xls') + '<b>' + esc(I.src) + '</b></span>' +
-        (I.sheets.length > 1 ? '<label>시트<select class="sel" id="impSheet">' + I.sheets.map(function (s, i) { return '<option value="' + i + '"' + (i === I.si ? ' selected' : '') + '>' + esc(s.name) + ' (' + s.rows.length + '줄)' + (s.hidden ? ' · 숨김' : '') + '</option>'; }).join('') + '</select></label>' : '') +
-        '<label>제목 줄<select class="sel" id="impHead"><option value="-1"' + (I.hi < 0 ? ' selected' : '') + '>없음 (첫 줄부터 자료)</option>' + rows.map(function (r, i) {
-          var t = r.c.filter(Boolean).slice(0, 4).join(' | '); if (t.length > 46) t = t.slice(0, 45) + '…';
-          return '<option value="' + i + '"' + (i === I.hi ? ' selected' : '') + '>' + r.n + '행: ' + esc(t.replace(/\n/g, ' ')) + '</option>';
-        }).join('') + '</select></label>' +
-        '<span class="imp-cnt">자료 ' + Math.max(0, sh.rows.length - I.hi - 1) + '줄</span>';
-    }
-    function drawCols() {
-      var cols = I.cols.filter(function (c) { return c.filled; });
-      q('#impCols').innerHTML = '<table class="imp-map"><thead><tr><th>엑셀 열</th><th>들어 있는 값 (예시)</th><th>포털 칸</th></tr></thead><tbody>' + cols.map(function (c) {
-        return '<tr class="' + (c.field ? 'on' : '') + '"><td><b>' + esc(c.header.replace(/\n/g, ' ') || c.letter + '열') + '</b>' + (c.header ? '<small>' + c.letter + '열</small>' : '') + '</td>' +
-          '<td class="smp">' + (c.samples.map(function (v) { v = v.replace(/\n/g, ' ⏎ '); return '<span>' + esc(v.length > 28 ? v.slice(0, 27) + '…' : v) + '</span>'; }).join('')) + '</td>' +
-          '<td><select class="sel" data-col="' + c.i + '">' + AUImport.FIELDS.map(function (f) { return '<option value="' + f[0] + '"' + (f[0] === c.field ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('') + '</select></td></tr>';
-      }).join('') + '</tbody></table>';
-    }
-    function drawOpts() {
-      var o = I.opt, has = {}; I.cols.forEach(function (c) { if (c.field) has[c.field] = 1; });
-      q('#impOpts').innerHTML =
-        '<div class="imp-mode"><label class="' + (o.mode === 'add' ? 'on' : '') + '"><input type="radio" name="impMode" value="add"' + (o.mode === 'add' ? ' checked' : '') + '><b>기존 목록에 추가</b><span>지금 있는 협력사는 그대로 두고, 엑셀에만 있는 협력사와 원자재를 더합니다. 비어 있던 코드·담당자·메모는 채웁니다.</span></label>' +
-        '<label class="' + (o.mode === 'replace' ? 'on' : '') + '"><input type="radio" name="impMode" value="replace"' + (o.mode === 'replace' ? ' checked' : '') + '><b>엑셀 내용으로 덮어쓰기</b><span>협력사 목록을 엑셀과 같게 맞춥니다. 엑셀에 없는 협력사는 지우되, AUDIT 이력이 있는 협력사는 남깁니다.</span></label></div>' +
-        '<div class="imp-fine">' +
-        '<label>병합되어 비어 있는 칸<select class="sel" data-opt="fill">' + opts([['mat', '원자재 종류·원자재명은 윗줄 값으로 채움'], ['sup', '협력사명은 윗줄 값으로 채움'], ['both', '둘 다 윗줄 값으로 채움'], ['none', '채우지 않음']], o.fill) + '</select></label>' +
-        '<label>한 칸에 여러 개가 적혀 있으면<select class="sel" data-opt="split">' + opts([['', '나누지 않음'], ['\n', '줄바꿈으로 나눔'], [',', '쉼표(,)로 나눔'], ['/', '빗금(/)으로 나눔'], [';', '세미콜론(;)으로 나눔']], o.split) + '</select></label>' +
-        '<label>원자재 종류가 비어 있으면<select class="sel" data-opt="defCat">' + opts([['', '(미지정)으로 둠']].concat(st.lists.categories.map(function (c) { return [c, c]; })), o.defCat) + '</select></label>' +
-        '</div><div class="imp-checks">' +
-        (has.chemical ? '' : '<label class="check"><input type="checkbox" data-opt="chemDefault"' + (o.chemDefault ? ' checked' : '') + '>새로 들어오는 협력사를 CHEMICAL 업체로 표시</label>') +
-        (AU.hasSamples() ? '<label class="check"><input type="checkbox" data-opt="dropSamples"' + (o.dropSamples ? ' checked' : '') + '>지금 들어 있는 샘플 협력사·AUDIT은 지우고 불러오기</label>' : '') + '</div>';
-    }
-    function matChips(it) {
-      var ms = it.next.materials; if (!ms.length) return '<span class="faint">원자재 없음</span>';
-      var show = ms.slice(0, 8);
-      return show.map(function (x) {
-        var isNew = it.kind !== 'new' && it.addM.some(function (a) { return a.name === x.name; });
-        return '<span class="imp-mat' + (isNew ? ' new' : '') + '">' + esc(x.name) + '<small>' + esc(x.category || '미지정') + '</small></span>';
-      }).join('') + (ms.length > show.length ? '<span class="faint"> 외 ' + (ms.length - show.length) + '개</span>' : '');
-    }
-    function drawPrev() {
-      var sh = I.sheets[I.si], box = q('#impPrev'), go = q('#impGo');
-      var col = AUImport.collect(sh, I.hi, I.cols, I.opt);
-      I.plan = null; go.disabled = true; go.textContent = '불러오기';
-      if (!col.has.name) { box.innerHTML = '<div class="imp-empty">위 「열 짝짓기」에서 <b>협력사명</b>으로 쓸 열을 골라 주세요.</div>'; return; }
-      if (!col.entries.length) { box.innerHTML = '<div class="imp-empty">읽을 수 있는 협력사가 없습니다. <b>제목 줄</b>과 <b>협력사명</b> 열이 맞는지 확인해 주세요.</div>'; return; }
-      var p = I.plan = AUImport.plan(st, col, I.opt), n = p.n, rep = p.mode === 'replace';
-      var chips = [['새 협력사', n['new'], '곳', 'new'], [rep ? '기존 협력사 바뀜' : '기존 협력사에 추가', n.upd, '곳', 'upd'], ['변동 없음', n.same, '곳', '']];
-      if (rep) { chips.push(['삭제', n.removed, '곳', n.removed ? 'del' : '']); chips.push(['이력 있어 남김', n.kept, '곳', '']); }
-      var nSmp = p.dropSamples ? st.suppliers.filter(function (s) { return s.sample; }).length : 0;
-      if (nSmp) chips.push(['샘플 협력사 지움', nSmp, '곳', 'del']);
-      chips.push(['건너뛴 줄', p.skipped.length, '줄', p.skipped.length ? 'warn' : '']);
-      var h = '<div class="imp-sum">' + chips.map(function (c) { return '<span class="' + c[3] + (c[1] ? '' : ' zero') + '">' + c[0] + ' <b>' + c[1] + '</b>' + c[2] + '</span>'; }).join('') + '</div>';
-      if (!col.has.material) h += '<p class="imp-warn">「원자재명」 열을 고르지 않아 협력사만 들어옵니다. 원자재별로 묶어 보려면 원자재명 열도 짝지어 주세요.</p>';
-      if (p.skipped.length) {
-        h += '<details class="imp-skip"><summary>협력사명이 비어 있어 건너뛴 줄 ' + p.skipped.length + '개 보기</summary><p>' + p.skipped.slice(0, 40).map(function (s) { return '<span>' + s.n + '행' + (s.text ? ' · ' + esc(s.text) : '') + '</span>'; }).join('') + (p.skipped.length > 40 ? '<span>… 외 ' + (p.skipped.length - 40) + '줄</span>' : '') + '</p>' +
-          '<p class="hint">엑셀에서 협력사 칸이 병합되어 있었다면 위 「병합되어 비어 있는 칸」을 「협력사명은 윗줄 값으로 채움」으로 바꿔 보세요.</p></details>';
-      }
-      var LAB = { 'new': '새로 추가', upd: rep ? '바뀜' : '내용 추가', same: '변동 없음' }, MAXR = 200;
-      h += '<div class="imp-tbl"><table class="imp-pre"><thead><tr><th>반영</th><th>협력사</th><th>업체 코드</th><th>원자재</th><th>달라지는 내용</th></tr></thead><tbody>';
-      p.items.slice(0, MAXR).forEach(function (it) {
-        h += '<tr class="k-' + it.kind + '"><td><span class="imp-k ' + it.kind + '">' + LAB[it.kind] + '</span></td><td class="nm">' + esc(it.next.name) + (it.next.chemical ? ' <span class="tag">CHEMICAL</span>' : '') + '</td><td class="muted">' + esc(it.next.code || '') + '</td><td class="ms">' + matChips(it) + '</td>' +
-          '<td class="muted">' + (it.kind === 'new' ? (it.next.materials.length ? '원자재 ' + it.next.materials.length + '건 연결' : '') : it.kind === 'same' ? '' : esc(it.notes.join(', ')) + (rep ? ' 바뀜' : ' 추가')) + '</td></tr>';
-      });
-      if (p.items.length > MAXR) h += '<tr><td colspan="5" class="faint">… 외 ' + (p.items.length - MAXR) + '곳 (모두 함께 반영됩니다)</td></tr>';
-      p.removed.forEach(function (r) { h += '<tr class="k-del"><td><span class="imp-k del">삭제</span></td><td class="nm">' + esc(r.name) + '</td><td class="muted">' + esc(r.code || '') + '</td><td class="faint">엑셀에 없음</td><td class="muted">목록에서 지움</td></tr>'; });
-      p.kept.forEach(function (r) { h += '<tr class="k-same"><td><span class="imp-k same">남김</span></td><td class="nm">' + esc(r.name) + '</td><td class="muted">' + esc(r.code || '') + '</td><td class="faint">엑셀에 없음</td><td class="muted">AUDIT 이력·체크시트 ' + r.n + '건이 있어 남김</td></tr>'; });
-      h += '</tbody></table></div>';
-      box.innerHTML = h;
-      var change = n['new'] + n.upd + n.removed + (p.dropSamples ? 1 : 0);
-      go.disabled = !change;
-      go.textContent = !change ? '바뀌는 내용 없음' : rep ? '엑셀 내용으로 덮어쓰기' + (n.removed ? ' (삭제 ' + n.removed + '곳 포함)' : '') : '불러오기 (새 협력사 ' + n['new'] + '곳' + (n.upd ? ', 기존 ' + n.upd + '곳에 추가' : '') + ')';
-    }
-
-    drawSrc(); drawCols(); drawOpts(); drawPrev();
-    m.onchange = function (e) {
-      var t = e.target;
-      if (t.id === 'impSheet') { I.si = +t.value; importSheet(true); drawSrc(); drawCols(); drawOpts(); drawPrev(); return; }
-      if (t.id === 'impHead') { I.hi = +t.value; importSheet(false); drawSrc(); drawCols(); drawOpts(); drawPrev(); return; }
-      if (t.hasAttribute('data-col')) {
-        var c = I.cols[+t.getAttribute('data-col')]; c.field = t.value; t.closest('tr').className = c.field ? 'on' : '';
-        drawOpts(); drawPrev(); return;
-      }
-      if (t.name === 'impMode') { I.opt.mode = t.value; drawOpts(); drawPrev(); return; }
-      if (t.hasAttribute('data-opt')) { var k = t.getAttribute('data-opt'); I.opt[k] = t.type === 'checkbox' ? t.checked : t.value; drawPrev(); }
-    };
-    q('#impBack').onclick = function () { importStart(); };
-    q('#impGo').onclick = function () {
-      var p = I.plan; if (!p) return;
-      var n = p.n, snap = AUImport.apply(st, p);
-      st.importMap = st.importMap || { h: {} }; st.importMap.h = st.importMap.h || {};
-      I.cols.forEach(function (c) { if (c.header && c.filled) st.importMap.h[AUImport.hkey(c.header)] = c.field; });
-      var parts = [];
-      if (n['new']) parts.push('새 협력사 ' + n['new'] + '곳');
-      if (n.upd) parts.push('기존 협력사 ' + n.upd + (p.mode === 'replace' ? '곳 바뀜' : '곳에 추가'));
-      if (n.removed) parts.push(n.removed + '곳 삭제');
-      if (p.dropSamples) parts.push('샘플 지움');
-      IMP_UNDO = { snap: snap, msg: '엑셀에서 불러왔습니다 — ' + parts.join(', ') + '.' };
-      IMP = null; closeModal(); commit('엑셀에서 불러왔습니다');
-      if (cur.route !== 'materials') location.hash = '#/materials'; else rerender();
-    };
-  }
-  function importUndo() {
-    if (!IMP_UNDO) return;
-    AUImport.undo(st, IMP_UNDO.snap); IMP_UNDO = null;
-    commit('불러오기 전으로 되돌렸습니다'); rerender();
-  }
-  function importBanner() {
-    return IMP_UNDO ? '<div class="imp-done"><span>' + esc(IMP_UNDO.msg) + ' 잘못 들어왔으면 되돌릴 수 있습니다 (다른 화면으로 가기 전까지).</span><button class="btn sm" data-act="imp-undo">' + ic('undo') + '되돌리기</button><button class="ib" data-act="imp-undo-x" title="닫기">' + ic('x') + '</button></div>' : '';
   }
 
   /* ---------- 월별 AUDIT 일정 (화면) ---------- */
+  IC.upload = '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>';
   IC.print = '<path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="9" rx="2"/><path d="M7 14h10v6.5H7z"/>';
   IC.left = '<path d="m15 6-6 6 6 6"/>';
   IC.check = '<path d="m5 12.5 4.5 4.5L19 7.5"/>';
@@ -4844,8 +4872,10 @@ var AUPlan = (function () {
     }
     h += '</tr></thead><tbody>';
     if (!st.suppliers.length) h += '<tr><td colspan="13"><div class="empty">협력사가 없습니다</div></td></tr>';
-    st.suppliers.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); }).forEach(function (s) {
-      h += '<tr><td><button class="sn" data-go="#/supplier/' + esc(s.id) + '">' + esc(s.name) + '</button><span class="sm">' + esc(s.materials.map(function (x) { return x.name; }).join(', ')) + '</span></td>';
+    var got = {}; [au, pl].forEach(function (o) { Object.keys(o).forEach(function (k) { k = k.split('|'); if (k[1].slice(0, 4) === y) got[k[0]] = 1; }); });
+    /* 거래 종료된 협력사는 그 해에 이력이나 일정이 있을 때만 보인다 */
+    st.suppliers.filter(function (s) { return !s.off || got[s.id]; }).sort(byName).forEach(function (s) {
+      h += '<tr><td><button class="sn" data-go="#/supplier/' + esc(s.id) + '">' + esc(s.name) + '</button><span class="sm">' + (s.off ? '거래 종료 · ' : '') + esc(s.materials.map(function (x) { return x.name; }).join(', ')) + '</span></td>';
       for (var i = 1; i <= 12; i++) {
         var k = s.id + '|' + y + '-' + AU.pad(i), hit = (au[k] || []).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
         h += '<td' + (i === now ? ' class="now"' : '') + '>';
@@ -4942,21 +4972,11 @@ var AUPlan = (function () {
     var p = id ? AU.clone(AUPlan.byId(id)) : Object.assign({ id: null, ym: plYm(), date: '', endDate: '', supplierId: '', materials: [], kind: st.lists.planKinds[0] || '', topic: '', ours: '', memo: '', status: '예정', auditId: null }, preset || {});
     if (!p) return;
     p.materials = p.materials || [];
-    var sups = st.suppliers.slice().sort(function (x, y) { return x.name.localeCompare(y.name, 'ko'); });
     var linked = AUPlan.auditOf(p), cand = id ? AUPlan.matchAudit(p) : null;
     var yNow = +AU.today().slice(0, 4), py = +p.ym.slice(0, 4), ys = [];
     for (var yy = Math.min(yNow - 1, py); yy <= Math.max(yNow + 2, py); yy++) ys.push(yy);
     var kinds = st.lists.planKinds.slice(); if (p.kind && kinds.indexOf(p.kind) < 0) kinds.push(p.kind);
     var nm = AUPlan.names().slice(0, 12);
-    function matsHtml() {
-      if (p.supplierId === '_new') return '<span class="faint" style="font-size:12.5px">아래 칸에 원자재 이름을 적으면 새 협력사에 함께 등록됩니다</span>';
-      var s = AU.sup(p.supplierId);
-      if (!s) return '<span class="faint" style="font-size:12.5px">협력사를 먼저 고르세요</span>';
-      var known = s.materials.map(function (x) { return x.name; });
-      var all = s.materials.concat(p.materials.filter(function (x) { return known.indexOf(x) < 0; }).map(function (x) { return { name: x, category: '' }; }));
-      if (!all.length) return '<span class="faint" style="font-size:12.5px">이 협력사에 등록된 원자재가 없습니다. 아래 칸에 적으면 함께 등록됩니다</span>';
-      return all.map(function (x) { var on = p.materials.indexOf(x.name) >= 0; return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" value="' + esc(x.name) + '"' + (on ? ' checked' : '') + '>' + esc(x.name) + ' <span class="faint">' + esc(x.category) + '</span></label>'; }).join('');
-    }
     var info = '';
     if (linked) info = '<div class="pl-info ok">' + ic('link') + '<span>AUDIT 이력 <b>' + esc(linked.no) + '</b> (' + esc(linked.date) + ' · ' + esc(linked.result || '판정 전') + ')과 이어진 일정입니다.</span><button class="btn sm" id="pOpenA">이력 보기</button><button class="btn sm ghost" id="pUnlink">연결 끊기</button></div>';
     else if (cand) info = '<div class="pl-info">' + ic('link') + '<span>같은 달에 이 협력사의 AUDIT 이력 <b>' + esc(cand.no) + '</b> (' + esc(cand.date) + ')이 이미 등록되어 있습니다.</span><button class="btn sm" id="pLink">이 이력과 연결</button></div>';
@@ -4965,9 +4985,9 @@ var AUPlan = (function () {
       '<div class="fld w2"><label>예정 월<em>*</em></label><div class="pl-ym"><select class="sel" id="pY">' + opts(ys.map(function (v) { return [v, v + '년']; }), py) + '</select><select class="sel" id="pM">' + opts([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (v) { return [v, v + '월']; }), +p.ym.slice(5)) + '</select></div></div>' +
       '<div class="fld"><label>방문일</label><input class="inp" type="date" id="pDate" value="' + esc(p.date) + '"><span class="hint">아직 미정이면 비워 두세요</span></div>' +
       '<div class="fld"><label>종료일</label><input class="inp" type="date" id="pEnd" value="' + esc(p.endDate) + '"><span class="hint">여러 날이면 입력</span></div>' +
-      '<div class="fld w2"><label>협력사<em>*</em></label><select class="sel" id="pSup">' + opts(sups.map(function (s) { return [s.id, s.name + (s.code ? ' (' + s.code + ')' : '')]; }).concat([['_new', '＋ 목록에 없는 협력사 직접 입력']]), p.supplierId, '협력사 선택') + '</select><input class="inp" id="pSupNew" placeholder="새 협력사 이름" hidden></div>' +
+      '<div class="fld w2"><label>협력사<em>*</em></label>' + supCtl('p', p.supplierId) + '</div>' +
       '<div class="fld w2"><label>구분</label><div class="radios pl-kinds" id="pKind">' + kinds.map(function (k) { return '<label class="' + (p.kind === k ? 'on' : '') + '"><input type="radio" name="pk" value="' + esc(k) + '"' + (p.kind === k ? ' checked' : '') + '>' + esc(plKindName(k)) + '</label>'; }).join('') + '</div></div>' +
-      '<div class="fld w4"><label>원자재</label><div class="mchk" id="pMats">' + matsHtml() + '</div><div class="pl-newmat"><select class="sel sm" id="pNewCat" aria-label="새 원자재 종류">' + opts(st.lists.categories, st.lists.categories[0]) + '</select><input class="inp sm" id="pNewMat" placeholder="목록에 없는 원자재는 여기에 이름을 적으세요 (협력사에도 등록됩니다)"></div></div>' +
+      '<div class="fld w4"><label>원자재</label>' + matCtl('p', p) + '</div>' +
       '<div class="fld w4"><label>AUDIT 주제</label><input class="inp" id="pTopic" value="' + esc(p.topic) + '" placeholder="예: 정기 점검 (지난 지적사항 개선 확인) / 신규 원자재 승인 심사"></div>' +
       '<div class="fld w4"><label>참석자 (당사)</label><input class="inp" id="pOurs" value="' + esc(p.ours) + '" placeholder="예: 홍길동, 김OO (쉼표로 구분)">' +
         (nm.length ? '<div class="pl-names" id="pNames">' + nm.map(function (n) { return '<button type="button" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
@@ -4978,12 +4998,7 @@ var AUPlan = (function () {
     var m = modal(id ? 'AUDIT 일정 수정' : '새 AUDIT 일정', body, foot);
     var q = function (s) { return m.querySelector(s); };
     function syncNames() { var l = AUPlan.splitNames(q('#pOurs').value); $$('#pNames button', m).forEach(function (b) { b.classList.toggle('on', l.indexOf(b.getAttribute('data-n')) >= 0); }); }
-    q('#pSup').onchange = function () {
-      p.supplierId = this.value; var s = AU.sup(p.supplierId);
-      p.materials = s && s.materials.length === 1 ? [s.materials[0].name] : [];
-      q('#pMats').innerHTML = matsHtml(); q('#pSupNew').hidden = this.value !== '_new'; if (this.value === '_new') q('#pSupNew').focus();
-    };
-    q('#pMats').onchange = function (e) { var v = e.target.value, i = p.materials.indexOf(v); if (e.target.checked && i < 0) p.materials.push(v); if (!e.target.checked && i >= 0) p.materials.splice(i, 1); e.target.parentNode.classList.toggle('on', e.target.checked); };
+    var pk = picker(m, 'p', p, id ? p.materials.slice() : null);
     q('#pKind').onchange = function () { $$('label', this).forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); };
     q('#pDate').onchange = function () {
       if (!this.value) return;
@@ -5002,32 +5017,20 @@ var AUPlan = (function () {
       };
       q('#pOurs').oninput = syncNames; syncNames();
     }
-    var newSup = '', newMat = '', newCat = '';
     function read() {
       p.date = q('#pDate').value; p.endDate = q('#pEnd').value;
       p.ym = p.date ? p.date.slice(0, 7) : q('#pY').value + '-' + AU.pad(+q('#pM').value);
       var k = q('#pKind input:checked'); p.kind = k ? k.value : '';
       p.topic = q('#pTopic').value.trim(); p.ours = AUPlan.splitNames(q('#pOurs').value).join(', '); p.memo = q('#pMemo').value.trim();
-      newSup = '';
-      if (q('#pSup').value === '_new') {
-        var nv = q('#pSupNew').value.trim(); if (!nv) return '새 협력사 이름을 입력하세요';
-        var ex = st.suppliers.filter(function (x) { return x.name === nv; })[0];
-        if (ex) p.supplierId = ex.id; else { p.supplierId = '_new'; newSup = nv; }
-      }
-      if (!p.supplierId) return '협력사를 고르세요';
+      var er = pk.err(); if (er) return er;
       if (p.endDate && !p.date) return '종료일만 있고 방문일이 없습니다';
       if (p.endDate && p.endDate < p.date) return '종료일이 방문일보다 빠릅니다';
-      newMat = q('#pNewMat').value.trim(); newCat = q('#pNewCat').value;
       return '';
     }
     function store(msg, follow) {
-      if (p.supplierId === '_new') { var ns = { id: AU.uid('s'), name: newSup, code: '', chemical: true, contact: '', memo: '', materials: [] }; st.suppliers.push(ns); p.supplierId = ns.id; }
-      if (newMat) {
-        var s2 = AU.sup(p.supplierId);
-        if (s2 && !s2.materials.some(function (x) { return x.name === newMat; })) s2.materials.push({ category: newCat || '', name: newMat });
-        if (p.materials.indexOf(newMat) < 0) p.materials.push(newMat);
-      }
-      if (id) { var o = AUPlan.byId(id); for (var k in o) delete o[k]; Object.assign(o, p); } else { p.id = AU.uid('p'); st.plans.push(p); }
+      pk.take();
+      var o = id && AUPlan.byId(id);
+      if (o) { for (var k in o) delete o[k]; Object.assign(o, p); } else { p.id = id || AU.uid('p'); st.plans.push(p); }
       if (follow && !(cur.arg !== 'year' && cur.arg !== 'list' && p.date && document.querySelector('.cd[data-cal-d="' + p.date + '"]'))) { PL.y = p.ym.slice(0, 4); PL.m = String(+p.ym.slice(5)); }
       closeModal(); commit(msg); rerender();
     }
@@ -5040,13 +5043,13 @@ var AUPlan = (function () {
     if (q('#pNext')) q('#pNext').onclick = guard(function () { p.from = p.from || p.ym; p.ym = AUPlan.nextYm(p.ym); p.date = ''; p.endDate = ''; store(+p.ym.slice(5) + '월 일정으로 옮겼습니다. 방문일은 다시 정해 주세요'); });
     if (q('#pDel')) q('#pDel').onclick = function () {
       confirmBox(AUPlan.supName(p) + ' ' + AUPlan.ymLabel(p.ym) + ' 일정을 삭제할까요?' + (linked ? '\n이어진 AUDIT 이력 ' + linked.no + '은 그대로 남습니다.' : ''), '삭제', function () {
-        st.plans = st.plans.filter(function (x) { return x.id !== id; }); if (linked) delete linked.planId;
+        st.plans = st.plans.filter(function (x) { return x.id !== id; }); if (linked) delete (AU.audit(linked.id) || {}).planId;
         commit('삭제했습니다'); rerender();
       });
     };
     if (q('#pOpenA')) q('#pOpenA').onclick = function () { closeModal(); openDrawer(linked.id); };
-    if (q('#pUnlink')) q('#pUnlink').onclick = function () { AUPlan.byId(id).auditId = null; delete linked.planId; closeModal(); commit('연결을 끊었습니다. AUDIT 이력은 그대로 있습니다'); rerender(); };
-    if (q('#pLink')) q('#pLink').onclick = function () { AUPlan.byId(id).auditId = cand.id; cand.planId = id; closeModal(); commit(cand.no + ' 이력과 연결했습니다'); rerender(); };
+    if (q('#pUnlink')) q('#pUnlink').onclick = function () { (AUPlan.byId(id) || {}).auditId = null; delete (AU.audit(linked.id) || {}).planId; closeModal(); commit('연결을 끊었습니다. AUDIT 이력은 그대로 있습니다'); rerender(); };
+    if (q('#pLink')) q('#pLink').onclick = function () { var p1 = AUPlan.byId(id), a1 = AU.audit(cand.id); if (p1 && a1) { p1.auditId = a1.id; a1.planId = id; } closeModal(); commit(cand.no + ' 이력과 연결했습니다'); rerender(); };
     if (!id && !p.supplierId) q('#pSup').focus();
   }
 
@@ -5287,7 +5290,8 @@ var AUPlan = (function () {
     libTidy();
     var first = ps.some(function (q) { return q.id === LIB.purpose; }) ? LIB.purpose : ps.some(function (q) { return q.id === LIB.last; }) ? LIB.last : ps[0] ? ps[0].id : '';
     var x = { fmt: 'form', kind: cur.route === 'library' ? LIB.kind : 'QSA+QPA', pur: first ? [first] : [], common: true, on: {}, off: {}, open: {} };
-    var sups = st.suppliers.slice().sort(function (a, b) { return (b.chemical ? 1 : 0) - (a.chemical ? 1 : 0) || a.name.localeCompare(b.name, 'ko'); });
+    var so = { pick: xl, empty: xl ? '비워 두기' : '협력사 선택', sort: function (a, b) { return (b.chemical ? 1 : 0) - (a.chemical ? 1 : 0) || byName(a, b); }, tail: function (s) { return s.chemical ? '' : ' (CHEMICAL 아님)'; } };
+    var ko = { supplierId: p.supplierId || '', materials: [] };
     function kinds() { return x.kind.split('+'); }
     function items() { var o = []; kinds().forEach(function (k) { AU.secs(lib.items, k).forEach(function (g) { o = o.concat(g.items); }); }); return o; }
     function qs(i) {
@@ -5316,11 +5320,12 @@ var AUPlan = (function () {
       return '<div class="qp-row"><span class="l">구분</span><div class="seg">' + [['QSA', 'QSA'], ['QPA', 'QPA'], ['QSA+QPA', '둘 다']].map(function (k) { return '<button data-pk="' + k[0] + '" class="' + (x.kind === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div></div>' +
         '<div class="qp-row"><span class="l">목적</span><div class="pchips">' + ps.map(function (q) { var o = x.pur.indexOf(q.id) >= 0; return '<button class="pchip' + (o ? ' on' : '') + '" data-pp="' + q.id + '" aria-pressed="' + o + '">' + esc(q.name) + '</button>'; }).join('') + '</div><label class="check"><input type="checkbox" id="kCommon"' + (x.common ? ' checked' : '') + '>공통 질문 포함</label></div>';
     }
-    var sel = '<select class="sel" id="kSup">' + opts(sups.map(function (s) { return [s.id, s.name + (s.chemical ? '' : ' (CHEMICAL 아님)')]; }), p.supplierId || '', xl ? '비워 두기' : '협력사 선택') + '</select>';
+    var sel = supCtl('k', ko.supplierId, so);
     var body = (xl ? '<div class="qp-fmt" role="radiogroup" aria-label="엑셀 모양"><button role="radio" data-pf="form"><b>현장 점검표</b><span>답변·점수를 적는 양식. 점수는 자동으로 계산되고 판정은 직접 골라요</span></button><button role="radio" data-pf="list"><b>질문 목록</b><span>질문을 한 줄씩 담은 표. 필터로 골라 보고 정리해요</span></button></div><div class="qp-row" id="kSupRow"><span class="l">협력사</span>' + sel + '</div>'
       : '<div class="form qp-form"><div class="fld w2"><label>협력사<em>*</em></label>' + sel + '</div><div class="fld w2"><label>시행일</label><input class="inp" type="date" id="kDate" value="' + AU.today() + '"></div><div class="fld w2"><label>당사 참석자</label><input class="inp" id="kOurs"></div><div class="fld w2"><label>협력사 참석자</label><input class="inp" id="kTheirs"></div></div>') +
       '<div id="kTop"></div><div class="qp-bar"><span class="l">항목</span><button class="btn sm" data-pset="all">모두 켜기</button><button class="btn sm" data-pset="core">핵심만</button><button class="btn sm" data-pset="none">모두 끄기</button><small>‘해당 시’ 항목은 꺼진 채로 시작해요</small></div><div class="qp-list" id="kItems"></div>';
     var m = modal(xl ? '엑셀로 받을 질문 고르기' : '체크시트에 넣을 질문 고르기', body, '<span class="l qp-sum" id="kSum" aria-live="polite"></span><button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="kMake">' + (xl ? '엑셀 받기' : '체크시트 만들기') + '</button>', 'qp');
+    var pk = picker(m, 'k', ko); Object.assign(pk.opt, so);
     function draw(only) {
       if (!only) m.querySelector('#kTop').innerHTML = top();
       m.querySelector('#kItems').innerHTML = box();
@@ -5357,14 +5362,15 @@ var AUPlan = (function () {
     });
     draw();
     m.querySelector('#kMake').onclick = function () {
-      var sid = m.querySelector('#kSup').value, s = AU.sup(sid); if (!xl && !s) { toast('협력사를 고르세요', true); m.querySelector('#kSup').focus(); return; }
+      var er = pk.err(), sid, s; if (!xl && er) { toast(er, true); m.querySelector(ko.supplierId ? '#kSupNew' : '#kSup').focus(); return; }
       if (!xl && !x.pur.length) { toast('목적을 고르세요', true); return; }
+      if (!xl) pk.take(); sid = ko.supplierId; s = AU.sup(sid);
       var names = ps.filter(function (q) { return x.pur.indexOf(q.id) >= 0; }).map(function (q) { return q.name; }), many = names.length > 1;
       if (x.pur.length === 1) LIB.last = x.pur[0];
       var its = chosen().map(function (i) {
         return { itemId: i.id, kind: i.kind, sec: i.sec, title: i.title, point: i.point, lv: i.lv || '', questions: live(i).map(function (q) { return many || xl ? { text: q.text, answer: '', tag: q.tag } : { text: q.text, answer: '' }; }), score: null, note: '' };
       });
-      var mats = s ? s.materials.map(function (q) { return q.name; }) : [];
+      var mats = matNames(s);
       if (xl) {
         var sh0 = { supplierId: sid, materials: mats, kind: x.kind, purpose: names.join(' · ') || '공통 질문', date: '', ours: '', theirs: '', items: its, tags: many }, fl = x.kind.replace('+', '_') + '_' + (x.fmt === 'form' ? '점검표' : '질문목록') + '_' + (names.join('·') || '공통') + (s && x.fmt === 'form' ? '_' + s.name : '') + '_' + AU.today();
         closeModal(); xls(function () { return x.fmt === 'form' ? AUExport.sheetBook(sh0, true) : AUExport.listBook(sh0); }, fl.replace(/[\\\/:*?"<>|]/g, '_') + '.xlsx'); return;
@@ -5512,7 +5518,7 @@ var AUPlan = (function () {
     var kr = repKinds(sh).filter(function (k) { return AU.sheetRes(sh, k); }); if (repKinds(sh).length > 1 && kr.length) summary += '\n구분별 판정: ' + kr.map(function (k) { return k + ' ' + AU.sheetRes(sh, k); }).join(', ');
     ['good', 'bad'].forEach(function (w) { var l = []; repKinds(sh).forEach(function (k) { AU.repText(sh, k, w).split('\n').forEach(function (x) { if (x.trim()) l.push(x.trim()); }); }); if (l.length) summary += '\n' + REPN[w] + ': ' + l.join(' / '); });
     if (AU.repText(sh, '', 'note').trim()) summary += '\n종합 의견: ' + AU.repText(sh, '', 'note').trim();
-    auditForm(null, { supplierId: sh.supplierId, materials: (AU.sup(sh.supplierId) || { materials: [] }).materials.map(function (m) { return m.name; }), type: sl.indexOf(typeGuess) >= 0 ? typeGuess : sl[0], scope: sh.kind, purpose: sh.purpose, date: sh.date,
+    auditForm(null, { supplierId: sh.supplierId, materials: matNames(AU.sup(sh.supplierId)), type: sl.indexOf(typeGuess) >= 0 ? typeGuess : sl[0], scope: sh.kind, purpose: sh.purpose, date: sh.date,
       ours: sh.ours, theirs: sh.theirs, result: AU.sheetRes(sh), score: sc.pct, full: 100, summary: summary, findings: findings, sheetId: sh.id });
   }
 
@@ -5523,8 +5529,7 @@ var AUPlan = (function () {
   function optRefs(id) {
     var out = [];
     function add(list, k, pre) { (list || []).forEach(function (x, i) { if (x) out.push([x, k, pre + (x.id || x.name || i)]); }); }
-    if (id === 'categories') st.suppliers.forEach(function (s) { add(s.materials, 'category', s.id + '/'); });
-    else if (id === 'grades' || id === 'fstatus') st.audits.forEach(function (a) { add(a.findings, id === 'grades' ? 'grade' : 'status', a.id + '/'); });
+    if (id === 'grades' || id === 'fstatus') st.audits.forEach(function (a) { add(a.findings, id === 'grades' ? 'grade' : 'status', a.id + '/'); });
     else if (id === 'planKinds') add(st.plans, 'kind', '');
     else if (OPTF[id]) { add(st.audits, OPTF[id], ''); if (id === 'purposes') add(st.sheets, 'purpose', 'sheet/'); if (id === 'results') st.sheets.forEach(function (x) { var p = x.rep; if (p) add([p, p.QSA, p.QPA], 'res', 'sheet/' + x.id + '/'); }); }
     else st.audits.forEach(function (a) { if (a.cf) out.push([a.cf, id, a.id]); });
@@ -5532,8 +5537,9 @@ var AUPlan = (function () {
   }
   var CFG = CE({
     st: function () { return st; }, cfg: function () { return st.cfg; }, settings: function () { return st.settings; },
-    snap: function () { var c = st.cfg; return JSON.stringify([c.fields, c.layout, c.columns, c.dash, st.lists, c.scr || 0, c.names || 0, st.settings, st.lib.purposes]); },
-    restore: function (j) { var c = st.cfg; j = JSON.parse(j); c.fields = j[0]; c.layout = j[1]; c.columns = j[2]; c.dash = j[3]; st.lists = j[4]; if (j[5]) c.scr = j[5]; else delete c.scr; if (j[6]) c.names = j[6]; else delete c.names; st.settings = j[7]; st.lib.purposes = j[8]; },
+    /* 원자재 종류는 raw data의 것이라 되돌리기에 넣지 않는다 */
+    snap: function () { var c = st.cfg; return JSON.stringify([c.fields, c.layout, c.columns, c.dash, Object.assign({}, st.lists, { categories: [] }), c.scr || 0, c.names || 0, st.settings, st.lib.purposes]); },
+    restore: function (j) { var c = st.cfg, cats = st.lists.categories; j = JSON.parse(j); c.fields = j[0]; c.layout = j[1]; c.columns = j[2]; c.dash = j[3]; st.lists = j[4]; st.lists.categories = cats; if (j[5]) c.scr = j[5]; else delete c.scr; if (j[6]) c.names = j[6]; else delete c.names; st.settings = j[7]; st.lib.purposes = j[8]; },
     save: function () { return commit(); }, after: function () { renderNav(); renderTree(); },
     formTitle: '새 AUDIT 등록', okLabel: '저장', empty: 'AUDIT을 등록하면 여기에 보여요',
     col: {}, alias: {}, excelFix: {},
@@ -5554,19 +5560,18 @@ var AUPlan = (function () {
     excelHead: 4, text: function (a, k) { return AUCFG.cell(st, a, k); },
     cards: AUCFG.DASH_CARDS, card: function (k) { return dashCards()[k](); },
     cardOf: { plan: 'nextDate', findings: 'findings open', scores: 'score set', months: 'date result' },
+    about: function (f) { return ['supplierId', 'materials', 'category'].indexOf(f.key) >= 0 ? (f.key === 'supplierId' ? '협력사는' : '원자재 이름과 종류는') + ' 원자재 raw data에서 정해요 <button class="md-go" data-md="list">raw data 열기</button>' : ''; },
     /* 선택지 */
     lists: function (id) { return id === 'purposes' ? st.lib.purposes : st.lists[id]; },
-    groups: function (f) { return f.list ? [[f.list, '선택지']] : f.key === 'result' ? [['results', '선택지']] : f.key === 'materials' || f.key === 'category' ? [['categories', '원자재 종류']] : f.key === 'findings' ? [['grades', '지적 등급'], ['fstatus', '지적 상태']] : null; },
+    groups: function (f) { return f.list ? [[f.list, '선택지']] : f.key === 'result' ? [['results', '선택지']] : f.key === 'findings' ? [['grades', '지적 등급'], ['fstatus', '지적 상태']] : null; },
     fixed: function (id, v) { return id === 'results' && (v === 'PASS' || v === 'FAIL') || id === 'fstatus' && v === '완료'; },
     used: function (id, v) {
-      var hit = optRefs(id).filter(function (r) { return r[0][r[1]] === v; }), nm = {};
-      if (id === 'categories') { hit.forEach(function (r) { nm[r[0].name] = 1; }); hit = Object.keys(nm); }
-      return hit.length ? (id === 'categories' ? '원자재 ' + hit.length + '종' : hit.length + '건') : '';
+      var n = optRefs(id).filter(function (r) { return r[0][r[1]] === v; }).length; return n ? n + '건' : '';
     },
     optNew: function (id, v) { return id === 'purposes' ? { id: AU.uid('p'), name: v } : v; },
     /* 선택지 이름을 바꾸면 이미 등록된 것과 걸어 둔 조건도 함께 바꾼다 */
     optRenamed: function (id, old, v, un) {
-      var ids = {}, fk = { types: 'type', results: 'r', categories: 'cat' }[id];
+      var ids = {}, fk = { types: 'type', results: 'r' }[id];
       optRefs(id).forEach(function (r) { if (r[0][r[1]] === old) { r[0][r[1]] = v; ids[r[2]] = 1; } }); if (fk && F[fk] === old) F[fk] = v;
       un.push(function () { optRefs(id).forEach(function (r) { if (ids[r[2]] && r[0][r[1]] === v) r[0][r[1]] = old; }); if (fk && F[fk] === v) F[fk] = old; });
     },
@@ -5610,8 +5615,7 @@ var AUPlan = (function () {
     h += '<div class="cards2">' +
       '<div class="box"><h3>백업 · 복원</h3><p>모든 협력사·AUDIT 이력·AUDIT 일정·질문·체크시트·구성 편집 내용을 JSON 파일 하나로 저장하거나 되돌립니다.' + (st.lastBackup ? ' 마지막 백업: ' + esc(st.lastBackup) : '') + '</p><div class="row"><button class="btn primary" data-act="backup">백업 파일 받기</button><button class="btn" data-act="restore">백업에서 복원</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div></div>' +
       '<div class="box"><h3>엑셀 내보내기</h3><p>AUDIT 이력·지적사항·월별 현황·원자재별 협력사를 시트별로 담은 엑셀 파일입니다.</p><div class="row"><button class="btn" data-act="xls-all">' + ic('xls') + '전체 이력 엑셀</button><button class="btn" data-act="xls-lib">' + ic('xls') + 'QSA·QPA 질문 엑셀</button><button class="btn" data-act="pl-xls">' + ic('xls') + 'AUDIT 일정표 엑셀</button></div></div>' +
-      '<div class="box"><h3>엑셀에서 협력사 불러오기</h3><p>가지고 있는 원자재별 협력사 엑셀(.xlsx)이나 복사한 표를 읽어 협력사 목록에 넣습니다. 파일은 이 PC의 브라우저 안에서만 읽고 밖으로 보내지 않습니다.</p><div class="row"><button class="btn" data-act="import-xls">' + ic('upload') + '엑셀에서 불러오기</button></div></div>' +
-      '<div class="box"><h3>원자재 이슈관리와 연결</h3><p>같은 PC의 「원자재 issue 관리 내역」에 등록된 원자재·협력사를 가져옵니다. 이미 있는 협력사는 원자재만 추가됩니다.</p><div class="row"><button class="btn" data-act="import-rm">' + ic('link') + '가져오기</button></div></div>' +
+      '<div class="box"><h3>원자재 raw data</h3><p>협력사와 원자재의 이름·코드·담당자는 원자재 raw data에서 고쳐요. 엑셀로 한꺼번에 넣거나 백업하는 것도 거기서 해요.</p><div class="row"><button class="btn" data-md="list">' + ic('box') + 'raw data 열기</button><button class="btn" data-md="import">' + ic('upload') + '엑셀에서 불러오기</button></div></div>' +
       '<div class="box"><h3>초기화</h3><p>샘플만 지우거나, 질문 목록을 처음 기본값으로 되돌립니다.</p><div class="row"><button class="btn" data-act="clear-samples"' + (AU.hasSamples() ? '' : ' disabled') + '>샘플 지우기</button><button class="btn danger" data-act="reset-lib">질문 목록 기본값으로</button></div></div>' +
       '</div>';
     $('#view').innerHTML = h;
@@ -5630,6 +5634,7 @@ var AUPlan = (function () {
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (planClick(t)) return;
+    var md = t.closest('[data-md]'); if (md) { closeModal(); MD.open(md.getAttribute('data-md')); return; }   /* 원자재 raw data 화면의 그 자리로 */
     var fv = t.closest('[data-fav]'); if (fv) { e.preventDefault(); toggleFav(fv.getAttribute('data-fav')); return; }
     var go = t.closest('[data-go]'); if (go && !t.closest('a') && !t.closest('[data-audit]') && !t.closest('[data-edit-sup]')) { closeModal(); location.hash = go.getAttribute('data-go'); return; }
     var au = t.closest('[data-audit]'); if (au) { openDrawer(au.getAttribute('data-audit')); return; }
@@ -5664,7 +5669,9 @@ var AUPlan = (function () {
       case 'close-drawer': closeDrawer(); break;
       case 'close-modal': closeModal(); break;
       case 'new-audit': auditForm(null); break;
-      case 'new-audit-sup': var s1 = AU.sup(cur.arg); auditForm(null, { supplierId: cur.arg, materials: s1.materials.map(function (m) { return m.name; }) }); break;
+      case 'new-audit-sup': auditFor(AU.sup(cur.arg)); break;
+      case 'sup-home': portalSay({ sqe: 'go', to: '#/home?sup=' + encodeURIComponent(AU.sup(cur.arg).name) }); break;
+      case 'sup-join': var s4 = AU.sup(cur.arg); confirmBox(twins(s4).map(function (x) { return x.name; }).join(', ') + '의 AUDIT 이력·일정·체크시트를 ' + s4.name + '(으)로 모을까요?', '합치기', function () { joinSups(s4); commit('하나로 합쳤어요'); rerender(); }); break;
       case 'edit-audit': closeDrawer(true); auditForm(aid); break;
       case 'copy-audit':
         var src = AU.audit(aid); closeDrawer(true);
@@ -5672,7 +5679,6 @@ var AUPlan = (function () {
           summary: src.result === 'FAIL' ? src.date + ' ' + src.no + ' FAIL 건 후속 확인.\n' : '', findings: AU.openFindings(src).map(function (f) { return { text: f.text, grade: f.grade, due: f.due, status: f.status, action: f.action }; }) });
         break;
       case 'del-audit': var a1 = AU.audit(aid); confirmBox(a1.no + ' (' + supName(a1.supplierId) + ' ' + a1.date + ') AUDIT을 삭제할까요?', '삭제', function () { st.audits = st.audits.filter(function (x) { return x.id !== aid; }); st.sheets.forEach(function (x) { if (x.auditId === aid) x.auditId = null; }); st.plans.forEach(function (x) { if (x.auditId === aid) x.auditId = null; }); closeDrawer(); commit('삭제했습니다'); rerender(); }); break;
-      case 'new-sup': supplierForm(null); break;
       case 'reset-f': F = { y: '', m: '', cat: '', sup: '', type: '', r: '', q: '', open: '' }; rerender(); break;
       case 'add-purpose':
         var m = modal('목적 추가', '<div class="fld"><label>목적 이름</label><input class="inp" id="pName" placeholder="예: 신규 원자재 승인"></div>', '<button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="pSave">추가</button>', 'sm');
@@ -5686,12 +5692,8 @@ var AUPlan = (function () {
       case 'rep-fill': var shr = AU.sheet(cur.arg), rn = repFill(shr); if (rn) { commit(rn + '개 항목을 가져왔어요. 문장은 고쳐 쓰세요'); rerender(); } else toast('새로 가져올 항목이 없어요'); break;
       case 'del-sheet': var sh1 = AU.sheet(cur.arg); confirmBox(sh1.no + ' 체크시트를 삭제할까요?', '삭제', function () { st.sheets = st.sheets.filter(function (x) { return x.id !== sh1.id; }); commit('삭제했습니다'); location.hash = '#/sheets'; }); break;
       case 'sheet-to-audit': sheetToAudit(AU.sheet(cur.arg)); break;
-      case 'clear-samples': confirmBox('샘플 협력사 4곳과 샘플 AUDIT을 모두 지울까요? 직접 입력한 데이터는 남습니다.', '샘플 지우기', function () { AU.clearSamples(); commit('샘플을 지웠습니다'); if (cur.route === 'supplier' && !AU.sup(cur.arg)) location.hash = '#/dash'; else rerender(); }); break;
+      case 'clear-samples': confirmBox('샘플 협력사와 샘플 AUDIT을 모두 지울까요? 직접 입력한 데이터와 원자재 raw data의 협력사는 남아요.', '샘플 지우기', function () { AU.clearSamples(); commit('샘플을 지웠습니다'); if (cur.route === 'supplier' && !AU.sup(cur.arg)) location.hash = '#/dash'; else rerender(); }); break;
       case 'reset-lib': confirmBox('QSA·QPA 질문 목록을 처음 기본값으로 되돌릴까요? 직접 고친 질문은 사라집니다. (체크시트는 그대로)', '되돌리기', function () { st.lib = AU_LIB.base(); commit('기본값으로 되돌렸습니다'); rerender(); }); break;
-      case 'import-xls': importStart(); break;
-      case 'imp-undo': importUndo(); break;
-      case 'imp-undo-x': IMP_UNDO = null; rerender(); break;
-      case 'import-rm': var r = AU.importFromRM(); toast(r.msg, !r.ok); if (r.ok) rerender(); break;
       case 'backup':
         st.lastBackup = AU.today(); commit();
         var blob = new Blob([JSON.stringify(st, null, 1)], { type: 'application/json' }), a2 = document.createElement('a');
@@ -5714,7 +5716,19 @@ var AUPlan = (function () {
   }
   function xls(make, name) { toast('엑셀 파일을 만드는 중…'); SQEAsset.excel().then(function () { return AUExport.save(make(), name); }).then(function () { toast('엑셀 파일을 받았습니다'); }, function (err) { console.error(err); toast(err && err.tool ? err.message : '엑셀 만들기에 실패했습니다', true); }); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if ($('#modal-root').innerHTML) closeModal(); else closeDrawer(); } });
-  window.addEventListener('storage', function (e) { if (e.key === AU.KEY) { AU.load(); st = AU.st; rerender(); } });
+  /* 다른 화면·탭에서 바뀐 것을 받는다. 다른 탭은 저장할 때 raw data를 먼저, AUDIT 자료를 나중에 쓴다.
+     raw data 소식만 듣고 바로 맞춰 저장하면 뒤따라올 AUDIT 자료를 옛것으로 덮으므로 잠깐 기다린다 */
+  var pullT = 0;
+  window.addEventListener('storage', function (e) {
+    if (e.key !== AU.KEY && e.key !== MD.KEY) return;
+    clearTimeout(pullT); if (e.key === AU.KEY) pull(); else pullT = setTimeout(pull, 150);
+  });
+  function pull() {
+    var ch = AU.pull(); st = AU.st;
+    if (PICK) PICK.sync();
+    if (ch) portalSay({ sqe: 'changed' });
+    redraw();
+  }
 
   window.addEventListener('resize', function () { if (cur.route === 'supplier') { clearTimeout(window._rz); window._rz = setTimeout(rerender, 150); } });
 
@@ -5725,7 +5739,7 @@ var AUPlan = (function () {
   window.addEventListener('message', function (e) {
     var d = e.data; if (e.source !== window.parent || !d) return;
     if (d.sqe === 'home') goHome();
-    else if (d.sqe === 'nav' && typeof d.hash === 'string' && /^#\/[^<>"]*$/.test(d.hash)) { if (location.hash === d.hash) route(); else location.hash = d.hash; }
+    else if (d.sqe === 'nav' && typeof d.hash === 'string' && /^#\/[^<>"]*$/.test(d.hash)) { if ($('#modal-root').innerHTML) { if ($('#modal-root')._typed && !confirm('저장하지 않은 내용이 있어요. 닫을까요?')) return; closeModal(); } if (location.hash === d.hash) route(); else if (d.push) location.hash = d.hash; else location.replace(d.hash); }
     else if (d.sqe === 'ops' && Array.isArray(d.ops) && (location.protocol === 'file:' || e.origin === location.origin)) takeOps(d.ops);
   });
 
