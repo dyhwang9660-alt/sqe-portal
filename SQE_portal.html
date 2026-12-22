@@ -428,7 +428,7 @@ var MO = (function () {
 /* =====================================================================
    기능 목록 — 새 기능을 추가하려면 여기에 한 줄을 넣으면 됩니다.
    file  : 이 포털 파일 기준 상대 경로 (pages 폴더에 HTML을 넣어 두기)
-   icon  : box / clip / doc
+   icon  : box / clip / chart / doc
    views : 왼쪽 메뉴에서 기능 이름 아래에 펼쳐 보이는 그 기능 안의 화면 [주소, 이름]
    이 목록은 왼쪽 메뉴(홈 · 기능 · 그 안의 화면)로 보이고, 기능 페이지는 오른쪽 작업면을 통째로 씁니다.
    ===================================================================== */
@@ -444,7 +444,9 @@ var FEATURES = [
     alias: { material: 'materials' } },
   { id: 'audit', name: 'AUDIT 관리', icon: 'clip', file: 'pages/audit.html',
     views: [['audits', 'AUDIT 이력'], ['plan', 'AUDIT 일정'], ['materials', '원자재별 협력사'], ['library', 'QSA·QPA 질문'], ['sheets', '체크시트'], ['dash', '현황판']],
-    alias: { supplier: 'materials', sheet: 'sheets', monthly: 'plan' } }
+    alias: { supplier: 'materials', sheet: 'sheets', monthly: 'plan' } },
+  { id: 'kpi', name: '협력사 KPI', icon: 'chart', file: 'pages/kpi.html',
+    views: [['score', '월별 평가'], ['reply', '불량·지연 대응'], ['trend', '월별 추이'], ['vendors', '업체 목록']] }
 ];
 /* 예전에 따로 있던 메뉴의 주소 → 지금 자리 (AUDIT 일정은 AUDIT 관리 안의 화면) */
 var MOVED = { plan: '#/app/audit/plan' };
@@ -454,6 +456,7 @@ var PICON = {
   home: '<path d="M2.6 7.1 8 2.5l5.4 4.6v5.7a.9.9 0 0 1-.9.9h-9a.9.9 0 0 1-.9-.9z"/><path d="M6.4 13.7V9.8h3.2v3.9"/>',
   box: '<path d="M8 1.9 13.5 5v6L8 14.1 2.5 11V5z"/><path d="M2.5 5 8 8.1 13.5 5M8 8.1v6"/>',
   clip: '<rect x="3" y="2.9" width="10" height="11.2" rx="1.6"/><path d="M6.1 2.9V2.2a.6.6 0 0 1 .6-.6h2.6a.6.6 0 0 1 .6.6v.7M5.8 9l1.6 1.6 2.9-3.2"/>',
+  chart: '<path d="M2.4 13.6h11.2M4.4 11V8.4M8 11V3M11.6 11V5.9"/>',
   doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3"/>',
   sliders: '<path d="M2.5 4.6h5.2M11.3 4.6h2.2M2.5 11.4h2.2M8.3 11.4h5.2"/><circle cx="9.5" cy="4.6" r="1.7"/><circle cx="6.5" cy="11.4" r="1.7"/>',
   db: '<ellipse cx="8" cy="4" rx="4.8" ry="1.9"/><path d="M3.2 4v8c0 1 2.1 1.9 4.8 1.9s4.8-.9 4.8-1.9V4M3.2 8c0 1 2.1 1.9 4.8 1.9s4.8-.9 4.8-1.9"/>',
@@ -586,6 +589,13 @@ function renderHome() {
     }).join('') + '</ul>';
   }
   h += '</section>';
+  /* 협력사 KPI: 그 화면이 저장할 때 함께 적어 두는 요약(입력이 있는 가장 최근 달)을 보여 준다 */
+  var k = readJSON('sqe-kpi-v1'); k = k && k.sum;
+  if (k) {
+    var to = '#/app/kpi/', q = '?ym=' + k.ym + '&f=';
+    h += '<section class="hsec"><h2><a href="' + to + 'score' + q + 'low">협력사 KPI</a></h2><div class="stats">' + stat(to + 'score' + q + 'all', k.total, +k.ym.slice(5) + '월 평가 업체') + stat(to + 'score' + q + 'low', k.low, '감점 업체') +
+      stat(to + 'score' + q + 'b', k.b, 'B등급 이하') + stat(to + 'reply' + q + 'todo', k.todo, '대응 미작성') + '</div></section>';
+  }
   setHTML('view', h);
 }
 
