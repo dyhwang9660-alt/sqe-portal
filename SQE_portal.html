@@ -113,6 +113,19 @@ svg.i.mark{fill:currentColor;stroke:none}
 .blank{padding:28px 0 8px;color:var(--ink3)}
 .blank b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
 .blank .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+
+/* ---------- AI 연결 ---------- */
+.ai{max-width:860px}
+.ai p{color:var(--ink2);margin:0 0 12px}
+.ai-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.ai-row .inp{flex:1;min-width:0;height:42px;padding:0 16px;border:1px solid var(--line2);border-radius:14px;background:#fff;color:inherit;font:inherit;text-overflow:ellipsis}
+.ai .err{color:var(--ink);font-weight:550}
+.ai .st{margin-left:2px}
+.ai-log{list-style:none;margin:0;padding:0}
+.ai-log li{display:grid;grid-template-columns:132px 190px 1fr;gap:4px 16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.ai-log time{color:var(--ink3)}
+.ai-log span{color:var(--ink2);overflow-wrap:anywhere}
+@media (max-width:760px){ .ai-log li{grid-template-columns:1fr} .ai-row{flex-wrap:wrap} .ai-row .inp{flex-basis:100%} }
 /* 상태·판정 표시 (원자재·AUDIT 화면과 같은 모양) */
 .st{display:inline-flex;align-items:center;gap:8px;font-weight:550;white-space:nowrap}
 .st i{width:8px;height:8px;border-radius:50%;flex:none}
@@ -258,6 +271,38 @@ window.SQEAsset = (function () {
   </div>
 </div>
 
+<script>
+/* ===== AI 연결: 연결 프로그램(mcp/sqe_mcp.py)이 보낸 변경을 자료에 넣기 (세 화면이 같은 코드, 2026-12-22) =====
+   변경마다 번호(seq)가 있고, 어디까지 넣었는지 'sqe-ai:rm', 'sqe-ai:audit'에 적는다. 같은 것이 또 와도 한 번만 들어간다. */
+var SQEOps = (function () {
+  function done(app) { try { return +localStorage.getItem('sqe-ai:' + app) || 0; } catch (e) { return 0; } }
+  function mark(app, n) { try { localStorage.setItem('sqe-ai:' + app, n); } catch (e) { } }
+  function find(l, k) { for (var i = 0; i < l.length; i++) if (l[i] && (l[i].id != null ? l[i].id : l[i].name) === k) return l[i]; return null; }
+  function one(st, op) {
+    var l = st[op.coll] = st[op.coll] || [], x = find(l, op.id), m, k, t, p;
+    if (op.add) {
+      if (x) return;
+      m = /^(.*-\d{4}-)(\d+)$/.exec(op.add.no || '');
+      if (m && l.some(function (y) { return y.no === op.add.no; })) {   /* 그사이 같은 번호를 쓴 것이 생겼으면 다음 번호로 */
+        t = String(l.reduce(function (n, y) { return Math.max(n, String(y.no || '').indexOf(m[1]) === 0 ? +y.no.slice(m[1].length) || 0 : 0); }, 0) + 1);
+        k = op.add.no; op.add.no = m[1] + ('00' + t).slice(-Math.max(3, t.length)); op.note = op.note && op.note.replace(k, op.add.no);
+      }
+      l.push(op.add); return;
+    }
+    if (x && op.sub) { t = x[op.sub] = x[op.sub] || []; x = (op.subId && find(t, op.subId)) || (t[op.at] && t[op.at].text === op.was ? t[op.at] : null); }
+    if (!x) return;
+    for (k in op.set || {}) { p = k.split('.'); t = p[1] ? (x[p[0]] = x[p[0]] || {}) : x; t[p[1] || p[0]] = op.set[k]; }
+    for (k in op.push || {}) { t = x[k] = x[k] || []; m = op.push[k]; if (!find(t, m.id != null ? m.id : m.name)) t.push(m); }
+  }
+  /* 아직 안 넣은 것만 st에 넣고 돌려준다. 저장이 끝난 뒤 mark로 번호를 적는다 */
+  function put(app, st, ops) {
+    var n = done(app), l = JSON.parse(JSON.stringify(ops)).filter(function (o) { return o.app === app && o.seq > n; });
+    l.forEach(function (o) { one(st, o); });
+    return l;
+  }
+  return { done: done, mark: mark, put: put };
+})();
+</script>
 <script>
 /* ===== 움직임 (세 화면이 같은 코드, 2026-12-22) =====
    투명도와 위치만 움직여 가볍게. 저장·입력 동작은 기다리게 하지 않는다.
@@ -411,6 +456,7 @@ var PICON = {
   doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3"/>',
   sliders: '<path d="M2.5 4.6h5.2M11.3 4.6h2.2M2.5 11.4h2.2M8.3 11.4h5.2"/><circle cx="9.5" cy="4.6" r="1.7"/><circle cx="6.5" cy="11.4" r="1.7"/>',
   db: '<ellipse cx="8" cy="4" rx="4.8" ry="1.9"/><path d="M3.2 4v8c0 1 2.1 1.9 4.8 1.9s4.8-.9 4.8-1.9V4M3.2 8c0 1 2.1 1.9 4.8 1.9s4.8-.9 4.8-1.9"/>',
+  link: '<path d="M6.6 9.4 9.4 6.6M7.2 4.9l1.3-1.3a2.75 2.75 0 0 1 3.9 3.9l-1.3 1.3M8.8 11.1l-1.3 1.3a2.75 2.75 0 0 1-3.9-3.9l1.3-1.3"/>',
   plus: '<path d="M8 3v10M3 8h10"/>',
   minus: '<path d="M3 8h10"/>'
 };
@@ -469,13 +515,14 @@ function stChip(s) { return s === '완료' ? '<span class="st s-off"><i></i>완�
 function resChip(r) { return !r ? '<span class="st s-off"><i></i>판정 전</span>' : r === 'FAIL' ? '<span class="st s-alert"><i></i>FAIL</span>' : '<span class="st s-ok"><i></i>' + esc(r) + '</span>'; }
 
 /* ---------- 왼쪽 메뉴 (홈 · 기능 · 기능 안의 화면 · 구성 편집 · 데이터·백업) ---------- */
+var aiOn = false;      /* AI 연결 화면을 보고 있는지 */
 var curId = '';        /* 지금 보고 있는 기능 id, 홈이면 빈 글자 */
 var views = {};        /* 기능마다 지금 보고 있는 화면 (기능 페이지가 알려 줌) */
 var openGrp = {};      /* 메뉴에서 펼친 기능 */
 function viewOf(f) { var v = views[f.id] || f.views[0][0]; return (f.alias && f.alias[v]) || v; }
 var NAVMO = { rows: '.nw, #pnav > a, #pnav > hr, .si', pops: ['.sub'], pills: [['#pnav', '.ni.on', '::before', '#141416'], ['#pnav', '.si.on', '::after']] };
 function renderNav() {
-  var h = '<a class="ni' + (curId ? '' : ' on') + '" href="#/home"' + (curId ? '' : ' aria-current="page"') + ' title="홈">' + pic('home') + '<span class="lb">홈</span></a>';
+  var h = '<a class="ni' + (curId || aiOn ? '' : ' on') + '" href="#/home"' + (curId || aiOn ? '' : ' aria-current="page"') + ' title="홈">' + pic('home') + '<span class="lb">홈</span></a>';
   FEATURES.forEach(function (f) {
     var on = curId === f.id, open = !!openGrp[f.id], v = viewOf(f);
     h += '<div class="nw"><a class="ni' + (on ? ' on' : '') + '" href="#/app/' + f.id + '" data-f="' + f.id + '" title="' + esc(f.name) + '"' + (on ? ' aria-current="page"' : '') + '>' + pic(f.icon) + '<span class="lb">' + esc(f.name) + '</span></a>' +
@@ -488,7 +535,8 @@ function renderNav() {
   /* 구성 편집·데이터·백업은 지금 보고 있는 기능의 것 (홈에서는 원자재 issue 관리 내역) */
   var ctx = curId || FEATURES[0].id, cv = curId ? viewOf(byId(curId)) : '', nm = byId(ctx).name;
   h += '<hr><a class="ni' + (cv === 'config' ? ' on' : '') + '" href="#/app/' + ctx + '/config" title="' + esc(nm) + ' 구성 편집">' + pic('sliders') + '<span class="lb">구성 편집</span></a>' +
-    '<a class="ni' + (cv === 'data' ? ' on' : '') + '" href="#/app/' + ctx + '/data" title="' + esc(nm) + ' 데이터·백업">' + pic('db') + '<span class="lb">데이터·백업</span></a>';
+    '<a class="ni' + (cv === 'data' ? ' on' : '') + '" href="#/app/' + ctx + '/data" title="' + esc(nm) + ' 데이터·백업">' + pic('db') + '<span class="lb">데이터·백업</span></a>' +
+    '<a class="ni' + (aiOn ? ' on' : '') + '" href="#/ai" title="AI 연결">' + pic('link') + '<span class="lb">AI 연결</span></a>';
   MO.around($('pnav').parentNode, NAVMO, function () { setHTML('pnav', h); });
   var last = lsGet('rm-issue-manager:lastBackup') || lsGet('rm-issue-manager-v1:lastBackup');
   var d = last ? daysBetween(last.slice(0, 10), today()) : null;
@@ -571,7 +619,7 @@ function route() {
   var m = location.hash.match(/^#\/app\/([^\/?]+)\/?(.*)$/), f = m ? byId(m[1]) : null;
   if (m && !f && MOVED[m[1]]) { location.replace(MOVED[m[1]]); return; }
   var was = curId, first = !booted; booted = true;
-  curId = f ? f.id : '';
+  curId = f ? f.id : ''; aiOn = !f && location.hash === '#/ai';
   Object.keys(frames).forEach(function (k) { frames[k].hidden = !f || k !== f.id; });
   $('home').hidden = !!f; $('sk').hidden = true;
   if (f) {
@@ -583,6 +631,8 @@ function route() {
     document.title = f.name + ' · 동욱용 포털';
     if (sub) history.replaceState(null, '', '#/app/' + f.id);   /* 바로가기 주소는 한 번만 적용 */
     try { fr.focus(); } catch (e) { }
+  } else if (aiOn) {
+    AI.view(true); document.title = 'AI 연결 · 동욱용 포털';
   } else {
     if (location.hash !== '#/home') history.replaceState(null, '', '#/home');
     renderHome(); document.title = '동욱용 포털';
@@ -598,11 +648,123 @@ function frameOf(win) { for (var k in frames) if (frames[k].contentWindow === wi
 window.addEventListener('message', function (e) {
   var d = e.data, id = frameOf(e.source); if (!id || !d || typeof d.sqe !== 'string') return;
   if (d.sqe === 'hello' || d.sqe === 'view') reveal(id);
-  if (d.sqe === 'hello') ready[id] = true;
+  if (d.sqe === 'hello') { ready[id] = true; AI.give(); }
   else if (d.sqe === 'view' && typeof d.v === 'string') { ready[id] = true; views[id] = d.v; renderNav(); }
-  else if (d.sqe === 'changed') renderNav();
+  else if (d.sqe === 'changed') { renderNav(); AI.changed(); }
   else if (d.sqe === 'go' && typeof d.to === 'string' && /^#\/(home$|app\/)/.test(d.to)) location.hash = d.to;
 });
+
+/* ---------- AI 연결 ----------
+   이 PC에서 도는 연결 프로그램(mcp/sqe_mcp.py)에 자료 사본을 넘기고, AI가 등록·수정한 것을 받아 넣는다.
+   sqe-ai : { url, key, client } 연결 정보. 없으면 아무 데도 접속하지 않는다. 연결을 끊으면 프로그램에 있던 사본도 지운다. */
+var AI = (function () {
+  var KEYS = { rm: 'rm-issue-manager-v2', audit: 'sqe-audit-v1' };
+  var link = null, st = 'off', err = '', info = {}, sent = {}, pend = [], run = 0, timer = 0, again = 0, ctl = null;
+  function rid() { var a = new Uint8Array(8); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (n) { return (n + 256).toString(16).slice(1); }).join(''); }
+  function call(act, body, l) {
+    l = l || link;
+    return fetch(l.url + '/portal/' + l.key + '/' + act, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body), signal: act === 'wait' && ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.ok) return j; var e = new Error(j.error || 'HTTP ' + r.status); e.code = r.status; throw e; }); });
+  }
+  /* 바뀐 자료만 넘긴다. 자료와 '어디까지 넣었는지'를 한 번에 읽어야 AI의 변경이 두 번 들어가거나 빠지지 않는다 */
+  function push() {
+    clearTimeout(timer); if (st !== 'on') return Promise.resolve();
+    var now = {}, b = '{"client":' + JSON.stringify(link.client) + ',"done":' + JSON.stringify({ rm: SQEOps.done('rm'), audit: SQEOps.done('audit') });
+    Object.keys(KEYS).forEach(function (a) { var raw = lsGet(KEYS[a]), v = raw + '|' + SQEOps.done(a); if (raw && sent[a] !== v) { now[a] = v; b += ',"' + a + '":' + raw; } });
+    if (!Object.keys(now).length) return Promise.resolve();
+    var me = run; Object.keys(now).forEach(function (a) { sent[a] = now[a]; });
+    return call('push', b + '}').catch(function (e) { if (me !== run) return; sent = {}; if (e.code === 409) fail(e); else timer = setTimeout(push, 3000); });
+  }
+  function changed(e) {
+    if (e && e.key === 'sqe-ai') { var l = readJSON('sqe-ai'); if (JSON.stringify(l) !== JSON.stringify(link)) { stop(); link = l; if (l) loop(); view(); } return; }   /* 다른 탭에서 연결하거나 끊음 */
+    if (st !== 'on') return;
+    clearTimeout(timer); if (pend.length) push(); else timer = setTimeout(push, 250);   /* AI의 변경을 넣은 직후에는 바로 알린다 (가려진 탭에서는 타이머가 늦게 울린다) */
+  }
+  /* 받은 변경을 자료에 넣는다. 열려 있는 기능 화면에는 그 화면이 직접 넣게 하고, 아직 안 연 기능은 저장된 자료에 넣는다.
+     화면이 못 받았으면(아직 뜨는 중이거나 수정 창이 열려 있음) 잠시 뒤 다시 보낸다 */
+  function give() {
+    clearTimeout(again);
+    Object.keys(KEYS).forEach(function (a) {
+      var l = pend.filter(function (o) { return o.app === a && o.seq > SQEOps.done(a); }); if (!l.length) return;
+      again = setTimeout(give, 1000);
+      if (frames[a]) { if (ready[a]) frames[a].contentWindow.postMessage({ sqe: 'ops', ops: l }, '*'); return; }
+      var d = readJSON(KEYS[a]); if (!d) return;
+      l = SQEOps.put(a, d, l);
+      try { localStorage.setItem(KEYS[a], JSON.stringify(d)); } catch (e) { return; }
+      SQEOps.mark(a, l[l.length - 1].seq); refresh(); changed();
+    });
+  }
+  function fail(e) {
+    st = e.code === 409 ? 'other' : e.code === 401 ? 'key' : 'wait'; view();
+  }
+  /* 연결을 이어 간다: 인사 → 자료 넘기기 → 새 변경 기다리기. 프로그램이 꺼져 있으면 켜질 때까지 조용히 다시 해 본다 */
+  function loop() {
+    var me = ++run, gap = 2000, seen; ctl = window.AbortController ? new AbortController() : null;
+    function later() { setTimeout(function () { if (me === run) hello(); }, gap); gap = Math.min(gap * 1.6, 15000); }
+    function oops(e) { if (me !== run) return; sent = {}; fail(e); if (st === 'wait') later(); }
+    function hello() { call('hello', { client: link.client }).then(function (r) { if (me !== run) return; gap = 2000; pend = []; met(r); seen = { rm: SQEOps.done('rm'), audit: SQEOps.done('audit') }; return push().then(wait); }).catch(oops); }
+    function wait() {
+      if (me !== run || st !== 'on') return;
+      call('wait', { client: link.client, after: seen }).then(function (r) {
+        if (me !== run) return;
+        var was = JSON.stringify(info.log); info.log = r.log;
+        r.ops.forEach(function (o) { seen[o.app] = Math.max(seen[o.app], o.seq); });
+        pend = pend.filter(function (o) { return o.seq > SQEOps.done(o.app); }).concat(r.ops); give(); if (JSON.stringify(info.log) !== was) view();
+        wait();
+      }).catch(oops);
+    }
+    hello();
+  }
+  function met(r) {
+    if (lsGet('sqe-ai:sid') !== r.sid) { lsSet('sqe-ai:sid', r.sid); SQEOps.mark('rm', r.acked.rm); SQEOps.mark('audit', r.acked.audit); }
+    info = r; st = 'on'; err = ''; sent = {}; view();
+  }
+  function stop() { run++; clearTimeout(timer); clearTimeout(again); if (ctl) ctl.abort(); link = null; st = 'off'; info = {}; sent = {}; pend = []; }
+  function join(text, take) {
+    var m = /^\s*https?:\/\/[^\/\s:]+:(\d+)\/mcp\/([\w-]+)\/?\s*$/.exec(text);
+    if (!m) { err = '연결 프로그램 창에 나온 주소를 처음부터 끝까지 붙여 넣어 주세요.'; view(); return; }
+    var l = { url: 'http://127.0.0.1:' + m[1], key: m[2], client: lsGet('sqe-ai:me') || rid() }; lsSet('sqe-ai:me', l.client);
+    err = ''; st = 'try'; view();
+    call('hello', { client: l.client, take: !!take }, l).then(function () { stop(); link = l; lsSet('sqe-ai', JSON.stringify(l)); loop(); view(); }).catch(function (e) {
+      st = 'off'; info = e.code === 409 ? { swap: text } : {};
+      err = e.code === 409 ? '이 프로그램은 다른 브라우저의 포털과 연결돼 있어요. 여기로 바꾸면 AI는 이 브라우저의 자료를 봐요.' : e.code === 401 ? '주소가 달라요. 연결 프로그램 창에 나온 주소를 다시 복사해 주세요.'
+        : '연결 프로그램을 찾지 못했어요. 이 PC에서 켜져 있는지 확인하고, 브라우저가 이 기기나 로컬 네트워크에 접속해도 되는지 물으면 허용해 주세요.';
+      view();
+    });
+  }
+  function view(first) {
+    if (!aiOn) return;
+    var h = '<div class="ai"><div class="ph"><h1>AI 연결</h1>' + (link ? '<div class="ph-r"><button class="btn" data-ai="off">연결 끊기</button></div>' : '') + '</div>', old = $('aiUrl');
+    if (!link) {
+      h += '<section class="hsec"><h2>연결 프로그램</h2><p>받은 파일을 폴더에 두고 실행하면 연결 주소가 나와요. Python 3.8 이상이 필요해요.</p><button class="btn" data-ai="get">프로그램 받기</button></section>' +
+        '<section class="hsec"><h2>포털 연결</h2><div class="ai-row"><input class="inp" id="aiUrl" placeholder="http://127.0.0.1:8790/mcp/…" aria-label="연결 주소" autocomplete="off" spellcheck="false"><button class="btn primary" data-ai="join"' + (st === 'try' ? ' disabled' : '') + '>' + (st === 'try' ? '연결하는 중' : '연결') + '</button></div>' +
+        (err ? '<p class="err" role="alert">' + esc(err) + '</p>' : '') + (info.swap ? '<div class="ai-row"><button class="btn" data-ai="swap">이 브라우저로 바꾸기</button></div>' : '') +
+        '<p>연결하면 이슈와 AUDIT 자료가 이 PC의 연결 프로그램에도 저장되고, AI가 찾아본 내용은 회사 AI로 전달돼요.</p></section>';
+    } else {
+      var T = { on: '연결됨', wait: '연결 프로그램이 꺼져 있어요. 켜면 저절로 이어져요.', other: '다른 브라우저의 포털이 연결을 가져갔어요. 여기서 쓰려면 연결을 끊고 다시 연결하세요.', key: '연결 프로그램의 주소가 바뀌었어요. 연결을 끊고 새 주소로 다시 연결하세요.' };
+      h += '<section class="hsec"><span class="st ' + (st === 'on' ? 's-on' : 's-off') + '"><i></i>' + (T[st] || '연결하는 중') + '</span></section>';
+      if (info.urls) h += '<section class="hsec"><h2>회사 AI에 등록할 주소</h2>' + info.urls.map(function (u) { return '<div class="ai-row"><input class="inp" readonly value="' + esc(u) + '" aria-label="등록할 주소"><button class="btn" data-ai="copy">복사</button></div>'; }).join('') + '<p>' + (info.urls.length > 1 ? '둘 중 하나만 등록하면 돼요. ' : '') + '이 주소를 아는 사람은 자료를 보고 고칠 수 있으니 다른 사람에게 알려 주지 마세요.</p></section>';
+      h += '<section class="hsec"><h2>AI가 바꾼 내역</h2>' + ((info.log || []).length ? '<ul class="ai-log">' + info.log.slice().reverse().map(function (x) { return '<li><time>' + esc(x.ts) + '</time><b>' + esc(x.text) + '</b><span>' + esc(x.detail) + '</span></li>'; }).join('') + '</ul>' : '<p>아직 없어요.</p>') + '</section>';
+    }
+    var keep = old && !first ? old.value : ''; setHTML('view', h + '</div>'); if ($('aiUrl') && keep) $('aiUrl').value = keep;
+  }
+  function get(b) {
+    var L = window.SQE_LOADER; b.disabled = true;
+    fetch((L ? L.base : '') + 'mcp/sqe_mcp.py', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (f) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'sqe_mcp.py'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    }).catch(function () { err = '프로그램을 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; view(); }).then(function () { b.disabled = false; });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ai]'); if (!b) return; var k = b.getAttribute('data-ai'), i;
+    if (k === 'get') get(b);
+    else if (k === 'join') join($('aiUrl').value);
+    else if (k === 'swap') join(info.swap, true);
+    else if (k === 'off') { if (st !== 'other') call('bye', { client: link.client }).catch(function () { }); stop(); try { localStorage.removeItem('sqe-ai'); } catch (x) { } view(); }
+    else if (k === 'copy') { i = b.parentNode.querySelector('input'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(function () { document.execCommand('copy'); }).then(function () { b.textContent = '복사했어요'; setTimeout(function () { b.textContent = '복사'; }, 1600); }); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'aiUrl') join(e.target.value); });
+  return { start: function () { link = readJSON('sqe-ai'); if (link) loop(); view(); }, view: view, changed: changed, give: give };
+})();
 
 document.addEventListener('click', function (e) {
   var tog = e.target.closest('[data-tog]');
@@ -615,11 +777,13 @@ document.addEventListener('click', function (e) {
   }
 });
 window.addEventListener('hashchange', route);
-window.addEventListener('storage', function () { renderNav(); if (!$('home').hidden) renderHome(); });
-window.addEventListener('focus', function () { renderNav(); if (!$('home').hidden) renderHome(); });
+function refresh() { renderNav(); if (!$('home').hidden && !aiOn) renderHome(); }
+window.addEventListener('storage', function (e) { refresh(); AI.changed(e); });
+window.addEventListener('focus', refresh);
 setRail(lsGet('sqe-portal:rail') === '1');
 if (!location.hash) history.replaceState(null, '', '#/home');
 route();
+AI.start();
 setTimeout(warmPages, 400);
 </script>
 </body>
