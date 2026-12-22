@@ -157,6 +157,8 @@ svg.i.mark{fill:currentColor;stroke:none}
 /* ===== 움직임 (2026-12-22) ===== */
 :root{--e:cubic-bezier(.22,.8,.26,1)}
 @media (prefers-reduced-motion:reduce){*::before,*::after{transition:none!important;animation:none!important}}
+:where(button,summary,[role=button],[role=radio],[role=tab]){transition:background-color .16s,color .16s,border-color .16s,box-shadow .2s,opacity .16s,transform .16s var(--e)}
+:where(button):active{transform:scale(.98)}
 .btn,.ib,.stat,.fpill,.fsel,.cellbtn,.chip,.pchip,.kpi,.ni,.si,.aff,.more,.nav a,.tabs a,.pl-view a,.pm,.hlist a,.segp button,.seg button,.seg-f button{transition:background-color .16s,color .16s,box-shadow .2s,opacity .16s,transform .16s var(--e)}
 .btn:active,.stat:active,.fpill:active,.pchip:active,.kpi:active,.ni:active,.si:active,.nav a:active,.tabs a:active,.pl-view a:active,.pm:active{transform:scale(.97)}
 .ib:active,.aff:active{transform:scale(.9)}
@@ -306,6 +308,7 @@ var SQEOps = (function () {
 </script>
 <script>
 /* ===== 움직임 (세 화면이 같은 코드, 2026-12-22) =====
+   새 화면이나 항목을 만들 때 따로 할 일은 없다: 맨 아래 '자동 움직임'이 새로 생기거나 바뀐 것을 알아서 움직인다.
    투명도와 위치만 움직여 가볍게. 저장·입력 동작은 기다리게 하지 않는다.
    윈도우의 '애니메이션 효과'를 끈 PC에서는 전부 꺼진다. */
 var MO = (function () {
@@ -315,8 +318,10 @@ var MO = (function () {
   function box(el) { return el.getBoundingClientRect(); }
   function seen(b) { return b.width > 0 && b.height > 0 && b.bottom > 0 && b.top < window.innerHeight; }
   /* from 모양에서 지금 모양으로 */
+  var did = new WeakSet(), didC = new WeakSet(), whole = [];   /* 이번에 이미 움직인 것 · 색만 바꾼 것 · 통째로 들어온 화면 */
   function an(el, from, ms, delay, opt) {
     if (!el || !on()) return null;
+    (!(opt && opt.pseudoElement) && (from.transform !== undefined || from.opacity !== undefined) ? did : didC).add(el);
     var o = { duration: ms, delay: delay || 0, easing: EASE, fill: 'backwards' };
     if (opt) for (var k in opt) o[k] = opt[k];
     try { return el.animate([from, {}], o); } catch (e) { return null; }
@@ -324,12 +329,12 @@ var MO = (function () {
   /* 숫자 올라가기 (마지막 값은 반드시 맞춘다) */
   function count(node, a, b) {
     if (a === b || !on()) return;
-    var t0 = performance.now(), ms = 420, run = node._run = {};
+    var t0 = performance.now(), ms = 420, dg = a % 1 || b % 1 ? 1 : 0, run = node._run = {};
     function fin() { if (node._run === run) { node._run = null; node.nodeValue = String(b); } }
-    function step(t) { if (node._run !== run) return; var k = Math.min(1, Math.max(0, (t - t0) / ms)); if (k >= 1) { fin(); return; } node.nodeValue = String(Math.round(a + (b - a) * (1 - Math.pow(1 - k, 3)))); requestAnimationFrame(step); }
+    function step(t) { if (node._run !== run) return; var k = Math.min(1, Math.max(0, (t - t0) / ms)); if (k >= 1) { fin(); return; } node.nodeValue = (a + (b - a) * (1 - Math.pow(1 - k, 3))).toFixed(dg); requestAnimationFrame(step); }
     node._to = b; node.nodeValue = String(a); setTimeout(fin, ms + 150); requestAnimationFrame(step);
   }
-  function numNode(el) { var n = el.firstChild; return n && n.nodeType === 3 && /^\d{1,4}$/.test(n.nodeValue) ? n : null; }
+  function numNode(el) { var n = el.firstChild; return n && n.nodeType === 3 && /^\d{1,4}(\.\d)?$/.test(n.nodeValue) ? n : null; }
   function numOf(n) { return n._run ? n._to : +n.nodeValue; }
   function rowKey(r) {
     var A = ['data-id', 'data-plan', 'data-audit', 'data-f', 'href', 'data-g', 'data-go'], i, v;
@@ -342,6 +347,7 @@ var MO = (function () {
   /* 화면이 바뀔 때: 덩어리가 차례로 떠오르고 줄·막대·숫자가 뒤따른다. C = {rows, barX, barY, barRow, nums, skip} */
   function enter(root, C, dx) {
     if (!root || !on()) return;
+    whole.push(root);
     var bl = Array.prototype.filter.call(root.children, function (el) { return !(C.skip && el.matches(C.skip)) && seen(box(el)); });
     var rows = all(root, C.rows).filter(function (el) { return seen(box(el)); }).slice(0, 24);
     var bx = all(root, C.barX).slice(0, 160), by = all(root, C.barY).slice(0, 160), nums = all(root, C.nums);
@@ -353,6 +359,7 @@ var MO = (function () {
     /* 여러 조각으로 된 가로 막대는 한 덩어리로 밀려 나오게 */
     rowsB.forEach(function (r, i) { Array.prototype.forEach.call(r[0].children, function (el) { an(el, { transform: 'translateX(' + -r[1] + 'px)' }, 620, 60 + Math.min(i, 24) * 18); }); });
     nums.forEach(function (el) { var n = numNode(el); if (n) count(n, 0, numOf(n)); });
+    var more = []; bl.forEach(function (el) { inside(el, rows, more); }); more.forEach(function (j) { j(); });
   }
   /* 같은 화면을 다시 그릴 때: 그리기 전 자리를 적어 두었다가(snap) 그린 뒤 그 자리에서부터 옮긴다(play). C = {pills:[[묶음, 고른 것, ::before]], rows, pops, nums} */
   function snap(root, C) {
@@ -420,7 +427,162 @@ var MO = (function () {
       setTimeout(function () { g.remove(); }, 160);
     }).observe(root, { childList: true });
   }
-  return { on: on, an: an, enter: enter, snap: snap, play: play, around: around, flash: flash, modals: modals };
+
+  /* ---------- 자동 움직임 ----------
+     화면마다 '무엇을 움직일지' 적지 않아도 된다. 누르거나 입력하기 직전의 자리를 적어 두었다가(look), 화면이 바뀌면 앞뒤를 견주어(react)
+     새로 생긴 것은 떠오르고, 자리가 바뀐 것은 거기서부터 옮겨 가고, 고른 표시·색·큰 숫자·막대는 이어서 바뀐다.
+     enter·play·an 으로 이미 따로 움직인 것은 건드리지 않는다. 움직이면 안 되는 곳에는 data-mo="off" 를 붙인다.
+     짝은 data-mk, id, data-*, href, 적힌 글 순서로 찾는다. 목록의 줄에는 이 중 하나로 서로 다른 값을 준다. */
+  var SK = /^(SCRIPT|STYLE|TEMPLATE|OPTION|DATALIST|COL|COLGROUP|IFRAME|BR)$/, FLD = /^(INPUT|SELECT|TEXTAREA)$/;
+  function kidsOf(p) { return Array.prototype.filter.call(p.children, function (c) { return !SK.test(c.tagName); }); }
+  function isOn(el) { return !!(el.classList && el.classList.contains('on')); }
+  function css(el, ps) { return getComputedStyle(el, ps); }
+  function flat(el) { return el.tagName !== 'svg' && css(el).display === 'inline'; }
+  function isBar(el) { return !!el.style && /%$/.test(el.style.width) && !el.firstElementChild && !el.textContent && el.parentNode.clientHeight <= 24; }
+  function bar(el, k, delay) { if (!on()) return; did.add(el); try { el.animate([{ transformOrigin: '0 50%', transform: 'scaleX(' + k + ')' }, { transformOrigin: '0 50%', transform: 'none' }], { duration: 520, delay: delay || 0, easing: EASE, fill: 'backwards' }); } catch (e) { } }
+  function bigNum(el) { var n = numNode(el); return n && !n._run && parseFloat(css(el).fontSize) >= 20 ? n : null; }
+  /* 덩어리 안에서 줄처럼 늘어선 것들 (바깥 것이 먼저, taken 과 겹치면 뺀다) */
+  function lines(root, taken, max) {
+    var out = [], q = [[root, 0]], it, ks, w;
+    while ((it = q.shift()) && out.length < max) {
+      if (it[0].tagName === 'svg' || it[1] > 5) continue;
+      ks = kidsOf(it[0]).filter(function (c) { return seen(box(c)); }); w = it[0].clientWidth || 1;
+      var r = ks.filter(function (c) { return !/^(T[DH]|svg)$/.test(c.tagName) && (c.offsetWidth >= w * .45 || (c.offsetHeight >= 48 && !/^(BUTTON|A|LABEL|SPAN)$/.test(c.tagName))) && !flat(c); });
+      if (it[1] && r.length >= 3 && !taken.some(function (t) { return it[0].contains(t) || t.contains(it[0]); })) out = out.concat(r);
+      else ks.forEach(function (c) { q.push([c, it[1] + 1]); });
+    }
+    return out.slice(0, max).sort(function (a, b) { return box(a).top - box(b).top; });
+  }
+  /* 새로 나타난 덩어리의 속: 줄은 차례로, 막대는 자라고, 큰 숫자는 올라간다. 재는 일을 먼저 끝내고 할 일만 돌려준다 */
+  function inside(root, taken, jobs) {
+    var y = null, n = -1;   /* 나란히 놓인 표는 같은 높이끼리 함께 */
+    lines(root, taken, 60).forEach(function (el) { var t = box(el).top, i; if (y === null || t - y > 4) { y = t; n++; } i = Math.min(n, 18); if (!did.has(el)) jobs.push(function () { an(el, { opacity: 0, transform: 'translateY(9px)' }, 300, 50 + i * 15); }); });
+    all(root, '[style*="width"]').filter(function (el) { return !did.has(el) && isBar(el) && seen(box(el.parentNode)); }).slice(0, 80).forEach(function (el, i) { jobs.push(function () { bar(el, 0, 80 + Math.min(i, 30) * 14); }); });
+    all(root, 'b,strong,div,span,h1,h2,h3').filter(function (el) { return numNode(el) && seen(box(el)); }).slice(0, 60).forEach(function (el) { var n = bigNum(el); if (n) jobs.push(function () { if (!n._run) count(n, 0, numOf(n)); }); });
+  }
+  var old = null;
+  function look(e) {
+    if (e && e.type === 'input' && e.target.tagName === 'TEXTAREA') return;   /* 글을 쓰는 중에는 재지 않는다 */
+    var now = performance.now(); did = new WeakSet(); whole = [];
+    if (old && now - old.t < 60) return;
+    old = null; if (!on()) return;
+    var m = new WeakMap(), n = 0, H = window.innerHeight + 200;
+    (function go(p) {
+      for (var c = p.firstElementChild; c && n < 3000; c = c.nextElementSibling) {
+        if (SK.test(c.tagName) || c.getAttribute('data-mo') === 'off') continue;
+        n++; var b = box(c), r = { x: b.left, y: b.top, w: b.width, h: b.height, s: c.scrollTop, sx: c.scrollLeft, on: isOn(c) }, s, t;
+        m.set(c, r);
+        if (b.height && (b.bottom < -200 || b.top > H)) continue;
+        s = css(c); if (!b.width && !b.height && s.display !== 'contents') continue;
+        r.bg = s.backgroundColor; r.c = s.color; r.o = s.opacity;
+        if (c.tagName === 'svg') { r.t = s.transform; continue; }
+        if ((t = numNode(c))) r.n = numOf(t);
+        go(c);
+      }
+    })(document.body);
+    old = { m: m, t: performance.now() };
+  }
+  function base(el) { return el.tagName + '.' + (el.classList && el.classList[0] !== 'on' && el.classList[0] || ''); }
+  /* 그 줄만의 이름. 없으면 null */
+  function own(el) {
+    var v = el.getAttribute('data-mk') || el.id, A = el.attributes, i; if (v) return '#' + v;
+    for (i = 0; i < A.length; i++) if (A[i].name.slice(0, 5) === 'data-' && A[i].value) return A[i].name + '=' + A[i].value;
+    return el.getAttribute('href');
+  }
+  function word(el) {
+    var f = el.matches('textarea') ? [el] : all(el, 'textarea'), d;
+    if (f.length) return f.map(function (x) { return x.value; }).join('|');
+    d = all(el, 'input,button,a').map(own).filter(Boolean)[0];
+    return d || el.textContent.slice(0, 80);
+  }
+  /* 앞(a)과 뒤(b)의 형제들을 짝짓는다 → {pairs, fresh} */
+  function match(a, b) {
+    var cnt = {}, pool = {}, left = {}, pairs = [], fresh = [], miss = {};
+    [a, b].forEach(function (l, s) { l.forEach(function (el) { var k = base(el); cnt[k] = cnt[k] || [0, 0]; cnt[k][s]++; }); });
+    function name(el) { var k = base(el), o = cnt[k][0] < 2 && cnt[k][1] < 2 && /^(BUTTON|A|LABEL|INPUT|SELECT|TEXTAREA)$/.test(el.tagName) ? '' : own(el); return o ? 'o' + o : /^T[DH]$/.test(el.tagName) || (cnt[k][0] < 2 && cnt[k][1] < 2) ? 'b' + k : 'w' + k + word(el); }
+    a.forEach(function (el) { var k = name(el); (pool[k] = pool[k] || []).push(el); });
+    b.forEach(function (el) { var k = name(el), p = pool[k] && pool[k].shift(); if (p) pairs.push([p, el]); else if (k.charAt(0) === 'o') fresh.push(el); else (miss[base(el)] = miss[base(el)] || []).push(el); });
+    Object.keys(pool).forEach(function (k) { if (k.charAt(0) !== 'o') pool[k].forEach(function (el) { (left[base(el)] = left[base(el)] || []).push(el); }); });
+    /* 글만 바뀐 줄: 수가 같으면 차례대로 같은 것으로 본다 */
+    Object.keys(miss).forEach(function (k) { var l = left[k] || []; if (l.length === miss[k].length) miss[k].forEach(function (el, i) { pairs.push([l[i], el]); }); else fresh = fresh.concat(miss[k]); });
+    return { pairs: pairs, fresh: fresh };
+  }
+  function react(recs, C) {
+    var o = old && performance.now() - old.t < 700 ? old.m : null, T = new Map(), dirty = new Set(), attr = new Set(), jobs = [], left = 1500;
+    function mark(p) { while (p && p.nodeType === 1 && !dirty.has(p)) { dirty.add(p); p = p.parentNode; } }
+    recs.forEach(function (r) {
+      var t = r.target; if (!t.isConnected) return;
+      if (r.type === 'attributes') { if (o) { attr.add(t); mark(t.parentNode); } return; }
+      var e = T.get(t); if (!e) T.set(t, e = { add: new Set(), rem: [] });
+      Array.prototype.forEach.call(r.removedNodes, function (n) { if (n.nodeType !== 1 || SK.test(n.tagName)) return; if (e.add.has(n)) e.add.delete(n); else e.rem.push(n); });
+      Array.prototype.forEach.call(r.addedNodes, function (n) { if (n.nodeType !== 1 || SK.test(n.tagName)) return; var i = e.rem.indexOf(n); if (i >= 0) e.rem.splice(i, 1); else e.add.add(n); });
+      mark(t);
+    });
+    function R(el) { return o ? o.get(el) : undefined; }
+    /* fx, fy: 부모가 옮겨 간(또는 스크롤된) 만큼. 자식은 그만큼을 뺀, 스스로 움직인 거리만 옮긴다 */
+    function walk(op, np, fx, fy) {
+      if (whole.indexOf(np) >= 0 || np.getAttribute('data-mo') === 'off' || np.matches('.mo-out')) return;
+      var same = op === np, e = same ? T.get(np) : null, ks = kidsOf(np), pairs = [], fresh = [], m, oOn = [], nOn = [], mine = np === document.body || (C.own && np.matches(C.own)), thin = np.clientHeight <= 24 && !np.textContent;   /* thin: 막대가 든 가는 칸 */
+      if (ks.length > 600 || (left -= ks.length) < 0) return;
+      if (same && !e) pairs = ks.map(function (k) { return [k, k]; });
+      else {
+        m = match(same ? e.rem : kidsOf(op), same ? ks.filter(function (k) { return e.add.has(k) || (pairs.push([k, k]), false); }) : ks);
+        pairs = pairs.concat(m.pairs); fresh = m.fresh;
+        (same ? e.rem : kidsOf(op)).forEach(function (k) { var r = R(k); if (r && r.on) oOn.push(k); });
+      }
+      if (same) pairs.forEach(function (p) { var r = p[0] === p[1] && R(p[0]); if (r && r.on) oOn.push(p[0]); });
+      ks.forEach(function (k) { if (isOn(k)) nOn.push(k); });
+      pairs.forEach(function (p) {
+        var a = p[0], b = p[1], r = R(a), q = box(b), dx = 0, dy = 0, gx = fx, gy = fy, s, f, any, k, n, ch = a !== b || attr.has(b);
+        if (did.has(b) || (!q.width && !q.height && !dirty.has(b))) return;
+        if (r && !r.w && !r.h && q.width && q.height) { fresh.push(b); return; }
+        if (r && b.tagName !== 'svg') {
+          dx = r.x - q.left - fx; dy = r.y - q.top - fy;
+          if (Math.abs(dx) < 1 || Math.abs(dx + r.w - q.width) < 1) dx = 0; if (Math.abs(dy) < 1 || Math.abs(dy + r.h - q.height) < 1) dy = 0;   /* 오른쪽·아래쪽에 붙은 것은 제자리 */
+          gx += dx + b.scrollLeft - r.sx; gy += dy + b.scrollTop - r.s;
+          if ((dx || dy) && q.width && !thin && Math.abs(dy) < 900 && !/^T[DH]$/.test(b.tagName) && (seen(q) || (r.y < window.innerHeight && r.y + r.h > 0)) && (s = css(b)).display !== 'inline' && !/fixed|sticky/.test(s.position)) jobs.push(function () { an(b, { transform: 'translate(' + dx + 'px,' + dy + 'px)' }, 320); });
+          else dx = dy = 0;
+        }
+        p[2] = [dx, dy];
+        if (r && r.bg && ch && (a.className !== b.className || a === b || /^(BUTTON|A|svg)$/.test(b.tagName))) {
+          s = css(b); f = {}; any = 0;
+          if (r.bg !== s.backgroundColor && !didC.has(b)) { f.backgroundColor = r.bg; any = 1; } if (r.c !== s.color && !didC.has(b)) { f.color = r.c; any = 1; }
+          if (r.o !== s.opacity) { f.opacity = r.o; any = 1; } if (r.t !== undefined && r.t !== s.transform) { f.transform = r.t === 'none' ? 'rotate(0deg)' : r.t; any = 1; }
+          if (any) jobs.push(function () { an(b, f, 220); });
+        }
+        if (b.tagName === 'svg') return;
+        if (r && r.n !== undefined && (n = bigNum(b)) && numOf(n) !== r.n) jobs.push(function () { if (!n._run) count(n, r.n, numOf(n)); });
+        if (r && q.width && a !== b && isBar(b) && Math.abs(r.w - q.width) > 1) { k = r.w / q.width; jobs.push(function () { bar(b, k); }); }
+        if (FLD.test(b.tagName)) { if (a !== b && a.type !== 'checkbox' && a.type !== 'radio' && a.value !== b.value && document.activeElement !== b) jobs.push(function () { flash(b); }); return; }
+        if (a === b ? dirty.has(b) : !a.isEqualNode(b)) walk(a, b, gx, gy);
+      });
+      /* 하나만 고르는 묶음의 검은 알약 */
+      if (oOn.length === 1 && nOn.length === 1 && !didC.has(nOn[0])) (function (x, y) {
+        var pr = pairs.filter(function (p) { return p[1] === y; })[0], r = R(x), q = box(y), s, sh = pr && pr[2] || [0, 0], l, t;
+        if (!r || !r.w || !pr || pr[0] === x) return;
+        s = css(y, '::before'); if (s.content === 'none' || s.position !== 'absolute' || s.left !== '0px' || s.right !== '0px') return;
+        l = r.x - q.left - fx - sh[0]; t = r.y - q.top - fy - sh[1];
+        jobs.push(function () { an(y, { left: l + 'px', top: t + 'px', right: (q.width - l - r.w) + 'px', bottom: (q.height - t - r.h) + 'px' }, 340, 0, { pseudoElement: '::before' }); });
+      })(oOn[0], nOn[0]);
+      fresh = mine ? [] : fresh.filter(function (el) { return el.tagName !== 'svg' && !did.has(el) && !FLD.test(el.tagName) && el.getAttribute('data-mo') !== 'off' && seen(box(el)) && !flat(el); }).sort(function (a, b) { return box(a).top - box(b).top; });
+      fresh.forEach(function (el, i) {
+        jobs.push(function () { an(el, /^T[DH]$/.test(el.tagName) ? { opacity: 0 } : { opacity: 0, transform: 'translateY(8px)' }, 280, Math.min(i, 14) * 16); });
+        if (i < 12) inside(el, [], jobs);
+      });
+    }
+    walk(document.body, document.body, 0, 0);
+    jobs.forEach(function (j) { j(); });
+  }
+  function auto(C) {
+    if (!window.MutationObserver || !window.WeakMap || !window.Set) return;
+    ['click', 'change', 'input', 'paste', 'drop', 'pointerup', 'popstate', 'hashchange'].forEach(function (t) { window.addEventListener(t, look, true); });
+    window.addEventListener('keydown', function (e) { if (e.key && e.key.length > 1 && !e.isComposing) look(); }, true);
+    new MutationObserver(function (recs) {
+      if (on()) { try { react(recs, C || {}); } catch (e) { if (window.console) console.warn('움직임', e); } }
+      old = null; whole = []; did = new WeakSet(); didC = new WeakSet();
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+  }
+  return { on: on, an: an, auto: auto, enter: enter, snap: snap, play: play, around: around, flash: flash, modals: modals };
 })();
 </script>
 <script>
@@ -785,6 +947,7 @@ window.addEventListener('storage', function (e) { refresh(); AI.changed(e); });
 window.addEventListener('focus', refresh);
 setRail(lsGet('sqe-portal:rail') === '1');
 if (!location.hash) history.replaceState(null, '', '#/home');
+MO.auto({ own: '.stagewrap' });
 route();
 AI.start();
 setTimeout(warmPages, 400);
