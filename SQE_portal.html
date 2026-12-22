@@ -513,7 +513,7 @@ function auModel() {
 /* ---------- 작은 표시 조각 (원자재·AUDIT 페이지와 같은 모양) ---------- */
 /* 상태는 진행중 / 완료 두 가지 (예전 접수·효과확인 값도 완료가 아니면 진행중으로 보임) */
 function stChip(s) { return s === '완료' ? '<span class="st s-off"><i></i>완료</span>' : '<span class="st s-on"><i></i>진행중</span>'; }
-function resChip(r) { return !r ? '<span class="st s-off"><i></i>판정 전</span>' : r === 'FAIL' ? '<span class="st s-alert"><i></i>FAIL</span>' : '<span class="st s-ok"><i></i>' + esc(r) + '</span>'; }
+function resChip(r) { return !r ? '<span class="st s-off"><i></i>판정 전</span>' : r === 'FAIL' ? '<span class="st s-alert"><i></i>FAIL</span>' : '<span class="st s-ok" title="' + esc(r) + '"><i></i>' + esc(r === 'CONDITIONAL PASS' ? '조건부' : r) + '</span>'; }
 
 /* ---------- 왼쪽 메뉴 (홈 · 기능 · 기능 안의 화면 · 구성 편집 · 데이터·백업) ---------- */
 var aiOn = false;      /* AI 연결 화면을 보고 있는지 */

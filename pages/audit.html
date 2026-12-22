@@ -865,6 +865,7 @@ svg.i{stroke-width:1.4}
 .stc i{width:8px;height:8px;border-radius:50%;flex:none}
 .stc.s-on i{background:var(--ink)}
 .stc.s-ok i{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.stc.s-cond i{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .stc.s-off{color:var(--ink3);font-weight:500}
 .stc.s-off i{box-shadow:inset 0 0 0 1.5px var(--ink4)}
 .stc.s-alert{height:26px;padding:0 11px;border-radius:999px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:600}
@@ -1438,6 +1439,11 @@ table.list td,.list td,.mtable td{transition:background-color .14s}
 .rp-big div{padding:14px 12px 16px;border-radius:16px;background:rgba(20,20,22,.045);text-align:center}
 .rp-big span{display:block;font-size:13px;color:var(--ink3)}.rp-big b{display:block;margin-top:2px;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
 .rp-big .FAIL b{color:#B3261A}
+.rp-big{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr)}.rp-big b.long{font-size:17.5px;line-height:36px;letter-spacing:-.02em;white-space:nowrap}
+.rp-big .none b{font-size:20px;line-height:36px;color:var(--ink3);font-weight:550}
+.rp-big .rp-jd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 0;background:none;border-radius:0;text-align:left}.rp-jd .pchip:not(.on){background:rgba(20,20,22,.055)}
+@media (max-width:640px){.rp-big div{padding:12px 6px 14px}.rp-big b.long{font-size:15px;line-height:18px;white-space:normal}.rp-sel{width:124px;padding:0 20px 0 7px;font-size:12.5px}.rp-top .stc{white-space:normal}}
+.rp-sel{height:32px;max-width:100%;padding:0 26px 0 10px;border:1px solid var(--line2);border-radius:10px;background-color:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--ink)}.rp-sel.none{color:var(--ink3);font-weight:500}.rp-sel.FAIL{color:#B3261A}
 .rp-big p{grid-column:1/-1;margin:2px 4px 0;font-size:13px;color:var(--ink3)}
 .rp-secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-items:start;margin-bottom:22px}
 .rp-t.sec th,.rp-t.sec td{height:33px}
@@ -1462,6 +1468,8 @@ table.list td,.list td,.mtable td{transition:background-color .14s}
   .rp-h{margin-bottom:5px}.rp-h h2{font-size:18px}.rp-info{margin-bottom:8px;font-size:11.5px}
   .rp-top{grid-template-columns:1.15fr 1fr;gap:6mm;margin-bottom:10px}.rp-secs{grid-template-columns:1fr 1fr;gap:0 5mm;margin:0}.rp-sw{grid-template-columns:1fr;gap:7px;align-content:start}
   .rp-t{font-size:11.5px}.rp-t th,.rp-t td,.rp-t.sec th,.rp-t.sec td{height:23px;padding:2px 5px;border-color:#C8C8C8}.rp-t thead th{height:21px;font-size:10.5px}
+  .rp-big .rp-jd,.rp-big p,.rp .res .stc i{display:none}.rp-big b.long,.rp-big .none b{font-size:16px;line-height:26px}
+  .rp-sel{height:auto;padding:0;border:0;appearance:none;-webkit-appearance:none;background:none;font-size:11.5px;text-align:center;text-align-last:center}
   .rp-big{gap:5px}.rp-big div{padding:6px}.rp-big b{font-size:22px}.rp-big span,.rp-big p{font-size:10.5px}
   .rp-sw span,.rp-note span{margin-bottom:2px;font-size:11.5px}.rp .ta{min-height:0;padding:5px 8px;border-color:#C8C8C8;border-radius:6px;font-size:11.5px;line-height:1.45}
   @supports (field-sizing:content){.rp .ta{field-sizing:content;height:auto!important}}
@@ -2476,12 +2484,12 @@ var AU = (function () {
   function fresh() {
     var t = today(), smp = AU_SAMPLES(t);
     return {
-      version: 1,
+      version: 1, resV: 1,
       lists: {
         categories: ['용제', '수지', '첨가제', '안료', '기타'],
         types: ['정기 AUDIT', '신규 등록 AUDIT', '품질 이슈 AUDIT', '변경점(4M) AUDIT', '재AUDIT'],
         scopes: ['QSA', 'QPA', 'QSA+QPA', '일반'],
-        results: ['PASS', 'FAIL'],
+        results: ['PASS', 'CONDITIONAL PASS', 'FAIL'],
         grades: ['중대', '경미', '권고'],
         fstatus: ['개선 중', '완료'],
         planKinds: ['정기', '승인']
@@ -2504,6 +2512,8 @@ var AU = (function () {
   function fixup() {
     var f = fresh();
     st.lists = st.lists || {}; for (var k in f.lists) if (!st.lists[k]) st.lists[k] = f.lists[k];
+    /* 예전 저장분에 CONDITIONAL PASS를 한 번만 넣는다. 그 뒤에 지우거나 이름을 바꿔도 다시 넣지 않는다 */
+    if (!st.resV) { var rl = st.lists.results; if (!rl.some(function (x) { return /conditional|조건부/i.test(x); })) rl.splice(rl.indexOf('PASS') + 1, 0, 'CONDITIONAL PASS'); st.resV = 1; }
     st.settings = st.settings || f.settings;
     st.suppliers = st.suppliers || []; st.audits = st.audits || []; st.sheets = st.sheets || [];
     st.plans = (st.plans || []).filter(function (p) { return p && p.id && /^\d{4}-\d{2}$/.test(p.ym || ''); }); st.plans.forEach(function (p) { p.materials = p.materials || []; });
@@ -2529,6 +2539,10 @@ var AU = (function () {
   function sheet(id) { for (var i = 0; i < st.sheets.length; i++) if (st.sheets[i].id === id) return st.sheets[i]; return null; }
   function auditsOf(sid) { return st.audits.filter(function (a) { return a.supplierId === sid; }).sort(byDateDesc); }
   function byDateDesc(a, b) { return a.date === b.date ? ((b.no || '') > (a.no || '') ? 1 : -1) : (a.date < b.date ? 1 : -1); }
+  /* 좁은 칸용 짧은 판정 이름 */
+  function resShort(r) { return r === 'CONDITIONAL PASS' ? '조건부' : r || ''; }
+  /* 체크시트 판정은 사람이 고른 값이다 (kind: QSA·QPA, 비우면 종합). 이력으로 등록했으면 종합 판정은 그 AUDIT 이력의 판정을 따른다 */
+  function sheetRes(sh, kind) { var a = !kind && sh.auditId ? audit(sh.auditId) : null; return a ? a.result || '' : repText(sh, kind, 'res'); }
   function resCls(r) { return !r ? 'none' : (r === 'PASS' || r === 'FAIL' ? r : 'etc'); }
   function openFindings(a) { return (a.findings || []).filter(function (f) { return f.status !== '완료'; }); }
   function lastAudit(sid) { var l = auditsOf(sid); return l[0] || null; }
@@ -2606,7 +2620,7 @@ var AU = (function () {
   return {
     KEY: KEY, get st() { return st; }, set st(v) { st = v; }, load: load, save: save, fixup: fixup, saveOk: function () { return saveOk; },
     pad: pad, today: today, parseYMD: parseYMD, toUTCDate: toUTCDate, daysBetween: daysBetween, uid: uid, clone: clone, nextNo: nextNo,
-    sup: sup, audit: audit, sheet: sheet, auditsOf: auditsOf, byDateDesc: byDateDesc, resCls: resCls, openFindings: openFindings, lastAudit: lastAudit,
+    sup: sup, audit: audit, sheet: sheet, auditsOf: auditsOf, byDateDesc: byDateDesc, resCls: resCls, resShort: resShort, sheetRes: sheetRes, openFindings: openFindings, lastAudit: lastAudit,
     materialGroups: materialGroups, matCategory: matCategory, secs: secs, repText: repText, sheetScore: sheetScore, importFromRM: importFromRM, clearSamples: clearSamples, hasSamples: hasSamples
   };
 })();
@@ -2722,7 +2736,7 @@ var AUCFG = (function () {
   }
   function isDate(st, key) { var f = field(st, key); return !!(f && f.type === 'date'); }
   function colWidth(st, key) {
-    var fixed = { no: 12.5, category: 11, supplierId: 14, materials: 18, type: 14, scope: 10.5, purpose: 13, topic: 26, ours: 14, theirs: 14, result: 9, score: 7, full: 6, summary: 46, findings: 6, open: 8, memo: 24 };
+    var fixed = { no: 12.5, category: 11, supplierId: 14, materials: 18, type: 14, scope: 10.5, purpose: 13, topic: 26, ours: 14, theirs: 14, result: 14, score: 7, full: 6, summary: 46, findings: 6, open: 8, memo: 24 };
     if (fixed[key]) return fixed[key];
     var f = field(st, key); if (!f) return 12;
     return { text: 14, textarea: 30, number: 9, date: 11.5, select: 12, check: 6 }[f.type] || 12;
@@ -2836,7 +2850,7 @@ var AUExport = (function () {
       for (var mm = 1; mm <= 12; mm++) {
         var key = year + '-' + AU.pad(mm), cell = ws.getCell(r, mm + 2);
         var hit = mine.filter(function (a) { return a.date.slice(0, 7) === key; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-        var txt = hit.map(function (a) { return +a.date.slice(8) + '일 ' + (a.result || '판정 전') + (a.score !== null && a.score !== '' && a.score !== undefined ? ' ' + a.score : ''); });
+        var txt = hit.map(function (a) { return +a.date.slice(8) + '일 ' + (AU.resShort(a.result) || '판정 전') + (a.score !== null && a.score !== '' && a.score !== undefined ? ' ' + a.score : ''); });
         var pl = plans.filter(function (a) { return a.nextDate.slice(0, 7) === key; });
         if (pl.length && !hit.length) txt.push('(예정 ' + +pl[0].nextDate.slice(8) + '일)');
         cell.value = txt.join('\n'); totals[mm - 1] += hit.length;
@@ -2874,7 +2888,7 @@ var AUExport = (function () {
       { h: 'AUDIT 횟수', w: 9, c: 1, k: function (x) { return x.cnt; } },
       { h: '최근 시행일', w: 11.5, c: 1, d: 1, k: function (x) { return x.l ? x.l.date : ''; } },
       { h: '최근 유형', w: 14, k: function (x) { return x.l ? x.l.type : ''; } },
-      { h: '최근 판정', w: 9, c: 1, res: 1, k: function (x) { return x.l ? (x.l.result || '판정 전') : ''; } },
+      { h: '최근 판정', w: 14, c: 1, res: 1, k: function (x) { return x.l ? (x.l.result || '판정 전') : ''; } },
       { h: '최근 점수', w: 8, c: 1, k: function (x) { return x.l && x.l.score !== null && x.l.score !== '' ? +x.l.score : ''; } },
       { h: '다음 예정일', w: 11.5, c: 1, d: 1, k: function (x) { return x.l ? x.l.nextDate : ''; } },
       { h: '담당자·연락처', w: 20, k: function (x) { return x.s.contact; } }
@@ -2979,8 +2993,8 @@ var AUExport = (function () {
   /* 결과 요약: A4 가로 한 장. 왼쪽부터 분야별 점수(QSA, QPA) · 강점/약점, 위에는 구분별 결과 표, 아래에는 종합 의견.
      점수는 점검표의 점수 칸을 읽는 수식이라 엑셀에서 점수를 고쳐도 따라 바뀐다 */
   function sumSheet(ws, sh, blank, kinds, secs) {
-    var st = AU.st, s = AU.sup(sh.supplierId), last = 14, RED = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: RES.FAIL.fill } }, font: { color: { argb: RES.FAIL.font } } }, GREEN = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: RES.PASS.fill } }, font: { color: { argb: RES.PASS.font } } };
-    [23, 7, 9, 18, 9, 1.5, 23, 7, 9, 18, 9, 1.5, 13, 50].forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
+    var st = AU.st, s = AU.sup(sh.supplierId), last = 14, RED = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: RES.FAIL.fill } }, font: { color: { argb: RES.FAIL.font } } }, GREEN = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: RES.PASS.fill } }, font: { color: { argb: RES.PASS.font } } }, AMBER = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: RES.etc.fill } }, font: { color: { argb: RES.etc.font } } }, JUDGE = pick(st.lists.results);
+    [22, 7, 8, 17, 13, 1.5, 22, 7, 8, 17, 13, 1.5, 13, 50].forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
     var LB = { fill: C.label, font: { bold: true }, h: 'center' }, HD = { fill: C.head, line: C.head, h: 'center', font: { bold: true, color: C.headText } }, prio = 0;
     function hd(r, c1, c2, v) { return span(ws, r, c1, c2, v, HD); }
     function cf(ref, f, style) { ws.addConditionalFormatting({ ref: ref, rules: [{ type: 'expression', priority: ++prio, formulae: [f], style: style }] }); }
@@ -2997,8 +3011,8 @@ var AUExport = (function () {
     function sums(list, fn) { return list.map(function (x) { return fn(x.ref); }).join('+') || '0'; }
     var cnt = function (f) { return 'COUNT(' + f + ')'; }, na = function (f) { return 'COUNTIF(' + f + ',"N/A")'; }, zr = function (f) { return 'COUNTIF(' + f + ',0)'; }, add = function (f) { return 'SUM(' + f + ')'; };
     ['구분', '항목', '채점', '환산 점수', '판정'].forEach(function (h, i) { put(ws, r, i + 1, h, HD); });
-    put(ws, r, 7, '종합 점수', HD); hd(r, 8, 10, '종합 판정'); put(ws, r, 11, '0점', HD); hd(r, 13, 14, '판정 기준'); ws.getRow(r).height = 21; r++;
-    var r1 = r, rows = kinds.map(function (k) { return [k + (k === 'QSA' ? ' 품질시스템' : ' 공정'), secs.filter(function (x) { return x.kind === k; }), sh.items.filter(function (i) { return i.kind === k; })]; }), PASS = '$N$' + r1;
+    put(ws, r, 7, '종합 점수', HD); hd(r, 8, 10, '종합 판정'); put(ws, r, 11, '0점', HD); hd(r, 13, 14, '점수 기준 (참고)'); ws.getRow(r).height = 21; r++;
+    var r1 = r, rows = kinds.map(function (k) { return [k + (k === 'QSA' ? ' 품질시스템' : ' 공정'), secs.filter(function (x) { return x.kind === k; }), sh.items.filter(function (i) { return i.kind === k; })]; });
     if (kinds.length > 1) rows.push(['종합', secs, sh.items]);
     while (rows.length < 3) rows.push(null);   /* 한 구분만 있으면 세 줄을 합친다 */
     var rT = r1 + kinds.length - (kinds.length > 1 ? 0 : 1);   /* 전체 점수가 있는 줄 */
@@ -3006,25 +3020,30 @@ var AUExport = (function () {
       var o = x && x[0] === '종합' ? { h: 'center', font: { bold: true }, fill: C.label } : { h: 'center' }, b = Object.assign({}, o, { font: { bold: true, size: 11 } });
       if (!x) { for (var c = 1; c < 6; c++) put(ws, r, c, '', {}); }
       else {
-        var one = AU.sheetScore({ items: blank ? [] : x[2] }), D = '$D$' + r;
+        var one = AU.sheetScore({ items: blank ? [] : x[2] });
         put(ws, r, 1, x[0], Object.assign({}, o, { font: { bold: true } })); put(ws, r, 2, x[2].length, o);
         put(ws, r, 3, { formula: sums(x[1], function (f) { return cnt(f) + '+' + na(f); }), result: one.done }, o);
         put(ws, r, 4, { formula: 'IF(' + sums(x[1], cnt) + '=0,"",ROUND((' + sums(x[1], add) + ')/(' + sums(x[1], cnt) + ')*25,1))', result: one.pct === null ? '' : one.pct }, b);
-        put(ws, r, 5, { formula: 'IF(' + D + '="","",IF(' + (st.settings.failOnZero ? 'AND(' + D + '>=' + PASS + ',' + sums(x[1], zr) + '=0)' : D + '>=' + PASS) + ',"PASS","FAIL"))', result: one.rec }, b);
+        /* 판정은 고르는 칸. 종합 줄(구분이 하나면 그 줄)은 오른쪽 종합 판정을 그대로 보여 준다 */
+        if (x[0] === '종합' || kinds.length === 1) put(ws, r, 5, { formula: 'IF($H$' + r1 + '="","",$H$' + r1 + ')', result: blank ? '' : AU.sheetRes(sh) }, Object.assign({}, b, { font: { bold: true, size: 9 } }));
+        else { var jc = put(ws, r, 5, blank ? '' : AU.sheetRes(sh, x[1][0].kind), Object.assign({}, b, { font: { bold: true, size: 9 } })); if (JUDGE) jc.dataValidation = JUDGE; }
       }
-      ws.getRow(r).height = 23; r++;
+      ws.getRow(r).height = 28; r++;
     });
     if (kinds.length === 1) for (var mc = 1; mc < 6; mc++) ws.mergeCells(r1, mc, r1 + 2, mc);
     var all = AU.sheetScore({ items: blank ? [] : sh.items }), big = { h: 'center', font: { bold: true, size: 22 } };
-    [[7, 7, { formula: '$D$' + rT, result: all.pct === null ? '' : all.pct }], [8, 10, { formula: '$E$' + rT, result: all.rec }], [11, 11, { formula: sums(secs, zr), result: all.zero }]].forEach(function (x) {
+    [[7, 7, { formula: '$D$' + rT, result: all.pct === null ? '' : all.pct }], [8, 10, blank ? '' : AU.sheetRes(sh)], [11, 11, { formula: sums(secs, zr), result: all.zero }]].forEach(function (x) {
       for (var i = 0; i < 3; i++) for (var c = x[0]; c <= x[1]; c++) put(ws, r1 + i, c, undefined, big);
       ws.mergeCells(r1, x[0], r1 + 2, x[1]); put(ws, r1, x[0], x[2], big);
     });
-    put(ws, r1, 13, 'PASS 기준', LB); put(ws, r1, 14, +st.settings.passScore, {}).numFmt = '0.##"점 이상"';
-    put(ws, r1 + 1, 13, '0점 항목', LB); put(ws, r1 + 1, 14, st.settings.failOnZero ? '하나라도 있으면 FAIL' : '판정에 영향 없음', {});
+    if (JUDGE) ws.getCell(r1, 8).dataValidation = JUDGE; ws.getCell(r1, 8).alignment = { vertical: 'middle', horizontal: 'center', shrinkToFit: true };
+    put(ws, r1, 13, 'PASS 기준', LB); put(ws, r1, 14, st.settings.passScore + '점 이상', {});
+    put(ws, r1 + 1, 13, '0점 항목', LB); put(ws, r1 + 1, 14, st.settings.failOnZero ? '없어야 PASS' : '있어도 됨', {});
     put(ws, r1 + 2, 13, '항목 점수', LB); put(ws, r1 + 2, 14, '4 우수 · 3 양호 · 2 보통 · 1 미흡 · 0 부적합', {});
-    cf('E' + r1 + ':E' + (r1 + 2), 'E' + r1 + '="PASS"', GREEN); cf('E' + r1 + ':E' + (r1 + 2), 'E' + r1 + '="FAIL"', RED);
-    cf('H' + r1 + ':J' + (r1 + 2), '$H$' + r1 + '="PASS"', GREEN); cf('H' + r1 + ':J' + (r1 + 2), '$H$' + r1 + '="FAIL"', RED); cf('K' + r1, '$K$' + r1 + '>0', { font: { color: { argb: RES.FAIL.font } } });
+    [['E' + r1 + ':E' + (r1 + 2), 'E' + r1], ['H' + r1 + ':J' + (r1 + 2), '$H$' + r1]].forEach(function (x) {
+      cf(x[0], x[1] + '="PASS"', GREEN); cf(x[0], x[1] + '="FAIL"', RED); cf(x[0], 'AND(' + x[1] + '<>"",' + x[1] + '<>"PASS",' + x[1] + '<>"FAIL")', AMBER);
+    });
+    cf('K' + r1, '$K$' + r1 + '>0', { font: { color: { argb: RES.FAIL.font } } });
     ws.getRow(r).height = 9; r++;
 
     /* 분야별 점수: 한 구분만 있으면 반으로 나눠 두 표에 */
@@ -3066,7 +3085,7 @@ var AUExport = (function () {
     });
     r = top + body + 1; ws.getRow(r).height = 9; r++;
     var note = blank ? '' : AU.repText(sh, '', 'note'); put(ws, r, 1, '종합 의견', LB); span(ws, r, 2, last, note, {}); ws.getRow(r).height = rowH(nlines(note, 185), 48); r++;
-    ws.mergeCells(r, 1, r, last); put(ws, r, 1, '점검표에서 점수를 고르면 이 장의 점수·판정이 자동으로 바뀝니다. 환산 점수 = 득점 ÷ (채점 항목 수 × 4) × 100 (N/A 제외). 분야 이름을 누르면 점검표의 그 자리로 갑니다.', { bare: 1, font: { size: 8.5, color: C.sub } }); ws.getRow(r).height = 18;
+    ws.mergeCells(r, 1, r, last); put(ws, r, 1, '점검표에서 점수를 고르면 이 장의 점수가 자동으로 바뀝니다. 판정은 칸을 눌러 직접 고릅니다. 환산 점수 = 득점 ÷ (채점 항목 수 × 4) × 100 (N/A 제외). 분야 이름을 누르면 점검표의 그 자리로 갑니다.', { bare: 1, font: { size: 8.5, color: C.sub } }); ws.getRow(r).height = 18;
     setPrint(ws, { footer: (s ? s.name + ' ' : '') + '결과 요약' }); ws.pageSetup.fitToHeight = 1; ws.pageSetup.printArea = 'A1:N' + r;
     ws.views = [{ showGridLines: false, zoomScale: 90 }];
   }
@@ -3716,7 +3735,7 @@ var AUPlan = (function () {
     if (msg) toast(msg);
     return ok;
   }
-  function res(r) { return '<span class="res ' + AU.resCls(r) + '"><span class="stc ' + (!r ? 's-off' : r === 'FAIL' ? 's-alert' : 's-ok') + '"><i></i>' + esc(r || '판정 전') + '</span></span>'; }
+  function res(r) { return '<span class="res ' + AU.resCls(r) + '"><span class="stc ' + (!r ? 's-off' : r === 'FAIL' ? 's-alert' : r === 'PASS' ? 's-ok' : 's-cond') + '"><i></i>' + esc(r || '판정 전') + '</span></span>'; }
   function kd(k) { if (!k) return ''; return k.split('+').map(function (x) { return '<span class="kd ' + (x === 'QSA' || x === 'QPA' ? x : 'etc') + '">' + esc(x) + '</span>'; }).join(' '); }
   function score(a) { return a.score === null || a.score === undefined || a.score === '' ? '<span class="faint">–</span>' : '<span class="score">' + esc(a.score) + '<small>/' + (a.full || 100) + '</small></span>'; }
   function supName(id) { var s = AU.sup(id); return s ? s.name : '(삭제된 협력사)'; }
@@ -3867,7 +3886,7 @@ var AUPlan = (function () {
   function dashCards() {
     var t = AU.today(), y = t.slice(0, 4);
     var ya = st.audits.filter(function (a) { return (a.date || '').slice(0, 4) === y; });
-    var pass = ya.filter(function (a) { return a.result === 'PASS'; }).length, fail = ya.filter(function (a) { return a.result === 'FAIL'; }).length;
+    var pass = ya.filter(function (a) { return a.result === 'PASS'; }).length, fail = ya.filter(function (a) { return a.result === 'FAIL'; }).length, cond = ya.filter(function (a) { return AU.resCls(a.result) === 'etc'; }).length, etcs = st.lists.results.filter(function (r) { return AU.resCls(r) === 'etc'; }), etcNm = etcs.length === 1 ? etcs[0] : '기타 판정';
     var sc = ya.filter(function (a) { return a.score !== null && a.score !== '' && a.score !== undefined; });
     var avg = sc.length ? Math.round(sc.reduce(function (s, a) { return s + +a.score; }, 0) / sc.length * 10) / 10 : '–';
     var openF = [], lateF = 0;
@@ -3878,7 +3897,7 @@ var AUPlan = (function () {
     C.kpis = function () {
       return '<div class="kpis">' +
         kpi('올해 AUDIT', ya.length, '건', y + '년 시행', '#/audits?y=' + y) +
-        kpi('PASS', pass, '건', ya.length ? '합격률 ' + Math.round(pass / Math.max(1, pass + fail) * 100) + '%' : '', '#/audits?y=' + y + '&r=PASS') +
+        kpi('PASS', pass, '건', ya.length ? '합격률 ' + Math.round(pass / Math.max(1, pass + cond + fail) * 100) + '%' + (cond ? ' · ' + esc(etcs.length === 1 ? AU.resShort(etcNm) : etcNm) + ' ' + cond + '건' : '') : '', '#/audits?y=' + y + '&r=PASS') +
         kpi('FAIL', fail, '건', '재AUDIT 대상 확인', '#/audits?y=' + y + '&r=FAIL', fail ? 'bad' : '') +
         kpi('평균 점수', avg, '점', '점수 입력 ' + sc.length + '건', '#/audits?y=' + y) +
         kpi('개선 미완료', openF.length, '건', lateF ? '기한 지남 ' + lateF + '건' : '기한 지난 건 없음', '#/audits?open=1', lateF ? 'bad' : '') +
@@ -3888,7 +3907,7 @@ var AUPlan = (function () {
       var mc = []; for (var m = 1; m <= 12; m++) mc.push({ p: 0, f: 0, e: 0, n: 0 });
       ya.forEach(function (a) { var o = mc[+a.date.slice(5, 7) - 1], c = AU.resCls(a.result); if (c === 'PASS') o.p++; else if (c === 'FAIL') o.f++; else if (c === 'etc') o.e++; else o.n++; });
       var mx = Math.max.apply(null, mc.map(function (o) { return o.p + o.f + o.e + o.n; }).concat([1]));
-      var h = '<div class="cell-h"><div><h3>' + y + '년 월별 AUDIT</h3><p>막대를 누르면 그 달의 이력으로 이동합니다</p></div><div class="legend"><span><i class="c-pass"></i>PASS</span><span><i class="c-fail"></i>FAIL</span><span><i class="c-etc"></i>기타 판정</span><span><i class="c-none"></i>판정 전</span></div></div><div class="months">';
+      var h = '<div class="cell-h"><div><h3>' + y + '년 월별 AUDIT</h3><p>막대를 누르면 그 달의 이력으로 이동합니다</p></div><div class="legend"><span><i class="c-pass"></i>PASS</span><span><i class="c-fail"></i>FAIL</span><span><i class="c-etc"></i>' + esc(etcNm) + '</span><span><i class="c-none"></i>판정 전</span></div></div><div class="months">';
       mc.forEach(function (o, i) {
         var tot = o.p + o.f + o.e + o.n, hh = function (n) { return (n / mx * 120) + 'px'; };
         h += '<div class="mcol" data-go="#/plan/list?ym=' + y + '-' + AU.pad(i + 1) + '"><span class="mv' + (tot ? '' : ' z') + '">' + tot + '</span><div class="stack">' +
@@ -4100,13 +4119,13 @@ var AUPlan = (function () {
     var list = AU.auditsOf(s.id), t = AU.today();
     crumb([['원자재별 협력사', '#/materials'], [s.name]], '<button class="btn" data-act="xls-sup">' + ic('xls') + '엑셀 (이 협력사 이력)</button>' + favBtn(s, 'btn fav-b').replace('</button>', '즐겨찾기</button>') + '<button class="btn" data-edit-sup="' + s.id + '">' + ic('edit') + '협력사 수정</button><button class="btn primary" data-act="new-audit-sup">' + ic('plus') + 'AUDIT 등록</button>');
     var l = list[0], sc = list.filter(function (a) { return a.score !== null && a.score !== '' && a.score !== undefined; });
-    var nP = list.filter(function (a) { return a.result === 'PASS'; }).length, nF = list.filter(function (a) { return a.result === 'FAIL'; }).length;
+    var nP = list.filter(function (a) { return a.result === 'PASS'; }).length, nF = list.filter(function (a) { return a.result === 'FAIL'; }).length, nC = list.filter(function (a) { return AU.resCls(a.result) === 'etc'; }).length;
     var openF = 0; list.forEach(function (a) { openF += AU.openFindings(a).length; });
     var cats = []; s.materials.forEach(function (m) { if (cats.indexOf(m.category) < 0) cats.push(m.category); });
     var h = '<div class="sp-h"><div><div class="cat">' + esc(cats.join(' · ') || '원자재 미지정') + (s.code ? ' · ' + esc(s.code) : '') + (s.chemical ? ' <span class="tag">CHEMICAL</span>' : '') + (s.sample ? ' <span class="tag smp">샘플</span>' : '') + '</div><h1>' + esc(s.name) + '</h1>' +
       (s.contact ? '<p class="memo">담당: ' + esc(s.contact) + '</p>' : '') + (s.memo ? '<p class="memo">' + esc(s.memo) + '</p>' : '') +
       '<div class="mats">' + s.materials.map(function (m) { return '<span class="mat">' + esc(m.name) + '<small>' + esc(m.category) + '</small></span>'; }).join('') + '</div></div>' +
-      '<div class="sstats"><div><span>AUDIT</span><b>' + list.length + '회</b></div><div><span>PASS / FAIL</span><b>' + nP + ' / <em style="font-style:normal;color:' + (nF ? 'var(--fail)' : 'inherit') + '">' + nF + '</em></b></div><div><span>최근 점수</span><b>' + (l && l.score !== null && l.score !== '' && l.score !== undefined ? esc(l.score) : '–') + '</b></div><div><span>미완료 지적</span><b' + (openF ? ' style="color:var(--fail)"' : '') + '>' + openF + '</b></div><div><span>다음 예정</span><b style="font-size:16px;padding-top:5px">' + (l && l.nextDate ? esc(l.nextDate) : '–') + '</b></div></div></div>';
+      '<div class="sstats"><div><span>AUDIT</span><b>' + list.length + '회</b></div><div><span>PASS / ' + (nC ? '조건부 / ' : '') + 'FAIL</span><b>' + nP + ' / ' + (nC ? nC + ' / ' : '') + '<em style="font-style:normal;color:' + (nF ? 'var(--fail)' : 'inherit') + '">' + nF + '</em></b></div><div><span>최근 점수</span><b>' + (l && l.score !== null && l.score !== '' && l.score !== undefined ? esc(l.score) : '–') + '</b></div><div><span>미완료 지적</span><b' + (openF ? ' style="color:var(--fail)"' : '') + '>' + openF + '</b></div><div><span>다음 예정</span><b style="font-size:16px;padding-top:5px">' + (l && l.nextDate ? esc(l.nextDate) : '–') + '</b></div></div></div>';
     if (sc.length >= 2) h += '<div class="sec-h"><div><h2>점수 추이</h2><p>시행일 순 · 점선은 PASS 기준 ' + st.settings.passScore + '점</p></div></div><div class="trend" id="trend"></div>';
     h += supPlans(s);
     h += '<div class="sec-h"><div><h2>AUDIT 이력</h2><p>언제, 무슨 목적으로, 어떤 내용이 있었는지 최신 순으로 보여 줍니다</p></div></div>';
@@ -4125,7 +4144,7 @@ var AUPlan = (function () {
     var shs = st.sheets.filter(function (x) { return x.supplierId === s.id; });
     if (shs.length) {
       h += '<div class="sec-h"><div><h2>QSA·QPA 체크시트</h2><p>이 협력사로 작성한 질문지</p></div></div><div class="tbl-wrap"><table class="list"><tbody>' +
-        shs.map(function (x) { var sc2 = AU.sheetScore(x); return '<tr data-go="#/sheet/' + x.id + '"><td class="nowrap">' + esc(x.date) + '</td><td>' + kd(x.kind) + '</td><td>' + esc(x.purpose) + '</td><td class="r">' + (sc2.pct === null ? '<span class="faint">작성 중</span>' : '<span class="score">' + sc2.pct + '</span>') + '</td><td class="c">' + (sc2.rec ? res(sc2.rec) : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+        shs.map(function (x) { var sc2 = AU.sheetScore(x); return '<tr data-go="#/sheet/' + x.id + '"><td class="nowrap">' + esc(x.date) + '</td><td>' + kd(x.kind) + '</td><td>' + esc(x.purpose) + '</td><td class="r">' + (sc2.pct === null ? '<span class="faint">작성 중</span>' : '<span class="score">' + sc2.pct + '</span>') + '</td><td class="c">' + res(AU.sheetRes(x)) + '</td></tr>'; }).join('') + '</tbody></table></div>';
     }
     $('#view').innerHTML = h;
     var tr = $('#trend'); if (tr) tr.innerHTML = trendSvg(sc.slice().reverse(), tr.clientWidth - 36);
@@ -4632,7 +4651,7 @@ var AUPlan = (function () {
         h += '<td' + (i === now ? ' class="now"' : '') + '>';
         hit.forEach(function (a) {
           var sc = a.score !== null && a.score !== '' && a.score !== undefined ? a.score + '점' : '';
-          h += '<button class="dot" data-audit="' + esc(a.id) + '" title="' + esc([a.type, a.result || '판정 전', sc].filter(Boolean).join(' · ')) + '"><b class="' + AU.resCls(a.result) + '">' + esc(a.result || '대기') + '</b><span>' + +a.date.slice(8) + '일</span></button>';
+          h += '<button class="dot" data-audit="' + esc(a.id) + '" title="' + esc([a.type, a.result || '판정 전', sc].filter(Boolean).join(' · ')) + '"><b class="' + AU.resCls(a.result) + '">' + esc(AU.resShort(a.result) || '대기') + '</b><span>' + +a.date.slice(8) + '일</span></button>';
         });
         (pl[k] || []).forEach(function (p) {
           var late = AUPlan.state(p).k === 'late';
@@ -5098,7 +5117,7 @@ var AUPlan = (function () {
         '<div class="qp-row"><span class="l">목적</span><div class="pchips">' + ps.map(function (q) { var o = x.pur.indexOf(q.id) >= 0; return '<button class="pchip' + (o ? ' on' : '') + '" data-pp="' + q.id + '" aria-pressed="' + o + '">' + esc(q.name) + '</button>'; }).join('') + '</div><label class="check"><input type="checkbox" id="kCommon"' + (x.common ? ' checked' : '') + '>공통 질문 포함</label></div>';
     }
     var sel = '<select class="sel" id="kSup">' + opts(sups.map(function (s) { return [s.id, s.name + (s.chemical ? '' : ' (CHEMICAL 아님)')]; }), p.supplierId || '', xl ? '비워 두기' : '협력사 선택') + '</select>';
-    var body = (xl ? '<div class="qp-fmt" role="radiogroup" aria-label="엑셀 모양"><button role="radio" data-pf="form"><b>현장 점검표</b><span>답변·점수를 적는 양식. 점수와 판정이 자동으로 계산돼요</span></button><button role="radio" data-pf="list"><b>질문 목록</b><span>질문을 한 줄씩 담은 표. 필터로 골라 보고 정리해요</span></button></div><div class="qp-row" id="kSupRow"><span class="l">협력사</span>' + sel + '</div>'
+    var body = (xl ? '<div class="qp-fmt" role="radiogroup" aria-label="엑셀 모양"><button role="radio" data-pf="form"><b>현장 점검표</b><span>답변·점수를 적는 양식. 점수는 자동으로 계산되고 판정은 직접 골라요</span></button><button role="radio" data-pf="list"><b>질문 목록</b><span>질문을 한 줄씩 담은 표. 필터로 골라 보고 정리해요</span></button></div><div class="qp-row" id="kSupRow"><span class="l">협력사</span>' + sel + '</div>'
       : '<div class="form qp-form"><div class="fld w2"><label>협력사<em>*</em></label>' + sel + '</div><div class="fld w2"><label>시행일</label><input class="inp" type="date" id="kDate" value="' + AU.today() + '"></div><div class="fld w2"><label>당사 참석자</label><input class="inp" id="kOurs"></div><div class="fld w2"><label>협력사 참석자</label><input class="inp" id="kTheirs"></div></div>') +
       '<div id="kTop"></div><div class="qp-bar"><span class="l">항목</span><button class="btn sm" data-pset="all">모두 켜기</button><button class="btn sm" data-pset="core">핵심만</button><button class="btn sm" data-pset="none">모두 끄기</button><small>‘해당 시’ 항목은 꺼진 채로 시작해요</small></div><div class="qp-list" id="kItems"></div>';
     var m = modal(xl ? '엑셀로 받을 질문 고르기' : '체크시트에 넣을 질문 고르기', body, '<span class="l qp-sum" id="kSum" aria-live="polite"></span><button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="kMake">' + (xl ? '엑셀 받기' : '체크시트 만들기') + '</button>', 'qp');
@@ -5164,10 +5183,10 @@ var AUPlan = (function () {
     var list = st.sheets.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     if (!list.length) h += '<div class="tbl-wrap"><div class="empty"><b>아직 만든 체크시트가 없습니다</b>오른쪽 위 <b style="display:inline">새 체크시트</b>를 누르거나, QSA·QPA 질문 화면에서 목적을 고른 뒤 만드세요.</div></div>';
     else {
-      h += '<div class="tbl-wrap"><table class="list"><thead><tr><th>번호</th><th>시행일</th><th>협력사</th><th>구분</th><th>목적</th><th class="c">진행</th><th class="r">QSA</th><th class="r">QPA</th><th class="r">종합</th><th class="c">권장 판정</th><th>AUDIT 이력</th></tr></thead><tbody>';
+      h += '<div class="tbl-wrap"><table class="list"><thead><tr><th>번호</th><th>시행일</th><th>협력사</th><th>구분</th><th>목적</th><th class="c">진행</th><th class="r">QSA</th><th class="r">QPA</th><th class="r">종합</th><th class="c">판정</th><th>AUDIT 이력</th></tr></thead><tbody>';
       list.forEach(function (x) {
         var sc = AU.sheetScore(x), au = x.auditId ? AU.audit(x.auditId) : null;
-        h += '<tr data-go="#/sheet/' + x.id + '"><td class="no">' + esc(x.no) + '</td><td class="nowrap">' + esc(x.date) + '</td><td class="sup-nm">' + esc(supName(x.supplierId)) + '</td><td>' + kd(x.kind) + '</td><td>' + esc(x.purpose) + '</td><td class="c">' + sc.done + ' / ' + sc.total + '</td>' + ['QSA', 'QPA'].map(function (k) { var its = x.items.filter(function (i) { return i.kind === k; }); return '<td class="r">' + (its.length ? pctOf(AU.sheetScore({ items: its })) : '') + '</td>'; }).join('') + '<td class="r">' + (sc.pct === null ? '<span class="faint">–</span>' : '<span class="score">' + sc.pct + '</span>') + '</td><td class="c">' + (sc.rec ? res(sc.rec) : '') + '</td><td>' + (au ? '<span class="tag ok">' + esc(au.no) + '</span>' : '<span class="faint">미등록</span>') + '</td></tr>';
+        h += '<tr data-go="#/sheet/' + x.id + '"><td class="no">' + esc(x.no) + '</td><td class="nowrap">' + esc(x.date) + '</td><td class="sup-nm">' + esc(supName(x.supplierId)) + '</td><td>' + kd(x.kind) + '</td><td>' + esc(x.purpose) + '</td><td class="c">' + sc.done + ' / ' + sc.total + '</td>' + ['QSA', 'QPA'].map(function (k) { var its = x.items.filter(function (i) { return i.kind === k; }); return '<td class="r">' + (its.length ? pctOf(AU.sheetScore({ items: its })) : '') + '</td>'; }).join('') + '<td class="r">' + (sc.pct === null ? '<span class="faint">–</span>' : '<span class="score">' + sc.pct + '</span>') + '</td><td class="c">' + res(AU.sheetRes(x)) + '</td><td>' + (au ? '<span class="tag ok">' + esc(au.no) + '</span>' : '<span class="faint">미등록</span>') + '</td></tr>';
       });
       h += '</tbody></table></div>';
     }
@@ -5191,8 +5210,9 @@ var AUPlan = (function () {
   function repKinds(sh) { return ['QSA', 'QPA'].filter(function (k) { return sh.items.some(function (i) { return i.kind === k; }); }); }
   function pctOf(sc) { return sc.pct === null ? '<span class="faint">–</span>' : sc.pct; }
   function repHtml(sh) {
-    var ks = repKinds(sh), all = AU.sheetScore(sh), s = AU.sup(sh.supplierId), pass = st.settings.passScore;
-    function row(name, items, cls) { var c = AU.sheetScore({ items: items }); return '<tr' + (cls || '') + '><th scope="row">' + name + '</th><td>' + items.length + '</td><td>' + c.done + '</td><td><b>' + pctOf(c) + '</b></td><td>' + (c.rec ? res(c.rec) : '<span class="faint">–</span>') + '</td></tr>'; }
+    var ks = repKinds(sh), all = AU.sheetScore(sh), s = AU.sup(sh.supplierId), pass = st.settings.passScore, total = AU.sheetRes(sh);
+    function judges(now) { var l = st.lists.results.slice(); if (now && l.indexOf(now) < 0) l.push(now); return l.concat(['']); }
+    function row(name, items, cls, k) { var c = AU.sheetScore({ items: items }); return '<tr' + (cls || '') + '><th scope="row">' + name + '</th><td>' + items.length + '</td><td>' + c.done + '</td><td><b>' + pctOf(c) + '</b></td><td>' + (k ? '<select class="rp-sel ' + AU.resCls(AU.sheetRes(sh, k)) + '" data-jd="' + k + '" aria-label="' + k + ' 판정">' + judges(AU.sheetRes(sh, k)).map(function (v) { return '<option value="' + esc(v) + '"' + (v === AU.sheetRes(sh, k) ? ' selected' : '') + '>' + esc(v || '판정 전') + '</option>'; }).join('') + '</select>' : res(total)) + '</td></tr>'; }
     function secTable(k, gs, nm) {
       return '<table class="rp-t sec"><thead><tr><th>' + nm + '</th><th>항목</th><th colspan="2">환산 점수</th><th>0~1점</th></tr></thead><tbody>' + gs.map(function (g) {
         var c = AU.sheetScore({ items: g.items }), low = g.items.filter(function (i) { return !noScore(i) && i.score !== 'NA' && +i.score <= 1; }).length;
@@ -5204,11 +5224,13 @@ var AUPlan = (function () {
     function info(l, v) { return '<div><dt>' + l + '</dt><dd>' + (esc(v) || '<span class="faint">–</span>') + '</dd></div>'; }
     return '<div class="rp"><div class="rp-h"><h2>' + esc((s ? s.name + ' ' : '') + ks.join('·')) + ' 결과 요약</h2><span>' + esc(sh.no) + '</span></div>' +
       '<dl class="rp-info">' + info('시행일', sh.date) + info('목적', sh.purpose) + info('원자재', (sh.materials || []).join(', ')) + info('당사 참석자', sh.ours) + info('협력사 참석자', sh.theirs) + '</dl>' +
-      '<div class="rp-top"><table class="rp-t"><thead><tr><th>구분</th><th>항목</th><th>채점</th><th>환산 점수</th><th>판정</th></tr></thead><tbody>' + ks.map(function (k) { return row(KINDN[k], sh.items.filter(function (i) { return i.kind === k; })); }).join('') + (ks.length > 1 ? row('종합', sh.items, ' class="sum"') : '') + '</tbody></table>' +
-      '<div class="rp-big"><div><span>종합 점수</span><b>' + pctOf(all) + '</b></div><div class="' + (all.rec || '') + '"><span>종합 판정</span><b>' + (all.rec || '–') + '</b></div><div class="' + (all.zero ? 'FAIL' : '') + '"><span>0점 항목</span><b>' + all.zero + '</b></div><p>PASS 기준 ' + pass + '점 이상' + (st.settings.failOnZero ? ', 0점 항목이 있으면 FAIL' : '') + (all.done < all.total ? ' · 아직 ' + (all.total - all.done) + '개 항목을 채점하지 않았어요' : '') + '</p></div></div>' +
+      '<div class="rp-top"><table class="rp-t"><thead><tr><th>구분</th><th>항목</th><th>채점</th><th>환산 점수</th><th>판정</th></tr></thead><tbody>' + ks.map(function (k) { return row(KINDN[k], sh.items.filter(function (i) { return i.kind === k; }), '', ks.length > 1 ? k : ''); }).join('') + (ks.length > 1 ? row('종합', sh.items, ' class="sum"') : '') + '</tbody></table>' +
+      '<div class="rp-big"><div><span>종합 점수</span><b>' + pctOf(all) + '</b></div><div class="' + AU.resCls(total) + '"><span>종합 판정</span><b' + (total.length > 6 ? ' class="long"' : '') + '>' + esc(total || '판정 전') + '</b></div><div class="' + (all.zero ? 'FAIL' : '') + '"><span>0점 항목</span><b>' + all.zero + '</b></div>' +
+      '<div class="rp-jd" role="group" aria-label="종합 판정 고르기">' + judges(total).map(function (v) { return '<button class="pchip' + (v === total ? ' on' : '') + '" data-jd="" data-v="' + esc(v) + '" aria-pressed="' + (v === total) + '">' + esc(v || '판정 전') + '</button>'; }).join('') + '</div>' +
+      '<p>' + (all.done < all.total ? '아직 ' + (all.total - all.done) + '개 항목을 채점하지 않았어요. ' : '') + (all.rec ? '점수만 보면 ' + all.rec + (all.rec === 'PASS' ? '예요' : '이에요') : '점수 기준') + ' (' + pass + '점 이상' + (st.settings.failOnZero ? '이고 0점 항목이 없으면' : '이면') + ' PASS)</p></div></div>' +
       '<div class="rp-secs">' + tb.map(function (t) { return secTable(t[0], t[1], t[2]); }).join('') + '</div>' +
       '<div class="rp-sw">' + ks.map(function (k) { return ['good', 'bad'].map(function (w) { return '<label class="' + w + '"><span>' + k + ' ' + REPN[w] + '</span><textarea class="ta" rows="3" data-rep="' + k + '.' + w + '" placeholder="한 줄에 하나씩 적어 주세요">' + esc(AU.repText(sh, k, w)) + '</textarea></label>'; }).join(''); }).join('') + '</div>' +
-      '<label class="rp-note"><span>종합 의견</span><textarea class="ta" rows="2" data-rep=".note" placeholder="종합 의견과 후속 조치">' + esc(AU.repText(sh, '', 'note')) + '</textarea></label></div>';
+      '<label class="rp-note"><span>종합 의견</span><textarea class="ta" rows="2" data-rep=".note" placeholder="' + (total && total !== 'PASS' && total !== 'FAIL' ? '통과 조건과 완료 기한을 적어 주세요' : '종합 의견과 후속 조치') + '">' + esc(AU.repText(sh, '', 'note')) + '</textarea></label></div>';
   }
   /* 4점 항목은 강점, 0~1점이거나 비고를 적은 나머지 항목은 약점 칸에 더한다. 이미 적힌 줄은 건드리지 않고, 같은 항목은 다시 넣지 않는다 */
   function repFill(sh) {
@@ -5228,10 +5250,18 @@ var AUPlan = (function () {
     return n;
   }
   function repSet(sh, path, v) { var p = path.split('.'), r = sh.rep = sh.rep || {}; if (p[0]) { r = r[p[0]] = r[p[0]] || {}; } r[p[1]] = v; }
+  /* 판정 고르기. 이미 이력으로 등록한 체크시트면 그 AUDIT 이력의 판정도 같이 바꾼다 */
+  function judge(kind, v) {
+    var sh = AU.sheet(cur.arg), a = !kind && sh.auditId ? AU.audit(sh.auditId) : null, ch = a && (a.result || '') !== v;
+    repSet(sh, kind + '.res', v); if (ch) a.result = v; commit(ch ? 'AUDIT 이력 ' + a.no + '의 판정도 함께 바꿨어요' : ''); rerender();
+    var f = $(kind ? 'select[data-jd="' + kind + '"]' : '.rp-jd .on'); if (f) f.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('button[data-jd]'); if (b && cur.route === 'sheet') judge('', b.getAttribute('data-v')); });
+  document.addEventListener('change', function (e) { if (e.target.matches('select[data-jd]') && cur.route === 'sheet') judge(e.target.getAttribute('data-jd'), e.target.value); });
   function vSheet() {
     var sh = AU.sheet(cur.arg); if (!sh) { location.hash = '#/sheets'; return; }
     if (SHF.id !== sh.id) SHF = { id: sh.id, f: '' };
-    var s = AU.sup(sh.supplierId), sc = AU.sheetScore(sh), au = sh.auditId ? AU.audit(sh.auditId) : null;
+    var s = AU.sup(sh.supplierId), au = sh.auditId ? AU.audit(sh.auditId) : null;
     crumb([['체크시트', '#/sheets'], [sh.no + ' · ' + (s ? s.name : '')]], (cur.tab === 'report' ? '<button class="btn" data-act="sh-print" title="A4 가로 한 장으로 인쇄하거나 PDF로 저장해요">인쇄·PDF</button>' : '<button class="btn" data-act="xls-sheet-blank" title="답변·점수 없이 질문만">' + ic('xls') + '빈 질문지</button>') + '<button class="btn" data-act="xls-sheet">' + ic('xls') + '엑셀 (작성 내용)</button>' +
       (au ? '<button class="btn" data-audit="' + au.id + '">AUDIT ' + esc(au.no) + ' 보기</button>' : '<button class="btn primary" data-act="sheet-to-audit">AUDIT 이력으로 등록</button>'));
     var h = '<div class="page-h"><div><h1>' + esc(s ? s.name : '') + ' ' + esc(sh.kind) + ' 체크시트</h1><p>' + esc(sh.no) + ' · 목적: ' + esc(sh.purpose) + ' · 항목 ' + sh.items.length + '개 · 질문 ' + sh.items.reduce(function (n, i) { return n + i.questions.length; }, 0) + '개</p></div><div class="acts"><button class="btn danger" data-act="del-sheet">' + ic('trash') + '삭제</button></div></div>';
@@ -5239,7 +5269,7 @@ var AUPlan = (function () {
     h += '<div class="sh-tabs"><div class="tabs"><a href="#/sheet/' + sh.id + '" class="' + (rp ? '' : 'on') + '">점검표</a><a href="#/sheet/' + sh.id + '/report" class="' + (rp ? 'on' : '') + '">결과 요약</a></div>' + (rp ? '<button class="btn sm" data-act="rep-fill" title="4점 항목은 강점에, 0~1점이거나 비고를 적은 나머지 항목은 약점에 더해요">채점에서 강점·약점 가져오기</button>' : '') + '</div>';
     if (rp) { $('#view').innerHTML = h + repHtml(sh); $$('.rp textarea').forEach(function (t) { if (t.value) autoGrow(t); }); return; }
     h += '<div class="sh-head"><div><span>협력사</span><b>' + esc(s ? s.name : '') + '</b></div><div><span>시행일</span><b><input class="inp sm" type="date" data-sh="date" value="' + esc(sh.date) + '"></b></div><div><span>당사 참석자</span><b><input class="inp sm" data-sh="ours" value="' + esc(sh.ours) + '"></b></div><div><span>협력사 참석자</span><b><input class="inp sm" data-sh="theirs" value="' + esc(sh.theirs) + '"></b></div></div>';
-    h += '<div class="qb sheet"><div class="qb-side" id="shSide">' + shSide(sh) + '</div><div class="qb-main"><div class="sh-score" id="shScore">' + scoreBar(sc) + '</div>';
+    h += '<div class="qb sheet"><div class="qb-side" id="shSide">' + shSide(sh) + '</div><div class="qb-main"><div class="sh-score" id="shScore">' + scoreBar(sh) + '</div>';
     h += '<div class="scale"><span><b>4</b> 우수</span><span><b>3</b> 양호</span><span><b>2</b> 보통(일부 미흡)</span><span><b>1</b> 미흡</span><span><b>0</b> 부적합·기준 없음</span><span><b>N/A</b> 해당 없음 (점수 계산에서 빠짐)</span></div>';
     var last = null, n = 0;
     sh.items.forEach(function (it, ii) {
@@ -5257,10 +5287,10 @@ var AUPlan = (function () {
   }
   function shGo(card) { card.scrollIntoView({ block: 'start' }); MO.flash(card); }
   function shSync(sh) { var l = $('#shSide .qb-list'), y = l ? l.scrollTop : 0; $('#shSide').innerHTML = shSide(sh); $('#shSide .qb-list').scrollTop = y; }
-  function scoreBar(sc) {
-    var p = sc.pct === null ? 0 : sc.pct;
-    return '<div><div class="lbl">환산 점수</div><div class="big">' + (sc.pct === null ? '–' : sc.pct) + '<small> / 100</small></div></div><div class="meter"><i style="width:' + p + '%;background:' + (sc.rec === 'FAIL' ? 'var(--fail)' : 'var(--accent)') + '"></i><u style="left:' + st.settings.passScore + '%" title="PASS 기준"></u></div>' +
-      '<div class="lbl">채점 <b>' + sc.done + ' / ' + sc.total + '</b> 항목' + (sc.zero ? ' · <span class="late">0점 ' + sc.zero + '개</span>' : '') + '</div><div class="lbl">권장 판정 ' + (sc.rec ? res(sc.rec) : '<b>–</b>') + '</div>';
+  function scoreBar(sh) {
+    var sc = AU.sheetScore(sh), p = sc.pct === null ? 0 : sc.pct;
+    return '<div><div class="lbl">환산 점수</div><div class="big">' + (sc.pct === null ? '–' : sc.pct) + '<small> / 100</small></div></div><div class="meter"><i style="width:' + p + '%;background:var(--accent)"></i><u style="left:' + st.settings.passScore + '%" title="PASS 기준"></u></div>' +
+      '<div class="lbl">채점 <b>' + sc.done + ' / ' + sc.total + '</b> 항목' + (sc.zero ? ' · <span class="late">0점 ' + sc.zero + '개</span>' : '') + '</div><a class="lbl" href="#/sheet/' + sh.id + '/report" title="결과 요약에서 판정을 골라요">판정 ' + res(AU.sheetRes(sh)) + '</a>';
   }
   document.addEventListener('input', function (e) {
     if (cur.route !== 'sheet') return;
@@ -5279,10 +5309,11 @@ var AUPlan = (function () {
     var low = sh.items.filter(function (i) { return i.score !== 'NA' && i.score !== null && +i.score <= 1; });
     var findings = sh.items.filter(function (i) { return i.note && i.note.trim(); }).map(function (i) { return { text: '[' + i.title + '] ' + i.note.trim(), grade: (i.score !== 'NA' && i.score !== null && +i.score === 0) ? (st.lists.grades.indexOf('중대') >= 0 ? '중대' : st.lists.grades[0] || '') : (st.lists.grades[1] || ''), due: '', status: st.lists.fstatus[0], action: '' }; });
     var summary = sh.kind + ' 체크시트(' + sh.no + ') 기준 ' + (sc.pct === null ? '' : sc.pct + '점') + '. 채점 ' + sc.done + '/' + sc.total + '항목.' + (low.length ? '\n미흡(0~1점) 항목: ' + low.map(function (i) { return i.title + ' ' + i.score + '점'; }).join(', ') : '');
+    var kr = repKinds(sh).filter(function (k) { return AU.sheetRes(sh, k); }); if (repKinds(sh).length > 1 && kr.length) summary += '\n구분별 판정: ' + kr.map(function (k) { return k + ' ' + AU.sheetRes(sh, k); }).join(', ');
     ['good', 'bad'].forEach(function (w) { var l = []; repKinds(sh).forEach(function (k) { AU.repText(sh, k, w).split('\n').forEach(function (x) { if (x.trim()) l.push(x.trim()); }); }); if (l.length) summary += '\n' + REPN[w] + ': ' + l.join(' / '); });
     if (AU.repText(sh, '', 'note').trim()) summary += '\n종합 의견: ' + AU.repText(sh, '', 'note').trim();
     auditForm(null, { supplierId: sh.supplierId, materials: (AU.sup(sh.supplierId) || { materials: [] }).materials.map(function (m) { return m.name; }), type: sl.indexOf(typeGuess) >= 0 ? typeGuess : sl[0], scope: sh.kind, purpose: sh.purpose, date: sh.date,
-      ours: sh.ours, theirs: sh.theirs, result: sc.rec, score: sc.pct, full: 100, summary: summary, findings: findings, sheetId: sh.id });
+      ours: sh.ours, theirs: sh.theirs, result: AU.sheetRes(sh), score: sc.pct, full: 100, summary: summary, findings: findings, sheetId: sh.id });
   }
 
   /* ---------- 구성 편집 ----------
@@ -5295,7 +5326,7 @@ var AUPlan = (function () {
     if (id === 'categories') st.suppliers.forEach(function (s) { add(s.materials, 'category', s.id + '/'); });
     else if (id === 'grades' || id === 'fstatus') st.audits.forEach(function (a) { add(a.findings, id === 'grades' ? 'grade' : 'status', a.id + '/'); });
     else if (id === 'planKinds') add(st.plans, 'kind', '');
-    else if (OPTF[id]) { add(st.audits, OPTF[id], ''); if (id === 'purposes') add(st.sheets, 'purpose', 'sheet/'); }
+    else if (OPTF[id]) { add(st.audits, OPTF[id], ''); if (id === 'purposes') add(st.sheets, 'purpose', 'sheet/'); if (id === 'results') st.sheets.forEach(function (x) { var p = x.rep; if (p) add([p, p.QSA, p.QPA], 'res', 'sheet/' + x.id + '/'); }); }
     else st.audits.forEach(function (a) { if (a.cf) out.push([a.cf, id, a.id]); });
     return out;
   }
@@ -5352,7 +5383,7 @@ var AUPlan = (function () {
       var old = {}; st.audits.forEach(function (a) { if (a.cf && a.cf[k] !== undefined) { old[a.id] = a.cf[k]; delete a.cf[k]; } });
       un.push(function () { st.audits.forEach(function (a) { if (a.id in old) { a.cf = a.cf || {}; a.cf[k] = old[a.id]; } }); });
     },
-    etc: { tab: '일정 · 점수', lists: [['planKinds', '일정 구분']], setTitle: '점수 기준', sets: [{ key: 'passScore', label: 'PASS 기준', unit: '점 이상' }, { key: 'failOnZero', label: '0점 항목이 하나라도 있으면 FAIL' }] },
+    etc: { tab: '일정 · 점수', lists: [['planKinds', '일정 구분']], setTitle: '점수 기준 (판정할 때 참고)', sets: [{ key: 'passScore', label: 'PASS 기준', unit: '점 이상' }, { key: 'failOnZero', label: '0점 항목이 하나라도 있으면 FAIL로 보기' }] },
     reset: function (t) {
       var c = st.cfg, was = AUCFG.screenCells(st), on = {}, def;
       if (t === 'form') {
@@ -5415,7 +5446,7 @@ var AUPlan = (function () {
       var sh = AU.sheet(cur.arg), ii = +t.closest('[data-si]').getAttribute('data-si'), v = sb.getAttribute('data-score'), itm = sh.items[ii];
       var nv = v === 'NA' ? 'NA' : +v; itm.score = itm.score === nv ? null : nv;
       $$('button', sb.parentNode).forEach(function (b) { var bv = b.getAttribute('data-score'); b.classList.toggle('on', itm.score !== null && String(itm.score) === bv); });
-      $('#shScore').innerHTML = scoreBar(AU.sheetScore(sh)); shSync(sh); commit(); return;
+      $('#shScore').innerHTML = scoreBar(sh); shSync(sh); commit(); return;
     }
     var shf = t.closest('[data-shf]'); if (shf && cur.route === 'sheet') { SHF.f = shf.getAttribute('data-shf'); rerender(); return; }
     var shg = t.closest('[data-shgo]');
