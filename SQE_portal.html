@@ -118,6 +118,7 @@ svg.i.mark{fill:currentColor;stroke:none}
 .ai{max-width:860px}
 .ai p{color:var(--ink2);margin:0 0 12px}
 .ai-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.ai-row .btn{flex:none}
 .ai-row .inp{flex:1;min-width:0;height:42px;padding:0 16px;border:1px solid var(--line2);border-radius:14px;background:#fff;color:inherit;font:inherit;text-overflow:ellipsis}
 .ai .err{color:var(--ink);font-weight:550}
 .ai .st{margin-left:2px}
@@ -272,7 +273,7 @@ window.SQEAsset = (function () {
 </div>
 
 <script>
-/* ===== AI 연결: 연결 프로그램(mcp/sqe_mcp.py)이 보낸 변경을 자료에 넣기 (세 화면이 같은 코드, 2026-12-22) =====
+/* ===== AI 연결: 연결 프로그램(mcp/sqe_mcp.js)이 보낸 변경을 자료에 넣기 (세 화면이 같은 코드, 2026-12-22) =====
    변경마다 번호(seq)가 있고, 어디까지 넣었는지 'sqe-ai:rm', 'sqe-ai:audit'에 적는다. 같은 것이 또 와도 한 번만 들어간다. */
 var SQEOps = (function () {
   function done(app) { try { return +localStorage.getItem('sqe-ai:' + app) || 0; } catch (e) { return 0; } }
@@ -655,7 +656,7 @@ window.addEventListener('message', function (e) {
 });
 
 /* ---------- AI 연결 ----------
-   이 PC에서 도는 연결 프로그램(mcp/sqe_mcp.py)에 자료 사본을 넘기고, AI가 등록·수정한 것을 받아 넣는다.
+   이 PC에서 도는 연결 프로그램(mcp/sqe_mcp.js)에 자료 사본을 넘기고, AI가 등록·수정한 것을 받아 넣는다.
    sqe-ai : { url, key, client } 연결 정보. 없으면 아무 데도 접속하지 않는다. 연결을 끊으면 프로그램에 있던 사본도 지운다. */
 var AI = (function () {
   var KEYS = { rm: 'rm-issue-manager-v2', audit: 'sqe-audit-v1' };
@@ -736,22 +737,24 @@ var AI = (function () {
     if (!aiOn) return;
     var h = '<div class="ai"><div class="ph"><h1>AI 연결</h1>' + (link ? '<div class="ph-r"><button class="btn" data-ai="off">연결 끊기</button></div>' : '') + '</div>', old = $('aiUrl');
     if (!link) {
-      h += '<section class="hsec"><h2>연결 프로그램</h2><p>받은 파일을 폴더에 두고 실행하면 연결 주소가 나와요. Python 3.8 이상이 필요해요.</p><button class="btn" data-ai="get">프로그램 받기</button></section>' +
-        '<section class="hsec"><h2>포털 연결</h2><div class="ai-row"><input class="inp" id="aiUrl" placeholder="http://127.0.0.1:8790/mcp/…" aria-label="연결 주소" autocomplete="off" spellcheck="false"><button class="btn primary" data-ai="join"' + (st === 'try' ? ' disabled' : '') + '>' + (st === 'try' ? '연결하는 중' : '연결') + '</button></div>' +
+      h += '<section class="hsec"><h2>1. 이 PC에서 포털 MCP 켜기</h2><p>받은 파일을 새 폴더에 두고, 폴더 주소창에 cmd를 입력해 나온 창에서 아래 명령을 실행하세요. 다음부터는 폴더의 시작.cmd를 더블클릭하면 켜져요.</p>' +
+        '<div class="ai-row"><button class="btn" data-ai="get">프로그램 받기</button><input class="inp" readonly value="node sqe_mcp.js" aria-label="실행 명령"><button class="btn" data-ai="copy">복사</button></div></section>' +
+        '<section class="hsec"><h2>2. 포털 자료 넣기</h2><p>창에 나온 "포털에 붙여 넣을 주소"를 넣으세요.</p><div class="ai-row"><input class="inp" id="aiUrl" placeholder="http://127.0.0.1:8790/mcp/…" aria-label="연결 주소" autocomplete="off" spellcheck="false"><button class="btn primary" data-ai="join"' + (st === 'try' ? ' disabled' : '') + '>' + (st === 'try' ? '연결하는 중' : '연결') + '</button></div>' +
         (err ? '<p class="err" role="alert">' + esc(err) + '</p>' : '') + (info.swap ? '<div class="ai-row"><button class="btn" data-ai="swap">이 브라우저로 바꾸기</button></div>' : '') +
-        '<p>연결하면 이슈와 AUDIT 자료가 이 PC의 연결 프로그램에도 저장되고, AI가 찾아본 내용은 회사 AI로 전달돼요.</p></section>';
+        '<p>연결하면 이슈와 AUDIT 자료가 이 PC의 프로그램에도 저장되고, AI가 찾아본 내용은 회사 AI로 전달돼요.</p></section>' +
+        '<section class="hsec"><h2>3. 회사 AI에 등록하기</h2><p>2번까지 하면 회사 AI의 MCP 설정에 등록할 주소가 여기에 나와요.</p></section>';
     } else {
-      var T = { on: '연결됨', wait: '연결 프로그램이 꺼져 있어요. 켜면 저절로 이어져요.', other: '다른 브라우저의 포털이 연결을 가져갔어요. 여기서 쓰려면 연결을 끊고 다시 연결하세요.', key: '연결 프로그램의 주소가 바뀌었어요. 연결을 끊고 새 주소로 다시 연결하세요.' };
+      var T = { on: '연결됨', wait: '이 PC의 프로그램이 꺼져 있어요. 시작.cmd를 실행하면 저절로 이어져요.', other: '다른 브라우저의 포털이 연결을 가져갔어요. 여기서 쓰려면 연결을 끊고 다시 연결하세요.', key: '연결 프로그램의 주소가 바뀌었어요. 연결을 끊고 새 주소로 다시 연결하세요.' };
       h += '<section class="hsec"><span class="st ' + (st === 'on' ? 's-on' : 's-off') + '"><i></i>' + (T[st] || '연결하는 중') + '</span></section>';
-      if (info.urls) h += '<section class="hsec"><h2>회사 AI에 등록할 주소</h2>' + info.urls.map(function (u) { return '<div class="ai-row"><input class="inp" readonly value="' + esc(u) + '" aria-label="등록할 주소"><button class="btn" data-ai="copy">복사</button></div>'; }).join('') + '<p>' + (info.urls.length > 1 ? '둘 중 하나만 등록하면 돼요. ' : '') + '이 주소를 아는 사람은 자료를 보고 고칠 수 있으니 다른 사람에게 알려 주지 마세요.</p></section>';
+      if (info.urls) h += '<section class="hsec"><h2>회사 AI의 MCP 설정에 등록할 주소</h2>' + info.urls.map(function (u) { return '<div class="ai-row"><input class="inp" readonly value="' + esc(u) + '" aria-label="등록할 주소"><button class="btn" data-ai="copy">복사</button></div>'; }).join('') + '<p>' + (info.urls.length > 1 ? '둘 중 하나만 등록하면 돼요. ' : '') + '이 주소를 아는 사람은 자료를 보고 고칠 수 있으니 다른 사람에게 알려 주지 마세요.</p></section>';
       h += '<section class="hsec"><h2>AI가 바꾼 내역</h2>' + ((info.log || []).length ? '<ul class="ai-log">' + info.log.slice().reverse().map(function (x) { return '<li><time>' + esc(x.ts) + '</time><b>' + esc(x.text) + '</b><span>' + esc(x.detail) + '</span></li>'; }).join('') + '</ul>' : '<p>아직 없어요.</p>') + '</section>';
     }
     var keep = old && !first ? old.value : ''; setHTML('view', h + '</div>'); if ($('aiUrl') && keep) $('aiUrl').value = keep;
   }
   function get(b) {
     var L = window.SQE_LOADER; b.disabled = true;
-    fetch((L ? L.base : '') + 'mcp/sqe_mcp.py', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (f) {
-      var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'sqe_mcp.py'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    fetch((L ? L.base : '') + 'mcp/sqe_mcp.js', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (f) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'sqe_mcp.js'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
     }).catch(function () { err = '프로그램을 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; view(); }).then(function () { b.disabled = false; });
   }
   document.addEventListener('click', function (e) {
