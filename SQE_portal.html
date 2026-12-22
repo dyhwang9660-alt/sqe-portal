@@ -307,7 +307,7 @@ var SQEOps = (function () {
 })();
 </script>
 <script>
-/* ===== 움직임 (세 화면이 같은 코드, 2026-12-22) =====
+/* ===== 움직임 (모든 화면이 같은 코드, 2026-12-22) =====
    새 화면이나 항목을 만들 때 따로 할 일은 없다: 맨 아래 '자동 움직임'이 새로 생기거나 바뀐 것을 알아서 움직인다.
    투명도와 위치만 움직여 가볍게. 저장·입력 동작은 기다리게 하지 않는다.
    윈도우의 '애니메이션 효과'를 끈 PC에서는 전부 꺼진다. */
@@ -534,7 +534,7 @@ var MO = (function () {
       ks.forEach(function (k) { if (isOn(k)) nOn.push(k); });
       pairs.forEach(function (p) {
         var a = p[0], b = p[1], r = R(a), q = box(b), dx = 0, dy = 0, gx = fx, gy = fy, s, f, any, k, n, ch = a !== b || attr.has(b);
-        if (did.has(b) || (!q.width && !q.height && !dirty.has(b))) return;
+        if (did.has(b) || whole.indexOf(b) >= 0 || (!q.width && !q.height && !dirty.has(b))) return;
         if (r && !r.w && !r.h && q.width && q.height) { fresh.push(b); return; }
         if (r && b.tagName !== 'svg') {
           dx = r.x - q.left - fx; dy = r.y - q.top - fy;
