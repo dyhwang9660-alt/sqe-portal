@@ -301,32 +301,17 @@ table.list .sup-nm{font-weight:650}
 .add-row{align-self:flex-start;margin-top:2px}
 
 /* ---------- 질문 라이브러리 ---------- */
-.lib-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--sunken)}
-.lib-top .lbl{font-size:12.5px;font-weight:650;color:var(--muted)}
 .pchips{display:flex;gap:6px;flex-wrap:wrap}
 .pchip{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:#fff;font-size:13px;font-weight:600;color:var(--ink2)}
 .pchip:hover{border-color:var(--accent-line)}
 .pchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .lsec{margin:22px 0 8px;font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px}
 .lsec::after{content:"";flex:1;height:1px;background:var(--line)}
-.litem{border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;margin-bottom:10px;overflow:hidden}
-.litem.off{opacity:.55}
-.li-h{display:flex;align-items:flex-start;gap:10px;padding:13px 14px 10px}
-.li-h .nm{flex:1;min-width:0}
-.li-h .nm b{font-size:14.5px;font-weight:700;letter-spacing:-.015em}
-.li-h .nm p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
-.li-h .ib{margin-top:-2px}
-.qgrp{padding:2px 14px 12px}
-.qgrp h5{margin:8px 0 6px;font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px}
-.qgrp h5 .pp{color:var(--accent-ink);background:var(--accent-weak);padding:0 7px;border-radius:4px;line-height:19px}
-.ql{display:flex;flex-direction:column;gap:5px}
 .q{display:flex;gap:6px;align-items:flex-start}
 .q .n{width:22px;flex:none;font-size:12px;color:var(--faint);padding-top:8px;text-align:right}
 .q textarea{flex:1;min-height:34px;height:34px;resize:none;overflow:hidden;border:1px solid transparent;border-radius:6px;padding:6px 8px;font-size:13.5px;line-height:1.5;background:var(--sunken)}
 .q textarea:hover{border-color:var(--line2)}
 .q textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(23,103,91,.12)}
-.q-empty{font-size:12.5px;color:var(--faint);padding:4px 0 4px 28px}
-.qadd{margin:6px 0 0 28px}
 
 /* ---------- 체크시트 ---------- */
 .sh-head{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px}
@@ -880,6 +865,7 @@ svg.i{stroke-width:1.4}
 .stc i{width:8px;height:8px;border-radius:50%;flex:none}
 .stc.s-on i{background:var(--ink)}
 .stc.s-ok i{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.stc.s-cond i{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .stc.s-off{color:var(--ink3);font-weight:500}
 .stc.s-off i{box-shadow:inset 0 0 0 1.5px var(--ink4)}
 .stc.s-alert{height:26px;padding:0 11px;border-radius:999px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:600}
@@ -1319,6 +1305,177 @@ table.list td,.list td,.mtable td{transition:background-color .14s}
   .ce-grip{opacity:1!important}
 }
 @media (max-width:620px){.ce-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ce-grid>.w2,.ce-grid>.w3{grid-column:1/-1}.ce-form{padding:16px 8px 12px}}
+
+/* ---------- QSA·QPA 질문·질문 고르기·체크시트 (2026-12-22): 왼쪽 목록 + 오른쪽 작업 ---------- */
+.qb-top{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
+.qb-top .seg span,.qb-side .seg span{opacity:.6;font-weight:500}
+.pchip{height:36px;padding:0 14px;border-color:transparent;border-radius:999px;background:rgba(255,255,255,.7);font-size:14.5px;font-weight:500}
+.pchip.on{font-weight:600}
+.pchip.add{width:36px;padding:0;display:grid;place-items:center}.pchip.add svg.i{width:16px;height:16px}
+.qb{display:grid;grid-template-columns:312px minmax(0,1fr);gap:16px;align-items:start}
+.qb-side{position:sticky;top:80px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 116px);min-height:0}
+.in-portal .qb-side{max-height:calc(100vh - 96px)}
+.qb-find{display:flex;align-items:center;gap:8px;flex:none}
+.qb-find .btn{height:40px;flex:none}
+.qb-find .inp{flex:1;min-width:0;height:40px;border-radius:999px;padding:0 16px;border-color:transparent;box-shadow:var(--soft);font-size:14.5px}
+.qb-list{flex:1;min-height:0;overflow:auto;padding:4px 6px 8px;border-radius:22px;background:rgba(255,255,255,.62);border:1px solid #fff}
+.qb-sec{display:flex;align-items:center;min-height:30px;margin-top:8px;padding:0 4px 0 12px;font-size:13px;font-weight:550;color:var(--ink3)}
+.qb-sec:first-child{margin-top:2px}
+.qb-sec span{flex:1;min-width:0}
+.qb-sec .ib{width:26px;height:26px;opacity:0}.qb-sec .ib svg.i{width:15px;height:15px}
+.qb-sec:hover .ib,.qb-sec .ib:focus-visible{opacity:1}
+.qb .ib:disabled{opacity:.25;pointer-events:none}
+.qb-sec .ib:disabled{opacity:0}
+.qb-i{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:7px 12px;border-radius:14px;text-align:left;font-size:14.5px;font-weight:500;line-height:1.35;transition:background-color .16s}
+.qb-i .t{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.qb-i .t i{font-style:normal;color:var(--ink4)}
+.qb-i em{flex:none;min-width:16px;text-align:right;font-style:normal;font-size:13px;color:var(--ink3)}
+.qb-i em.z{color:#B3261A;font-weight:650}
+.qb-i:hover{background:#fff}
+.qb-i.on{background:var(--ink);color:#fff}
+.qb-i.on em,.qb-i.on em.z{color:#fff}
+.qb-lv{flex:none;height:20px;line-height:20px;padding:0 7px;border-radius:7px;font-size:12px;font-weight:550;white-space:nowrap;color:var(--ink3);box-shadow:inset 0 0 0 1px var(--line2)}
+.qb-lv.core{background:rgba(20,20,22,.08);box-shadow:none;color:var(--ink)}
+.qb-i.on .qb-lv{background:rgba(255,255,255,.18);box-shadow:none;color:#fff}
+.qb-none{padding:36px 16px;text-align:center;font-size:14.5px;color:var(--ink3)}
+.qb-card{padding:18px 22px 20px;border-radius:22px;background:#fff;box-shadow:var(--soft)}
+.qb-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-bottom:12px}
+.qb-meta label{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink3);white-space:nowrap}
+.qb-meta .sel,.qb-meta .inp{width:auto;height:34px;font-size:14px;border-radius:10px}
+.qb-meta .w .inp{width:170px}
+.qb-acts{display:flex;gap:2px;margin-left:auto}.qb-acts .ib{width:34px;height:34px}
+.qb-back{display:none}.qb-back svg.i{transform:rotate(180deg)}
+.qb-t,.qb-p{display:block;width:calc(100% + 20px);margin:0 -10px;padding:5px 10px;border:1px solid transparent;border-radius:12px;background:none;resize:none;overflow:hidden;font:inherit;color:inherit}
+.qb-t{font-size:20px;font-weight:650;letter-spacing:-.02em;line-height:1.35}
+.qb-p{font-size:14.5px;color:var(--ink2)}
+.qb-t:hover,.qb-p:hover{background:rgba(20,20,22,.04)}
+.qb-t:focus,.qb-p:focus{outline:none;border-color:var(--ink);background:#fff}
+.qb-g{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.qb-g h4{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:15px;font-weight:650}
+.qb-g h4 small{font-size:13px;font-weight:400;color:var(--ink3)}
+.qb-g .q{gap:4px;align-items:center;margin-bottom:4px}
+.qb-g .q .n{width:20px;padding:0;font-size:13px;color:var(--ink3);text-align:left}
+.qb-g .q textarea{min-height:38px;padding:7px 12px;border-radius:12px;font:inherit;font-size:15px}
+.qb-g .q textarea:focus{border-color:var(--ink);box-shadow:none}
+.qb-g .q .ib{width:34px;height:34px;opacity:.45}.qb-g .q:hover .ib,.qb-g .q .ib:focus-visible,.qb-g .q:focus-within .ib{opacity:1}
+.qb-qadd{display:inline-flex;align-items:center;gap:7px;height:36px;margin-left:24px;padding:0 12px;border-radius:999px;font-size:14.5px;color:var(--ink3)}
+.qb-qadd svg.i{width:15px;height:15px}
+.qb-qadd:hover{background:rgba(20,20,22,.05);color:var(--ink)}
+.qb-hint{margin:16px 0 0;font-size:13px;color:var(--ink3)}
+/* 질문 고르기 창 */
+.modal.qp{width:min(860px,100%);height:min(860px,calc(100vh - 64px))}
+.modal.qp .md-b{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.qp .md-b>*{flex:none}
+.qp-fmt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qp-fmt button{padding:12px 16px;border-radius:16px;text-align:left;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px var(--line)}
+.qp-fmt button:hover{background:#fff}
+.qp-fmt button.on{background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
+.qp-fmt b{display:block;font-size:15px;font-weight:650}.qp-fmt span{font-size:13.5px;color:var(--ink3);line-height:1.4}
+.qp-row{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.qp-row[hidden]{display:none}
+.qp-row+.qp-row{margin-top:10px}
+.qp-row>.l,.qp-bar>.l{width:46px;flex:none;font-size:13.5px;color:var(--ink3)}
+.qp-row .sel{width:260px;height:38px}
+.qp-row .pchip{background:#fff}.qp-row .pchip.on{background:var(--ink)}
+.qp-row>.check{margin-left:auto}
+.qp-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.qp-bar>.l{margin-right:6px}
+.qp-bar small{margin-left:auto;font-size:13px;color:var(--ink3)}
+.qp .md-b>.qp-list{flex:1 1 220px;min-height:220px;overflow:auto;padding:2px 14px 12px;border-radius:18px;background:#fff}
+.qp-sec{position:sticky;top:-2px;z-index:1;padding:12px 0 6px;background:#fff}
+.qp-sec .check{font-size:13.5px;font-weight:600;color:var(--ink3)}
+.qp-i{display:flex;align-items:center;gap:8px;min-height:38px;padding-left:10px;border-radius:12px}
+.qp-i:hover{background:#F6F6F8}
+.qp-i>.check{flex:1;min-width:0;min-height:38px;white-space:normal;font-size:15px;gap:10px}
+.qp-i.off>.check span{color:var(--ink3)}
+.qp-o{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 8px 0 10px;border-radius:999px;font-size:13.5px;color:var(--ink3);white-space:nowrap}
+.qp-o:hover{background:rgba(20,20,22,.07);color:var(--ink)}
+.qp-o svg.i{width:14px;height:14px;transition:transform .2s}.qp-o[aria-expanded=true] svg.i{transform:rotate(90deg)}
+.qp-o:disabled{opacity:.5;pointer-events:none}
+.qp-qs{margin:0 0 8px 36px;padding:4px 12px;border-radius:12px;background:#F6F6F8}
+.qp-qs .check{display:flex;align-items:flex-start;gap:9px;padding:6px 0;white-space:normal;font-size:14px;line-height:1.45}
+.qp-qs input{flex:none;margin-top:2px}
+.qp-qs em{flex:none;font-style:normal;font-size:12.5px;line-height:20px;color:var(--ink3);white-space:nowrap}
+.qp-sum{font-size:14.5px;color:var(--ink2)}.qp-sum b{font-weight:650;color:var(--ink)}
+/* 체크시트 작성 */
+.qb.sheet{grid-template-columns:280px minmax(0,1fr)}
+.qb.sheet .seg{display:flex;flex:none}.qb.sheet .seg button{flex:1;padding:0 6px;white-space:nowrap}
+.qb.sheet .sh-score{top:80px}
+.qb.sheet .lsec:first-of-type{margin-top:6px}
+.sit{scroll-margin-top:172px}
+.qb-i em.sv{min-width:26px;height:22px;line-height:22px;padding:0 6px;border-radius:7px;text-align:center;box-shadow:inset 0 0 0 1px var(--line2);font-weight:650;color:var(--ink)}
+.qb-i em.sv.v4,.qb-i em.sv.v3,.qb-i em.sv.v2{background:rgba(20,20,22,.08);box-shadow:none}
+.qb-i em.sv.v1{background:#D9792B;color:#fff;box-shadow:none}.qb-i em.sv.v0{background:#B3261A;color:#fff;box-shadow:none}
+.qb-i em.sv.na{font-size:11.5px;font-weight:500;color:var(--ink3)}
+@media (max-width:960px){
+  .qb,.qb.sheet{grid-template-columns:minmax(0,1fr)}
+  .qb-side{position:static;max-height:none}.qb-list{overflow:visible}
+  .qb:not(.sheet):not(.open) .qb-main,.qb.open .qb-side{display:none}
+  .qb.sheet .qb-list{display:none}
+  .qb-back{display:inline-flex;order:-2}.qb-acts{order:-1}
+  .qb-card{padding:14px 14px 18px}
+  .qb.sheet .sh-score{position:static}.sit{scroll-margin-top:80px}
+  .sit-h{flex-wrap:wrap}.sc{width:100%}.sc button{flex:1;height:40px}
+  .sq{grid-template-columns:20px minmax(0,1fr)}.sq textarea{grid-column:2}
+  .modal-wrap:has(.qp){padding:10px}.modal.qp{height:calc(100vh - 20px);max-height:none}
+  .qp .md-b{overflow:auto}.qp .md-b>.qp-list{flex:none;overflow:visible}.qp-sec{position:static}
+  .qp-row>.check{margin-left:0}.qp-bar small{margin-left:0;width:100%}
+  .qp-row .sel{flex:1;width:auto}
+  .qp-form{grid-template-columns:1fr 1fr}
+}
+
+/* ---------- 체크시트 결과 요약 ---------- */
+.sh-tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.sh-tabs .tabs{margin:0}.sh-tabs .btn{margin-left:auto}
+.rp{padding:24px 26px 26px;border-radius:22px;background:#fff;box-shadow:var(--soft);color:var(--ink)}
+.rp-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:12px}.rp-h h2{margin:0;font-size:22px;font-weight:650;letter-spacing:-.02em}.rp-h span{font-size:14px;color:var(--ink3)}
+.rp-info{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0 0 18px;font-size:14.5px}.rp-info div{display:flex;gap:8px}.rp-info dt{color:var(--ink3)}.rp-info dd{margin:0;font-weight:550}
+.rp-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start;margin-bottom:22px}
+.rp-t{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+.rp-t th,.rp-t td{height:38px;padding:4px 8px;border-bottom:1px solid var(--line);text-align:center;font-weight:500}
+.rp-t thead th{height:32px;font-size:13px;color:var(--ink3);border-bottom-color:var(--line2);white-space:nowrap}
+.rp-t th:first-child{text-align:left;padding-left:2px}
+.rp-t tbody th{font-weight:550}.rp-t b{font-weight:650}
+.rp-t tr.sum>*{border-top:1px solid var(--line2);font-weight:650}
+.rp-big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rp-big div{padding:14px 12px 16px;border-radius:16px;background:rgba(20,20,22,.045);text-align:center}
+.rp-big span{display:block;font-size:13px;color:var(--ink3)}.rp-big b{display:block;margin-top:2px;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
+.rp-big .FAIL b{color:#B3261A}
+.rp-big{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr)}.rp-big b.long{font-size:17.5px;line-height:36px;letter-spacing:-.02em;white-space:nowrap}
+.rp-big .none b{font-size:20px;line-height:36px;color:var(--ink3);font-weight:550}
+.rp-big .rp-jd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 0;background:none;border-radius:0;text-align:left}.rp-jd .pchip:not(.on){background:rgba(20,20,22,.055)}
+@media (max-width:640px){.rp-big div{padding:12px 6px 14px}.rp-big b.long{font-size:15px;line-height:18px;white-space:normal}.rp-sel{width:124px;padding:0 20px 0 7px;font-size:12.5px}.rp-top .stc{white-space:normal}}
+.rp-sel{height:32px;max-width:100%;padding:0 26px 0 10px;border:1px solid var(--line2);border-radius:10px;background-color:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--ink)}.rp-sel.none{color:var(--ink3);font-weight:500}.rp-sel.FAIL{color:#B3261A}
+.rp-big p{grid-column:1/-1;margin:2px 4px 0;font-size:13px;color:var(--ink3)}
+.rp-secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-items:start;margin-bottom:22px}
+.rp-t.sec th,.rp-t.sec td{height:33px}
+.rp-t.sec td.v{width:52px;padding-right:0}.rp-t.sec td.g{width:28%}
+.rp-t.sec i{display:block;height:7px;border-radius:4px;background:rgba(20,20,22,.08);overflow:hidden}.rp-t.sec u{display:block;height:100%;border-radius:4px;background:var(--ink2)}
+.rp-t.sec .low .v b,.rp-t .z{color:#B3261A}.rp-t.sec .low u{background:#B3261A}
+.rp-t button{font:inherit;color:inherit;text-align:left}.rp-t button:hover{text-decoration:underline;text-underline-offset:3px}
+.rp-sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.rp-sw label,.rp-note{display:block}.rp-sw span,.rp-note span{display:block;margin-bottom:6px;font-size:14.5px;font-weight:650}
+.rp .ta{min-height:84px;padding:10px 14px;font-size:15px;line-height:1.55;resize:none;overflow:hidden}
+.rp-note{margin-top:16px}.rp-note .ta{min-height:60px}
+.scs{white-space:nowrap}
+@media (max-width:960px){.rp{padding:18px 16px}.rp-top,.rp-secs,.rp-sw{grid-template-columns:minmax(0,1fr)}.rp-secs{gap:18px}.rp-t th,.rp-t td{padding:4px 5px}}
+@media print{
+  html:has(.rp),body:has(.rp){height:auto;overflow:visible;background:#fff}
+  body:has(.rp) .side,body:has(.rp) .bar,body:has(.rp) #notice,body:has(.rp) #drawer-root,body:has(.rp) #modal-root,body:has(.rp) .toast,body:has(.rp) .page-h,body:has(.rp) .sh-tabs{display:none!important}
+  body:has(.rp) .app,.in-portal body:has(.rp) .app{display:block;height:auto;padding:0}
+  body:has(.rp) .main,.in-portal body:has(.rp) .main{border:0;margin:0;height:auto;overflow:visible;border-radius:0;background:#fff}
+  body:has(.rp) .view{padding:0}
+  .rp{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;align-items:start;gap:0 5mm;padding:0;border-radius:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rp-h,.rp-info,.rp-top{grid-column:1/-1}.rp-secs{grid-column:1;grid-row:4}.rp-note{grid-column:1;grid-row:5}.rp-sw{grid-column:2;grid-row:4/6}
+  .rp-h{margin-bottom:5px}.rp-h h2{font-size:18px}.rp-info{margin-bottom:8px;font-size:11.5px}
+  .rp-top{grid-template-columns:1.15fr 1fr;gap:6mm;margin-bottom:10px}.rp-secs{grid-template-columns:1fr 1fr;gap:0 5mm;margin:0}.rp-sw{grid-template-columns:1fr;gap:7px;align-content:start}
+  .rp-t{font-size:11.5px}.rp-t th,.rp-t td,.rp-t.sec th,.rp-t.sec td{height:23px;padding:2px 5px;border-color:#C8C8C8}.rp-t thead th{height:21px;font-size:10.5px}
+  .rp-big .rp-jd,.rp-big p,.rp .res .stc i{display:none}.rp-big b.long,.rp-big .none b{font-size:16px;line-height:26px}
+  .rp-sel{height:auto;padding:0;border:0;appearance:none;-webkit-appearance:none;background:none;font-size:11.5px;text-align:center;text-align-last:center}
+  .rp-big{gap:5px}.rp-big div{padding:6px}.rp-big b{font-size:22px}.rp-big span,.rp-big p{font-size:10.5px}
+  .rp-sw span,.rp-note span{margin-bottom:2px;font-size:11.5px}.rp .ta{min-height:0;padding:5px 8px;border-color:#C8C8C8;border-radius:6px;font-size:11.5px;line-height:1.45}
+  @supports (field-sizing:content){.rp .ta{field-sizing:content;height:auto!important}}
+  .rp .res,.rp .res .stc{height:auto;min-height:0;padding-top:0;padding-bottom:0;font-size:10.5px;line-height:17px}
+  .rp .ta::placeholder{color:transparent}.rp-sw .ta{min-height:19mm}.rp-note{margin-top:8px}.rp-note .ta{min-height:12mm}
+}
 </style>
 <script>if (window.parent !== window) document.documentElement.className += ' in-portal';</script>
 <script>
@@ -1566,8 +1723,9 @@ var MO = (function () {
 </script>
 <script>
 /* ===== 기본 QSA / QPA 항목과 목적별 질문 (CHEMICAL 협력사용) =====
-   [구분, 분야, 항목명, 확인 포인트, 공통 질문[], 신규 등록[], 정기 점검[], 품질 이슈[], 변경점(4M)[]] */
-var AU_LIB_DEFAULT = (function () {
+   [구분, 분야, 항목명, 확인 포인트, 공통 질문[], 신규 등록[], 정기 점검[], 품질 이슈[], 변경점(4M)[]]
+   중요도(lv): 'core' 핵심 · 없음 일반 · 'opt' 해당 시(그런 공정이 있는 업체에만 묻는 것, 고를 때 꺼진 채로 시작) */
+var AU_LIB = (function () {
   var P = [
     { id: 'new', name: '신규 업체 등록' },
     { id: 'regular', name: '정기 점검' },
@@ -1745,11 +1903,91 @@ var AU_LIB_DEFAULT = (function () {
       ['문제 Lot의 운송 경로·기간·운송 중 온도 이력은?'],
       ['운송 방법·경로 변경 시 품질 영향을 검토했나요?']]
   ];
-  var items = R.map(function (r, i) {
-    return { id: 'L' + (i + 1), kind: r[0], sec: r[1], title: r[2], point: r[3],
-             q: { common: r[4], 'new': r[5], regular: r[6], issue: r[7], change: r[8] } };
-  });
-  return { purposes: P, items: items };
+  /* 2판(2026-12-22)에서 더한 항목: 반도체용 케미칼 협력사 기준. [id, 어느 항목 뒤에(없으면 그 구분의 맨 앞), 중요도, 위와 같은 줄] */
+  var N = [
+    ['L29', 'L4', '', ['QSA', '규격·양산 이관', '규격 합의와 양산 이관', '당사 요구 규격의 검토·합의, 시제품에서 양산으로 넘어가는 승인 기준',
+      ['당사 요구 규격은 누가 검토하고 합의하나요? 맞추기 어려운 항목은 어떻게 알려 주나요?', '시제품에서 양산으로 넘어갈 때의 승인 기준과 검증 Lot 수는?'],
+      ['당사 규격 전 항목에 대한 분석 가능 여부와 최근 Lot 실적을 보여 주세요.'],
+      ['지난 점검 이후 규격이 바뀐 항목이 사양서·검사 기준서·CoA에 모두 반영되었나요?'],
+      ['문제 항목이 규격에 들어 있었나요? 규격이나 관리 한계를 다시 정할 계획은?'],
+      ['변경품의 양산 이관 승인 기준과 고객 평가 일정은?']]],
+    ['L30', 'L6', '', ['QSA', '공급 안정', '공급 중단 대비 (BCP)', '화재·설비 정지·원료 수급 중단 때의 복구 계획과 대체 생산',
+      ['화재·정전·설비 고장으로 생산이 멈추면 공급을 어떻게 이어 가나요? 복구 목표 기간은?', '원료 수급이 끊길 때의 대체 공급사나 비축 재고가 있나요?'],
+      ['당사 제품을 만들 수 있는 라인·공장이 몇 곳인가요? 대체 생산은 승인되어 있나요?'],
+      ['비상 대응 훈련을 최근 언제 했나요? 결과로 고친 점은?'],
+      ['이번 문제로 출하가 멈출 때 당사 공급을 유지할 계획은?'],
+      ['변경 전환 기간의 재고 확보 계획과 공급 공백 위험은?']]],
+    ['L31', 'L11', 'opt', ['QSA', '안전·환경', '화학물질 안전과 인허가', '위험물·유해화학물질 인허가, 누출·화재 대응, 폐수·폐기물 처리',
+      ['위험물·유해화학물질 취급 인허가와 정기 검사 결과를 보여 주세요.', '누출·화재 대응 절차와 방재 설비 점검 기록은?'],
+      ['최근 3년간 안전사고·행정처분 이력이 있나요?'],
+      ['지난 점검 이후 인허가 변경이나 시정 명령이 있었나요?'],
+      ['이번 문제와 관련된 누출·오염 사고나 폐기 처리 기록이 있나요?'],
+      ['변경으로 새로 필요한 인허가나 신고가 있나요?']]],
+    ['L32', '', '', ['QPA', '공정 관리 기준', '공정흐름도·FMEA·관리계획서', '원료부터 출하까지의 공정 위험과 관리 항목이 한 문서로 이어지는가',
+      ['공정흐름도·공정 FMEA·관리계획서(Control Plan)를 보여 주세요. 서로 내용이 맞나요?', '관리계획서의 관리 항목·주기가 현장 기록과 일치하나요? (현장 확인)'],
+      ['당사 제품의 핵심 관리 항목(CTQ)은 무엇이며 어떻게 정했나요?'],
+      ['지난 점검 이후 FMEA와 관리계획서를 언제, 왜 고쳤나요?'],
+      ['이번 불량 모드가 FMEA에 있었나요? 대책을 관리계획서에 반영했나요?'],
+      ['변경에 맞춰 공정흐름도·FMEA·관리계획서를 개정했나요?']]],
+    ['L37', 'L17', 'opt', ['QPA', '배합', '잔량·회수품 투입과 Lot 혼합', '이전 Lot 잔량, 회수 용제, 규격 이탈품을 섞는지와 그 기준',
+      ['이전 Lot 잔량이나 회수 용제를 다시 투입하나요? 투입 비율 한도와 승인 기준은?', '여러 Lot을 섞어 출하하는 경우가 있나요? Lot 번호와 추적은 어떻게 하나요?'],
+      ['당사 제품에 회수품·잔량을 쓰지 않는다고 확인서로 약속할 수 있나요?'],
+      ['최근 회수품·잔량 투입 기록과 투입한 Lot의 품질 차이는?'],
+      ['문제 Lot에 잔량·회수품·다른 Lot이 섞였나요?'],
+      ['변경 전후 제품이 탱크·배관에서 섞이지 않게 어떻게 나누나요?']]],
+    ['L33', 'L19', 'core', ['QPA', '오염 방지', '금속불순물 관리', '원소별 규격과 검출한계, ICP-MS 분석, 접액 재질의 금속 용출',
+      ['금속불순물 규격은 원소별로 어떻게 정해져 있나요? 분석 원소, 단위(ppb·ppt), 검출한계를 보여 주세요.', '금속불순물을 어떤 장비(ICP-MS 등)로 얼마나 자주 분석하나요? 최근 Lot별 추이를 보여 주세요.', '제품이 닿는 탱크·배관·펌프·필터·용기에서 금속이 나오지 않게 어떻게 관리하나요? (재질, 라이닝 상태, 용출 시험)'],
+      ['당사 관리 원소를 모두 자체 분석할 수 있나요? 외부에 맡기는 원소는?', '같은 샘플로 당사와 분석값을 비교한 자료가 있나요?'],
+      ['최근 1년간 규격 안이지만 평소보다 높았던 원소·Lot이 있었나요? 어떻게 조치했나요?'],
+      ['원료·공정·여과·충진 단계별 분석값으로 오염원을 어디까지 좁혔나요?', '같은 설비·원료를 쓴 앞뒤 Lot의 해당 원소 분석값은?'],
+      ['변경 전후 Lot의 금속불순물 전 원소 비교 자료를 보여 주세요.', '바뀐 설비·부품·용기의 용출 시험과 세정(플러싱) 후 확인 결과는?']]],
+    ['L34', 'L33', '', ['QPA', '오염 방지', '미세 입자(파티클) 관리', '액중 입자 규격과 측정(LPC), 입자가 생기는 곳의 관리',
+      ['액중 입자 규격(입경·개수)과 측정 장비·주기는? 최근 Lot별 추이를 보여 주세요.', '입자가 늘기 쉬운 곳(펌프, 밸브, 필터 교체 직후, 충진)을 어떻게 관리하나요?'],
+      ['당사와 입자 측정 조건(입경, 희석, 기포 제거)이 같은가요?'],
+      ['필터 교체·설비 정비 뒤 입자가 안정될 때까지의 배출 기준과 기록은?'],
+      ['문제 Lot의 충진 전후 입자 수와 입자 성분 분석 결과는?'],
+      ['변경 전후 Lot의 입경별 입자 수 비교 자료는?']]],
+    ['L35', 'L21', 'core', ['QPA', '공정 검사', '샘플링과 Lot 균질성', '채취 위치·횟수·용기, 탱크 상·중·하와 충진 처음·끝의 편차',
+      ['검사 샘플은 어디서, 몇 번, 누가 채취하나요? 샘플 용기의 세정 기준은?', 'Lot 전체가 균질하다는 근거(탱크 상·중·하, 충진 처음·끝 비교)가 있나요?'],
+      ['한 Lot의 크기와 충진 용기 수, 그중 검사하는 용기 수는?'],
+      ['샘플 채취 작업을 현장에서 확인 (채취 전 배출량, 용기 헹굼, 표시)'],
+      ['문제 용기와 같은 Lot의 다른 용기를 비교 분석했나요?'],
+      ['Lot 크기·탱크·교반 변경 시 균질성을 다시 검증했나요?']]],
+    ['L36', 'L24', 'core', ['QPA', '시험실', '시험실 운영과 규격 이탈(OOS) 처리', '규격을 벗어난 값의 재시험 기준, 원데이터 보존, 시험실 오염 관리',
+      ['규격을 벗어난 값이 나오면 어떤 절차로 재시험·재채취하나요? 처음 값도 기록에 남나요?', '분석 원데이터를 고치거나 지운 이력이 남나요? 누가 승인하나요?'],
+      ['극미량 분석을 하는 공간의 청정도, 시약·초순수 등급, 바탕값(블랭크) 관리는?'],
+      ['최근 1년간 규격 이탈·재시험 목록과 최종 판정 근거를 보여 주세요.'],
+      ['문제 Lot에서 재시험을 했나요? 처음 값과 재시험 값을 모두 보여 주세요.'],
+      ['변경으로 시험 조건이 바뀌었다면 판정 기준도 다시 확인했나요?']]],
+    ['L38', 'L25', 'opt', ['QPA', '설비', '유틸리티 관리 (질소·초순수·압축공기)', '제품에 닿는 가스·물의 순도 기준과 점검, 필터 교체',
+      ['제품에 닿는 질소·초순수·압축공기의 순도 기준과 측정 주기는?', '사용 지점의 필터 교체 주기와 기록은?'],
+      ['유틸리티 공급 계통도에서 당사 제품에 닿는 지점을 알려 주세요.'],
+      ['최근 유틸리티 이상(순도·압력 저하)과 그때 생산품의 처리는?'],
+      ['문제 Lot 생산 당시 유틸리티 순도·압력 기록은?'],
+      ['유틸리티 공급원·배관을 바꿨다면 순도 확인 결과는?']]]
+  ];
+  var CORE = ['L5', 'L6', 'L7', 'L9', 'L10', 'L14', 'L15', 'L17', 'L18', 'L19', 'L20', 'L22', 'L23'];
+  function item(id, r, lv) {
+    var x = { id: id, kind: r[0], sec: r[1], title: r[2], point: r[3], q: { common: r[4], 'new': r[5], regular: r[6], issue: r[7], change: r[8] } };
+    if (lv) x.lv = lv; return x;
+  }
+  /* 예전에 저장된 질문 목록에 2판 항목만 더한다. 이미 있던 항목·질문·순서는 그대로 두고, 한 번 더한 뒤에는(v:2) 지워도 다시 넣지 않는다 */
+  function up(lib) {
+    if (lib.v >= 2) return lib;
+    var l = lib.items = lib.items || [], ps = (lib.purposes || []).map(function (p) { return p.id; });
+    function at(fn) { for (var i = l.length - 1; i >= 0; i--) if (fn(l[i])) return i; return -1; }
+    l.forEach(function (i) { if (i.lv === undefined && CORE.indexOf(i.id) >= 0) i.lv = 'core'; });
+    N.forEach(function (n) {
+      if (l.some(function (i) { return i.id === n[0]; })) return;
+      var x = JSON.parse(JSON.stringify(item(n[0], n[3], n[2]))), i = n[1] ? at(function (y) { return y.id === n[1]; }) : -1;
+      Object.keys(x.q).forEach(function (k) { if (k !== 'common' && ps.indexOf(k) < 0) delete x.q[k]; });
+      if (i < 0 && n[1]) i = at(function (y) { return y.kind === x.kind; });
+      if (i < 0) { i = l.length; l.some(function (y, k) { if (y.kind === x.kind) { i = k; return true; } }); i--; }
+      l.splice(i + 1, 0, x);
+    });
+    lib.v = 2; return lib;
+  }
+  return { up: up, base: function () { return up(JSON.parse(JSON.stringify({ purposes: P, items: R.map(function (r, i) { return item('L' + (i + 1), r); }) }))); } };
 })();
 
 /* ===== 샘플 데이터 (처음 열 때만 들어감, '샘플 지우기'로 한 번에 삭제) ===== */
@@ -2246,19 +2484,19 @@ var AU = (function () {
   function fresh() {
     var t = today(), smp = AU_SAMPLES(t);
     return {
-      version: 1,
+      version: 1, resV: 1,
       lists: {
         categories: ['용제', '수지', '첨가제', '안료', '기타'],
         types: ['정기 AUDIT', '신규 등록 AUDIT', '품질 이슈 AUDIT', '변경점(4M) AUDIT', '재AUDIT'],
         scopes: ['QSA', 'QPA', 'QSA+QPA', '일반'],
-        results: ['PASS', 'FAIL'],
+        results: ['PASS', 'CONDITIONAL PASS', 'FAIL'],
         grades: ['중대', '경미', '권고'],
         fstatus: ['개선 중', '완료'],
         planKinds: ['정기', '승인']
       },
       settings: { passScore: 80, failOnZero: true },
       suppliers: smp.suppliers, audits: smp.audits, plans: smp.plans,
-      lib: clone(AU_LIB_DEFAULT), sheets: [],
+      lib: AU_LIB.base(), sheets: [],
       lastBackup: null, createdAt: t
     };
   }
@@ -2274,10 +2512,12 @@ var AU = (function () {
   function fixup() {
     var f = fresh();
     st.lists = st.lists || {}; for (var k in f.lists) if (!st.lists[k]) st.lists[k] = f.lists[k];
+    /* 예전 저장분에 CONDITIONAL PASS를 한 번만 넣는다. 그 뒤에 지우거나 이름을 바꿔도 다시 넣지 않는다 */
+    if (!st.resV) { var rl = st.lists.results; if (!rl.some(function (x) { return /conditional|조건부/i.test(x); })) rl.splice(rl.indexOf('PASS') + 1, 0, 'CONDITIONAL PASS'); st.resV = 1; }
     st.settings = st.settings || f.settings;
     st.suppliers = st.suppliers || []; st.audits = st.audits || []; st.sheets = st.sheets || [];
     st.plans = (st.plans || []).filter(function (p) { return p && p.id && /^\d{4}-\d{2}$/.test(p.ym || ''); }); st.plans.forEach(function (p) { p.materials = p.materials || []; });
-    st.lib = st.lib || clone(AU_LIB_DEFAULT);
+    st.lib = AU_LIB.up(st.lib || AU_LIB.base());
     st.audits.forEach(function (a) { a.findings = a.findings || []; a.materials = a.materials || []; });
     AUCFG.ensure(st);
   }
@@ -2299,6 +2539,10 @@ var AU = (function () {
   function sheet(id) { for (var i = 0; i < st.sheets.length; i++) if (st.sheets[i].id === id) return st.sheets[i]; return null; }
   function auditsOf(sid) { return st.audits.filter(function (a) { return a.supplierId === sid; }).sort(byDateDesc); }
   function byDateDesc(a, b) { return a.date === b.date ? ((b.no || '') > (a.no || '') ? 1 : -1) : (a.date < b.date ? 1 : -1); }
+  /* 좁은 칸용 짧은 판정 이름 */
+  function resShort(r) { return r === 'CONDITIONAL PASS' ? '조건부' : r || ''; }
+  /* 체크시트 판정은 사람이 고른 값이다 (kind: QSA·QPA, 비우면 종합). 이력으로 등록했으면 종합 판정은 그 AUDIT 이력의 판정을 따른다 */
+  function sheetRes(sh, kind) { var a = !kind && sh.auditId ? audit(sh.auditId) : null; return a ? a.result || '' : repText(sh, kind, 'res'); }
   function resCls(r) { return !r ? 'none' : (r === 'PASS' || r === 'FAIL' ? r : 'etc'); }
   function openFindings(a) { return (a.findings || []).filter(function (f) { return f.status !== '완료'; }); }
   function lastAudit(sid) { var l = auditsOf(sid); return l[0] || null; }
@@ -2321,6 +2565,15 @@ var AU = (function () {
     });
   }
   function matCategory(s, name) { for (var i = 0; i < s.materials.length; i++) if (s.materials[i].name === name) return s.materials[i].category; return ''; }
+
+  /* 결과 요약에 적은 글: 구분(QSA·QPA)별 강점 good·약점 bad, 종합 의견 note */
+  function repText(sh, kind, what) { var r = sh.rep || {}; return String((kind ? (r[kind] || {})[what] : r[what]) || ''); }
+  /* 항목을 구분·분야별로 묶는다 (흩어져 있어도 처음 나온 자리에 모은다) */
+  function secs(items, kind) {
+    var g = [], by = {};
+    items.forEach(function (i) { if (i.kind !== kind) return; var k = '_' + i.sec; if (!by[k]) g.push(by[k] = { kind: kind, sec: i.sec, items: [] }); by[k].items.push(i); });
+    return g;
+  }
 
   /* 체크시트 점수: 항목 0~4점, N/A 제외, 100점 환산 */
   function sheetScore(sh) {
@@ -2367,8 +2620,8 @@ var AU = (function () {
   return {
     KEY: KEY, get st() { return st; }, set st(v) { st = v; }, load: load, save: save, fixup: fixup, saveOk: function () { return saveOk; },
     pad: pad, today: today, parseYMD: parseYMD, toUTCDate: toUTCDate, daysBetween: daysBetween, uid: uid, clone: clone, nextNo: nextNo,
-    sup: sup, audit: audit, sheet: sheet, auditsOf: auditsOf, byDateDesc: byDateDesc, resCls: resCls, openFindings: openFindings, lastAudit: lastAudit,
-    materialGroups: materialGroups, matCategory: matCategory, sheetScore: sheetScore, importFromRM: importFromRM, clearSamples: clearSamples, hasSamples: hasSamples
+    sup: sup, audit: audit, sheet: sheet, auditsOf: auditsOf, byDateDesc: byDateDesc, resCls: resCls, resShort: resShort, sheetRes: sheetRes, openFindings: openFindings, lastAudit: lastAudit,
+    materialGroups: materialGroups, matCategory: matCategory, secs: secs, repText: repText, sheetScore: sheetScore, importFromRM: importFromRM, clearSamples: clearSamples, hasSamples: hasSamples
   };
 })();
 
@@ -2483,7 +2736,7 @@ var AUCFG = (function () {
   }
   function isDate(st, key) { var f = field(st, key); return !!(f && f.type === 'date'); }
   function colWidth(st, key) {
-    var fixed = { no: 12.5, category: 11, supplierId: 14, materials: 18, type: 14, scope: 10.5, purpose: 13, topic: 26, ours: 14, theirs: 14, result: 9, score: 7, full: 6, summary: 46, findings: 6, open: 8, memo: 24 };
+    var fixed = { no: 12.5, category: 11, supplierId: 14, materials: 18, type: 14, scope: 10.5, purpose: 13, topic: 26, ours: 14, theirs: 14, result: 14, score: 7, full: 6, summary: 46, findings: 6, open: 8, memo: 24 };
     if (fixed[key]) return fixed[key];
     var f = field(st, key); if (!f) return 12;
     return { text: 14, textarea: 30, number: 9, date: 11.5, select: 12, check: 6 }[f.type] || 12;
@@ -2498,7 +2751,6 @@ var AUExport = (function () {
   var FONT = '맑은 고딕';
   var C = { ink: 'FF1C2026', sub: 'FF6B7380', head: 'FF2A3038', headText: 'FFFFFFFF', label: 'FFF2F4F6', line: 'FFD3D8DE', band: 'FFEAF1EF', bandText: 'FF1E4E48', sec: 'FFE6E9ED' };
   var RES = { PASS: { fill: 'FFDFF0E3', font: 'FF246B3C' }, FAIL: { fill: 'FFFCE4E4', font: 'FFC0262D' }, etc: { fill: 'FFFCEFCF', font: 'FF7A5200' } };
-  var KIND = { QSA: 'FF6B4FB8', QPA: 'FFB0581A' };
   function fill(argb) { return { type: 'pattern', pattern: 'solid', fgColor: { argb: argb } }; }
   function line(argb) { return { style: 'thin', color: { argb: argb || C.line } }; }
   function box(argb) { var s = line(argb); return { top: s, left: s, bottom: s, right: s }; }
@@ -2598,7 +2850,7 @@ var AUExport = (function () {
       for (var mm = 1; mm <= 12; mm++) {
         var key = year + '-' + AU.pad(mm), cell = ws.getCell(r, mm + 2);
         var hit = mine.filter(function (a) { return a.date.slice(0, 7) === key; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-        var txt = hit.map(function (a) { return +a.date.slice(8) + '일 ' + (a.result || '판정 전') + (a.score !== null && a.score !== '' && a.score !== undefined ? ' ' + a.score : ''); });
+        var txt = hit.map(function (a) { return +a.date.slice(8) + '일 ' + (AU.resShort(a.result) || '판정 전') + (a.score !== null && a.score !== '' && a.score !== undefined ? ' ' + a.score : ''); });
         var pl = plans.filter(function (a) { return a.nextDate.slice(0, 7) === key; });
         if (pl.length && !hit.length) txt.push('(예정 ' + +pl[0].nextDate.slice(8) + '일)');
         cell.value = txt.join('\n'); totals[mm - 1] += hit.length;
@@ -2636,7 +2888,7 @@ var AUExport = (function () {
       { h: 'AUDIT 횟수', w: 9, c: 1, k: function (x) { return x.cnt; } },
       { h: '최근 시행일', w: 11.5, c: 1, d: 1, k: function (x) { return x.l ? x.l.date : ''; } },
       { h: '최근 유형', w: 14, k: function (x) { return x.l ? x.l.type : ''; } },
-      { h: '최근 판정', w: 9, c: 1, res: 1, k: function (x) { return x.l ? (x.l.result || '판정 전') : ''; } },
+      { h: '최근 판정', w: 14, c: 1, res: 1, k: function (x) { return x.l ? (x.l.result || '판정 전') : ''; } },
       { h: '최근 점수', w: 8, c: 1, k: function (x) { return x.l && x.l.score !== null && x.l.score !== '' ? +x.l.score : ''; } },
       { h: '다음 예정일', w: 11.5, c: 1, d: 1, k: function (x) { return x.l ? x.l.nextDate : ''; } },
       { h: '담당자·연락처', w: 20, k: function (x) { return x.s.contact; } }
@@ -2681,107 +2933,208 @@ var AUExport = (function () {
     setPrint(ws2, { titles: '4:4' });
     return wb;
   }
-  /* 3) QSA/QPA 체크시트 (질문지) */
-  function sheetBook(sh, blank) {
-    var wb = new ExcelJS.Workbook(); wb.creator = 'AUDIT 관리';
-    var ws = wb.addWorksheet(sh.kind + ' 체크시트');
-    var W = [5, 7, 25, 42, 34, 7, 24], last = W.length;
-    W.forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
-    var s = AU.sup(sh.supplierId), sc = AU.sheetScore(sh);
-    ws.mergeCells(1, 1, 1, last); var t = ws.getCell(1, 1);
-    t.value = (s ? s.name + ' ' : '') + sh.kind + ' 체크시트 — ' + sh.purpose; t.font = font({ size: 16, bold: true }); t.alignment = { vertical: 'middle' }; ws.getRow(1).height = 30;
-    var info = [['협력사', s ? s.name : ''], ['원자재', (sh.materials || []).join(', ')], ['시행일', sh.date], ['목적', sh.purpose],
-                ['당사 참석자', sh.ours || ''], ['협력사 참석자', sh.theirs || ''],
-                ['점수', blank || sc.pct === null ? '' : sc.pct + ' / 100'], ['권장 판정', blank ? '' : (sc.rec || '')]];
-    var r = 3;
-    for (var i = 0; i < info.length; i += 2) {
-      ws.mergeCells(r, 1, r, 2); ws.getCell(r, 1).value = info[i][0];
-      ws.mergeCells(r, 3, r, 4); ws.getCell(r, 3).value = info[i][1];
-      ws.getCell(r, 5).value = info[i + 1][0];
-      ws.mergeCells(r, 6, r, 7); ws.getCell(r, 6).value = info[i + 1][1];
-      [1, 5].forEach(function (c) { var x = ws.getCell(r, c); x.fill = fill(C.label); x.font = font({ bold: true }); x.alignment = { vertical: 'middle', horizontal: 'center' }; });
-      for (var c = 1; c <= last; c++) { ws.getCell(r, c).border = box(); if (c !== 1 && c !== 5) ws.getCell(r, c).alignment = { vertical: 'middle', wrapText: true }; }
-      if (info[i + 1][0] === '권장 판정' && info[i + 1][1]) { var rs = RES[info[i + 1][1]]; ws.getCell(r, 6).fill = fill(rs.fill); ws.getCell(r, 6).font = font({ bold: true, color: rs.font }); }
-      ws.getRow(r).height = 22; r++;
-    }
-    ws.getRow(r).height = 6; r++;
-    ws.mergeCells(r, 1, r, last);
-    var sc0 = ws.getCell(r, 1); sc0.value = '점수 기준: 4 우수 · 3 양호 · 2 보통(일부 미흡) · 1 미흡 · 0 부적합(기준 없음) · N/A 해당 없음   /   100점 환산 = 득점 ÷ (해당 항목 수 × 4) × 100   /   PASS 기준 ' + AU.st.settings.passScore + '점' + (AU.st.settings.failOnZero ? ', 0점 항목이 있으면 FAIL' : '');
-    sc0.font = font({ size: 8.5, color: C.sub }); sc0.alignment = { wrapText: true, vertical: 'middle' }; ws.getRow(r).height = 26; r++;
-    var hr = r; head(ws, r, ['No', '구분', '항목 / 확인 포인트', '질문', '확인 내용 (답변·증빙)', '점수', '비고 (지적사항)']); r++;
-    var lastSec = null, no = 0;
-    sh.items.forEach(function (it) {
-      if (it.sec !== lastSec) {
-        ws.mergeCells(r, 1, r, last); var sc1 = ws.getCell(r, 1); sc1.value = it.kind + '  ·  ' + it.sec;
-        sc1.fill = fill(C.sec); sc1.font = font({ bold: true, color: C.bandText }); sc1.border = box(); ws.getRow(r).height = 20; r++; lastSec = it.sec;
-      }
-      no++;
-      var qs = it.questions.length ? it.questions : [{ text: '', answer: '' }], r0 = r;
-      qs.forEach(function (q, qi) {
-        ws.getCell(r, 4).value = (qi + 1) + '. ' + q.text;
-        ws.getCell(r, 5).value = blank ? '' : (q.answer || '');
-        var h = Math.max(nlines(ws.getCell(r, 4).value, W[3]), blank ? 3 : nlines(q.answer || '', W[4]));
-        ws.getRow(r).height = rowH(h, blank ? 46 : 22);
-        r++;
-      });
-      var r1 = r - 1;
-      var headTxt = it.title + (it.point ? '\n· ' + it.point : '');
-      var need = nlines(headTxt, W[2]), have = 0;
-      for (var k = r0; k <= r1; k++) have += (ws.getRow(k).height - 6) / 14.5;
-      if (need > have) ws.getRow(r1).height = ws.getRow(r1).height + (need - have) * 14.5;
-      [[1, no], [2, it.kind], [3, headTxt], [6, blank ? '' : (it.score === 'NA' ? 'N/A' : (it.score === null || it.score === undefined ? '' : +it.score))], [7, blank ? '' : (it.note || '')]].forEach(function (p) {
-        if (r1 > r0) ws.mergeCells(r0, p[0], r1, p[0]);
-        var c = ws.getCell(r0, p[0]); c.value = p[1];
-      });
-      for (var rr = r0; rr <= r1; rr++) for (var cc = 1; cc <= last; cc++) {
-        var x = ws.getCell(rr, cc); x.border = box();
-        x.alignment = { vertical: cc === 1 || cc === 2 || cc === 6 ? 'middle' : 'top', horizontal: cc === 1 || cc === 2 || cc === 6 ? 'center' : 'left', wrapText: true };
-        if (!x.font || !x.font.bold) x.font = font({});
-      }
-      ws.getCell(r0, 2).font = font({ bold: true, color: KIND[it.kind] || C.ink });
-      ws.getCell(r0, 3).font = font({ bold: true });
-      var sv = it.score;
-      if (!blank && sv !== null && sv !== undefined && sv !== 'NA') {
-        var x6 = ws.getCell(r0, 6); x6.font = font({ bold: true, size: 12, color: +sv <= 1 ? 'FFC0262D' : C.ink });
-        if (+sv === 0) x6.fill = fill('FFFCE4E4');
-      }
-    });
-    ws.views = [{ state: 'frozen', ySplit: hr }];
-    ws.pageSetup = { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, printTitlesRow: hr + ':' + hr,
-      margins: { left: 0.35, right: 0.35, top: 0.45, bottom: 0.5, header: 0.2, footer: 0.2 } };
-    ws.headerFooter = { oddFooter: '&L&8' + (s ? s.name : '') + ' ' + sh.kind + ' 체크시트&R&8&P / &N' };
-    return wb;
+  /* 3) QSA/QPA 점검표 (2026-12-22 개편): 결과 요약 + 구분별 점검표 + 지적사항
+     점검표의 점수 칸(목록에서 고름)을 채우면 결과 요약의 환산 점수·판정·분야별 점수가 수식으로 계산된다. 분야 줄 왼쪽의 [-]로 접을 수 있다 */
+  var GRADE = { type: 'list', allowBlank: true, showErrorMessage: true, errorTitle: '점수', error: '4, 3, 2, 1, 0, N/A 중에서 골라 주세요', formulae: ['"4,3,2,1,0,N/A"'] };
+  function pick(list) { var s = (list || []).join(','); return !s || s.length > 240 || (list || []).some(function (v) { return /[",]/.test(v); }) ? null : { type: 'list', allowBlank: true, formulae: ['"' + s + '"'] }; }
+  function scoreVal(it) { return it.score === 'NA' ? 'N/A' : it.score === null || it.score === undefined || it.score === '' ? null : +it.score; }
+  function put(ws, r, c, v, o) {
+    var x = ws.getCell(r, c); o = o || {}; if (v !== undefined) x.value = v;
+    x.font = font(o.font || {}); if (o.fill) x.fill = fill(o.fill); if (!o.bare) x.border = box(o.line);
+    x.alignment = { vertical: 'middle', horizontal: o.h || 'left', wrapText: true, indent: o.h && o.h !== 'left' ? 0 : 1 }; return x;
   }
-  /* 4) 질문 라이브러리 */
-  function libBook(kindFilter) {
-    var wb = new ExcelJS.Workbook(); wb.creator = 'AUDIT 관리';
-    var lib = AU.st.lib;
-    ['QSA', 'QPA'].forEach(function (kind) {
-      if (kindFilter && kindFilter !== kind) return;
-      var ws = wb.addWorksheet(kind + ' 질문');
-      var cols = [{ h: 'No', w: 5, c: 1 }, { h: '분야', w: 13 }, { h: '항목', w: 20 }, { h: '확인 포인트', w: 28 }, { h: '공통 질문', w: 40 }]
-        .concat(lib.purposes.map(function (p) { return { h: p.name, w: 34 }; }));
-      var items = lib.items.filter(function (it) { return it.kind === kind; });
-      cols.forEach(function (c, i) { ws.getColumn(i + 1).width = c.w; });
-      title(ws, 'CHEMICAL 협력사 ' + kind + ' 항목별 질문', (kind === 'QSA' ? '품질시스템 AUDIT' : '공정 AUDIT') + '     항목 ' + items.length + '개     출력일 ' + AU.today(), cols.length);
-      head(ws, 4, cols.map(function (c) { return c.h; }));
-      items.forEach(function (it, i) {
-        var r = 5 + i;
-        var vals = [i + 1, it.sec, it.title, it.point, fmtQ(it.q.common)].concat(lib.purposes.map(function (p) { return fmtQ(it.q[p.id]); }));
-        var maxL = 1;
-        vals.forEach(function (v, ci) {
-          var c = ws.getCell(r, ci + 1); c.value = v; c.border = box(); c.font = font(ci === 2 ? { bold: true } : {});
-          c.alignment = { vertical: 'top', horizontal: ci === 0 ? 'center' : 'left', wrapText: true };
-          if (typeof v === 'string') maxL = Math.max(maxL, nlines(v, cols[ci].w));
+  function span(ws, r, c1, c2, v, o) { for (var c = c1; c <= c2; c++) put(ws, r, c, undefined, o); if (c2 > c1) ws.mergeCells(r, c1, r, c2); return put(ws, r, c1, v, o); }
+  function checkSheet(wb, sh, kind, blank, sub) {
+    var ws = wb.addWorksheet(kind + ' 점검표', { properties: { outlineProperties: { summaryBelow: false, summaryRight: false } } });
+    var cols = [['No', 5], ['항목 / 확인 포인트', 28]].concat(sh.tags ? [['목적', 12]] : [], [['질문', 46], ['확인 내용 (답변·증빙)', 40], ['점수', 8], ['지적사항·비고', 30]]);
+    var Q = sh.tags ? 4 : 3, S = Q + 2, last = Q + 3, gs = AU.secs(sh.items, kind), out = [], no = 0;
+    title(ws, kind + ' 점검표' + (kind === 'QSA' ? ' (품질시스템)' : ' (공정)'), sub + '     점수: 4 우수 · 3 양호 · 2 보통(일부 미흡) · 1 미흡 · 0 부적합(기준 없음) · N/A 해당 없음', last);
+    cols.forEach(function (c, i) { ws.getColumn(i + 1).width = c[1]; });
+    head(ws, 4, cols.map(function (c) { return c[0]; }));
+    var r = 5, W = cols.map(function (c) { return c[1]; }), col = ws.getColumn(S).letter;
+    gs.forEach(function (g) {
+      span(ws, r, 1, last, g.sec + '   ' + g.items.length + '항목', { fill: C.sec, font: { bold: true, size: 10.5 } }); ws.getRow(r).height = 23;
+      var sec = { kind: kind, sec: g.sec, items: g.items, at: r }; r++; sec.r0 = r;
+      g.items.forEach(function (it) {
+        no++;
+        var qs = it.questions.length ? it.questions : [{ text: '', answer: '' }], r0 = r, sv = blank ? null : scoreVal(it), note = blank ? '' : (it.note || '');
+        qs.forEach(function (q, qi) {
+          for (var c = 1; c <= last; c++) put(ws, r, c, undefined, {});
+          if (sh.tags) put(ws, r, 3, q.tag || '', { h: 'center', font: { size: 9, color: C.sub } });
+          put(ws, r, Q, q.text ? (qi + 1) + '. ' + q.text : '', {});
+          put(ws, r, Q + 1, blank ? '' : (q.answer || ''), {});
+          ws.getRow(r).height = rowH(Math.max(nlines((qi + 1) + '. ' + q.text, W[Q - 1] - 1), blank ? 2 : nlines(q.answer || '', W[Q] - 1)), 24);
+          ws.getRow(r).outlineLevel = 1; r++;
         });
-        ws.getRow(r).height = rowH(maxL);
+        /* 합친 칸(항목·지적사항)의 글이 질문 줄 높이의 합보다 길면 마지막 줄을 늘린다 */
+        var need = Math.max(rowH(1 + (it.point ? nlines(it.point, W[1] - 1) : 0) + nlines(it.title, W[1] * .92) - 1, 24), rowH(nlines(note, W[last - 1] - 1), 24)), have = 0, k;
+        for (k = r0; k < r; k++) have += ws.getRow(k).height;
+        if (need > have) ws.getRow(r - 1).height += need - have;
+        if (r - 1 > r0) [1, 2, S, last].forEach(function (c) { ws.mergeCells(r0, c, r - 1, c); });
+        put(ws, r0, 1, no, { h: 'center', font: { color: C.sub } });
+        put(ws, r0, 2, it.point ? { richText: [{ text: it.title, font: font({ bold: true }) }, { text: '\n' + it.point, font: font({ size: 9, color: C.sub }) }] } : it.title, { font: { bold: true } });
+        put(ws, r0, S, sv, { h: 'center', font: { bold: true, size: 12 } }).dataValidation = GRADE;
+        put(ws, r0, last, note, {});
+        for (var c2 = 1; c2 <= last; c2++) { var b = ws.getCell(r0, c2); b.border = Object.assign({}, b.border, { top: line('FF9AA1AB') }); }
       });
-      ws.views = [{ state: 'frozen', ySplit: 4, xSplit: 3 }];
-      setPrint(ws, { titles: '4:4', footer: kind + ' 질문 목록' });
+      sec.ref = "'" + ws.name + "'!$" + col + '$' + sec.r0 + ':$' + col + '$' + (r - 1); out.push(sec);
     });
+    if (r > 5) {
+      var top = col + '5';
+      ws.addConditionalFormatting({ ref: col + '5:' + col + (r - 1), rules: [
+        { type: 'expression', priority: 1, formulae: ['AND(ISNUMBER(' + top + '),' + top + '=0)'], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: RES.FAIL.fill } }, font: { bold: true, color: { argb: RES.FAIL.font } } } },
+        { type: 'expression', priority: 2, formulae: ['AND(ISNUMBER(' + top + '),' + top + '=1)'], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: RES.etc.fill } }, font: { bold: true, color: { argb: RES.etc.font } } } },
+        { type: 'expression', priority: 3, formulae: [top + '="N/A"'], style: { font: { color: { argb: 'FF9AA0A8' } } } }] });
+    }
+    ws.views = [{ state: 'frozen', ySplit: 4, zoomScale: 100 }];
+    setPrint(ws, { titles: '4:4', footer: (sh.supplierId && supName(sh) ? supName(sh) + ' ' : '') + kind + ' 점검표' });
+    return out;
+  }
+  /* 결과 요약: A4 가로 한 장. 왼쪽부터 분야별 점수(QSA, QPA) · 강점/약점, 위에는 구분별 결과 표, 아래에는 종합 의견.
+     점수는 점검표의 점수 칸을 읽는 수식이라 엑셀에서 점수를 고쳐도 따라 바뀐다 */
+  function sumSheet(ws, sh, blank, kinds, secs) {
+    var st = AU.st, s = AU.sup(sh.supplierId), last = 14, RED = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: RES.FAIL.fill } }, font: { color: { argb: RES.FAIL.font } } }, GREEN = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: RES.PASS.fill } }, font: { color: { argb: RES.PASS.font } } }, AMBER = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: RES.etc.fill } }, font: { color: { argb: RES.etc.font } } }, JUDGE = pick(st.lists.results);
+    [22, 7, 8, 17, 13, 1.5, 22, 7, 8, 17, 13, 1.5, 13, 50].forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
+    var LB = { fill: C.label, font: { bold: true }, h: 'center' }, HD = { fill: C.head, line: C.head, h: 'center', font: { bold: true, color: C.headText } }, prio = 0;
+    function hd(r, c1, c2, v) { return span(ws, r, c1, c2, v, HD); }
+    function cf(ref, f, style) { ws.addConditionalFormatting({ ref: ref, rules: [{ type: 'expression', priority: ++prio, formulae: [f], style: style }] }); }
+    title(ws, (s ? s.name + ' ' : '협력사 ') + kinds.join('·') + ' 결과 요약', '목적 ' + sh.purpose + '     항목 ' + sh.items.length + '개     출력일 ' + AU.today() + (sh.no ? '     ' + sh.no : ''), last);
+    var r = 4;
+    [['협력사', s ? s.name : '', '시행일', sh.date, '당사 참석자', sh.ours || ''], ['원자재', (sh.materials || []).join(', '), '목적', sh.purpose, '협력사 참석자', sh.theirs || '']].forEach(function (x, i) {
+      put(ws, r, 1, x[0], LB); span(ws, r, 2, 5, x[1], {}); put(ws, r, 7, x[2], LB); var v = span(ws, r, 8, 11, x[3], {}); put(ws, r, 13, x[4], LB); put(ws, r, 14, x[5], {});
+      if (!i) { dateCell(v, x[3]); v.numFmt = 'yyyy-mm-dd'; v.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }; }
+      ws.getRow(r).height = rowH(Math.max(nlines(x[1], 41), nlines(x[3], 41), nlines(x[5], 48)), 23); r++;
+    });
+    ws.getRow(r).height = 9; r++;
+
+    /* 구분별 결과 */
+    function sums(list, fn) { return list.map(function (x) { return fn(x.ref); }).join('+') || '0'; }
+    var cnt = function (f) { return 'COUNT(' + f + ')'; }, na = function (f) { return 'COUNTIF(' + f + ',"N/A")'; }, zr = function (f) { return 'COUNTIF(' + f + ',0)'; }, add = function (f) { return 'SUM(' + f + ')'; };
+    ['구분', '항목', '채점', '환산 점수', '판정'].forEach(function (h, i) { put(ws, r, i + 1, h, HD); });
+    put(ws, r, 7, '종합 점수', HD); hd(r, 8, 10, '종합 판정'); put(ws, r, 11, '0점', HD); hd(r, 13, 14, '점수 기준 (참고)'); ws.getRow(r).height = 21; r++;
+    var r1 = r, rows = kinds.map(function (k) { return [k + (k === 'QSA' ? ' 품질시스템' : ' 공정'), secs.filter(function (x) { return x.kind === k; }), sh.items.filter(function (i) { return i.kind === k; })]; });
+    if (kinds.length > 1) rows.push(['종합', secs, sh.items]);
+    while (rows.length < 3) rows.push(null);   /* 한 구분만 있으면 세 줄을 합친다 */
+    var rT = r1 + kinds.length - (kinds.length > 1 ? 0 : 1);   /* 전체 점수가 있는 줄 */
+    rows.forEach(function (x) {
+      var o = x && x[0] === '종합' ? { h: 'center', font: { bold: true }, fill: C.label } : { h: 'center' }, b = Object.assign({}, o, { font: { bold: true, size: 11 } });
+      if (!x) { for (var c = 1; c < 6; c++) put(ws, r, c, '', {}); }
+      else {
+        var one = AU.sheetScore({ items: blank ? [] : x[2] });
+        put(ws, r, 1, x[0], Object.assign({}, o, { font: { bold: true } })); put(ws, r, 2, x[2].length, o);
+        put(ws, r, 3, { formula: sums(x[1], function (f) { return cnt(f) + '+' + na(f); }), result: one.done }, o);
+        put(ws, r, 4, { formula: 'IF(' + sums(x[1], cnt) + '=0,"",ROUND((' + sums(x[1], add) + ')/(' + sums(x[1], cnt) + ')*25,1))', result: one.pct === null ? '' : one.pct }, b);
+        /* 판정은 고르는 칸. 종합 줄(구분이 하나면 그 줄)은 오른쪽 종합 판정을 그대로 보여 준다 */
+        if (x[0] === '종합' || kinds.length === 1) put(ws, r, 5, { formula: 'IF($H$' + r1 + '="","",$H$' + r1 + ')', result: blank ? '' : AU.sheetRes(sh) }, Object.assign({}, b, { font: { bold: true, size: 9 } }));
+        else { var jc = put(ws, r, 5, blank ? '' : AU.sheetRes(sh, x[1][0].kind), Object.assign({}, b, { font: { bold: true, size: 9 } })); if (JUDGE) jc.dataValidation = JUDGE; }
+      }
+      ws.getRow(r).height = 28; r++;
+    });
+    if (kinds.length === 1) for (var mc = 1; mc < 6; mc++) ws.mergeCells(r1, mc, r1 + 2, mc);
+    var all = AU.sheetScore({ items: blank ? [] : sh.items }), big = { h: 'center', font: { bold: true, size: 22 } };
+    [[7, 7, { formula: '$D$' + rT, result: all.pct === null ? '' : all.pct }], [8, 10, blank ? '' : AU.sheetRes(sh)], [11, 11, { formula: sums(secs, zr), result: all.zero }]].forEach(function (x) {
+      for (var i = 0; i < 3; i++) for (var c = x[0]; c <= x[1]; c++) put(ws, r1 + i, c, undefined, big);
+      ws.mergeCells(r1, x[0], r1 + 2, x[1]); put(ws, r1, x[0], x[2], big);
+    });
+    if (JUDGE) ws.getCell(r1, 8).dataValidation = JUDGE; ws.getCell(r1, 8).alignment = { vertical: 'middle', horizontal: 'center', shrinkToFit: true };
+    put(ws, r1, 13, 'PASS 기준', LB); put(ws, r1, 14, st.settings.passScore + '점 이상', {});
+    put(ws, r1 + 1, 13, '0점 항목', LB); put(ws, r1 + 1, 14, st.settings.failOnZero ? '없어야 PASS' : '있어도 됨', {});
+    put(ws, r1 + 2, 13, '항목 점수', LB); put(ws, r1 + 2, 14, '4 우수 · 3 양호 · 2 보통 · 1 미흡 · 0 부적합', {});
+    [['E' + r1 + ':E' + (r1 + 2), 'E' + r1], ['H' + r1 + ':J' + (r1 + 2), '$H$' + r1]].forEach(function (x) {
+      cf(x[0], x[1] + '="PASS"', GREEN); cf(x[0], x[1] + '="FAIL"', RED); cf(x[0], 'AND(' + x[1] + '<>"",' + x[1] + '<>"PASS",' + x[1] + '<>"FAIL")', AMBER);
+    });
+    cf('K' + r1, '$K$' + r1 + '>0', { font: { color: { argb: RES.FAIL.font } } });
+    ws.getRow(r).height = 9; r++;
+
+    /* 분야별 점수: 한 구분만 있으면 반으로 나눠 두 표에 */
+    var half = Math.ceil(secs.length / 2), pair = kinds.length > 1 ? kinds.map(function (k) { return secs.filter(function (x) { return x.kind === k; }); }) : [secs.slice(0, half), secs.slice(half)];
+    var top = r, body = Math.max(pair[0].length, pair[1].length, kinds.length > 1 ? (blank ? 19 : 11) : (blank ? 15 : 7));
+    pair.forEach(function (list, side) {
+      var c0 = side * 6 + 1, L = function (n) { return ws.getColumn(c0 + n).letter; }; r = top;
+      if (list.length) [list[0].kind + ' 분야', '항목', '점수', '', '0~1점'].forEach(function (h, i) { put(ws, r, c0 + i, h, HD); });
+      list.forEach(function (x, i) {
+        r = top + 1 + i; var its = blank ? [] : x.items, one = AU.sheetScore({ items: its }), low = its.filter(function (y) { return typeof scoreVal(y) === 'number' && scoreVal(y) <= 1; }).length, f = x.ref, P = L(2) + r, g = one.pct === null ? 0 : Math.round(one.pct / 10);
+        put(ws, r, c0, { formula: 'HYPERLINK("#\'' + x.kind + ' 점검표\'!A' + x.at + '","' + x.sec.replace(/"/g, '""') + '")', result: x.sec }, { font: { bold: true } });
+        put(ws, r, c0 + 1, x.items.length, { h: 'center' });
+        put(ws, r, c0 + 2, { formula: 'IF(COUNT(' + f + ')=0,"",ROUND(SUM(' + f + ')/COUNT(' + f + ')*25,1))', result: one.pct === null ? '' : one.pct }, { h: 'center', font: { bold: true } });
+        put(ws, r, c0 + 3, { formula: 'IF(' + P + '="","",REPT("■",ROUND(' + P + '/10,0))&REPT("□",10-ROUND(' + P + '/10,0)))', result: one.pct === null ? '' : '■■■■■■■■■■'.slice(0, g) + '□□□□□□□□□□'.slice(g) }, { h: 'center', font: { size: 8, color: 'FF4A525C' } }).alignment = { vertical: 'middle', horizontal: 'center', shrinkToFit: true };
+        put(ws, r, c0 + 4, { formula: 'COUNTIF(' + f + ',"<=1")', result: low }, { h: 'center' }).numFmt = '0;-0;"-"';
+      });
+      if (!list.length) return;
+      var a = top + 1, z = top + list.length;
+      cf(L(2) + a + ':' + L(4) + z, '$' + L(4) + a + '>0', { font: { bold: true, color: { argb: RES.FAIL.font } } });
+    });
+
+    /* 강점·약점: 글 길이에 맞춰 줄을 나눠 갖고, 모자라면 모든 줄을 같은 높이로 조금 키우고, 그래도 모자라면 줄을 더한다 */
+    var boxes = [], H = 20, sum = 0; kinds.forEach(function (k) { boxes.push([k, 'good', k + ' 강점'], [k, 'bad', k + ' 약점']); });
+    var room = body + 1 - boxes.length, texts = boxes.map(function (b) { return blank ? '' : AU.repText(sh, b[0], b[1]); }), cntOf;
+    for (; ; H += 1) {
+      cntOf = texts.map(function (x) { return Math.max(1, Math.ceil((nlines(x, 60) * 14.5 + 8) / H)); }); sum = cntOf.reduce(function (a, b) { return a + b; }, 0);
+      if (sum <= room || H >= 26) break;
+    }
+    if (sum > room) { body += sum - room; room = sum; }
+    for (; sum < room; sum++) cntOf[cntOf.indexOf(Math.min.apply(null, cntOf))]++;
+    for (var i = 0; i <= body; i++) ws.getRow(top + i).height = i ? H : 21;
+    var at = top;
+    boxes.forEach(function (b, bi) {
+      var z = bi === boxes.length - 1 ? top + body : at + cntOf[bi];
+      hd(at, 13, 14, b[2]);
+      for (var k = at + 1; k <= z; k++) { put(ws, k, 13, undefined, {}); put(ws, k, 14, undefined, {}); }
+      ws.mergeCells(at + 1, 13, z, 14); put(ws, at + 1, 13, texts[bi], {}).alignment = { vertical: 'top', horizontal: 'left', wrapText: true, indent: 1 };
+      at = z + 1;
+    });
+    r = top + body + 1; ws.getRow(r).height = 9; r++;
+    var note = blank ? '' : AU.repText(sh, '', 'note'); put(ws, r, 1, '종합 의견', LB); span(ws, r, 2, last, note, {}); ws.getRow(r).height = rowH(nlines(note, 185), 48); r++;
+    ws.mergeCells(r, 1, r, last); put(ws, r, 1, '점검표에서 점수를 고르면 이 장의 점수가 자동으로 바뀝니다. 판정은 칸을 눌러 직접 고릅니다. 환산 점수 = 득점 ÷ (채점 항목 수 × 4) × 100 (N/A 제외). 분야 이름을 누르면 점검표의 그 자리로 갑니다.', { bare: 1, font: { size: 8.5, color: C.sub } }); ws.getRow(r).height = 18;
+    setPrint(ws, { footer: (s ? s.name + ' ' : '') + '결과 요약' }); ws.pageSetup.fitToHeight = 1; ws.pageSetup.printArea = 'A1:N' + r;
+    ws.views = [{ showGridLines: false, zoomScale: 90 }];
+  }
+  function sheetBook(sh, blank) {
+    var wb = new ExcelJS.Workbook(), st = AU.st; wb.creator = 'AUDIT 관리'; wb.calcProperties = { fullCalcOnLoad: true };
+    var ws = wb.addWorksheet('결과 요약'), s = AU.sup(sh.supplierId), sub = (s ? s.name + ' · ' : '') + sh.purpose, secs = [];
+    var kinds = ['QSA', 'QPA'].filter(function (k) { return sh.items.some(function (i) { return i.kind === k; }); });
+    kinds.forEach(function (k) { secs = secs.concat(checkSheet(wb, sh, k, blank, sub)); });
+    sumSheet(ws, sh, blank, kinds, secs);
+    /* 지적사항: 적어 둔 비고를 옮기고, 이어서 쓸 빈 줄을 둔다 */
+    var gl = st.lists.grades || [], fl = st.lists.fstatus || [], rows = blank ? [] : sh.items.filter(function (i) { return i.note && i.note.trim(); }).map(function (i) {
+      return { k: i.kind, t: i.title, x: i.note.trim(), g: scoreVal(i) === 0 ? (gl.indexOf('중대') >= 0 ? '중대' : gl[0] || '') : gl[1] || '', s: fl[0] || '' };
+    }), n0 = rows.length;
+    while (rows.length < Math.max(15, n0 + 5)) rows.push({});
+    var wf = wb.addWorksheet('지적사항'), fc = [
+      { h: 'No', w: 5, c: 1, k: function (x) { return x.k ? rows.indexOf(x) + 1 : ''; } }, { h: '구분', w: 8, c: 1, k: function (x) { return x.k; } }, { h: '항목', w: 24, bold: 1, k: function (x) { return x.t; } }, { h: '지적 내용', w: 46, k: function (x) { return x.x; } },
+      { h: '등급', w: 9, c: 1, k: function (x) { return x.g; } }, { h: '개선 기한', w: 12, c: 1, k: function () { return ''; } }, { h: '담당', w: 12, c: 1, k: function () { return ''; } }, { h: '상태', w: 10, c: 1, k: function (x) { return x.s; } }, { h: '조치 내용', w: 38, k: function () { return ''; } }];
+    title(wf, '지적사항', sub + (n0 ? '     ' + n0 + '건' : ''), fc.length); table(wf, 4, fc, rows);
+    rows.forEach(function (x, i) {
+      wf.getRow(5 + i).height = Math.max(24, wf.getRow(5 + i).height); wf.getCell(5 + i, 6).numFmt = 'yyyy-mm-dd';
+      [[2, ['QSA', 'QPA']], [5, gl], [8, fl]].forEach(function (d) { var v = pick(d[1]); if (v) wf.getCell(5 + i, d[0]).dataValidation = v; });
+    });
+    setPrint(wf, { titles: '4:4', footer: '지적사항' });
     return wb;
   }
-  function fmtQ(arr) { return (arr || []).filter(function (x) { return x; }).map(function (q, i) { return (i + 1) + '. ' + q; }).join('\n'); }
+  /* 4) 질문 목록: 질문마다 한 줄. 되풀이되는 항목 이름은 흐리게 두어 묶여 보이면서도 필터·정렬이 된다 */
+  function listBook(sh) {
+    var wb = new ExcelJS.Workbook(); wb.creator = 'AUDIT 관리';
+    var ws = wb.addWorksheet('질문 목록'), rows = [], nI = 0, LVN = { core: '핵심', opt: '해당 시' };
+    var cols = [['No', 6, 1], ['구분', 8, 1], ['분야', 16], ['항목', 27], ['중요도', 9, 1], ['확인 포인트', 46], ['목적', 15, 1], ['질문', 72]];
+    ['QSA', 'QPA'].forEach(function (k) { AU.secs(sh.items, k).forEach(function (g) { g.items.forEach(function (i) { nI++; (i.questions.length ? i.questions : [{ text: '', tag: '' }]).forEach(function (q, n) { rows.push({ i: i, q: q, n: n }); }); }); }); });
+    title(ws, 'QSA·QPA 질문 목록', '목적 ' + sh.purpose + '     항목 ' + nI + '개 · 질문 ' + rows.filter(function (x) { return x.q.text; }).length + '개     출력일 ' + AU.today(), cols.length);
+    cols.forEach(function (c, i) { ws.getColumn(i + 1).width = c[1]; });
+    head(ws, 4, cols.map(function (c) { return c[0]; }));
+    rows.forEach(function (x, ri) {
+      var r = 5 + ri, i = x.i, maxL = 1;
+      [ri + 1, i.kind, i.sec, i.title, LVN[i.lv] || '일반', i.point, x.q.tag || '', x.q.text].forEach(function (v, c) {
+        var rep = x.n && c > 0 && c < 6, o = { h: cols[c][2] ? 'center' : 'left', font: rep ? { color: 'FFB3B8C0' } : c === 3 ? { bold: true } : c === 0 || c === 5 ? { color: C.sub } : {} };
+        if (c === 6 && v === '공통') o.font = { color: C.sub };
+        var cell = put(ws, r, c + 1, v, o); if (!x.n) cell.border = Object.assign({}, cell.border, { top: line('FF9AA1AB') });
+        if (typeof v === 'string') maxL = Math.max(maxL, nlines(v, cols[c][1] - 1));
+      });
+      ws.getRow(r).height = rowH(maxL, 22);
+    });
+    ws.views = [{ state: 'frozen', ySplit: 4, xSplit: 4 }];
+    if (rows.length) ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4 + rows.length, column: cols.length } };
+    setPrint(ws, { titles: '4:4', footer: 'QSA·QPA 질문 목록' });
+    return wb;
+  }
 
   /* 5) 월별 AUDIT 일정표 (공유용) : 고른 달 시트 + 그 해 전체 시트 */
   function planSheet(wb, name, ttl, list, withMonth) {
@@ -2831,7 +3184,7 @@ var AUExport = (function () {
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     });
   }
-  return { auditBook: auditBook, supplierBook: supplierBook, sheetBook: sheetBook, libBook: libBook, planBook: planBook, save: save };
+  return { auditBook: auditBook, supplierBook: supplierBook, sheetBook: sheetBook, listBook: listBook, planBook: planBook, save: save };
 })();
 
 /* ============================================================
@@ -3382,7 +3735,7 @@ var AUPlan = (function () {
     if (msg) toast(msg);
     return ok;
   }
-  function res(r) { return '<span class="res ' + AU.resCls(r) + '"><span class="stc ' + (!r ? 's-off' : r === 'FAIL' ? 's-alert' : 's-ok') + '"><i></i>' + esc(r || '판정 전') + '</span></span>'; }
+  function res(r) { return '<span class="res ' + AU.resCls(r) + '"><span class="stc ' + (!r ? 's-off' : r === 'FAIL' ? 's-alert' : r === 'PASS' ? 's-ok' : 's-cond') + '"><i></i>' + esc(r || '판정 전') + '</span></span>'; }
   function kd(k) { if (!k) return ''; return k.split('+').map(function (x) { return '<span class="kd ' + (x === 'QSA' || x === 'QPA' ? x : 'etc') + '">' + esc(x) + '</span>'; }).join(' '); }
   function score(a) { return a.score === null || a.score === undefined || a.score === '' ? '<span class="faint">–</span>' : '<span class="score">' + esc(a.score) + '<small>/' + (a.full || 100) + '</small></span>'; }
   function supName(id) { var s = AU.sup(id); return s ? s.name : '(삭제된 협력사)'; }
@@ -3504,7 +3857,7 @@ var AUPlan = (function () {
     CFG.finish();
     /* 예전 '월별 현황' 주소 → AUDIT 일정의 연간 */
     if (h[0] === 'monthly') { var o = qs(); plInit(); if (/^\d{4}$/.test(o.y || '')) PL.y = o.y; history.replaceState(null, '', '#/plan/year'); h = ['plan', 'year']; }
-    cur = { route: h[0] || 'audits', arg: h[1] ? decodeURIComponent(h[1]) : null };
+    cur = { route: h[0] || 'audits', arg: h[1] ? decodeURIComponent(h[1]) : null, tab: h[2] || '' };
     var V = VIEWS();
     if (!V[cur.route]) { cur.route = 'audits'; }
     if (cur.route !== 'materials') IMP_UNDO = null;
@@ -3512,6 +3865,7 @@ var AUPlan = (function () {
     V[cur.route]();
     renderNav(); renderTree(); renderNotice();
     $('.main').scrollTop = 0;
+    if (cur.route === 'sheet' && !cur.tab && SHF.go) { var gc = $('[data-si="' + SHF.go + '"]'); SHF.go = null; if (gc) shGo(gc); }
     document.body.classList.remove('side-open');
     portalSay({ sqe: 'view', v: cur.route });
     shown = cur;
@@ -3532,7 +3886,7 @@ var AUPlan = (function () {
   function dashCards() {
     var t = AU.today(), y = t.slice(0, 4);
     var ya = st.audits.filter(function (a) { return (a.date || '').slice(0, 4) === y; });
-    var pass = ya.filter(function (a) { return a.result === 'PASS'; }).length, fail = ya.filter(function (a) { return a.result === 'FAIL'; }).length;
+    var pass = ya.filter(function (a) { return a.result === 'PASS'; }).length, fail = ya.filter(function (a) { return a.result === 'FAIL'; }).length, cond = ya.filter(function (a) { return AU.resCls(a.result) === 'etc'; }).length, etcs = st.lists.results.filter(function (r) { return AU.resCls(r) === 'etc'; }), etcNm = etcs.length === 1 ? etcs[0] : '기타 판정';
     var sc = ya.filter(function (a) { return a.score !== null && a.score !== '' && a.score !== undefined; });
     var avg = sc.length ? Math.round(sc.reduce(function (s, a) { return s + +a.score; }, 0) / sc.length * 10) / 10 : '–';
     var openF = [], lateF = 0;
@@ -3543,7 +3897,7 @@ var AUPlan = (function () {
     C.kpis = function () {
       return '<div class="kpis">' +
         kpi('올해 AUDIT', ya.length, '건', y + '년 시행', '#/audits?y=' + y) +
-        kpi('PASS', pass, '건', ya.length ? '합격률 ' + Math.round(pass / Math.max(1, pass + fail) * 100) + '%' : '', '#/audits?y=' + y + '&r=PASS') +
+        kpi('PASS', pass, '건', ya.length ? '합격률 ' + Math.round(pass / Math.max(1, pass + cond + fail) * 100) + '%' + (cond ? ' · ' + esc(etcs.length === 1 ? AU.resShort(etcNm) : etcNm) + ' ' + cond + '건' : '') : '', '#/audits?y=' + y + '&r=PASS') +
         kpi('FAIL', fail, '건', '재AUDIT 대상 확인', '#/audits?y=' + y + '&r=FAIL', fail ? 'bad' : '') +
         kpi('평균 점수', avg, '점', '점수 입력 ' + sc.length + '건', '#/audits?y=' + y) +
         kpi('개선 미완료', openF.length, '건', lateF ? '기한 지남 ' + lateF + '건' : '기한 지난 건 없음', '#/audits?open=1', lateF ? 'bad' : '') +
@@ -3553,7 +3907,7 @@ var AUPlan = (function () {
       var mc = []; for (var m = 1; m <= 12; m++) mc.push({ p: 0, f: 0, e: 0, n: 0 });
       ya.forEach(function (a) { var o = mc[+a.date.slice(5, 7) - 1], c = AU.resCls(a.result); if (c === 'PASS') o.p++; else if (c === 'FAIL') o.f++; else if (c === 'etc') o.e++; else o.n++; });
       var mx = Math.max.apply(null, mc.map(function (o) { return o.p + o.f + o.e + o.n; }).concat([1]));
-      var h = '<div class="cell-h"><div><h3>' + y + '년 월별 AUDIT</h3><p>막대를 누르면 그 달의 이력으로 이동합니다</p></div><div class="legend"><span><i class="c-pass"></i>PASS</span><span><i class="c-fail"></i>FAIL</span><span><i class="c-etc"></i>기타 판정</span><span><i class="c-none"></i>판정 전</span></div></div><div class="months">';
+      var h = '<div class="cell-h"><div><h3>' + y + '년 월별 AUDIT</h3><p>막대를 누르면 그 달의 이력으로 이동합니다</p></div><div class="legend"><span><i class="c-pass"></i>PASS</span><span><i class="c-fail"></i>FAIL</span><span><i class="c-etc"></i>' + esc(etcNm) + '</span><span><i class="c-none"></i>판정 전</span></div></div><div class="months">';
       mc.forEach(function (o, i) {
         var tot = o.p + o.f + o.e + o.n, hh = function (n) { return (n / mx * 120) + 'px'; };
         h += '<div class="mcol" data-go="#/plan/list?ym=' + y + '-' + AU.pad(i + 1) + '"><span class="mv' + (tot ? '' : ' z') + '">' + tot + '</span><div class="stack">' +
@@ -3765,13 +4119,13 @@ var AUPlan = (function () {
     var list = AU.auditsOf(s.id), t = AU.today();
     crumb([['원자재별 협력사', '#/materials'], [s.name]], '<button class="btn" data-act="xls-sup">' + ic('xls') + '엑셀 (이 협력사 이력)</button>' + favBtn(s, 'btn fav-b').replace('</button>', '즐겨찾기</button>') + '<button class="btn" data-edit-sup="' + s.id + '">' + ic('edit') + '협력사 수정</button><button class="btn primary" data-act="new-audit-sup">' + ic('plus') + 'AUDIT 등록</button>');
     var l = list[0], sc = list.filter(function (a) { return a.score !== null && a.score !== '' && a.score !== undefined; });
-    var nP = list.filter(function (a) { return a.result === 'PASS'; }).length, nF = list.filter(function (a) { return a.result === 'FAIL'; }).length;
+    var nP = list.filter(function (a) { return a.result === 'PASS'; }).length, nF = list.filter(function (a) { return a.result === 'FAIL'; }).length, nC = list.filter(function (a) { return AU.resCls(a.result) === 'etc'; }).length;
     var openF = 0; list.forEach(function (a) { openF += AU.openFindings(a).length; });
     var cats = []; s.materials.forEach(function (m) { if (cats.indexOf(m.category) < 0) cats.push(m.category); });
     var h = '<div class="sp-h"><div><div class="cat">' + esc(cats.join(' · ') || '원자재 미지정') + (s.code ? ' · ' + esc(s.code) : '') + (s.chemical ? ' <span class="tag">CHEMICAL</span>' : '') + (s.sample ? ' <span class="tag smp">샘플</span>' : '') + '</div><h1>' + esc(s.name) + '</h1>' +
       (s.contact ? '<p class="memo">담당: ' + esc(s.contact) + '</p>' : '') + (s.memo ? '<p class="memo">' + esc(s.memo) + '</p>' : '') +
       '<div class="mats">' + s.materials.map(function (m) { return '<span class="mat">' + esc(m.name) + '<small>' + esc(m.category) + '</small></span>'; }).join('') + '</div></div>' +
-      '<div class="sstats"><div><span>AUDIT</span><b>' + list.length + '회</b></div><div><span>PASS / FAIL</span><b>' + nP + ' / <em style="font-style:normal;color:' + (nF ? 'var(--fail)' : 'inherit') + '">' + nF + '</em></b></div><div><span>최근 점수</span><b>' + (l && l.score !== null && l.score !== '' && l.score !== undefined ? esc(l.score) : '–') + '</b></div><div><span>미완료 지적</span><b' + (openF ? ' style="color:var(--fail)"' : '') + '>' + openF + '</b></div><div><span>다음 예정</span><b style="font-size:16px;padding-top:5px">' + (l && l.nextDate ? esc(l.nextDate) : '–') + '</b></div></div></div>';
+      '<div class="sstats"><div><span>AUDIT</span><b>' + list.length + '회</b></div><div><span>PASS / ' + (nC ? '조건부 / ' : '') + 'FAIL</span><b>' + nP + ' / ' + (nC ? nC + ' / ' : '') + '<em style="font-style:normal;color:' + (nF ? 'var(--fail)' : 'inherit') + '">' + nF + '</em></b></div><div><span>최근 점수</span><b>' + (l && l.score !== null && l.score !== '' && l.score !== undefined ? esc(l.score) : '–') + '</b></div><div><span>미완료 지적</span><b' + (openF ? ' style="color:var(--fail)"' : '') + '>' + openF + '</b></div><div><span>다음 예정</span><b style="font-size:16px;padding-top:5px">' + (l && l.nextDate ? esc(l.nextDate) : '–') + '</b></div></div></div>';
     if (sc.length >= 2) h += '<div class="sec-h"><div><h2>점수 추이</h2><p>시행일 순 · 점선은 PASS 기준 ' + st.settings.passScore + '점</p></div></div><div class="trend" id="trend"></div>';
     h += supPlans(s);
     h += '<div class="sec-h"><div><h2>AUDIT 이력</h2><p>언제, 무슨 목적으로, 어떤 내용이 있었는지 최신 순으로 보여 줍니다</p></div></div>';
@@ -3790,7 +4144,7 @@ var AUPlan = (function () {
     var shs = st.sheets.filter(function (x) { return x.supplierId === s.id; });
     if (shs.length) {
       h += '<div class="sec-h"><div><h2>QSA·QPA 체크시트</h2><p>이 협력사로 작성한 질문지</p></div></div><div class="tbl-wrap"><table class="list"><tbody>' +
-        shs.map(function (x) { var sc2 = AU.sheetScore(x); return '<tr data-go="#/sheet/' + x.id + '"><td class="nowrap">' + esc(x.date) + '</td><td>' + kd(x.kind) + '</td><td>' + esc(x.purpose) + '</td><td class="r">' + (sc2.pct === null ? '<span class="faint">작성 중</span>' : '<span class="score">' + sc2.pct + '</span>') + '</td><td class="c">' + (sc2.rec ? res(sc2.rec) : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+        shs.map(function (x) { var sc2 = AU.sheetScore(x); return '<tr data-go="#/sheet/' + x.id + '"><td class="nowrap">' + esc(x.date) + '</td><td>' + kd(x.kind) + '</td><td>' + esc(x.purpose) + '</td><td class="r">' + (sc2.pct === null ? '<span class="faint">작성 중</span>' : '<span class="score">' + sc2.pct + '</span>') + '</td><td class="c">' + res(AU.sheetRes(x)) + '</td></tr>'; }).join('') + '</tbody></table></div>';
     }
     $('#view').innerHTML = h;
     var tr = $('#trend'); if (tr) tr.innerHTML = trendSvg(sc.slice().reverse(), tr.clientWidth - 36);
@@ -4297,7 +4651,7 @@ var AUPlan = (function () {
         h += '<td' + (i === now ? ' class="now"' : '') + '>';
         hit.forEach(function (a) {
           var sc = a.score !== null && a.score !== '' && a.score !== undefined ? a.score + '점' : '';
-          h += '<button class="dot" data-audit="' + esc(a.id) + '" title="' + esc([a.type, a.result || '판정 전', sc].filter(Boolean).join(' · ')) + '"><b class="' + AU.resCls(a.result) + '">' + esc(a.result || '대기') + '</b><span>' + +a.date.slice(8) + '일</span></button>';
+          h += '<button class="dot" data-audit="' + esc(a.id) + '" title="' + esc([a.type, a.result || '판정 전', sc].filter(Boolean).join(' · ')) + '"><b class="' + AU.resCls(a.result) + '">' + esc(AU.resShort(a.result) || '대기') + '</b><span>' + +a.date.slice(8) + '일</span></button>';
         });
         (pl[k] || []).forEach(function (p) {
           var late = AUPlan.state(p).k === 'late';
@@ -4585,161 +4939,367 @@ var AUPlan = (function () {
     return false;
   }
 
-  /* ---------- QSA·QPA 질문 라이브러리 ---------- */
-  var LIB = { kind: 'QSA', purpose: 'new', common: true };
-  function vLibrary() {
-    var lib = st.lib;
-    if (!lib.purposes.some(function (p) { return p.id === LIB.purpose; })) LIB.purpose = lib.purposes[0] ? lib.purposes[0].id : '';
-    var P = lib.purposes.filter(function (p) { return p.id === LIB.purpose; })[0];
-    crumb([['QSA·QPA 질문']], '<button class="btn" data-act="xls-lib">' + ic('xls') + '엑셀 (질문 목록)</button><button class="btn primary" data-act="new-sheet">' + ic('sheet') + '이 목적으로 체크시트 만들기</button>');
-    var h = '<div class="page-h"><div><h1>CHEMICAL 협력사 QSA · QPA 질문</h1><p>QSA(품질시스템)·QPA(공정) 항목별로 <b>목적</b>을 고르면 그 목적에 맞는 질문을 보여 줍니다. 질문은 바로 고쳐 쓰거나 추가할 수 있고 자동 저장됩니다.</p></div></div>';
-    h += '<div class="lib-top"><div class="seg">' + ['QSA', 'QPA'].map(function (k) { return '<button data-lk="' + k + '" class="' + (LIB.kind === k ? 'on' : '') + '">' + k + ' <span style="opacity:.6;font-weight:500">' + lib.items.filter(function (i) { return i.kind === k; }).length + '</span></button>'; }).join('') + '</div>' +
-      '<span class="lbl" style="margin-left:8px">목적</span><div class="pchips">' + lib.purposes.map(function (p) { return '<button class="pchip' + (p.id === LIB.purpose ? ' on' : '') + '" data-lp="' + p.id + '">' + esc(p.name) + '</button>'; }).join('') + '<button class="pchip" data-act="add-purpose" title="목적 추가">' + ic('plus') + '</button></div>' +
-      '<label class="check" style="margin-left:auto"><input type="checkbox" id="lCommon"' + (LIB.common ? ' checked' : '') + '>공통 질문도 보기</label></div>';
-    var items = lib.items.filter(function (i) { return i.kind === LIB.kind; }), lastSec = null;
-    items.forEach(function (it) {
-      if (it.sec !== lastSec) { h += '<div class="lsec">' + esc(it.sec) + '</div>'; lastSec = it.sec; }
-      var idx = lib.items.indexOf(it);
-      h += '<div class="litem" data-li="' + it.id + '"><div class="li-h"><span class="kd ' + it.kind + '">' + it.kind + '</span><div class="nm"><b>' + esc(it.title) + '</b><p>' + esc(it.point) + '</p></div>' +
-        '<button class="ib" data-lmove="-1" title="위로">' + ic('up') + '</button><button class="ib" data-lmove="1" title="아래로">' + ic('down') + '</button><button class="ib" data-ledit title="항목 수정">' + ic('edit') + '</button><button class="ib del" data-ldel title="항목 삭제">' + ic('trash') + '</button></div>';
-      if (LIB.common) h += qBlock(it, 'common', '공통 질문', '어떤 목적이든 기본으로 묻는 질문');
-      if (P) h += qBlock(it, P.id, P.name, '이 목적일 때 추가로 묻는 질문', true);
-      h += '</div>';
-    });
-    h += '<button class="btn" data-act="add-item" style="margin-top:8px">' + ic('plus') + LIB.kind + ' 항목 추가</button>';
-    $('#view').innerHTML = h;
-    $$('.q textarea').forEach(autoGrow);
-    $('#lCommon').onchange = function () { LIB.common = this.checked; rerender(); };
+  /* ---------- QSA·QPA 질문 (2026-12-22 개편) ----------
+     왼쪽에서 항목을 고르고 오른쪽에서 바로 고친다. purpose가 비어 있으면 모든 목적의 질문을 함께 보여 준다 */
+  var LIB = { kind: 'QSA', purpose: '', id: null, q: '', open: false };
+  var LVS = [['core', '핵심'], ['', '일반'], ['opt', '해당 시']];
+  function lvTag(i) { return i.lv === 'core' ? '<span class="qb-lv core">핵심</span>' : i.lv === 'opt' ? '<span class="qb-lv">해당 시</span>' : ''; }
+  function qOf(i, k) { return (i.q[k] || []).filter(function (q) { return q && q.trim(); }); }
+  function qKeys() { return ['common'].concat(st.lib.purposes.map(function (p) { return p.id; })); }
+  function qCount(i, pid) { return (pid ? ['common', pid] : qKeys()).reduce(function (n, k) { return n + qOf(i, k).length; }, 0); }
+  function libById(id) { return st.lib.items.filter(function (i) { return i.id === id; })[0]; }
+  /* 비워 둔 질문 칸은 항목을 떠날 때 치운다 */
+  function libTidy() { st.lib.items.forEach(function (i) { Object.keys(i.q).forEach(function (k) { i.q[k] = qOf(i, k); }); }); }
+  function libWrite(kind, groups) {
+    var out = { QSA: [], QPA: [] };
+    ['QSA', 'QPA'].forEach(function (k) { (k === kind ? groups : AU.secs(st.lib.items, k)).forEach(function (g) { out[k] = out[k].concat(g.items); }); });
+    st.lib.items = out.QSA.concat(out.QPA);
   }
-  function qBlock(it, key, label, sub, purpose) {
+  function vLibrary() {
+    var lib = st.lib, n = function (k) { return lib.items.filter(function (i) { return i.kind === k; }).length; };
+    if (LIB.purpose && !lib.purposes.some(function (p) { return p.id === LIB.purpose; })) LIB.purpose = '';
+    crumb([['QSA·QPA 질문']], '<button class="btn" data-act="xls-lib">' + ic('xls') + '엑셀로 받기</button><button class="btn primary" data-act="new-sheet">' + ic('sheet') + '체크시트 만들기</button>');
+    $('#view').innerHTML = '<div class="qb-top"><div class="seg">' + ['QSA', 'QPA'].map(function (k) { return '<button data-lk="' + k + '" class="' + (LIB.kind === k ? 'on' : '') + '">' + k + ' <span>' + n(k) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="pchips" role="group" aria-label="목적">' + [{ id: '', name: '모든 목적' }].concat(lib.purposes).map(function (p) { return '<button class="pchip' + (p.id === LIB.purpose ? ' on' : '') + '" data-lp="' + p.id + '" aria-pressed="' + (p.id === LIB.purpose) + '">' + esc(p.name) + '</button>'; }).join('') + '<button class="pchip add" data-act="add-purpose" title="목적 추가" aria-label="목적 추가">' + ic('plus') + '</button></div></div>' +
+      '<div class="qb' + (LIB.open ? ' open' : '') + '"><div class="qb-side"><div class="qb-find"><input class="inp" id="qbQ" type="search" placeholder="항목·질문 찾기" aria-label="항목·질문 찾기" autocomplete="off" value="' + esc(LIB.q) + '"><button class="btn sm" data-act="add-item">' + ic('plus') + '항목 추가</button></div><div class="qb-list" id="qbList"></div></div><div class="qb-main" id="qbItem"></div></div>';
+    $('#qbQ').addEventListener('input', function () { LIB.q = this.value; drawLibList(); });
+    var it = libById(LIB.id); if (!it || it.kind !== LIB.kind) { var g = AU.secs(lib.items, LIB.kind)[0]; LIB.id = g ? g.items[0].id : null; }
+    drawLibList(); drawLibItem();
+  }
+  function drawLibList() {
+    var q = LIB.q.trim().toLowerCase(), hit = !q ? st.lib.items : st.lib.items.filter(function (i) { return (i.sec + ' ' + i.title + ' ' + i.point + ' ' + qKeys().map(function (k) { return qOf(i, k).join(' '); }).join(' ')).toLowerCase().indexOf(q) >= 0; });
+    var gs = q ? AU.secs(hit, 'QSA').concat(AU.secs(hit, 'QPA')) : AU.secs(hit, LIB.kind);
+    $('#qbList').innerHTML = gs.map(function (g, gi) {
+      return '<div class="qb-sec"><span>' + (q ? g.kind + ' · ' : '') + esc(g.sec) + '</span>' + (q ? '' : '<button class="ib" data-smove="-1" data-gi="' + gi + '" title="분야를 위로"' + (gi ? '' : ' disabled') + '>' + ic('up') + '</button><button class="ib" data-smove="1" data-gi="' + gi + '" title="분야를 아래로"' + (gi < gs.length - 1 ? '' : ' disabled') + '>' + ic('down') + '</button>') + '</div>' +
+        g.items.map(function (i) { var c = qCount(i, LIB.purpose); return '<button class="qb-i' + (i.id === LIB.id ? ' on' : '') + '" data-lpick="' + i.id + '"' + (i.id === LIB.id ? ' aria-current="true"' : '') + '><span class="t">' + (esc(i.title) || '<i>이름 없음</i>') + '</span>' + lvTag(i) + '<em' + (c ? '' : ' class="z"') + ' title="질문 ' + c + '개">' + c + '</em></button>'; }).join('');
+    }).join('') || '<div class="qb-none">' + (q ? '찾는 말이 들어간 항목이 없어요' : '아직 항목이 없어요') + '</div>';
+  }
+  function drawLibItem() {
+    var it = libById(LIB.id), box = $('#qbItem');
+    if (!it) { box.innerHTML = '<div class="qb-none">왼쪽 위에서 항목을 추가해 보세요</div>'; return; }
+    var gs = AU.secs(st.lib.items, it.kind), g = gs.filter(function (x) { return x.items.indexOf(it) >= 0; })[0], n = g.items.indexOf(it);
+    box.innerHTML = '<div class="qb-card" data-li="' + it.id + '"><div class="qb-meta"><button class="btn sm ghost qb-back" data-act="lib-back">' + ic('chev') + '목록</button>' +
+      '<label>구분<select class="sel sm" data-lf="kind">' + opts(['QSA', 'QPA'], it.kind) + '</select></label>' +
+      '<label class="w">분야<input class="inp sm" data-lf="sec" list="qbSecs" value="' + esc(it.sec) + '"><datalist id="qbSecs">' + gs.map(function (x) { return '<option value="' + esc(x.sec) + '">'; }).join('') + '</datalist></label>' +
+      '<label title="고를 때 핵심만 한 번에 켤 수 있고, 해당 시는 꺼진 채로 시작해요">중요도<select class="sel sm" data-lf="lv">' + opts(LVS, it.lv || '') + '</select></label>' +
+      '<span class="qb-acts"><button class="ib" data-lmove="-1" title="분야 안에서 위로"' + (n ? '' : ' disabled') + '>' + ic('up') + '</button><button class="ib" data-lmove="1" title="분야 안에서 아래로"' + (n < g.items.length - 1 ? '' : ' disabled') + '>' + ic('down') + '</button><button class="ib del" data-ldel title="항목 삭제">' + ic('trash') + '</button></span></div>' +
+      '<textarea class="qb-t" rows="1" data-lf="title" aria-label="항목 이름" placeholder="항목 이름">' + esc(it.title) + '</textarea><textarea class="qb-p" rows="1" data-lf="point" aria-label="확인 포인트" placeholder="확인 포인트: 무엇을 보면 되는지 한 줄로">' + esc(it.point) + '</textarea>' +
+      [{ id: 'common', name: '공통' }].concat(st.lib.purposes.filter(function (p) { return !LIB.purpose || p.id === LIB.purpose; })).map(function (p) { return '<section class="qb-g" data-qk="' + p.id + '">' + qGroup(it, p.id, p.name) + '</section>'; }).join('') +
+      '<p class="qb-hint">Enter로 다음 질문을 이어 적고, 여러 줄을 붙여 넣으면 줄마다 질문이 하나씩 생겨요.</p></div>';
+    $$('textarea', box).forEach(autoGrow);
+  }
+  function qGroup(it, key, name) {
     var arr = it.q[key] || [];
-    return '<div class="qgrp" data-qk="' + key + '"><h5>' + (purpose ? '<span class="pp">' + esc(label) + '</span>' : esc(label)) + '<span class="faint" style="font-weight:500">' + esc(sub) + '</span></h5><div class="ql">' +
-      (arr.length ? arr.map(function (q, i) { return '<div class="q"><span class="n">' + (i + 1) + '</span><textarea rows="1" data-qi="' + i + '">' + esc(q) + '</textarea><button class="ib del" data-qdel="' + i + '" title="질문 삭제">' + ic('trash') + '</button></div>'; }).join('') : '<div class="q-empty">아직 질문이 없습니다</div>') +
-      '</div><button class="btn sm ghost qadd" data-qadd>' + ic('plus') + '질문 추가</button></div>';
+    return '<h4>' + esc(name) + '<small>' + (key === 'common' ? '어떤 목적이든 묻는 질문' : '이 목적일 때 더 묻는 질문') + '</small></h4>' +
+      arr.map(function (q, i) { return '<div class="q"><span class="n">' + (i + 1) + '</span><textarea rows="1" data-qi="' + i + '" aria-label="' + esc(name) + ' 질문 ' + (i + 1) + '">' + esc(q) + '</textarea><button class="ib del" data-qdel="' + i + '" title="질문 삭제" aria-label="질문 삭제">' + ic('trash') + '</button></div>'; }).join('') +
+      '<button class="qb-qadd" data-qadd>' + ic('plus') + '질문 추가</button>';
+  }
+  function drawGroup(sec, it, focus, atEnd) {
+    var k = sec.getAttribute('data-qk'), p = st.lib.purposes.filter(function (x) { return x.id === k; })[0];
+    sec.innerHTML = qGroup(it, k, p ? p.name : '공통'); $$('textarea', sec).forEach(autoGrow); drawLibList();
+    var t = focus == null ? null : sec.querySelector('[data-qi="' + focus + '"]');
+    if (t) { t.focus(); if (atEnd) t.setSelectionRange(t.value.length, t.value.length); }
   }
   function autoGrow(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
-  function libItem(el) { var li = el.closest('[data-li]'); if (!li) return null; var id = li.getAttribute('data-li'); return st.lib.items.filter(function (i) { return i.id === id; })[0]; }
+  function libItem(el) { var li = el.closest('[data-li]'); return li ? libById(li.getAttribute('data-li')) : null; }
+  function libSave() { clearTimeout(window._lh); window._lh = setTimeout(function () { commit(); }, 400); }
   document.addEventListener('input', function (e) {
-    if (cur.route !== 'library' || !e.target.matches('.q textarea')) return;
-    autoGrow(e.target);
-    var it = libItem(e.target), key = e.target.closest('[data-qk]').getAttribute('data-qk');
-    it.q[key] = it.q[key] || []; it.q[key][+e.target.getAttribute('data-qi')] = e.target.value;
-    clearTimeout(window._lh); window._lh = setTimeout(function () { commit(); }, 400);
+    var el = e.target; if (cur.route !== 'library') return;
+    var it = libItem(el), f = el.getAttribute('data-lf'); if (!it) return;
+    if (el.hasAttribute('data-qi')) { it.q[el.closest('[data-qk]').getAttribute('data-qk')][+el.getAttribute('data-qi')] = el.value; }
+    else if (f === 'title' || f === 'point') it[f] = el.value.replace(/\n/g, ' ');
+    else return;
+    if (el.tagName === 'TEXTAREA') autoGrow(el);
+    drawLibList(); libSave();
   });
-  document.addEventListener('focusout', function (e) {
-    if (cur.route !== 'library' || !e.target.matches('.q textarea')) return;
-    if (!e.target.value.trim()) { var it = libItem(e.target), key = e.target.closest('[data-qk]').getAttribute('data-qk'); it.q[key] = (it.q[key] || []).filter(function (q) { return q && q.trim(); }); commit(); setTimeout(rerender, 0); }
+  document.addEventListener('change', function (e) {
+    var el = e.target, f = el.getAttribute && el.getAttribute('data-lf'); if (cur.route !== 'library' || !f) return;
+    var it = libItem(el); if (!it || f === 'point') return;
+    if (f === 'title') { if (!it.title.trim()) { it.title = '이름 없는 항목'; el.value = it.title; drawLibList(); commit(); } return; }
+    if (f === 'lv') { if (el.value) it.lv = el.value; else it.lv = ''; }
+    else if (f === 'sec') it.sec = el.value.trim() || '기타';
+    else if (f === 'kind') { it.kind = el.value; LIB.kind = it.kind; }
+    commit(); rerender();
   });
-  function itemForm(it) {
-    var x = it ? AU.clone(it) : { kind: LIB.kind, sec: '', title: '', point: '' };
-    var secs = []; st.lib.items.forEach(function (i) { if (i.kind === x.kind && secs.indexOf(i.sec) < 0) secs.push(i.sec); });
-    var m = modal(it ? '항목 수정' : x.kind + ' 항목 추가', '<div class="form">' +
-      '<div class="fld"><label>구분</label><select class="sel" id="iKind">' + opts(['QSA', 'QPA'], x.kind) + '</select></div>' +
-      '<div class="fld w3"><label>분야</label><input class="inp" id="iSec" list="iSecs" value="' + esc(x.sec) + '" placeholder="예: 배합"><datalist id="iSecs">' + secs.map(function (s) { return '<option value="' + esc(s) + '">'; }).join('') + '</datalist></div>' +
-      '<div class="fld w4"><label>항목명<em>*</em></label><input class="inp" id="iTitle" value="' + esc(x.title) + '"></div>' +
-      '<div class="fld w4"><label>확인 포인트</label><textarea class="ta" id="iPoint" rows="2">' + esc(x.point) + '</textarea></div></div>',
-      '<button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="iSave">저장</button>', 'sm');
-    m.querySelector('#iSave').onclick = function () {
-      var t = m.querySelector('#iTitle').value.trim(); if (!t) { toast('항목명을 입력하세요', true); return; }
-      var v = { kind: m.querySelector('#iKind').value, sec: m.querySelector('#iSec').value.trim() || '기타', title: t, point: m.querySelector('#iPoint').value.trim() };
-      if (it) Object.assign(it, v);
-      else {
-        v.id = AU.uid('L'); v.q = { common: [] };
-        var lastIdx = -1; st.lib.items.forEach(function (i, k) { if (i.kind === v.kind && i.sec === v.sec) lastIdx = k; });
-        if (lastIdx < 0) st.lib.items.forEach(function (i, k) { if (i.kind === v.kind) lastIdx = k; });
-        st.lib.items.splice(lastIdx + 1, 0, v);
+  document.addEventListener('keydown', function (e) {
+    var el = e.target; if (cur.route !== 'library' || !el.hasAttribute || e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter' && (el.getAttribute('data-lf') === 'title' || el.getAttribute('data-lf') === 'point')) { e.preventDefault(); el.blur(); return; }
+    if (!el.hasAttribute('data-qi')) return;
+    var it = libItem(el), sec = el.closest('[data-qk]'), a = it.q[sec.getAttribute('data-qk')], i = +el.getAttribute('data-qi');
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault(); if (!el.value.trim()) return;
+      if (a[i + 1] === undefined || a[i + 1].trim()) a.splice(i + 1, 0, '');
+      drawGroup(sec, it, i + 1); libSave();
+    } else if (e.key === 'Backspace' && !el.value) { e.preventDefault(); a.splice(i, 1); drawGroup(sec, it, Math.max(0, i - 1), true); libSave(); }
+  });
+  document.addEventListener('paste', function (e) {
+    var el = e.target; if (cur.route !== 'library' || !el.hasAttribute || !el.hasAttribute('data-qi')) return;
+    var l = ((e.clipboardData && e.clipboardData.getData('text/plain')) || '').split(/\r?\n/).map(function (s) { return s.replace(/^\s*(?:[-•·*▪□]|\(?\d{1,2}[.)])\s*/, '').trim(); }).filter(Boolean);
+    if (l.length < 2) return;
+    e.preventDefault();
+    var it = libItem(el), sec = el.closest('[data-qk]'), a = it.q[sec.getAttribute('data-qk')], i = +el.getAttribute('data-qi');
+    var head = el.value.slice(0, el.selectionStart), tail = el.value.slice(el.selectionEnd);
+    l[0] = head + l[0]; l[l.length - 1] += tail;
+    a.splice.apply(a, [i, 1].concat(l)); drawGroup(sec, it, i + l.length - 1, true); commit('질문 ' + l.length + '개로 나눠 넣었어요');
+  });
+  function libClick(t) {
+    var b = t.closest('[data-lpick]');
+    if (b) {
+      libTidy(); LIB.id = b.getAttribute('data-lpick'); LIB.open = true; var p = libById(LIB.id);
+      if (p.kind !== LIB.kind) { LIB.kind = p.kind; rerender(); }
+      else { $('.qb').classList.add('open'); drawLibList(); drawLibItem(); }
+      $('.main').scrollTop = 0; return true;
+    }
+    if ((b = t.closest('[data-smove]'))) {
+      var gs = AU.secs(st.lib.items, LIB.kind), gi = +b.getAttribute('data-gi'), gj = gi + +b.getAttribute('data-smove'), y = $('#qbList').scrollTop;
+      gs.splice(gj, 0, gs.splice(gi, 1)[0]); libWrite(LIB.kind, gs); commit(); drawLibList(); $('#qbList').scrollTop = y; return true;
+    }
+    var it = libItem(t); if (!it) return false;
+    var sec = t.closest('[data-qk]'), k = sec && sec.getAttribute('data-qk');
+    if (t.closest('[data-qadd]')) {
+      var a = it.q[k] = it.q[k] || []; if (!a.length || a[a.length - 1].trim()) a.push('');
+      drawGroup(sec, it, a.length - 1); return true;
+    }
+    if ((b = t.closest('[data-qdel]'))) { it.q[k].splice(+b.getAttribute('data-qdel'), 1); drawGroup(sec, it); commit(); return true; }
+    if ((b = t.closest('[data-lmove]'))) {
+      var g2 = AU.secs(st.lib.items, it.kind), g = g2.filter(function (x) { return x.items.indexOf(it) >= 0; })[0], n = g.items.indexOf(it);
+      g.items.splice(n + +b.getAttribute('data-lmove'), 0, g.items.splice(n, 1)[0]); libWrite(it.kind, g2); commit(); drawLibList(); drawLibItem(); return true;
+    }
+    if (t.closest('[data-ldel]')) {
+      confirmBox('"' + it.title + '" 항목과 그 질문을 모두 삭제할까요?', '삭제', function () {
+        var o = []; AU.secs(st.lib.items, it.kind).forEach(function (x) { o = o.concat(x.items); });
+        var n = o.indexOf(it), nx = o[n + 1] || o[n - 1]; st.lib.items.splice(st.lib.items.indexOf(it), 1); LIB.id = nx ? nx.id : null; LIB.open = false; commit('삭제했습니다'); rerender();
+      }); return true;
+    }
+    return false;
+  }
+  function libAdd() {
+    libTidy(); var on = libById(LIB.id), sec = on && on.kind === LIB.kind ? on.sec : '기타';
+    var v = { id: AU.uid('L'), kind: LIB.kind, sec: sec, title: '새 항목', point: '', q: { common: [] } }, i = on ? st.lib.items.indexOf(on) : st.lib.items.length - 1;
+    st.lib.items.splice(i + 1, 0, v); LIB.id = v.id; LIB.q = ''; LIB.open = true; commit(); rerender(); $('.main').scrollTop = 0;
+    var t = $('.qb-t'); t.focus(); t.select(); var o = $('.qb-i.on'); if (o) o.scrollIntoView({ block: 'nearest' });
+  }
+
+  /* ---------- 질문 고르기: 엑셀로 받기와 체크시트 만들기가 같은 창을 쓴다 ----------
+     목적 → 항목 → (펼쳐서) 질문 순서로 고르고, 고른 것만 들어간다. 엑셀은 목적을 여러 개, 체크시트는 하나만 고른다 */
+  function pickForm(mode, preset) {
+    var lib = st.lib, xl = mode === 'xls', p = preset || {}, ps = lib.purposes;
+    libTidy();
+    var first = ps.some(function (q) { return q.id === LIB.purpose; }) ? LIB.purpose : ps.some(function (q) { return q.id === LIB.last; }) ? LIB.last : ps[0] ? ps[0].id : '';
+    var x = { fmt: 'form', kind: cur.route === 'library' ? LIB.kind : 'QSA+QPA', pur: first ? [first] : [], common: true, on: {}, off: {}, open: {} };
+    var sups = st.suppliers.slice().sort(function (a, b) { return (b.chemical ? 1 : 0) - (a.chemical ? 1 : 0) || a.name.localeCompare(b.name, 'ko'); });
+    function kinds() { return x.kind.split('+'); }
+    function items() { var o = []; kinds().forEach(function (k) { AU.secs(lib.items, k).forEach(function (g) { o = o.concat(g.items); }); }); return o; }
+    function qs(i) {
+      var o = []; (x.common ? [{ id: 'common', name: '공통' }] : []).concat(ps.filter(function (q) { return x.pur.indexOf(q.id) >= 0; })).forEach(function (q) {
+        qOf(i, q.id).forEach(function (t, n) { o.push({ key: i.id + '|' + q.id + '|' + n, tag: q.name, text: t }); });
+      }); return o;
+    }
+    function live(i) { return qs(i).filter(function (q) { return !x.off[q.key]; }); }
+    function on(i) { return x.on[i.id] === undefined ? i.lv !== 'opt' && qs(i).length > 0 : x.on[i.id]; }
+    function chosen() { return items().filter(on); }
+    function box() {
+      return kinds().map(function (k) {
+        return AU.secs(lib.items, k).map(function (g) {
+          var n = g.items.filter(on).length;
+          return '<div class="qp-sec"><label class="check"><input type="checkbox" data-ps="' + esc(k + '|' + g.sec) + '"' + (n === g.items.length ? ' checked' : '') + (n && n < g.items.length ? ' data-half' : '') + '>' + esc(k + ' · ' + g.sec) + '</label></div>' +
+            g.items.map(function (i) {
+              var all = qs(i), l = live(i).length, o = x.open[i.id];
+              return '<div class="qp-i' + (on(i) ? '' : ' off') + '"><label class="check"><input type="checkbox" data-pi="' + i.id + '"' + (on(i) ? ' checked' : '') + '><span>' + esc(i.title) + '</span></label>' + lvTag(i) +
+                '<button class="qp-o" data-po="' + i.id + '" aria-expanded="' + !!o + '"' + (all.length ? '' : ' disabled') + '>질문 ' + (l < all.length ? l + '/' + all.length : all.length) + ic('chev') + '</button></div>' +
+                (o ? '<div class="qp-qs">' + all.map(function (q) { return '<label class="check"><input type="checkbox" data-pq="' + esc(q.key) + '"' + (on(i) && !x.off[q.key] ? ' checked' : '') + '><em>' + esc(q.tag) + '</em><span>' + esc(q.text) + '</span></label>'; }).join('') + '</div>' : '');
+            }).join('');
+        }).join('');
+      }).join('') || '<div class="qb-none">이 구분에는 항목이 없어요</div>';
+    }
+    function top() {
+      return '<div class="qp-row"><span class="l">구분</span><div class="seg">' + [['QSA', 'QSA'], ['QPA', 'QPA'], ['QSA+QPA', '둘 다']].map(function (k) { return '<button data-pk="' + k[0] + '" class="' + (x.kind === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="qp-row"><span class="l">목적</span><div class="pchips">' + ps.map(function (q) { var o = x.pur.indexOf(q.id) >= 0; return '<button class="pchip' + (o ? ' on' : '') + '" data-pp="' + q.id + '" aria-pressed="' + o + '">' + esc(q.name) + '</button>'; }).join('') + '</div><label class="check"><input type="checkbox" id="kCommon"' + (x.common ? ' checked' : '') + '>공통 질문 포함</label></div>';
+    }
+    var sel = '<select class="sel" id="kSup">' + opts(sups.map(function (s) { return [s.id, s.name + (s.chemical ? '' : ' (CHEMICAL 아님)')]; }), p.supplierId || '', xl ? '비워 두기' : '협력사 선택') + '</select>';
+    var body = (xl ? '<div class="qp-fmt" role="radiogroup" aria-label="엑셀 모양"><button role="radio" data-pf="form"><b>현장 점검표</b><span>답변·점수를 적는 양식. 점수는 자동으로 계산되고 판정은 직접 골라요</span></button><button role="radio" data-pf="list"><b>질문 목록</b><span>질문을 한 줄씩 담은 표. 필터로 골라 보고 정리해요</span></button></div><div class="qp-row" id="kSupRow"><span class="l">협력사</span>' + sel + '</div>'
+      : '<div class="form qp-form"><div class="fld w2"><label>협력사<em>*</em></label>' + sel + '</div><div class="fld w2"><label>시행일</label><input class="inp" type="date" id="kDate" value="' + AU.today() + '"></div><div class="fld w2"><label>당사 참석자</label><input class="inp" id="kOurs"></div><div class="fld w2"><label>협력사 참석자</label><input class="inp" id="kTheirs"></div></div>') +
+      '<div id="kTop"></div><div class="qp-bar"><span class="l">항목</span><button class="btn sm" data-pset="all">모두 켜기</button><button class="btn sm" data-pset="core">핵심만</button><button class="btn sm" data-pset="none">모두 끄기</button><small>‘해당 시’ 항목은 꺼진 채로 시작해요</small></div><div class="qp-list" id="kItems"></div>';
+    var m = modal(xl ? '엑셀로 받을 질문 고르기' : '체크시트에 넣을 질문 고르기', body, '<span class="l qp-sum" id="kSum" aria-live="polite"></span><button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="kMake">' + (xl ? '엑셀 받기' : '체크시트 만들기') + '</button>', 'qp');
+    function draw(only) {
+      if (!only) m.querySelector('#kTop').innerHTML = top();
+      m.querySelector('#kItems').innerHTML = box();
+      $$('[data-half]', m).forEach(function (c) { c.indeterminate = true; });
+      if (xl) { $$('[data-pf]', m).forEach(function (b) { var o = b.getAttribute('data-pf') === x.fmt; b.classList.toggle('on', o); b.setAttribute('aria-checked', o); }); m.querySelector('#kSupRow').hidden = x.fmt !== 'form'; }
+      var c = chosen(), n = c.reduce(function (s, i) { return s + live(i).length; }, 0);
+      m.querySelector('#kSum').innerHTML = '항목 <b>' + c.length + '</b>개 · 질문 <b>' + n + '</b>개'; m.querySelector('#kMake').disabled = !c.length;
+    }
+    m.addEventListener('click', function (e) {
+      var b;
+      if ((b = e.target.closest('[data-pf]'))) { x.fmt = b.getAttribute('data-pf'); draw(); }
+      else if ((b = e.target.closest('[data-pk]'))) { x.kind = b.getAttribute('data-pk'); draw(); }
+      else if ((b = e.target.closest('[data-pp]'))) {
+        var id = b.getAttribute('data-pp'), k = x.pur.indexOf(id);
+        if (!xl) x.pur = [id]; else if (k < 0) x.pur.push(id); else x.pur.splice(k, 1);
+        draw();
       }
-      LIB.kind = v.kind; closeModal(); commit('저장했습니다'); rerender();
+      else if ((b = e.target.closest('[data-po]'))) { var o = b.getAttribute('data-po'); x.open[o] = !x.open[o]; draw(true); var f = m.querySelector('[data-po="' + o + '"]'); if (f) f.focus(); }
+      else if ((b = e.target.closest('[data-pset]'))) { var v = b.getAttribute('data-pset'); if (v !== 'none') x.off = {}; items().forEach(function (i) { x.on[i.id] = v === 'all' || (v === 'core' && i.lv === 'core'); }); draw(true); }
+    });
+    m.addEventListener('change', function (e) {
+      var c = e.target, a;
+      if (c.id === 'kCommon') { x.common = c.checked; draw(); return; }
+      if ((a = c.getAttribute('data-ps'))) { a = a.split('|'); lib.items.forEach(function (i) { if (i.kind === a[0] && i.sec === a.slice(1).join('|')) x.on[i.id] = c.checked; }); }
+      else if ((a = c.getAttribute('data-pi'))) { x.on[a] = c.checked; if (c.checked) { var it = libById(a); if (!live(it).length) qs(it).forEach(function (q) { delete x.off[q.key]; }); } }
+      else if ((a = c.getAttribute('data-pq'))) {
+        var i2 = libById(a.split('|')[0]);
+        if (!on(i2)) { qs(i2).forEach(function (q) { x.off[q.key] = 1; }); x.on[i2.id] = true; }
+        if (c.checked) delete x.off[a]; else x.off[a] = 1;
+        if (!live(i2).length) x.on[i2.id] = false;
+      } else return;
+      var sy = m.querySelector('#kItems').scrollTop, at = ['data-ps', 'data-pi', 'data-pq'].filter(function (n) { return c.hasAttribute(n); })[0], v2 = c.getAttribute(at);
+      draw(true); m.querySelector('#kItems').scrollTop = sy; $$('[' + at + ']', m).forEach(function (n) { if (n.getAttribute(at) === v2) n.focus({ preventScroll: true }); });
+    });
+    draw();
+    m.querySelector('#kMake').onclick = function () {
+      var sid = m.querySelector('#kSup').value, s = AU.sup(sid); if (!xl && !s) { toast('협력사를 고르세요', true); m.querySelector('#kSup').focus(); return; }
+      if (!xl && !x.pur.length) { toast('목적을 고르세요', true); return; }
+      var names = ps.filter(function (q) { return x.pur.indexOf(q.id) >= 0; }).map(function (q) { return q.name; }), many = names.length > 1;
+      if (x.pur.length === 1) LIB.last = x.pur[0];
+      var its = chosen().map(function (i) {
+        return { itemId: i.id, kind: i.kind, sec: i.sec, title: i.title, point: i.point, lv: i.lv || '', questions: live(i).map(function (q) { return many || xl ? { text: q.text, answer: '', tag: q.tag } : { text: q.text, answer: '' }; }), score: null, note: '' };
+      });
+      var mats = s ? s.materials.map(function (q) { return q.name; }) : [];
+      if (xl) {
+        var sh0 = { supplierId: sid, materials: mats, kind: x.kind, purpose: names.join(' · ') || '공통 질문', date: '', ours: '', theirs: '', items: its, tags: many }, fl = x.kind.replace('+', '_') + '_' + (x.fmt === 'form' ? '점검표' : '질문목록') + '_' + (names.join('·') || '공통') + (s && x.fmt === 'form' ? '_' + s.name : '') + '_' + AU.today();
+        closeModal(); xls(function () { return x.fmt === 'form' ? AUExport.sheetBook(sh0, true) : AUExport.listBook(sh0); }, fl.replace(/[\\\/:*?"<>|]/g, '_') + '.xlsx'); return;
+      }
+      its.forEach(function (i) { delete i.lv; });
+      var date = m.querySelector('#kDate').value || AU.today();
+      var sh = { id: AU.uid('k'), no: AU.nextNo('CK', date, st.sheets), supplierId: sid, materials: mats, kind: x.kind, purposeId: x.pur[0], purpose: names[0], date: date, ours: m.querySelector('#kOurs').value.trim(), theirs: m.querySelector('#kTheirs').value.trim(), auditId: null, items: its };
+      st.sheets.push(sh); closeModal(); commit(sh.no + ' 체크시트를 만들었습니다'); location.hash = '#/sheet/' + sh.id;
     };
   }
 
   /* ---------- 체크시트 ---------- */
   function vSheets() {
     crumb([['체크시트']], '<button class="btn primary" data-act="new-sheet">' + ic('plus') + '새 체크시트</button>');
-    var h = '<div class="page-h"><div><h1>QSA · QPA 체크시트</h1><p>질문 목록에서 목적에 맞는 질문을 뽑아 협력사별 질문지를 만들고, 현장에서 답변·점수를 기록합니다. 엑셀로 빈 질문지를 뽑아 갈 수도 있습니다.</p></div></div>';
+    var h = '<div class="page-h"><div><h1>QSA · QPA 체크시트</h1><p>질문 목록에서 목적에 맞는 질문을 골라 협력사별 질문지를 만들고, 현장에서 답변·점수를 기록합니다. 엑셀로 빈 질문지를 뽑아 갈 수도 있습니다.</p></div></div>';
     var list = st.sheets.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     if (!list.length) h += '<div class="tbl-wrap"><div class="empty"><b>아직 만든 체크시트가 없습니다</b>오른쪽 위 <b style="display:inline">새 체크시트</b>를 누르거나, QSA·QPA 질문 화면에서 목적을 고른 뒤 만드세요.</div></div>';
     else {
-      h += '<div class="tbl-wrap"><table class="list"><thead><tr><th>번호</th><th>시행일</th><th>협력사</th><th>구분</th><th>목적</th><th class="c">진행</th><th class="r">점수</th><th class="c">권장 판정</th><th>AUDIT 이력</th></tr></thead><tbody>';
+      h += '<div class="tbl-wrap"><table class="list"><thead><tr><th>번호</th><th>시행일</th><th>협력사</th><th>구분</th><th>목적</th><th class="c">진행</th><th class="r">QSA</th><th class="r">QPA</th><th class="r">종합</th><th class="c">판정</th><th>AUDIT 이력</th></tr></thead><tbody>';
       list.forEach(function (x) {
         var sc = AU.sheetScore(x), au = x.auditId ? AU.audit(x.auditId) : null;
-        h += '<tr data-go="#/sheet/' + x.id + '"><td class="no">' + esc(x.no) + '</td><td class="nowrap">' + esc(x.date) + '</td><td class="sup-nm">' + esc(supName(x.supplierId)) + '</td><td>' + kd(x.kind) + '</td><td>' + esc(x.purpose) + '</td><td class="c">' + sc.done + ' / ' + sc.total + '</td><td class="r">' + (sc.pct === null ? '<span class="faint">–</span>' : '<span class="score">' + sc.pct + '</span>') + '</td><td class="c">' + (sc.rec ? res(sc.rec) : '') + '</td><td>' + (au ? '<span class="tag ok">' + esc(au.no) + '</span>' : '<span class="faint">미등록</span>') + '</td></tr>';
+        h += '<tr data-go="#/sheet/' + x.id + '"><td class="no">' + esc(x.no) + '</td><td class="nowrap">' + esc(x.date) + '</td><td class="sup-nm">' + esc(supName(x.supplierId)) + '</td><td>' + kd(x.kind) + '</td><td>' + esc(x.purpose) + '</td><td class="c">' + sc.done + ' / ' + sc.total + '</td>' + ['QSA', 'QPA'].map(function (k) { var its = x.items.filter(function (i) { return i.kind === k; }); return '<td class="r">' + (its.length ? pctOf(AU.sheetScore({ items: its })) : '') + '</td>'; }).join('') + '<td class="r">' + (sc.pct === null ? '<span class="faint">–</span>' : '<span class="score">' + sc.pct + '</span>') + '</td><td class="c">' + res(AU.sheetRes(x)) + '</td><td>' + (au ? '<span class="tag ok">' + esc(au.no) + '</span>' : '<span class="faint">미등록</span>') + '</td></tr>';
       });
       h += '</tbody></table></div>';
     }
     $('#view').innerHTML = h;
   }
-  function sheetForm(preset) {
-    var lib = st.lib, p = preset || {};
-    var x = { supplierId: p.supplierId || '', kind: p.kind || LIB.kind, purposeId: p.purposeId || LIB.purpose, date: AU.today(), ours: '', theirs: '', common: true, materials: [] };
-    var sups = st.suppliers.slice().sort(function (a, b) { return (b.chemical ? 1 : 0) - (a.chemical ? 1 : 0) || a.name.localeCompare(b.name, 'ko'); });
-    function itemsHtml() {
-      var kinds = x.kind === 'QSA+QPA' ? ['QSA', 'QPA'] : [x.kind], last = null;
-      return lib.items.filter(function (i) { return kinds.indexOf(i.kind) >= 0; }).map(function (i) {
-        var n = (x.common ? (i.q.common || []).length : 0) + (i.q[x.purposeId] || []).length;
-        var hd = i.kind + ' · ' + i.sec !== last ? '<div style="grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted);margin-top:6px">' + esc(i.kind + ' · ' + i.sec) + '</div>' : '';
-        last = i.kind + ' · ' + i.sec;
-        return hd + '<label class="check" style="white-space:normal"><input type="checkbox" value="' + i.id + '"' + (n ? ' checked' : '') + '>' + esc(i.title) + ' <span class="faint">(' + n + ')</span></label>';
-      }).join('');
-    }
-    var body = '<div class="form">' +
-      '<div class="fld w2"><label>협력사<em>*</em></label><select class="sel" id="kSup">' + opts(sups.map(function (s) { return [s.id, s.name + (s.chemical ? '' : ' (CHEMICAL 아님)')]; }), x.supplierId, '협력사 선택') + '</select></div>' +
-      '<div class="fld"><label>시행일</label><input class="inp" type="date" id="kDate" value="' + x.date + '"></div>' +
-      '<div class="fld"><label>구분</label><select class="sel" id="kKind">' + opts(['QSA', 'QPA', 'QSA+QPA'], x.kind) + '</select></div>' +
-      '<div class="fld w2"><label>목적<em>*</em></label><select class="sel" id="kPur">' + opts(lib.purposes.map(function (q) { return [q.id, q.name]; }), x.purposeId) + '</select></div>' +
-      '<div class="fld w2"><label>질문 구성</label><label class="check" style="height:36px"><input type="checkbox" id="kCommon" checked>공통 질문 포함</label></div>' +
-      '<div class="fld w2"><label>당사 참석자</label><input class="inp" id="kOurs"></div><div class="fld w2"><label>협력사 참석자</label><input class="inp" id="kTheirs"></div>' +
-      '<div class="fld w4"><label>포함할 항목 <span class="faint" style="font-weight:500">(괄호 안은 질문 수 · 질문이 없는 항목은 기본으로 빠짐)</span></label><div id="kItems" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px 12px"></div></div></div>';
-    var m = modal('새 QSA · QPA 체크시트', body, '<button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="kMake">만들기</button>');
-    var box = m.querySelector('#kItems'); box.innerHTML = itemsHtml();
-    ['#kKind', '#kPur', '#kCommon'].forEach(function (sel) { m.querySelector(sel).onchange = function () { x.kind = m.querySelector('#kKind').value; x.purposeId = m.querySelector('#kPur').value; x.common = m.querySelector('#kCommon').checked; box.innerHTML = itemsHtml(); }; });
-    m.querySelector('#kMake').onclick = function () {
-      x.supplierId = m.querySelector('#kSup').value; if (!x.supplierId) { toast('협력사를 고르세요', true); return; }
-      var ids = $$('input:checked', box).map(function (i) { return i.value; }); if (!ids.length) { toast('항목을 하나 이상 고르세요', true); return; }
-      var P = lib.purposes.filter(function (q) { return q.id === x.purposeId; })[0];
-      var s = AU.sup(x.supplierId), date = m.querySelector('#kDate').value || AU.today();
-      var sh = { id: AU.uid('k'), no: AU.nextNo('CK', date, st.sheets), supplierId: x.supplierId, materials: s.materials.map(function (q) { return q.name; }), kind: x.kind, purposeId: x.purposeId, purpose: P ? P.name : '', date: date,
-        ours: m.querySelector('#kOurs').value.trim(), theirs: m.querySelector('#kTheirs').value.trim(), auditId: null,
-        items: lib.items.filter(function (i) { return ids.indexOf(i.id) >= 0; }).map(function (i) {
-          var qs = (x.common ? (i.q.common || []) : []).concat(i.q[x.purposeId] || []).filter(function (q) { return q && q.trim(); });
-          return { itemId: i.id, kind: i.kind, sec: i.sec, title: i.title, point: i.point, questions: qs.map(function (q) { return { text: q, answer: '' }; }), score: null, note: '' };
-        }) };
-      st.sheets.push(sh); closeModal(); commit(sh.no + ' 체크시트를 만들었습니다'); location.hash = '#/sheet/' + sh.id;
-    };
+  /* 체크시트 작성: 왼쪽 항목 목록(점수 표시, 누르면 그 항목으로) + 오른쪽 채점. 거르기는 단추를 누른 때 기준이라 채점 도중에 카드가 사라지지 않는다 */
+  var SHF = { id: null, f: '' };
+  function noScore(i) { return i.score === null || i.score === undefined || i.score === ''; }
+  function shHit(i) { return !SHF.f || (SHF.f === 'todo' ? noScore(i) : !!(i.note && i.note.trim()) || (!noScore(i) && i.score !== 'NA' && +i.score <= 1)); }
+  function shSide(sh) {
+    var todo = sh.items.filter(noScore).length, f0 = SHF.f, bad; SHF.f = 'bad'; bad = sh.items.filter(shHit).length; SHF.f = f0;
+    var last = null;
+    return '<div class="seg">' + [['', '전체', sh.items.length], ['todo', '미채점', todo], ['bad', '지적', bad]].map(function (b) { return '<button data-shf="' + b[0] + '" class="' + (SHF.f === b[0] ? 'on' : '') + '">' + b[1] + ' <span>' + b[2] + '</span></button>'; }).join('') + '</div><div class="qb-list">' +
+      sh.items.map(function (i, n) {
+        var s = i.kind, h = s !== last ? '<div class="qb-sec"><span>' + s + (s === 'QSA' ? ' 품질시스템' : ' 공정') + '</span></div>' : ''; last = s;
+        return h + '<button class="qb-i" data-shgo="' + n + '"><span class="t">' + esc(i.title) + '</span><em class="sv' + (noScore(i) ? '' : i.score === 'NA' ? ' na' : ' v' + i.score) + '">' + (noScore(i) ? '' : i.score === 'NA' ? 'N/A' : i.score) + '</em></button>';
+      }).join('') + '</div>';
   }
+  /* 결과 요약 탭: 엑셀의 '결과 요약' 시트와 같은 모양. 강점·약점·종합 의견은 여기서 적는다 (sh.rep) */
+  var REPN = { good: '강점', bad: '약점' }, KINDN = { QSA: 'QSA 품질시스템', QPA: 'QPA 공정' };
+  function repKinds(sh) { return ['QSA', 'QPA'].filter(function (k) { return sh.items.some(function (i) { return i.kind === k; }); }); }
+  function pctOf(sc) { return sc.pct === null ? '<span class="faint">–</span>' : sc.pct; }
+  function repHtml(sh) {
+    var ks = repKinds(sh), all = AU.sheetScore(sh), s = AU.sup(sh.supplierId), pass = st.settings.passScore, total = AU.sheetRes(sh);
+    function judges(now) { var l = st.lists.results.slice(); if (now && l.indexOf(now) < 0) l.push(now); return l.concat(['']); }
+    function row(name, items, cls, k) { var c = AU.sheetScore({ items: items }); return '<tr' + (cls || '') + '><th scope="row">' + name + '</th><td>' + items.length + '</td><td>' + c.done + '</td><td><b>' + pctOf(c) + '</b></td><td>' + (k ? '<select class="rp-sel ' + AU.resCls(AU.sheetRes(sh, k)) + '" data-jd="' + k + '" aria-label="' + k + ' 판정">' + judges(AU.sheetRes(sh, k)).map(function (v) { return '<option value="' + esc(v) + '"' + (v === AU.sheetRes(sh, k) ? ' selected' : '') + '>' + esc(v || '판정 전') + '</option>'; }).join('') + '</select>' : res(total)) + '</td></tr>'; }
+    function secTable(k, gs, nm) {
+      return '<table class="rp-t sec"><thead><tr><th>' + nm + '</th><th>항목</th><th colspan="2">환산 점수</th><th>0~1점</th></tr></thead><tbody>' + gs.map(function (g) {
+        var c = AU.sheetScore({ items: g.items }), low = g.items.filter(function (i) { return !noScore(i) && i.score !== 'NA' && +i.score <= 1; }).length;
+        return '<tr' + (low ? ' class="low"' : '') + '><th scope="row"><button data-shgo="' + sh.items.indexOf(g.items[0]) + '" title="점검표에서 보기">' + esc(g.sec) + '</button></th><td>' + g.items.length + '</td><td class="v"><b>' + pctOf(c) + '</b></td><td class="g"><i><u style="width:' + (c.pct || 0) + '%"></u></i></td><td>' + (low ? '<b class="z">' + low + '</b>' : '<span class="faint">–</span>') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    }
+    var tb = ks.map(function (k) { return [k, AU.secs(sh.items, k), k + ' 분야']; });
+    if (tb.length === 1) { var g = tb[0][1], n = Math.ceil(g.length / 2); tb = [[ks[0], g.slice(0, n), ks[0] + ' 분야']].concat(g.length > n ? [[ks[0], g.slice(n), ks[0] + ' 분야']] : []); }
+    function info(l, v) { return '<div><dt>' + l + '</dt><dd>' + (esc(v) || '<span class="faint">–</span>') + '</dd></div>'; }
+    return '<div class="rp"><div class="rp-h"><h2>' + esc((s ? s.name + ' ' : '') + ks.join('·')) + ' 결과 요약</h2><span>' + esc(sh.no) + '</span></div>' +
+      '<dl class="rp-info">' + info('시행일', sh.date) + info('목적', sh.purpose) + info('원자재', (sh.materials || []).join(', ')) + info('당사 참석자', sh.ours) + info('협력사 참석자', sh.theirs) + '</dl>' +
+      '<div class="rp-top"><table class="rp-t"><thead><tr><th>구분</th><th>항목</th><th>채점</th><th>환산 점수</th><th>판정</th></tr></thead><tbody>' + ks.map(function (k) { return row(KINDN[k], sh.items.filter(function (i) { return i.kind === k; }), '', ks.length > 1 ? k : ''); }).join('') + (ks.length > 1 ? row('종합', sh.items, ' class="sum"') : '') + '</tbody></table>' +
+      '<div class="rp-big"><div><span>종합 점수</span><b>' + pctOf(all) + '</b></div><div class="' + AU.resCls(total) + '"><span>종합 판정</span><b' + (total.length > 6 ? ' class="long"' : '') + '>' + esc(total || '판정 전') + '</b></div><div class="' + (all.zero ? 'FAIL' : '') + '"><span>0점 항목</span><b>' + all.zero + '</b></div>' +
+      '<div class="rp-jd" role="group" aria-label="종합 판정 고르기">' + judges(total).map(function (v) { return '<button class="pchip' + (v === total ? ' on' : '') + '" data-jd="" data-v="' + esc(v) + '" aria-pressed="' + (v === total) + '">' + esc(v || '판정 전') + '</button>'; }).join('') + '</div>' +
+      '<p>' + (all.done < all.total ? '아직 ' + (all.total - all.done) + '개 항목을 채점하지 않았어요. ' : '') + (all.rec ? '점수만 보면 ' + all.rec + (all.rec === 'PASS' ? '예요' : '이에요') : '점수 기준') + ' (' + pass + '점 이상' + (st.settings.failOnZero ? '이고 0점 항목이 없으면' : '이면') + ' PASS)</p></div></div>' +
+      '<div class="rp-secs">' + tb.map(function (t) { return secTable(t[0], t[1], t[2]); }).join('') + '</div>' +
+      '<div class="rp-sw">' + ks.map(function (k) { return ['good', 'bad'].map(function (w) { return '<label class="' + w + '"><span>' + k + ' ' + REPN[w] + '</span><textarea class="ta" rows="3" data-rep="' + k + '.' + w + '" placeholder="한 줄에 하나씩 적어 주세요">' + esc(AU.repText(sh, k, w)) + '</textarea></label>'; }).join(''); }).join('') + '</div>' +
+      '<label class="rp-note"><span>종합 의견</span><textarea class="ta" rows="2" data-rep=".note" placeholder="' + (total && total !== 'PASS' && total !== 'FAIL' ? '통과 조건과 완료 기한을 적어 주세요' : '종합 의견과 후속 조치') + '">' + esc(AU.repText(sh, '', 'note')) + '</textarea></label></div>';
+  }
+  /* 4점 항목은 강점, 0~1점이거나 비고를 적은 나머지 항목은 약점 칸에 더한다. 이미 적힌 줄은 건드리지 않고, 같은 항목은 다시 넣지 않는다 */
+  function repFill(sh) {
+    var n = 0;
+    repKinds(sh).forEach(function (k) {
+      var add = { good: [], bad: [] };
+      sh.items.forEach(function (i) {
+        if (i.kind !== k || noScore(i) || i.score === 'NA') return; var note = (i.note || '').trim().replace(/\s*\n\s*/g, ' ');
+        var line = [i.title, i.title + (note ? ': ' + note : '')];
+        if (+i.score === 4) add.good.push(line); else if (+i.score <= 1 || note) add.bad.push(line);
+      });
+      ['good', 'bad'].forEach(function (w) {
+        var t = AU.repText(sh, k, w), l = t.split('\n').map(function (x) { return x.trim(); }), a = add[w].filter(function (x) { return !l.some(function (y) { return y.indexOf(x[0]) === 0; }); });
+        if (a.length) { n += a.length; repSet(sh, k + '.' + w, (t.trim() ? t.replace(/\s+$/, '') + '\n' : '') + a.map(function (x) { return x[1]; }).join('\n')); }
+      });
+    });
+    return n;
+  }
+  function repSet(sh, path, v) { var p = path.split('.'), r = sh.rep = sh.rep || {}; if (p[0]) { r = r[p[0]] = r[p[0]] || {}; } r[p[1]] = v; }
+  /* 판정 고르기. 이미 이력으로 등록한 체크시트면 그 AUDIT 이력의 판정도 같이 바꾼다 */
+  function judge(kind, v) {
+    var sh = AU.sheet(cur.arg), a = !kind && sh.auditId ? AU.audit(sh.auditId) : null, ch = a && (a.result || '') !== v;
+    repSet(sh, kind + '.res', v); if (ch) a.result = v; commit(ch ? 'AUDIT 이력 ' + a.no + '의 판정도 함께 바꿨어요' : ''); rerender();
+    var f = $(kind ? 'select[data-jd="' + kind + '"]' : '.rp-jd .on'); if (f) f.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('button[data-jd]'); if (b && cur.route === 'sheet') judge('', b.getAttribute('data-v')); });
+  document.addEventListener('change', function (e) { if (e.target.matches('select[data-jd]') && cur.route === 'sheet') judge(e.target.getAttribute('data-jd'), e.target.value); });
   function vSheet() {
     var sh = AU.sheet(cur.arg); if (!sh) { location.hash = '#/sheets'; return; }
-    var s = AU.sup(sh.supplierId), sc = AU.sheetScore(sh), au = sh.auditId ? AU.audit(sh.auditId) : null;
-    crumb([['체크시트', '#/sheets'], [sh.no + ' · ' + (s ? s.name : '')]], '<button class="btn" data-act="xls-sheet-blank" title="답변·점수 없이 질문만">' + ic('xls') + '빈 질문지</button><button class="btn" data-act="xls-sheet">' + ic('xls') + '엑셀 (작성 내용)</button>' +
+    if (SHF.id !== sh.id) SHF = { id: sh.id, f: '' };
+    var s = AU.sup(sh.supplierId), au = sh.auditId ? AU.audit(sh.auditId) : null;
+    crumb([['체크시트', '#/sheets'], [sh.no + ' · ' + (s ? s.name : '')]], (cur.tab === 'report' ? '<button class="btn" data-act="sh-print" title="A4 가로 한 장으로 인쇄하거나 PDF로 저장해요">인쇄·PDF</button>' : '<button class="btn" data-act="xls-sheet-blank" title="답변·점수 없이 질문만">' + ic('xls') + '빈 질문지</button>') + '<button class="btn" data-act="xls-sheet">' + ic('xls') + '엑셀 (작성 내용)</button>' +
       (au ? '<button class="btn" data-audit="' + au.id + '">AUDIT ' + esc(au.no) + ' 보기</button>' : '<button class="btn primary" data-act="sheet-to-audit">AUDIT 이력으로 등록</button>'));
     var h = '<div class="page-h"><div><h1>' + esc(s ? s.name : '') + ' ' + esc(sh.kind) + ' 체크시트</h1><p>' + esc(sh.no) + ' · 목적: ' + esc(sh.purpose) + ' · 항목 ' + sh.items.length + '개 · 질문 ' + sh.items.reduce(function (n, i) { return n + i.questions.length; }, 0) + '개</p></div><div class="acts"><button class="btn danger" data-act="del-sheet">' + ic('trash') + '삭제</button></div></div>';
+    var rp = cur.tab === 'report';
+    h += '<div class="sh-tabs"><div class="tabs"><a href="#/sheet/' + sh.id + '" class="' + (rp ? '' : 'on') + '">점검표</a><a href="#/sheet/' + sh.id + '/report" class="' + (rp ? 'on' : '') + '">결과 요약</a></div>' + (rp ? '<button class="btn sm" data-act="rep-fill" title="4점 항목은 강점에, 0~1점이거나 비고를 적은 나머지 항목은 약점에 더해요">채점에서 강점·약점 가져오기</button>' : '') + '</div>';
+    if (rp) { $('#view').innerHTML = h + repHtml(sh); $$('.rp textarea').forEach(function (t) { if (t.value) autoGrow(t); }); return; }
     h += '<div class="sh-head"><div><span>협력사</span><b>' + esc(s ? s.name : '') + '</b></div><div><span>시행일</span><b><input class="inp sm" type="date" data-sh="date" value="' + esc(sh.date) + '"></b></div><div><span>당사 참석자</span><b><input class="inp sm" data-sh="ours" value="' + esc(sh.ours) + '"></b></div><div><span>협력사 참석자</span><b><input class="inp sm" data-sh="theirs" value="' + esc(sh.theirs) + '"></b></div></div>';
-    h += '<div class="sh-score" id="shScore">' + scoreBar(sc) + '</div>';
+    h += '<div class="qb sheet"><div class="qb-side" id="shSide">' + shSide(sh) + '</div><div class="qb-main"><div class="sh-score" id="shScore">' + scoreBar(sh) + '</div>';
     h += '<div class="scale"><span><b>4</b> 우수</span><span><b>3</b> 양호</span><span><b>2</b> 보통(일부 미흡)</span><span><b>1</b> 미흡</span><span><b>0</b> 부적합·기준 없음</span><span><b>N/A</b> 해당 없음 (점수 계산에서 빠짐)</span></div>';
-    var last = null;
+    var last = null, n = 0;
     sh.items.forEach(function (it, ii) {
+      if (!shHit(it)) return; n++;
       if (it.kind + it.sec !== last) { h += '<div class="lsec">' + esc(it.kind + ' · ' + it.sec) + '</div>'; last = it.kind + it.sec; }
-      h += '<div class="sit" data-si="' + ii + '"><div class="sit-h"><span class="kd ' + it.kind + '">' + it.kind + '</span><div class="nm"><b>' + esc(it.title) + '</b><p>' + esc(it.point) + '</p></div><div class="sc">' +
-        [4, 3, 2, 1, 0].map(function (v) { return '<button data-score="' + v + '" class="s' + v + (it.score !== null && it.score !== 'NA' && +it.score === v ? ' on' : '') + '">' + v + '</button>'; }).join('') + '<button data-score="NA" class="na' + (it.score === 'NA' ? ' on' : '') + '">N/A</button></div></div><div class="sit-b">' +
+      h += '<div class="sit" data-si="' + ii + '"><div class="sit-h"><span class="kd ' + it.kind + '">' + it.kind + '</span><div class="nm"><b>' + esc(it.title) + '</b><p>' + esc(it.point) + '</p></div><div class="sc" role="group" aria-label="점수">' +
+        [4, 3, 2, 1, 0].map(function (v) { return '<button data-score="' + v + '" class="s' + v + (!noScore(it) && it.score !== 'NA' && +it.score === v ? ' on' : '') + '">' + v + '</button>'; }).join('') + '<button data-score="NA" class="na' + (it.score === 'NA' ? ' on' : '') + '">N/A</button></div></div><div class="sit-b">' +
         it.questions.map(function (q, qi) { return '<div class="sq"><span class="n">' + (qi + 1) + '</span><div class="qq">' + esc(q.text) + '</div><textarea class="ta" data-qa="' + qi + '" placeholder="확인 내용 · 답변 · 증빙">' + esc(q.answer) + '</textarea></div>'; }).join('') +
         (it.questions.length ? '' : '<div class="faint" style="font-size:12.5px;padding:4px 0">질문이 없는 항목입니다</div>') +
         '<div class="sit-note"><span>비고·지적</span><textarea class="ta" data-note placeholder="지적사항이 있으면 적어 두세요 (AUDIT 등록 시 지적사항으로 옮겨집니다)">' + esc(it.note) + '</textarea></div></div></div>';
     });
-    $('#view').innerHTML = h;
+    if (!n) h += '<div class="qb-none">' + (SHF.f === 'todo' ? '모든 항목을 채점했어요' : '지적을 적었거나 0~1점인 항목이 없어요') + '</div>';
+    $('#view').innerHTML = h + '</div></div>';
     $$('.sit textarea').forEach(function (t) { if (t.value) autoGrow(t); });
   }
-  function scoreBar(sc) {
-    var p = sc.pct === null ? 0 : sc.pct;
-    return '<div><div class="lbl">환산 점수</div><div class="big">' + (sc.pct === null ? '–' : sc.pct) + '<small> / 100</small></div></div><div class="meter"><i style="width:' + p + '%;background:' + (sc.rec === 'FAIL' ? 'var(--fail)' : 'var(--accent)') + '"></i><u style="left:' + st.settings.passScore + '%" title="PASS 기준"></u></div>' +
-      '<div class="lbl">채점 <b>' + sc.done + ' / ' + sc.total + '</b> 항목' + (sc.zero ? ' · <span class="late">0점 ' + sc.zero + '개</span>' : '') + '</div><div class="lbl">권장 판정 ' + (sc.rec ? res(sc.rec) : '<b>–</b>') + '</div>';
+  function shGo(card) { card.scrollIntoView({ block: 'start' }); MO.flash(card); }
+  function shSync(sh) { var l = $('#shSide .qb-list'), y = l ? l.scrollTop : 0; $('#shSide').innerHTML = shSide(sh); $('#shSide .qb-list').scrollTop = y; }
+  function scoreBar(sh) {
+    var sc = AU.sheetScore(sh), p = sc.pct === null ? 0 : sc.pct;
+    return '<div><div class="lbl">환산 점수</div><div class="big">' + (sc.pct === null ? '–' : sc.pct) + '<small> / 100</small></div></div><div class="meter"><i style="width:' + p + '%;background:var(--accent)"></i><u style="left:' + st.settings.passScore + '%" title="PASS 기준"></u></div>' +
+      '<div class="lbl">채점 <b>' + sc.done + ' / ' + sc.total + '</b> 항목' + (sc.zero ? ' · <span class="late">0점 ' + sc.zero + '개</span>' : '') + '</div><a class="lbl" href="#/sheet/' + sh.id + '/report" title="결과 요약에서 판정을 골라요">판정 ' + res(AU.sheetRes(sh)) + '</a>';
   }
   document.addEventListener('input', function (e) {
     if (cur.route !== 'sheet') return;
     var sh = AU.sheet(cur.arg); if (!sh) return;
     var el = e.target, si = el.closest('[data-si]');
-    if (el.hasAttribute('data-sh')) sh[el.getAttribute('data-sh')] = el.value;
+    if (el.hasAttribute('data-rep')) { repSet(sh, el.getAttribute('data-rep'), el.value); autoGrow(el); }
+    else if (el.hasAttribute('data-sh')) sh[el.getAttribute('data-sh')] = el.value;
     else if (si && el.hasAttribute('data-qa')) { sh.items[+si.getAttribute('data-si')].questions[+el.getAttribute('data-qa')].answer = el.value; autoGrow(el); }
-    else if (si && el.hasAttribute('data-note')) { sh.items[+si.getAttribute('data-si')].note = el.value; autoGrow(el); }
+    else if (si && el.hasAttribute('data-note')) { sh.items[+si.getAttribute('data-si')].note = el.value; autoGrow(el); shSync(sh); }
     else return;
     clearTimeout(window._sh); window._sh = setTimeout(function () { commit(); }, 400);
   });
@@ -4749,8 +5309,11 @@ var AUPlan = (function () {
     var low = sh.items.filter(function (i) { return i.score !== 'NA' && i.score !== null && +i.score <= 1; });
     var findings = sh.items.filter(function (i) { return i.note && i.note.trim(); }).map(function (i) { return { text: '[' + i.title + '] ' + i.note.trim(), grade: (i.score !== 'NA' && i.score !== null && +i.score === 0) ? (st.lists.grades.indexOf('중대') >= 0 ? '중대' : st.lists.grades[0] || '') : (st.lists.grades[1] || ''), due: '', status: st.lists.fstatus[0], action: '' }; });
     var summary = sh.kind + ' 체크시트(' + sh.no + ') 기준 ' + (sc.pct === null ? '' : sc.pct + '점') + '. 채점 ' + sc.done + '/' + sc.total + '항목.' + (low.length ? '\n미흡(0~1점) 항목: ' + low.map(function (i) { return i.title + ' ' + i.score + '점'; }).join(', ') : '');
+    var kr = repKinds(sh).filter(function (k) { return AU.sheetRes(sh, k); }); if (repKinds(sh).length > 1 && kr.length) summary += '\n구분별 판정: ' + kr.map(function (k) { return k + ' ' + AU.sheetRes(sh, k); }).join(', ');
+    ['good', 'bad'].forEach(function (w) { var l = []; repKinds(sh).forEach(function (k) { AU.repText(sh, k, w).split('\n').forEach(function (x) { if (x.trim()) l.push(x.trim()); }); }); if (l.length) summary += '\n' + REPN[w] + ': ' + l.join(' / '); });
+    if (AU.repText(sh, '', 'note').trim()) summary += '\n종합 의견: ' + AU.repText(sh, '', 'note').trim();
     auditForm(null, { supplierId: sh.supplierId, materials: (AU.sup(sh.supplierId) || { materials: [] }).materials.map(function (m) { return m.name; }), type: sl.indexOf(typeGuess) >= 0 ? typeGuess : sl[0], scope: sh.kind, purpose: sh.purpose, date: sh.date,
-      ours: sh.ours, theirs: sh.theirs, result: sc.rec, score: sc.pct, full: 100, summary: summary, findings: findings, sheetId: sh.id });
+      ours: sh.ours, theirs: sh.theirs, result: AU.sheetRes(sh), score: sc.pct, full: 100, summary: summary, findings: findings, sheetId: sh.id });
   }
 
   /* ---------- 구성 편집 ----------
@@ -4763,7 +5326,7 @@ var AUPlan = (function () {
     if (id === 'categories') st.suppliers.forEach(function (s) { add(s.materials, 'category', s.id + '/'); });
     else if (id === 'grades' || id === 'fstatus') st.audits.forEach(function (a) { add(a.findings, id === 'grades' ? 'grade' : 'status', a.id + '/'); });
     else if (id === 'planKinds') add(st.plans, 'kind', '');
-    else if (OPTF[id]) { add(st.audits, OPTF[id], ''); if (id === 'purposes') add(st.sheets, 'purpose', 'sheet/'); }
+    else if (OPTF[id]) { add(st.audits, OPTF[id], ''); if (id === 'purposes') add(st.sheets, 'purpose', 'sheet/'); if (id === 'results') st.sheets.forEach(function (x) { var p = x.rep; if (p) add([p, p.QSA, p.QPA], 'res', 'sheet/' + x.id + '/'); }); }
     else st.audits.forEach(function (a) { if (a.cf) out.push([a.cf, id, a.id]); });
     return out;
   }
@@ -4820,7 +5383,7 @@ var AUPlan = (function () {
       var old = {}; st.audits.forEach(function (a) { if (a.cf && a.cf[k] !== undefined) { old[a.id] = a.cf[k]; delete a.cf[k]; } });
       un.push(function () { st.audits.forEach(function (a) { if (a.id in old) { a.cf = a.cf || {}; a.cf[k] = old[a.id]; } }); });
     },
-    etc: { tab: '일정 · 점수', lists: [['planKinds', '일정 구분']], setTitle: '점수 기준', sets: [{ key: 'passScore', label: 'PASS 기준', unit: '점 이상' }, { key: 'failOnZero', label: '0점 항목이 하나라도 있으면 FAIL' }] },
+    etc: { tab: '일정 · 점수', lists: [['planKinds', '일정 구분']], setTitle: '점수 기준 (판정할 때 참고)', sets: [{ key: 'passScore', label: 'PASS 기준', unit: '점 이상' }, { key: 'failOnZero', label: '0점 항목이 하나라도 있으면 FAIL로 보기' }] },
     reset: function (t) {
       var c = st.cfg, was = AUCFG.screenCells(st), on = {}, def;
       if (t === 'form') {
@@ -4874,30 +5437,23 @@ var AUPlan = (function () {
     var ft = t.closest('[data-ftoggle]');
     if (ft) { var a0 = AU.audit($('#drawer-root').getAttribute('data-id')), f0 = a0.findings[+ft.getAttribute('data-ftoggle')], fl = st.lists.fstatus; f0.status = fl[(fl.indexOf(f0.status) + 1) % fl.length]; commit('상태: ' + f0.status); rerender(); openDrawer(a0.id); return; }
     /* 라이브러리 */
-    var lk = t.closest('[data-lk]'); if (lk) { LIB.kind = lk.getAttribute('data-lk'); rerender(); return; }
-    var lp = t.closest('[data-lp]'); if (lp) { LIB.purpose = lp.getAttribute('data-lp'); rerender(); return; }
-    if (cur.route === 'library') {
-      var it = libItem(t);
-      if (t.closest('[data-qadd]')) { var k = t.closest('[data-qk]').getAttribute('data-qk'); it.q[k] = (it.q[k] || []).filter(function (q) { return q && q.trim(); }); it.q[k].push(''); rerender(); var ta = $$('[data-li="' + it.id + '"] [data-qk="' + k + '"] textarea'); ta[ta.length - 1].focus(); return; }
-      var qd = t.closest('[data-qdel]'); if (qd) { var k2 = t.closest('[data-qk]').getAttribute('data-qk'); it.q[k2].splice(+qd.getAttribute('data-qdel'), 1); commit(); rerender(); return; }
-      var mv = t.closest('[data-lmove]');
-      if (mv) {
-        var items = st.lib.items, i0 = items.indexOf(it), dir = +mv.getAttribute('data-lmove'), j = i0 + dir;
-        while (j >= 0 && j < items.length && items[j].kind !== it.kind) j += dir;
-        if (j < 0 || j >= items.length) return;
-        items.splice(i0, 1); items.splice(j, 0, it); if (items[j - dir] && items[j - dir].kind === it.kind && dir > 0 && items[j - 1] && items[j - 1].sec !== it.sec) it.sec = items[j - 1].sec;
-        commit(); rerender(); return;
-      }
-      if (t.closest('[data-ledit]')) { itemForm(it); return; }
-      if (t.closest('[data-ldel]')) { confirmBox('"' + it.title + '" 항목과 그 질문을 모두 삭제할까요?', '삭제', function () { st.lib.items.splice(st.lib.items.indexOf(it), 1); commit('삭제했습니다'); rerender(); }); return; }
-    }
+    var lk = t.closest('[data-lk]'); if (lk) { libTidy(); LIB.kind = lk.getAttribute('data-lk'); LIB.id = null; LIB.open = false; rerender(); return; }
+    var lp = t.closest('[data-lp]'); if (lp) { libTidy(); LIB.purpose = lp.getAttribute('data-lp'); rerender(); return; }
+    if (cur.route === 'library' && libClick(t)) return;
     /* 체크시트 점수 */
     var sb = t.closest('[data-score]');
     if (sb && cur.route === 'sheet') {
       var sh = AU.sheet(cur.arg), ii = +t.closest('[data-si]').getAttribute('data-si'), v = sb.getAttribute('data-score'), itm = sh.items[ii];
       var nv = v === 'NA' ? 'NA' : +v; itm.score = itm.score === nv ? null : nv;
       $$('button', sb.parentNode).forEach(function (b) { var bv = b.getAttribute('data-score'); b.classList.toggle('on', itm.score !== null && String(itm.score) === bv); });
-      $('#shScore').innerHTML = scoreBar(AU.sheetScore(sh)); commit(); return;
+      $('#shScore').innerHTML = scoreBar(sh); shSync(sh); commit(); return;
+    }
+    var shf = t.closest('[data-shf]'); if (shf && cur.route === 'sheet') { SHF.f = shf.getAttribute('data-shf'); rerender(); return; }
+    var shg = t.closest('[data-shgo]');
+    if (shg && cur.route === 'sheet') {
+      if (cur.tab) { SHF.go = shg.getAttribute('data-shgo'); SHF.f = ''; location.hash = '#/sheet/' + cur.arg; return; }
+      var card = $('[data-si="' + shg.getAttribute('data-shgo') + '"]'); if (!card) { SHF.f = ''; rerender(); card = $('[data-si="' + shg.getAttribute('data-shgo') + '"]'); }
+      shGo(card); return;
     }
 
     var act = t.closest('[data-act]'); if (!act) return;
@@ -4921,14 +5477,17 @@ var AUPlan = (function () {
       case 'add-purpose':
         var m = modal('목적 추가', '<div class="fld"><label>목적 이름</label><input class="inp" id="pName" placeholder="예: 신규 원자재 승인"></div>', '<button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="pSave">추가</button>', 'sm');
         m.querySelector('#pName').focus();
-        m.querySelector('#pSave').onclick = function () { var v = m.querySelector('#pName').value.trim(); if (!v) return; var p = { id: AU.uid('p'), name: v }; st.lib.purposes.push(p); LIB.purpose = p.id; closeModal(); commit('목적을 추가했습니다. 항목별로 질문을 적어 넣으세요'); rerender(); };
+        m.querySelector('#pSave').onclick = function () { var v = m.querySelector('#pName').value.trim(); if (!v) return; var p = { id: AU.uid('p'), name: v }; st.lib.purposes.push(p); LIB.purpose = p.id; closeModal(); commit('목적을 추가했습니다. 항목마다 질문을 적어 넣으세요'); rerender(); };
         break;
-      case 'add-item': itemForm(null); break;
-      case 'new-sheet': sheetForm(cur.route === 'supplier' ? { supplierId: cur.arg } : null); break;
+      case 'add-item': libAdd(); break;
+      case 'lib-back': libTidy(); LIB.open = false; $('.qb').classList.remove('open'); drawLibList(); $('.main').scrollTop = 0; break;
+      case 'new-sheet': pickForm('sheet', cur.route === 'supplier' ? { supplierId: cur.arg } : null); break;
+      case 'sh-print': window.print(); break;
+      case 'rep-fill': var shr = AU.sheet(cur.arg), rn = repFill(shr); if (rn) { commit(rn + '개 항목을 가져왔어요. 문장은 고쳐 쓰세요'); rerender(); } else toast('새로 가져올 항목이 없어요'); break;
       case 'del-sheet': var sh1 = AU.sheet(cur.arg); confirmBox(sh1.no + ' 체크시트를 삭제할까요?', '삭제', function () { st.sheets = st.sheets.filter(function (x) { return x.id !== sh1.id; }); commit('삭제했습니다'); location.hash = '#/sheets'; }); break;
       case 'sheet-to-audit': sheetToAudit(AU.sheet(cur.arg)); break;
       case 'clear-samples': confirmBox('샘플 협력사 4곳과 샘플 AUDIT을 모두 지울까요? 직접 입력한 데이터는 남습니다.', '샘플 지우기', function () { AU.clearSamples(); commit('샘플을 지웠습니다'); if (cur.route === 'supplier' && !AU.sup(cur.arg)) location.hash = '#/dash'; else rerender(); }); break;
-      case 'reset-lib': confirmBox('QSA·QPA 질문 목록을 처음 기본값으로 되돌릴까요? 직접 고친 질문은 사라집니다. (체크시트는 그대로)', '되돌리기', function () { st.lib = AU.clone(AU_LIB_DEFAULT); commit('기본값으로 되돌렸습니다'); rerender(); }); break;
+      case 'reset-lib': confirmBox('QSA·QPA 질문 목록을 처음 기본값으로 되돌릴까요? 직접 고친 질문은 사라집니다. (체크시트는 그대로)', '되돌리기', function () { st.lib = AU_LIB.base(); commit('기본값으로 되돌렸습니다'); rerender(); }); break;
       case 'import-xls': importStart(); break;
       case 'imp-undo': importUndo(); break;
       case 'imp-undo-x': IMP_UNDO = null; rerender(); break;
@@ -4942,7 +5501,7 @@ var AUPlan = (function () {
       case 'xls-all': xls(function () { return AUExport.auditBook(st.audits.slice().sort(AU.byDateDesc), '전체', AU.today().slice(0, 4)); }, 'AUDIT이력_전체_' + AU.today() + '.xlsx'); break;
       case 'xls-filter': xls(function () { return AUExport.auditBook(filtered(), filterLabel(), F.y || AU.today().slice(0, 4)); }, 'AUDIT이력_' + AU.today() + '.xlsx'); break;
       case 'xls-sup': var s2 = AU.sup(cur.arg); xls(function () { return AUExport.supplierBook(s2); }, 'AUDIT이력_' + s2.name + '_' + AU.today() + '.xlsx'); break;
-      case 'xls-lib': xls(function () { return AUExport.libBook(); }, 'QSA_QPA_질문목록_' + AU.today() + '.xlsx'); break;
+      case 'xls-lib': pickForm('xls'); break;
       case 'xls-sheet': case 'xls-sheet-blank':
         var sh2 = AU.sheet(cur.arg), s3 = AU.sup(sh2.supplierId);
         xls(function () { return AUExport.sheetBook(sh2, A === 'xls-sheet-blank'); }, sh2.kind + '_체크시트_' + (s3 ? s3.name : '') + '_' + sh2.date + (A === 'xls-sheet-blank' ? '_빈양식' : '') + '.xlsx'); break;
