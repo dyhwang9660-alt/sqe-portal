@@ -2133,7 +2133,7 @@ var MD = (function () {
       old.forEach(function (p) { if (st.vendors.some(function (v) { return v.plant === p.id; })) st.plants.push(p); });
       groups(d.rows, function (r) { return norm(r.supplier) && norm(r.plant) ? norm(r.supplier) + '|' + norm(r.plant) : null; }).forEach(function (l) {
         var p = kpPlant(st, l[0].plant), v = st.vendors.filter(function (x) { return x.plant === p.id && same(x.name, l[0].supplier); })[0], cats = [], on = l.filter(function (r) { return !r.off; });
-        /* 새 업체는 이번 달부터. 이미 적어 둔 달의 업체 수와 평균이 바뀌지 않게. 앞당기려면 KPI 화면에서 시작 달을 고친다 */
+        /* 새 업체는 이번 달부터. 이미 적어 둔 달의 업체 수와 평균이 바뀌지 않게. 앞당기려면 raw data 목록의 'KPI 평가' 창에서 첫 달을 고친다 */
         if (!v) { v = make1(dig(st, 'v', key2(l[0].plant, l[0].supplier), st.vendors, l, d.n), { id: uid('v'), cats: [], from: last && ym, to: '' }); v.plant = p.id; st.vendors.push(v); }
         v.name = l[0].supplier; (on.length ? on : l).forEach(function (r) { put(cats, r.category); });
         if (cats.length) v.cats = v.cats.map(function (k) { return cats.filter(function (x) { return same(x, k); })[0]; }).filter(Boolean).concat(cats.filter(function (x) { return !v.cats.some(function (k) { return same(x, k); }); }));      /* 적어 둔 차례는 그대로 */
@@ -4408,7 +4408,7 @@ var AUPlan = (function () {
   /* ---------- 원자재별 협력사 ---------- */
   function vMaterials() {
     var groups = AU.materialGroups();
-    crumb([['원자재별 협력사']], '<button class="btn" data-md="import">' + ic('upload') + '엑셀에서 불러오기</button><button class="btn" data-md="list">' + ic('box') + 'raw data에서 고치기</button><button class="btn primary" data-md="new">' + ic('plus') + '협력사 추가</button>');
+    crumb([['원자재별 협력사']], '<button class="btn" data-md="import">' + ic('upload') + '엑셀로 등록</button><button class="btn" data-md="list">' + ic('box') + 'raw data에서 고치기</button><button class="btn primary" data-md="new">' + ic('plus') + '협력사 추가</button>');
     var h = '<div class="page-h"><div><h1>원자재별 협력사</h1><p>원자재 종류 › 원자재 › 협력사 순으로 묶어, 협력사별 최근 AUDIT 결과를 보여 줍니다. 협력사 이름을 누르면 이력이 열리고, 별표를 누르면 왼쪽 메뉴에 고정됩니다.</p></div></div>';
     if (!groups.length) h += '<div class="tbl-wrap"><div class="empty"><b>등록된 협력사가 없습니다</b>협력사와 원자재는 원자재 raw data에서 넣어요. AUDIT을 등록하면서 적어도 돼요.</div></div>';
     else {
@@ -5632,7 +5632,7 @@ var AUPlan = (function () {
     h += '<div class="cards2">' +
       '<div class="box"><h3>백업 · 복원</h3><p>모든 협력사·AUDIT 이력·AUDIT 일정·질문·체크시트·구성 편집 내용을 JSON 파일 하나로 저장하거나 되돌립니다.' + (st.lastBackup ? ' 마지막 백업: ' + esc(st.lastBackup) : '') + '</p><div class="row"><button class="btn primary" data-act="backup">백업 파일 받기</button><button class="btn" data-act="restore">백업에서 복원</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div></div>' +
       '<div class="box"><h3>엑셀 내보내기</h3><p>AUDIT 이력·지적사항·월별 현황·원자재별 협력사를 시트별로 담은 엑셀 파일입니다.</p><div class="row"><button class="btn" data-act="xls-all">' + ic('xls') + '전체 이력 엑셀</button><button class="btn" data-act="xls-lib">' + ic('xls') + 'QSA·QPA 질문 엑셀</button><button class="btn" data-act="pl-xls">' + ic('xls') + 'AUDIT 일정표 엑셀</button></div></div>' +
-      '<div class="box"><h3>원자재 raw data</h3><p>협력사와 원자재의 이름·코드·담당자는 원자재 raw data에서 고쳐요. 엑셀로 한꺼번에 넣거나 백업하는 것도 거기서 해요.</p><div class="row"><button class="btn" data-md="list">' + ic('box') + 'raw data 열기</button><button class="btn" data-md="import">' + ic('upload') + '엑셀에서 불러오기</button></div></div>' +
+      '<div class="box"><h3>원자재 raw data</h3><p>협력사와 원자재의 이름·코드·담당자는 원자재 raw data에서 고쳐요. 엑셀로 한꺼번에 넣거나 백업하는 것도 거기서 해요.</p><div class="row"><button class="btn" data-md="list">' + ic('box') + 'raw data 열기</button><button class="btn" data-md="import">' + ic('upload') + '엑셀로 등록</button></div></div>' +
       '<div class="box"><h3>초기화</h3><p>샘플만 지우거나, 질문 목록을 처음 기본값으로 되돌립니다.</p><div class="row"><button class="btn" data-act="clear-samples"' + (AU.hasSamples() ? '' : ' disabled') + '>샘플 지우기</button><button class="btn danger" data-act="reset-lib">질문 목록 기본값으로</button></div></div>' +
       '</div>';
     $('#view').innerHTML = h;
