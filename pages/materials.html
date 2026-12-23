@@ -285,7 +285,7 @@ table.raw tr.ended td:not(.live){color:var(--ink3)}
 .chips .inp{width:128px;height:36px;border-radius:999px;font-size:14.5px;border-style:dashed}
 
 /* 창 */
-.modal-wrap{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px}
+.modal-wrap{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px}
 .modal-wrap .scrim{background:rgba(20,20,22,.28)}
 .modal{position:relative;display:flex;flex-direction:column;width:min(560px,100%);max-height:calc(100vh - 48px);background:#F4F4F7;border-radius:28px;box-shadow:var(--pop);opacity:0;transform:translateY(16px) scale(.98);transition:transform .28s var(--e),opacity .18s}
 .modal.lg{width:min(820px,100%)}
@@ -325,7 +325,34 @@ table.raw tr.ended td:not(.live){color:var(--ink3)}
 .pv tr:first-child td{border-top:0}
 .pv td:last-child:not(:first-child){color:var(--ink2);text-align:right}
 
-/* 엑셀 가져오기 */
+/* KPI 평가 */
+.evb{display:inline-block;margin:-3px -6px;padding:3px 6px;border-radius:9px;text-align:left;color:inherit;font-size:inherit}
+.evb:hover{background:var(--hover);color:var(--ink)}
+.evb .bp{min-height:22px;gap:6px}
+.evb .bp.no{color:var(--ink3)}
+.evb .sm{font-size:inherit}
+.evs .mm{display:inline-flex;align-items:center;gap:8px}
+.evs .mm i{font-style:normal;color:var(--ink4)}
+.evs .inp{width:158px}
+.evs .inp:disabled{opacity:.45}
+.evc{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 20px}
+.pls.evs small{white-space:normal}
+.pls.evs small.bad{color:#B3261A}
+.pl0.evs{gap:8px 20px;padding:0 18px}
+.pl0.evs .btn{order:-1;margin-right:auto}
+.pl0.evs>div{order:-2}
+.pl0 b{font-weight:600}
+.pl0 small{display:block;font-size:13.5px;color:var(--ink3)}
+
+/* 엑셀로 등록 */
+.modal:focus{outline:none}
+.modal.imw{transition:transform .28s var(--e),opacity .18s,width .3s var(--e)}
+.modal.imw.two{width:min(1120px,100%);height:min(880px,calc(100vh - 48px))}
+.imw .md-b{flex:1}
+.imw .ims{flex:1;align-self:center;min-width:150px;color:var(--ink2);font-size:14.5px}
+.imw .ims b{font-weight:650;color:var(--ink)}
+.drops{position:fixed;inset:14px;z-index:60;display:grid;place-items:center;border:2px dashed var(--ink);border-radius:32px;background:rgba(244,244,247,.9);font-size:20px;font-weight:650;opacity:0;pointer-events:none;transition:opacity .18s}
+.drops.on{opacity:1}
 .im0{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .box{padding:20px 22px;border-radius:22px;background:rgba(255,255,255,.62);border:1px solid #fff;min-width:0}
 .box h3{margin-bottom:10px;font-size:16px;font-weight:650}
@@ -370,8 +397,6 @@ table.raw tr.ended td:not(.live){color:var(--ink3)}
 .df i{font-style:normal;color:var(--ink4);margin:0 5px}
 .df b{font-weight:600}
 .df small{color:var(--ink3);font-size:13.5px;margin-right:6px}
-.imf{position:sticky;bottom:12px;z-index:12;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:14px;padding:10px 10px 10px 22px;border-radius:26px;background:#fff;box-shadow:var(--pop)}
-.imf span{flex:1;min-width:160px;color:var(--ink2);font-size:14.5px}
 
 /* 데이터 */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
@@ -417,6 +442,19 @@ table.raw tr.ended td:not(.live){color:var(--ink3)}
   .modal-wrap{padding:10px}.modal{max-height:calc(100vh - 20px)}
   .md-h{padding:18px 12px 12px 20px}.md-b{padding:2px 20px 18px}.md-f{padding:12px 16px}
   .pls>div{grid-template-columns:minmax(0,1fr)}
+  .pls.evs>div{grid-template-columns:minmax(0,1fr) auto}
+  .evc{display:contents}
+  .pls.evs .mm{grid-column:1/-1}
+  .pl0.evs .mm{flex:1 1 100%;min-width:0}
+  .evs .inp{flex:1;width:auto;min-width:0;padding:0 8px}
+  .modal.imw.two{height:calc(100vh - 20px)}
+  .imw .ims{flex:1 1 100%}
+  .imw .ckl{flex:1 1 100%}
+  .imt,.imt tbody{display:block}
+  .imt thead{display:none}
+  .imt tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+  table.list.imt td{width:auto;height:auto;min-width:0;padding:0;border:0}
+  table.list.imt td.nm,table.list.imt td:last-child{flex:1 1 100%}
   .bulk{left:12px;right:12px;translate:0;bottom:12px;width:auto;max-width:none;border-radius:24px}
   .box{padding:16px}
   .im1 .btn{margin-left:0}
@@ -710,6 +748,7 @@ window.SQEAsset = (function () {
 <div id="bulk"></div>
 <div id="drawer-root"></div>
 <div id="modal-root"></div>
+<div id="drops" class="drops" data-mo="off" aria-hidden="true">여기에 놓으면 바로 등록할 수 있어요</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <input type="file" id="restoreFile" accept=".json,application/json" hidden>
 <script>
@@ -1320,7 +1359,7 @@ var MD = (function () {
       old.forEach(function (p) { if (st.vendors.some(function (v) { return v.plant === p.id; })) st.plants.push(p); });
       groups(d.rows, function (r) { return norm(r.supplier) && norm(r.plant) ? norm(r.supplier) + '|' + norm(r.plant) : null; }).forEach(function (l) {
         var p = kpPlant(st, l[0].plant), v = st.vendors.filter(function (x) { return x.plant === p.id && same(x.name, l[0].supplier); })[0], cats = [], on = l.filter(function (r) { return !r.off; });
-        /* 새 업체는 이번 달부터. 이미 적어 둔 달의 업체 수와 평균이 바뀌지 않게. 앞당기려면 KPI 화면에서 시작 달을 고친다 */
+        /* 새 업체는 이번 달부터. 이미 적어 둔 달의 업체 수와 평균이 바뀌지 않게. 앞당기려면 raw data 목록의 'KPI 평가' 창에서 첫 달을 고친다 */
         if (!v) { v = make1(dig(st, 'v', key2(l[0].plant, l[0].supplier), st.vendors, l, d.n), { id: uid('v'), cats: [], from: last && ym, to: '' }); v.plant = p.id; st.vendors.push(v); }
         v.name = l[0].supplier; (on.length ? on : l).forEach(function (r) { put(cats, r.category); });
         if (cats.length) v.cats = v.cats.map(function (k) { return cats.filter(function (x) { return same(x, k); })[0]; }).filter(Boolean).concat(cats.filter(function (x) { return !v.cats.some(function (k) { return same(x, k); }); }));      /* 적어 둔 차례는 그대로 */
@@ -1514,8 +1553,8 @@ var MAT = (function () {
     ['itemCode', '품목코드', 'text', 2], ['spec', '규격', 'text', 2], ['contact', '담당자·연락처', 'text', 4], ['memo', '비고', 'textarea', 4]];
   /* 스스로 채워지는 항목: 목록과 엑셀에만 나온다. [항목, 이름, 처음부터 엑셀에, 설명] */
   var AUTO = [['state', '상태', 1, '거래 종료와 확인 필요를 보여 줘요'], ['issue', '이슈', 0, '원자재 이슈에서 세어 와요'], ['audit', '최근 AUDIT', 0, 'AUDIT 관리에서 가져와요'], ['grade', 'KPI 등급', 0, '협력사 KPI에서 가져와요'],
-    ['nk', 'KPI 평가 제외', 0, '줄 창에서 정해요'], ['at', '넣은 날', 0, '줄을 넣은 날이에요']];
-  var SCR0 = [['supplier', 'code'], ['name', 'category'], ['plant'], ['itemCode', 'spec'], ['contact'], ['memo'], ['issue'], ['audit'], ['grade']];
+    ['ev', 'KPI 평가', 1, '평가 중인지와 평가 기간이에요. 목록에서 누르면 고칠 수 있어요'], ['nk', 'KPI 평가 제외', 0, '목록의 KPI 평가에서 정해요'], ['at', '넣은 날', 0, '줄을 넣은 날이에요']];
+  var SCR0 = [['supplier', 'code'], ['name', 'category'], ['plant'], ['itemCode', 'spec'], ['contact'], ['memo'], ['issue'], ['audit'], ['grade', 'ev']];
   /* 공장마다 한 줄이던 때(구성에 v가 없던 때)의 처음 차례 */
   var SCR1 = [['plant'], ['name', 'category'], ['supplier', 'code'], ['itemCode', 'spec'], ['contact'], ['memo'], ['issue'], ['audit'], ['grade']], COL1 = ['plant', 'category', 'name', 'supplier', 'code', 'itemCode', 'spec', 'contact', 'memo', 'state', 'issue', 'audit', 'grade', 'nk', 'at'];
   var LAY0 = [['s', 's-main', '기본'], ['supplier', 2], ['code', 2], ['name', 2], ['category', 2], ['plant', 4], ['s', 's-more', '더 적기'], ['itemCode', 2], ['spec', 2], ['contact', 4], ['memo', 4]];
@@ -1544,11 +1583,16 @@ var MAT = (function () {
     if (Array.isArray(c.layout)) c.layout = refill(l, ['category', 'name', 'supplier', 'code'], ['supplier', 'code', 'name', 'category']);
     c.v = 2;
   }
+  /* KPI 화면의 업체 목록을 여기로 합치면서(v 3) 'KPI 평가'를 목록에 더한다. KPI 등급 아래에, 자리가 없으면 그 옆에 */
+  function addEv(c) {
+    var s = c.scr, i = -1; c.v = 3; if (!Array.isArray(s) || s.some(function (x) { return arr(x).indexOf('ev') >= 0; })) return;
+    s.forEach(function (x, j) { if (arr(x).indexOf('grade') >= 0) i = j; }); if (i >= 0 && s[i].length < 2) s[i].push('ev'); else s.splice(i < 0 ? s.length : i + 1, 0, ['ev']);
+  }
   /* 빠진 항목을 채우고 모르는 항목을 걷어 낸다. cfg가 없는 자료도 열린다 */
   function fixCfg(d) {
     var c = d.cfg = d.cfg && typeof d.cfg === 'object' && !Array.isArray(d.cfg) ? d.cfg : {}, by = {}, seen = {};
     c.fields = arr(c.fields).filter(function (f) { if (!f || !f.key || by[f.key] || !(f.custom ? /^c_/.test(f.key) : find(ITEMS, f.key))) return false; by[f.key] = f; if (f.type === 'select') f.options = arr(f.options); return true; });
-    if (c.v !== 2) renew(c);
+    if (!(c.v >= 2)) renew(c); if (c.v < 3) addEv(c);
     ITEMS.forEach(function (i) {
       var f = by[i[0]]; if (!f) c.fields.push(f = by[i[0]] = { key: i[0], label: i[1], required: i[0] === 'name' || i[0] === 'supplier' ? 1 : 0 });
       f.type = i[2]; f.label = f.label || i[1]; if (KEYS.indexOf(f.key) >= 0) f.core = 1;
@@ -1627,7 +1671,7 @@ var MAT = (function () {
   var lk = null;
   function look() {
     var rm = MD.store('rm'), au = MD.store('audit'), kp = MD.store('kpi'); if (lk && lk.rm === rm && lk.au === au && lk.kp === kp) return lk;
-    var o = lk = { rm: rm, au: au, kp: kp }, iss = Object.create(null), isup = Object.create(null), mat = Object.create(null), mid = Object.create(null), sup = Object.create(null), ven = Object.create(null), vs = Object.create(null), today = MD.today();
+    var o = lk = { rm: rm, au: au, kp: kp }, iss = Object.create(null), isup = Object.create(null), mat = Object.create(null), mid = Object.create(null), sup = Object.create(null), ven = Object.create(null), vs = Object.create(null), ends = null, today = MD.today();
     function real(l) { return (l || []).filter(function (x) { return x && !x.sample; }); }
     function push(m, k, v) { (m[k] = m[k] || []).push(v); }
     if (rm) {
@@ -1660,8 +1704,43 @@ var MAT = (function () {
     /* 그 원자재에 걸린 이슈, 그 원자재명으로 적은 AUDIT */
     o.matIssues = function (c, n) { var h = norm(c) + '|' + norm(n) + '|', k = 0; Object.keys(iss).forEach(function (x) { if (x.indexOf(h) === 0) k += iss[x].length; }); return k; };
     o.matAudits = function (l, n) { var S = {}, k = 0; l.forEach(function (r) { var s = norm(r.supplier); if (!s || S[s]) return; S[s] = 1; k += o.audits(s).filter(function (a) { return arr(a.materials).some(function (m) { return same(m, n); }); }).length; }); return k; };
+    /* KPI 자료에 아직 없는 업체는 raw data로 안다: 그 업체·공장의 줄이 모두 끝났으면 마지막 날 */
+    function ended(r) {
+      var t = null, d; try { t = localStorage.getItem(MD.KEY); } catch (e) { }
+      if (!ends || ends.t !== t) { ends = { t: t, m: Object.create(null) }; d = MD.read(); if (d) d.rows.forEach(function (x) { var k = norm(x.supplier) + '|' + norm(x.plant), a = ends.m[k]; ends.m[k] = a === '' || !x.off ? '' : !a || a < String(x.off) ? String(x.off) : a; }); }
+      return ends.m[norm(r.supplier) + '|' + norm(r.plant)] || '';
+    }
+    /* KPI 평가: 그 업체·공장을 이번 달에 평가하는지. { k 상태, t 글, on 평가하면 1, from·to 평가 첫 달·마지막 달, off 거래가 끝난 달, v KPI의 업체 } */
+    o.ev = function (r) {
+      var v = o.ven(r), m = today.slice(0, 7), e = { k: '', t: '', on: 0, from: v && v.from || '', to: v && v.to || '', off: String((v ? v.off : ended(r)) || '').slice(0, 7), v: v }, x;
+      if (!norm(r.supplier) || !norm(r.plant)) return e; x = evState(!!r.nk, e.off, e.from, e.to, m); e.k = x[0]; e.t = x[1]; e.on = x[2]; return e;
+    };
     o.grade = function (r) { var v = o.ven(r); return v && o.ym && o.sc.active(v, o.ym) ? o.sc.score(v, o.ym) : null; };
     return o;
+  }
+  /* 평가 상태는 KPI 화면과 같은 규칙이다 */
+  function evState(nk, off, from, to, m) { return nk ? ['nk', '평가 제외', 0] : off ? ['off', '거래 종료', m <= off && !(from && from > m) && !(to && to < m) ? 1 : 0] : from && from > m ? ['pre', '평가 전', 0] : to && to < m ? ['end', '평가 끝남', 0] : ['on', '평가 중', 1]; }
+  /* 평가 기간을 글로: 2026.12 ~ 2027.03. y가 있으면 연도를 두 자리로 */
+  function span(e, y) {
+    function f(m) { return m ? (y ? m.slice(2) : m).replace('-', '.') : ''; }
+    return e.k === 'nk' || !e.k ? '' : e.k === 'off' ? f(e.off) + '까지' : e.from || e.to ? (f(e.from) + ' ~ ' + f(e.to)).trim() : '';
+  }
+  /* 평가 기간 고치기. 기간은 KPI 자료의 업체(업체·공장마다 하나)에 있으므로 raw data를 저장한 뒤에 부른다.
+     l : [{ id KPI 업체, s 업체, p 공장, from, to, was 이 값일 때만 바꾼다, or 그대로 둔 칸 }]. from·to 가운데 없는 것은 그대로 둔다. 그래서 첫 달이 마지막 달보다 늦어지면 or의 값을 쓴다.
+     되돌릴 때 다시 넘길 목록을 돌려주고, 저장하지 못하면 null, KPI 자료를 읽지 못하면 false */
+  function periods(l) {
+    var key = MD.APPS.kpi, t, st = null, out = [], pn = {};
+    try { t = localStorage.getItem(key); st = t ? JSON.parse(t) : { version: 1, plants: [], vendors: [], rec: {} }; } catch (e) { }
+    if (!st || !Array.isArray(st.vendors) || !Array.isArray(st.plants)) return false;
+    MD.sync('kpi', st); st.plants.forEach(function (p) { pn[p.id] = p.name; });
+    l.forEach(function (x) {
+      var v = st.vendors.filter(function (v) { return x.id && v.id === x.id; })[0] || st.vendors.filter(function (v) { return same(v.name, x.s) && same(pn[v.plant], x.p); })[0], a = v && v.from || '', b = v && v.to || '', f = x.from == null ? a : x.from, z = x.to == null ? b : x.to;
+      if (x.or && f && z && f > z) { f = x.or.from; z = x.or.to; }
+      if (!v || x.was && (x.was[0] !== a || x.was[1] !== b) || a === f && b === z) return;
+      v.from = f; v.to = z; out.push({ id: v.id, s: v.name, p: pn[v.plant], from: a, to: b, was: [f, z] });
+    });
+    try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { return null; }
+    return out;
   }
   function short(a) { return !a || !a.result ? '판정 전' : a.result === 'CONDITIONAL PASS' ? '조건부' : a.result; }
   /* 엑셀·정렬·찾기에 쓰는 값 */
@@ -1672,6 +1751,7 @@ var MAT = (function () {
       case 'issue': return look().issues(r).length || '';
       case 'audit': o = look().audit(r); return o ? short(o) + ' ' + (o.date || '') : '';
       case 'grade': o = look().grade(r); return r.nk ? '평가 제외' : o ? o.g : '';
+      case 'ev': o = look().ev(r); f = span(o); return o.t + (f ? ' (' + f + ')' : '');
       case 'nk': return r.nk ? '제외' : '';
     }
     o = get(r, k); f = /^c_/.test(k) && field(k); return f && f.type === 'check' ? (o ? '예' : '') : o;
@@ -1832,7 +1912,7 @@ var MAT = (function () {
   }
   function whyText(w) { return [w.rm ? '이슈 ' + w.rm + '건' : '', w.audit ? 'AUDIT ' + w.audit + '건' : '', w.kpi ? 'KPI ' + w.kpi + '달' : ''].filter(Boolean).join(' · '); }
 
-  return { KEYS: KEYS, CHK: CHK, ITEMS: ITEMS, AUTO: AUTO, FIXL: FIXL, fixCfg: fixCfg, resetCfg: resetCfg, field: field, label: label, customs: customs, cols: cols, get: get, val: val, state: state, from: from, blanks: blanks, byId: byId, k3: k3, supRows: supRows, matRows: matRows, spell: spell, look: look, short: short,
+  return { KEYS: KEYS, CHK: CHK, ITEMS: ITEMS, AUTO: AUTO, FIXL: FIXL, fixCfg: fixCfg, resetCfg: resetCfg, field: field, label: label, customs: customs, cols: cols, get: get, val: val, state: state, from: from, blanks: blanks, byId: byId, k3: k3, supRows: supRows, matRows: matRows, spell: spell, look: look, evState: evState, span: span, periods: periods, short: short,
     clone: clone, nameFirst: nameFirst, begin: begin, setv: setv, has: has, moveTo: moveTo, blend: blend, add: add, del: del, rename: rename, taken: taken, assign: assign, setName: setName, pack: pack, unit: unit, nl: nl, parts: parts, uval: uval, lost: lost, whyText: whyText };
 })();
 </script>
@@ -1840,7 +1920,7 @@ var MAT = (function () {
 /* ===== 엑셀 만들기 (ExcelJS) ===== */
 var XL = (function () {
   var FONT = '맑은 고딕', C = { ink: 'FF1C2026', sub: 'FF6B7380', head: 'FF2A3038', line: 'FFD3D8DE', edge: 'FF8A939E', rep: 'FFA3ABB5', input: 'FFFFFBEA' }, ID = '고유번호', HEAD = 4;
-  var W = { plant: 18, category: 20, name: 26, supplier: 22, code: 13, itemCode: 15, spec: 24, contact: 24, memo: 32, state: 11, issue: 8, audit: 19, grade: 10, nk: 13, at: 12 }, CW = { textarea: 32, text: 20, number: 12, date: 13, select: 14, check: 9 }, MID = { plant: 1, code: 1, state: 1, issue: 1, audit: 1, grade: 1, nk: 1, at: 1 };
+  var W = { plant: 18, category: 20, name: 26, supplier: 22, code: 13, itemCode: 15, spec: 24, contact: 24, memo: 32, state: 11, issue: 8, audit: 19, grade: 10, ev: 26, nk: 13, at: 12 }, CW = { textarea: 32, text: 20, number: 12, date: 13, select: 14, check: 9 }, MID = { plant: 1, code: 1, state: 1, issue: 1, audit: 1, grade: 1, ev: 1, nk: 1, at: 1 };
   function fill(c) { return { type: 'pattern', pattern: 'solid', fgColor: { argb: c } }; }
   function box(c) { var s = { style: 'thin', color: { argb: c || C.line } }; return { top: s, left: s, bottom: s, right: s }; }
   function font(o) { var f = { name: FONT, size: 10, color: { argb: (o && o.c) || C.ink } }; if (o && o.b) f.bold = true; if (o && o.s) f.size = o.s; return f; }
@@ -1881,9 +1961,11 @@ var XL = (function () {
     /* 업체코드·담당자는 업체마다 하나지만, 업체가 빈 줄에서는 줄마다 다를 수 있다 */
     return MAT.pack(d, rows, function (r) { return MAT.k3(r) + '|' + (r.off ? 1 : 0) + JSON.stringify((MD.norm(r.supplier) ? ks : ks.concat('code', 'contact')).map(function (k) { return MAT.get(r, k); })); });
   }
+  /* 고쳐서 넣어도 읽지 않는 열을 알려 준다 */
+  function see(keys) { var l = keys.filter(function (k) { return /^(issue|audit|grade|ev)$/.test(k); }).map(MAT.label); return l.length ? ' (' + l.join(', ') + ' 열은 보기만 해요)' : ''; }
   /* 목록: 구성 편집의 항목과 순서 그대로. 숨긴 고유번호 열로 고쳐서 다시 넣을 때 같은 줄을 알아본다. 같은 업체가 이어지면 업체 칸을 흐리게 적어 한 묶음으로 보이게 한다 (거르기·정렬이 되도록 값은 줄마다 적는다) */
   function list(d, rows, what) {
-    var wb = book(), keys = MAT.cols(), n = keys.length, us = packs(d, rows), ws = sheet(wb, '원자재 raw data', what + ' ' + us.length + '줄 · 출력일 ' + MD.today() + ' · 고쳐서 다시 가져올 수 있어요', keys, [ID]);
+    var wb = book(), keys = MAT.cols(), n = keys.length, us = packs(d, rows), ws = sheet(wb, '원자재 raw data', what + ' ' + us.length + '줄 · 출력일 ' + MD.today() + ' · 고쳐서 ‘엑셀로 등록’에 넣을 수 있어요' + see(keys), keys, [ID]);
     us.forEach(function (u, i) {
       var h = 1, s = us[i - 1], more = !!s && !!MD.norm(u.r.supplier) && MD.same(s.r.supplier, u.r.supplier);
       keys.forEach(function (k, j) {
@@ -1897,7 +1979,7 @@ var XL = (function () {
     drops(wb, ws, keys, d, HEAD + us.length + 200); return wb;
   }
   function form(d) {
-    var wb = book(), keys = MAT.cols().filter(function (k) { return MAT.field(k); }), i, j, ws = sheet(wb, '원자재 raw data 입력 양식', '한 줄에 업체 하나 · 원자재 하나씩 적어요. 쓰는 공장이 여럿이면 A공장, B공장처럼 쉼표로 이어 적어요. 다 적은 뒤 엑셀 가져오기에 넣어 주세요.', keys);
+    var wb = book(), keys = MAT.cols().filter(function (k) { return MAT.field(k); }), i, j, ws = sheet(wb, '원자재 raw data 입력 양식', '한 줄에 업체 하나 · 원자재 하나씩 적어요. 쓰는 공장이 여럿이면 A공장, B공장처럼 쉼표로 이어 적어요. 다 적은 뒤 raw data 목록의 ‘엑셀로 등록’에 넣어 주세요.', keys);
     for (i = 1; i <= 300; i++) { for (j = 1; j <= keys.length; j++) { var c = ws.getCell(HEAD + i, j); c.border = box(); c.font = font(); c.fill = fill(C.input); c.alignment = { vertical: 'middle', wrapText: true }; if (fmt(keys[j - 1])) c.numFmt = fmt(keys[j - 1]); } ws.getRow(HEAD + i).height = 20; }
     drops(wb, ws, keys, d, HEAD + 300); return wb;
   }
@@ -1921,7 +2003,7 @@ var XL = (function () {
   return { list: list, form: form, packs: packs, save: save, text: text, HEAD: HEAD, ID: ID };
 })();
 
-/* ===== 엑셀·표에서 가져오기: 읽기, 열 짝짓기, 지금 목록과 견주기 =====
+/* ===== 엑셀·표에서 등록하기: 읽기, 열 짝짓기, 지금 목록과 견주기 =====
    읽는 방법은 AUDIT 화면의 협력사 가져오기(AUImport)와 같다. 파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않는다. */
 var IMP = (function () {
   var MAX_ROWS = 20000, MAX_COLS = 80, same = MD.same, norm = MD.norm, KEYS = MAT.KEYS;
@@ -1987,7 +2069,7 @@ var IMP = (function () {
     try { return new TextDecoder('euc-kr').decode(u8); } catch (e2) { }
     return new TextDecoder('utf-8').decode(u8);
   }
-  var LOCKED = '이 파일은 읽을 수 없어요. 회사 문서보안(DRM)이나 암호가 걸려 있을 수 있어요.\n엑셀에서 표를 복사해 오른쪽에 붙여 넣어 주세요.', OLD = '옛 엑셀 형식(.xls)이거나 암호·문서보안이 걸린 파일이에요.\n엑셀에서 .xlsx로 다시 저장하거나, 표를 복사해 오른쪽에 붙여 넣어 주세요.';
+  var LOCKED = '이 파일은 읽을 수 없어요. 회사 문서보안(DRM)이나 암호가 걸려 있을 수 있어요.\n엑셀에서 표를 복사해 붙여 넣어 주세요.', OLD = '옛 엑셀 형식(.xls)이거나 암호·문서보안이 걸린 파일이에요.\n엑셀에서 .xlsx로 다시 저장하거나, 표를 복사해 붙여 넣어 주세요.';
   function readBuffer(buf) {
     var u8 = new Uint8Array(buf), text, bad = 0, lim, i, c, sh; if (!u8.length) return Promise.reject(new Error('빈 파일이에요.'));
     if (u8[0] === 0x50 && u8[1] === 0x4B) return readXlsx(buf).then(function (l) { if (!l.length) throw { empty: 1 }; return l; }).catch(function (e) { throw e && e.tool ? e : new Error(e && e.empty ? '내용이 있는 시트가 없어요.' : LOCKED); });
@@ -2001,7 +2083,7 @@ var IMP = (function () {
   var RX = [['contact', /담당|연락|contact|전화|tel|e-?mail|메일/i], ['memo', /비고|메모|remark|note|특이|참고/i], ['spec', /규격|사양|spec|size|치수|grade|그레이드/i],
     ['itemCode', /(품목|자재|원자재|품번|제품|item|material|part).*(코드|code|번호|no\.?$|id$)|^품번$|^(코드|code)$/i], ['code', /(협력|업체|공급|거래처|vendor|supplier|maker|제조).*(코드|code|번호|no\.?$|id$)/i],
     ['plant', /공장|사업장|plant|납품처|입고처|^site$|^fab$|^라인$/i], ['state', /^상태$|거래 ?(상태|여부)/], ['supplier', /협력사|협력업체|업체|공급사|공급업체|공급처|거래처|제조사|maker|vendor|supplier|회사명/i], ['category', /종류|구분|분류|유형|(자재|품목|원자재|원료|소재)군|category|group|그룹|type/i], ['name', /원자재|원재료|원료|자재|품명|품목|제품명|material|item|소재/i]];
-  function fields() { return [['', '가져오지 않음']].concat(MAT.ITEMS.map(function (i) { return [i[0], MAT.label(i[0])]; }), [['state', MAT.label('state')], ['nk', MAT.label('nk')]], MAT.customs().map(function (f) { return [f.key, f.label]; })); }
+  function fields() { return [['', '넣지 않음']].concat(MAT.ITEMS.map(function (i) { return [i[0], MAT.label(i[0])]; }), [['state', MAT.label('state')], ['nk', MAT.label('nk')]], MAT.customs().map(function (f) { return [f.key, f.label]; })); }
   function hkey(h) { return clean(h).replace(/\s+/g, '').replace(/\*$/, '').toLowerCase(); }
   function exact(h) { var k = hkey(h), f = k && fields().filter(function (x) { return x[0] && hkey(x[1]) === k; })[0]; return f ? f[0] : k === hkey(XL.ID) ? '_id' : ''; }
   function guess(h) { h = clean(h).replace(/\s+/g, ' '); if (!h) return ''; var e = exact(h); if (e) return e; for (var i = 0; i < RX.length; i++) if (RX[i][1].test(h)) return RX[i][0]; return ''; }
@@ -2677,24 +2759,31 @@ var CE = function (A) {
     if (!MD.write(d)) { back(d, was); toast('저장하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있으니 백업을 받아 두세요.', null, true); return false; }
     if (!INP) syncAll(); portalSay({ sqe: 'changed' }); return true;
   }
-  /* 되돌릴 수 있는 변경. fn(d, un)은 un에 반대로 고치는 법을 적고, 하지 못하면 { say } 를 던진다 */
+  /* 평가 기간을 고치지 못한 까닭. MAT.periods가 돌려준 값: null 저장하지 못함, false KPI 자료를 읽지 못함 */
+  function noPer(x) { return x === false ? 'KPI 자료를 읽지 못해서 평가 기간은 그대로예요. 협력사 KPI 화면을 확인해 주세요.' : '평가 기간을 저장하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있으니 백업을 받아 두세요.'; }
+  /* 되돌릴 수 있는 변경. fn(d, un)은 un에 반대로 고치는 법을 적고, 하지 못하면 { say } 를 던진다. un.per 는 KPI 평가 기간 고치기(MAT.periods에 넘길 목록) */
   function act(msg, fn, o) {
-    o = o || {}; var d = D(), was = JSON.stringify(d), un = [], m; MAT.begin(d, un);
+    o = o || {}; var d = D(), was = JSON.stringify(d), un = [], m, hit; MAT.begin(d, un);
     try { m = fn(d, un); } catch (e) { back(d, was); if (!e || !e.say) throw e; toast(e.say, null, true); return false; }
-    if (JSON.stringify(d) === was) { toast(o.same || '바뀐 것이 없어요'); return false; }
-    if (!commit(d, was)) return false;
+    hit = JSON.stringify(d) !== was; if (hit && !commit(d, was)) return false;
+    if (un.per && un.per.length) {
+      un.back = MAT.periods(un.per); portalSay({ sqe: 'changed' });
+      if (!un.back) { if (!o.quiet) draw(); toast(noPer(un.back), hit ? un : null, true); return false; }
+    }
+    if (!hit && !(un.back && un.back.length)) { toast(o.same || '바뀐 것이 없어요'); return false; }
     if (!o.quiet) draw(); toast(m && m.msg || msg, o.once ? null : un, o.once); return true;
   }
   function undo() {
     var un = undoTo, d, was, n; if (!un) return; undoTo = null; d = D(); was = JSON.stringify(d); n = d.n;
-    un.slice().reverse().forEach(function (f) { f(d); }); MAT.nameFirst(d, n); if (!commit(d, was)) return; draw();
+    un.slice().reverse().forEach(function (f) { f(d); }); MAT.nameFirst(d, n); if (!commit(d, was)) return; n = []; if (un.back && un.back.length) { n = MAT.periods(un.back); portalSay({ sqe: 'changed' }); } draw(); if (DR) freshDrawer();
+    if (!n) { toast(noPer(n), null, true); return; }
     toast(un.left ? '되돌렸어요. 그사이 다른 자료에서 쓰게 된 ' + un.left + '줄은 그대로 두었어요' : un.keep ? '되돌렸어요. 합쳐진 KPI·AUDIT 기록은 그대로예요' : '되돌렸어요');
   }
-  /* 되돌려도 다시 나뉘지 않는 기록이 있으면 먼저 확인받는다. 자료의 사본에 미리 해 보고 안다 */
-  function careful(fn, go) {
+  /* 되돌려도 다시 나뉘지 않는 기록이 있으면 먼저 확인받는다. 자료의 사본에 미리 해 보고 안다. back: 취소하면 돌아갈 창 */
+  function careful(fn, go, back) {
     var d = MAT.clone(D()), un = [], m; MAT.begin(d, un); try { fn(d, un); } catch (e) { if (!e || !e.say) throw e; } if (!un.keep) { go(); return; }
     m = modal('기록도 함께 옮겨 가요', '<p>옮겨 갈 자리에 이미 다른 줄이 있어서 아래 기록이 그쪽과 합쳐져요. 되돌리기를 눌러도 이 기록은 다시 나뉘지 않아요.</p><div class="pv"><table>' + un.keep.slice(0, 50).map(function (t) { return '<tr data-mk="' + esc(t) + '"><td>' + esc(t) + '</td></tr>'; }).join('') + '</table></div>', '<button class="btn" data-act="close">취소</button><button class="btn primary" id="ok">계속</button>');
-    $('#ok', m).onclick = function () { closeModal(); go(); };
+    shut = back || null; $('#ok', m).onclick = function () { closeModal(); go(); };
   }
   var undoTo = null;
   function toast(msg, un, long) {
@@ -2704,11 +2793,11 @@ var CE = function (A) {
 
   /* ---------- 지금 보는 것 ---------- */
   var cur = '', arg = '', F = {}, SEL = {}, LIST = { l: [], n: 0 }, STEP = 120, coll = window.Intl && Intl.Collator ? new Intl.Collator('ko', { numeric: true, sensitivity: 'base' }) : { compare: function (a, b) { return a < b ? -1 : a > b ? 1 : 0; } };
-  var VT = [['list', '목록'], ['import', '엑셀 가져오기'], ['config', '구성 편집'], ['data', '데이터·백업']];
-  function F0() { return { q: '', sup: '', name: '', plant: '', cat: '', st: '', blank: '', g: '', by: '', desc: '' }; }
+  var VT = [['list', '목록'], ['config', '구성 편집'], ['data', '데이터·백업']];
+  function F0() { return { q: '', sup: '', name: '', plant: '', cat: '', st: '', ev: '', blank: '', g: '', by: '', desc: '' }; }
   F = F0();
-  /* 거른 조건 ↔ 주소. chk=1은 '확인 필요'만 */
-  function setF(q) { F = F0(); Object.keys(F).forEach(function (k) { F[k] = q.get(k) || ''; }); if (q.get('chk')) F.st = 'chk'; if (!/^(on|off|chk)$/.test(F.st)) F.st = ''; if (F.g !== 'mat') F.g = ''; }
+  /* 거른 조건 ↔ 주소. chk=1은 '확인 필요'만, ev=on·off는 KPI 평가 중·안 함. #/import는 '엑셀로 등록' 창, #/list?sup=업체명&eval=1은 'KPI 평가' 창까지 연다 */
+  function setF(q) { F = F0(); Object.keys(F).forEach(function (k) { F[k] = q.get(k) || ''; }); if (q.get('chk')) F.st = 'chk'; if (!/^(on|off|chk)$/.test(F.st)) F.st = ''; if (!/^(on|off)$/.test(F.ev)) F.ev = ''; if (F.g !== 'mat') F.g = ''; }
   function url(row) { var o = Object.keys(F).filter(function (k) { return F[k] && !(k === 'st' && F.st === 'chk'); }).map(function (k) { return k + '=' + enc(F[k]); }); if (F.st === 'chk') o.push('chk=1'); if (row) o.push('row=' + enc(row)); return '#/list' + (o.length ? '?' + o.join('&') : ''); }
   function keepUrl(row) { if (cur === 'list') history.replaceState(null, '', url(row)); }
 
@@ -2743,21 +2832,31 @@ var CE = function (A) {
     /* 공장이 여럿이면 등급마다 한 줄. 공장이 둘까지는 이름을, 더 많으면 몇 곳인지 */
     grade: function (u) {
       var l = own(u), many = uniq(l, function (r) { return norm(r.plant); }) > 1, by = {}, seen = Object.create(null), ks = [];
-      l.filter(function (r) { return r.plant || r.nk; }).forEach(function (r) { var k = norm(r.plant), g; if (seen[k]) return; seen[k] = 1; g = r.nk ? null : MAT.look().grade(r); if (!r.nk && !g) return; k = r.nk ? '' : g.g; if (!by[k]) { by[k] = { g: g, l: [] }; ks.push(k); } by[k].l.push(r.plant || '공장 없음'); });
+      l.filter(function (r) { return r.plant && !(r.nk && evOn()) || r.nk && !evOn(); }).forEach(function (r) { var k = norm(r.plant), g; if (seen[k]) return; seen[k] = 1; g = r.nk ? null : MAT.look().grade(r); if (!r.nk && !g) return; k = r.nk ? '' : g.g; if (!by[k]) { by[k] = { g: g, l: [] }; ks.push(k); } by[k].l.push(r.plant || '공장 없음'); });
       return ks.sort(function (a, b) { return !a - !b || (a < b ? -1 : 1); }).map(function (k) {
         var x = by[k], h = k ? gr(k) : '<span class="sm">평가 제외</span>'; if (!many) return k ? '<span class="nb">' + h + ' <span class="sm">' + x.g.total + '점</span></span>' : h;
         return '<span class="bp" title="' + esc(x.l.join(', ')) + '">' + h + '<i>' + esc(x.l.length > 2 ? x.l.length + '곳' : x.l.join(', ')) + '</i></span>';
       }).join('');
     },
+    /* 평가 상태와 기간. 공장마다 다르면 같은 것끼리 한 줄 */
+    ev: function (u) {
+      var L = MAT.look(), m = Object.create(null), seen = Object.create(null), ks = [];
+      own(u).forEach(function (r) { var k = norm(r.plant), e = L.ev(r); if (!e.k || seen[k]) return; seen[k] = 1; k = e.t + ' ' + MAT.span(e, 1); if (!m[k]) { m[k] = { e: e, l: [] }; ks.push(k); } m[k].l.push(r.plant); });
+      return ks.length ? '<button class="evb" data-ev="' + u.id + '" title="KPI 평가 고치기">' + ks.map(function (k) {
+        var x = m[k], s = MAT.span(x.e, 1); return '<span class="bp' + (x.e.on ? '' : ' no') + '" title="' + esc(x.l.join(', ')) + '">' + (ks.length > 1 ? '<i>' + esc(x.l.length > 2 ? x.l.length + '곳' : x.l.join(', ')) + '</i>' : '') + '<span class="nb">' + x.e.t + (s ? ' <span class="sm">' + s + '</span>' : '') + '</span></span>';
+      }).join('') + '</button>' : '';
+    },
     nk: function (u) { return byPlant(own(u), function (r) { return r.nk ? '제외' : ''; }); }
   };
+  /* 목록에 'KPI 평가'가 나와 있으면 등급 칸에는 평가 제외를 또 적지 않는다 */
+  function evOn() { return D().cfg.scr.some(function (c) { return c.indexOf('ev') >= 0; }); }
   var LK = { plant: 'pt', name: 'nm', supplier: 'sup' };
   function plantPick(r) { return '<select class="pf" data-pf="' + r.id + '" aria-label="' + esc((r.name || r.supplier) + ' ' + word('plant') + ' 지정') + '"><option value="">' + wordH('plant') + ' 지정</option>' + D().lists.plants.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '<option value="*">여러 ' + wordH('plant') + '·새 ' + wordH('plant') + '…</option></select>'; }
   /* 원자재명이 없는 줄: 그 업체가 거래하는 다른 원자재 중에서 바로 고른다. 종류가 같은 것부터 */
   function mates(r) { var m = Object.create(null), l = []; if (norm(r.supplier)) MAT.supRows(D(), r.supplier).forEach(function (x) { var k = matKey(x); if (k && !m[k]) { m[k] = 1; l.push(x); } }); return l.sort(function (a, b) { return same(b.category, r.category) - same(a.category, r.category) || coll.compare(a.name, b.name); }); }
   function namePick(u) { var l = mates(u.r); return l.length ? '<select class="pf w" data-nf="' + u.id + '" aria-label="' + esc(u.r.supplier + ' ' + word('name') + ' 지정') + '"><option value="">' + esc(MAT.label('name')) + ' 지정</option>' + l.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + (same(x.category, u.r.category) ? '' : ' (' + esc(x.category || '종류 없음') + ')') + '</option>'; }).join('') + '<option value="*">다른 ' + wordH('name') + ' 적기…</option></select>' : ''; }
   /* 묶음마다 값이 하나인 항목. 묶음의 첫 줄에만 적는다 */
-  var GL = { sup: { supplier: 1, code: 1, contact: 1, audit: 1, grade: 1, nk: 1 }, mat: { name: 1, category: 1 } };
+  var GL = { sup: { supplier: 1, code: 1, contact: 1, audit: 1, grade: 1, ev: 1, nk: 1 }, mat: { name: 1, category: 1 } };
   function mode() { return F.g === 'mat' ? 'mat' : 'sup'; }
   function own(u) { return mode() === 'sup' && u.gr && u.gr.l.length > 1 ? MAT.pack(D(), u.gr.rows, function () { return ''; })[0].rows : u.rows; }
   /* 원자재별로 볼 때는 원자재명 칸이 업체 칸의 자리로 온다 */
@@ -2776,7 +2875,7 @@ var CE = function (A) {
     if (ks[0] === 'name') a = open(a) + tags(u); if (ks[1] === 'name') b = open(b) + tags(u);
     if (ks[0] === 'name' && c[0] === 'supplier') a = '<span class="s2 m">' + a + '</span>';      /* 업체 이름이 빠진 줄에서도 원자재명은 같은 크기로 */
     if (ks[0] === top) { x = total(u); if (u.r[ks[0]]) a += '<button class="ga" data-act="add-to" data-id="' + u.id + '" data-to="' + esc(u.r[ks[0]]) + '" aria-label="' + esc(u.r[ks[0]]) + '에 ' + (mode() === 'mat' ? wordH('supplier') : wordH('name')) + ' 추가" title="' + (mode() === 'mat' ? '이 원자재의 업체 추가' : '이 업체의 원자재 추가') + '">' + ic('plus') + '</button>'; }
-    x = x.split(' · ').filter(Boolean).map(function (s) { return '<span class="nb">' + esc(s) + '</span>'; }).join(' · '); if (x && ks[1] === 'name') a += ' <span class="sm">' + x + '</span>'; else b = [b, x].filter(Boolean).join(ks[1] === 'plant' ? ' ' : ' · ');
+    x = (x.length > 18 ? x.split(' · ') : [x]).filter(Boolean).map(function (s) { return '<span class="nb">' + esc(s) + '</span>'; }).join(' · '); if (x && ks[1] === 'name') a += ' <span class="sm">' + x + '</span>'; else b = [b, x].filter(Boolean).join(ks[1] === 'plant' ? ' ' : ' · ');
     return [(LK[ks[0]] || '') + (a || b ? '' : ' e') + cls, a + (b ? '<span class="s2' + (ks[1] === 'name' ? ' m' : '') + '">' + b + '</span>' : ''), LK[ks[0]] ? '' : MAT.label(piece(u, ks[0]) ? ks[0] : ks[1])];
   }
   function sel(u) { var n = u.rows.filter(function (r) { return SEL[r.id]; }).length; return n === u.rows.length ? 2 : n ? 1 : 0; }
@@ -2795,7 +2894,7 @@ var CE = function (A) {
   function cho(s) { return s.replace(/[가-힣]/g, function (c) { return 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.charAt(Math.floor((c.charCodeAt(0) - 44032) / 588)); }); }
   function inF(d) {
     var ts = F.q.split(/\s+/).map(norm).filter(Boolean), ch = ts.some(function (t) { return /^[ㄱ-ㅎ]+$/.test(t); });
-    return d.rows.filter(function (r) { return (!F.sup || same(r.supplier, F.sup)) && (!F.name || same(r.name, F.name)) && (!F.plant || (F.plant === '-' ? !r.plant : same(r.plant, F.plant))) && (!F.cat || (F.cat === '-' ? !r.category : same(r.category, F.cat))) && (!ts.length || (r = hay(r), r += ch ? ' ' + cho(r) : '', ts.every(function (t) { return r.indexOf(t) >= 0; }))); });
+    var L = F.ev && MAT.look(); return d.rows.filter(function (r) { return (!L || !!L.ev(r).on === (F.ev === 'on')) && (!F.sup || same(r.supplier, F.sup)) && (!F.name || same(r.name, F.name)) && (!F.plant || (F.plant === '-' ? !r.plant : same(r.plant, F.plant))) && (!F.cat || (F.cat === '-' ? !r.category : same(r.category, F.cat))) && (!ts.length || (r = hay(r), r += ch ? ' ' + cho(r) : '', ts.every(function (t) { return r.indexOf(t) >= 0; }))); });
   }
   function inS(r) { return (!F.st || (F.st === 'chk' ? r.chk : F.st === 'off' ? r.off : !r.off)) && (!F.blank || !r.off && MAT.blanks(r).length); }
   function uniq(l, f) { var m = Object.create(null), n = 0; l.forEach(function (r) { var k = f(r); if (k && !m[k]) { m[k] = 1; n++; } }); return n; }
@@ -2817,7 +2916,7 @@ var CE = function (A) {
     gs.forEach(function (g) { g.l.forEach(function (u, i) { u.g0 = !i; u.gz = i === g.l.length - 1; out.push(u); }); }); return out;
   }
   function flat(l) { return [].concat.apply([], l.map(function (u) { return u.rows; })); }
-  function sortVal(u, k, ci, pi) { var v, o; if (k === 'category' || k === 'plant') { v = (k === 'plant' ? pi : ci)[norm(u.r[k])]; return v === undefined ? '' : v; } if (k === 'audit') { o = MAT.look().audit(u.r); return o && o.date || ''; } if (k === 'grade') { v = ''; u.rows.forEach(function (r) { o = r.nk ? null : MAT.look().grade(r); if (o && (v === '' || o.total < v)) v = o.total; }); return v; } if (k === 'state') { v = MAT.uval(u, k); return v === '확인 필요' ? 0 : v === '거래 중' ? 1 : 2; } return MAT.uval(u, k); }
+  function sortVal(u, k, ci, pi) { var v, o; if (k === 'category' || k === 'plant') { v = (k === 'plant' ? pi : ci)[norm(u.r[k])]; return v === undefined ? '' : v; } if (k === 'audit') { o = MAT.look().audit(u.r); return o && o.date || ''; } if (k === 'grade') { v = ''; u.rows.forEach(function (r) { o = r.nk ? null : MAT.look().grade(r); if (o && (v === '' || o.total < v)) v = o.total; }); return v; } if (k === 'ev') { v = ''; u.rows.forEach(function (r) { o = ['on', 'pre', 'end', 'off', 'nk'].indexOf(MAT.look().ev(r).k); if (o >= 0 && (v === '' || o < v)) v = o; }); return v; } if (k === 'state') { v = MAT.uval(u, k); return v === '확인 필요' ? 0 : v === '거래 중' ? 1 : 2; } return MAT.uval(u, k); }
   function some(a, b) { return LIST.l.slice(a, b).map(rowHTML).join(''); }
 
   /* ---------- 목록 ---------- */
@@ -2828,7 +2927,7 @@ var CE = function (A) {
   }
   function statOn() { return F.blank ? 'blank' : F.st === 'chk' ? 'chk' : mode(); }
   function results() {
-    var d = D(), a = inF(d), l = a.filter(inS), on = statOn(), h, np = MAT.nl(l.filter(function (r) { return !r.plant && !r.off; })), ck = {}, nn, any = F.q || F.sup || F.name || F.plant || F.cat || F.st || F.blank;
+    var d = D(), a = inF(d), l = a.filter(inS), on = statOn(), h, np = MAT.nl(l.filter(function (r) { return !r.plant && !r.off; })), ck = {}, nn, any = F.q || F.sup || F.name || F.plant || F.cat || F.st || F.ev || F.blank;
     var on1 = /^o/.test(F.st), z = on1 ? a.filter(function (r) { return !r.off === (F.st === 'on'); }) : a;      /* 거래 중·거래 종료만 보는 동안에는 그 안에서 센다 */
     var S = [['sup', wordH('supplier'), uniq(z, function (r) { return norm(r.supplier); })], ['mat', wordH('name'), uniq(z, matKey)], ['chk', '확인 필요', MAT.nl(a.filter(function (r) { return r.chk; }))], ['blank', '빈칸 있음', MAT.nl(a.filter(function (r) { return !r.off && MAT.blanks(r).length; }))]];
     h = '<div class="stats n4" role="group">' + S.map(function (s) { return '<button class="stat' + (on === s[0] ? ' on' : '') + '" data-st="' + s[0] + '" aria-pressed="' + (on === s[0]) + '"><span>' + s[1] + '</span><b>' + s[2] + '</b></button>'; }).join('') + '</div>';
@@ -2839,11 +2938,13 @@ var CE = function (A) {
     LIST.n = Math.min(LIST.l.length, Math.max(STEP, LIST.n));
     return h + '<div class="now" id="now" aria-hidden="true" data-mo="off"><div></div></div><div class="tw fit"><table class="list raw' + (mode() === 'mat' ? ' bymat' : '') + '"><thead>' + ths() + '</thead><tbody>' + some(0, LIST.n) + '</tbody></table></div>' + (LIST.n < LIST.l.length ? '<div class="more" id="more"></div>' : '');
   }
+  /* 거르기에 업체·공장마다 센 곳 수를 함께 적는다 */
+  function evN(d) { var L = MAT.look(), n = [0, 0], m = Object.create(null); d.rows.forEach(function (r) { var k = norm(r.supplier) + '|' + norm(r.plant), e; if (m[k]) return; m[k] = 1; e = L.ev(r); if (e.k) n[e.on ? 0 : 1]++; }); return [['on', '평가 중 ' + n[0] + '곳'], ['off', '평가 안 함 ' + n[1] + '곳']]; }
   function vList() {
-    var d = D(); bar('<button class="btn" data-act="xls">' + ic('xls') + '엑셀</button><button class="btn primary" data-act="new">' + ic('plus') + '새 줄</button>');
-    if (!d.rows.length) { bar(); return '<div class="empty big"><b>원자재 목록을 넣어 주세요</b>여기에 넣은 원자재와 업체를 이슈·AUDIT·KPI 화면이 함께 써요.<div class="row"><a class="btn primary" href="#/import">' + ic('file') + '엑셀 가져오기</a><button class="btn" data-act="new">직접 추가</button><button class="btn ghost" data-act="form">빈 양식 받기</button></div></div>'; }
+    var d = D(); bar('<button class="btn" data-act="import">' + ic('file') + '엑셀로 등록</button><button class="btn" data-act="xls">' + ic('xls') + '엑셀 받기</button><button class="btn primary" data-act="new">' + ic('plus') + '새 줄</button>');
+    if (!d.rows.length) { bar(); return '<div class="empty big"><b>원자재 목록을 넣어 주세요</b>여기에 넣은 원자재와 업체를 이슈·AUDIT·KPI 화면이 함께 써요.<div class="row"><button class="btn primary" data-act="import">' + ic('file') + '엑셀로 등록</button><button class="btn" data-act="new">직접 추가</button><button class="btn ghost" data-act="form">빈 양식 받기</button></div></div>'; }
     return '<div class="fbar"><div class="search">' + ic('find') + '<input id="q" type="search" placeholder="' + wordH('name') + '·' + wordH('supplier') + '·코드·규격 찾기" aria-label="찾기" autocomplete="off" value="' + esc(F.q) + '"></div>' +
-      fsel('plant', wordH('plant'), d.lists.plants.concat(d.rows.some(function (r) { return !r.plant; }) ? [['-', word('plant') + ' 없음']] : []), F.plant) + fsel('cat', wordH('category'), d.lists.categories.concat(d.rows.some(function (r) { return !r.category; }) ? [['-', word('category') + ' 없음']] : []), F.cat) + fsel('sup', wordH('supplier'), sups(d), F.sup) + fsel('st', '상태', [['on', '거래 중'], ['off', '거래 종료'], ['chk', '확인 필요']], F.st) +
+      fsel('plant', wordH('plant'), d.lists.plants.concat(d.rows.some(function (r) { return !r.plant; }) ? [['-', word('plant') + ' 없음']] : []), F.plant) + fsel('cat', wordH('category'), d.lists.categories.concat(d.rows.some(function (r) { return !r.category; }) ? [['-', word('category') + ' 없음']] : []), F.cat) + fsel('sup', wordH('supplier'), sups(d), F.sup) + fsel('st', '상태', [['on', '거래 중'], ['off', '거래 종료'], ['chk', '확인 필요']], F.st) + fsel('ev', 'KPI 평가', evN(d), F.ev) +
       (F.name ? '<button class="fx" data-act="f-name" aria-label="원자재명 조건 지우기"><span>' + esc(F.name) + '</span>' + ic('x') + '</button>' : '') +
       '<div class="pills s" id="gp" role="group" aria-label="묶어 보기">' + [['sup', wordH('supplier') + '별'], ['mat', wordH('name') + '별']].map(function (g) { return '<button data-g="' + g[0] + '"' + (mode() === g[0] ? ' class="on" aria-pressed="true"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div></div><div id="res">' + results() + '</div>';
   }
@@ -2862,7 +2963,7 @@ var CE = function (A) {
     t = LIST.n; LIST.n = Math.min(LIST.l.length, t + STEP); $('table.raw tbody').insertAdjacentHTML('beforeend', some(t, LIST.n)); if (LIST.n >= LIST.l.length) m.remove();
   }
   /* 다시 그린 뒤에도 키보드로 누르던 단추에 초점이 남는다 */
-  function spot() { var a = document.activeElement, k; if (!a || !a.closest || !a.closest('#view,#bulk,#bar')) return ''; k = ['data-by', 'data-g', 'data-st', 'data-pf', 'data-nf', 'data-b', 'data-ck', 'data-open', 'data-act'].filter(function (n) { return a.getAttribute(n); })[0]; return k ? [k, a.getAttribute(k), a.getAttribute('data-to')] : ''; }
+  function spot() { var a = document.activeElement, k; if (!a || !a.closest || !a.closest('#view,#bulk,#bar')) return ''; k = ['data-by', 'data-g', 'data-st', 'data-pf', 'data-nf', 'data-b', 'data-ck', 'data-ev', 'data-open', 'data-act'].filter(function (n) { return a.getAttribute(n); })[0]; return k ? [k, a.getAttribute(k), a.getAttribute('data-to')] : ''; }
   function put0(s) {
     var a = document.activeElement, e; if (!s || a && a !== document.body && a.isConnected || DR || $('#modal-root').innerHTML) return;
     e = $('[' + s[0] + '="' + CSS.escape(s[1]) + '"]' + (s[2] ? '[data-to="' + CSS.escape(s[2]) + '"]' : '')) || /^data-[pn]f$/.test(s[0]) && $('[data-open="' + CSS.escape(s[1]) + '"]') || s[0] === 'data-b' && $('#bulk button'); if (e) e.focus({ preventScroll: true });
@@ -2876,9 +2977,9 @@ var CE = function (A) {
   /* 고른 줄과 같은 업체(원자재별로 볼 때는 같은 원자재)의 보이는 줄 모두 */
   function whole(l) { var m = Object.create(null); l.forEach(function (r) { m[r.id] = 1; }); return flat(LIST.l.filter(function (u) { return u.gr.rows.some(function (r) { return m[r.id]; }); })); }
   function marks() {
-    var l = picked(), root = $('#bulk'), h = '', w, m = $('#ckall') && l.length ? whole(l) : [], off = l.filter(function (r) { return r.off; }).length, nk = l.filter(function (r) { return r.nk; }).length, all = $('#ckall'), n = 0; SEL = {}; l.forEach(function (r) { SEL[r.id] = 1; });
+    var l = picked(), root = $('#bulk'), h = '', w, m = $('#ckall') && l.length ? whole(l) : [], off = l.filter(function (r) { return r.off; }).length, all = $('#ckall'), n = 0; SEL = {}; l.forEach(function (r) { SEL[r.id] = 1; });
     if (cur !== 'list') l = [];
-    if (l.length) h = '<div class="bulk" role="group" aria-label="고른 줄에 할 일"><b>' + MAT.nl(l) + '줄</b>' + (m.length > l.length ? '<button data-b="whole">' + (uniq(l, gk) > 1 ? '고른 ' : '이 ') + (mode() === 'mat' ? '원자재' : wordH('supplier')) + ' 전체 ' + MAT.nl(m) + '줄</button>' : '') + '<button class="primary" data-b="plant">' + wordH('plant') + ' 지정</button><button data-b="cat">' + wordH('category') + '</button>' + (l.some(function (r) { return r.chk; }) ? '<button data-b="chk">확인 완료</button>' : '') + (off < l.length ? '<button data-b="off">거래 종료</button>' : '') + (off ? '<button data-b="on">다시 거래</button>' : '') + (nk < l.length ? '<button data-b="nk">평가 제외</button>' : '') + (nk ? '<button data-b="nk0">평가 포함</button>' : '') + '<button data-b="xls">엑셀</button><button class="danger" data-b="del">삭제</button><button class="ib" data-b="x" aria-label="고르기 풀기">' + ic('x') + '</button></div>';
+    if (l.length) h = '<div class="bulk" role="group" aria-label="고른 줄에 할 일"><b>' + MAT.nl(l) + '줄</b>' + (m.length > l.length ? '<button data-b="whole">' + (uniq(l, gk) > 1 ? '고른 ' : '이 ') + (mode() === 'mat' ? '원자재' : wordH('supplier')) + ' 전체 ' + MAT.nl(m) + '줄</button>' : '') + '<button class="primary" data-b="plant">' + wordH('plant') + ' 지정</button><button data-b="cat">' + wordH('category') + '</button>' + (l.some(function (r) { return r.chk; }) ? '<button data-b="chk">확인 완료</button>' : '') + (off < l.length ? '<button data-b="off">거래 종료</button>' : '') + (off ? '<button data-b="on">다시 거래</button>' : '') + (l.some(function (r) { return norm(r.supplier) && r.plant; }) ? '<button data-b="ev">KPI 평가</button>' : '') + '<button data-b="xls">엑셀</button><button class="danger" data-b="del">삭제</button><button class="ib" data-b="x" aria-label="고르기 풀기">' + ic('x') + '</button></div>';
     if (root._h !== h) { w = spot(); root._h = h; root.innerHTML = h; if (h && w[0] === 'data-b') put0(w); } document.body.classList.toggle('has-bulk', !!h); if (!all) return;
     (LIST.rows || []).forEach(function (r) { if (SEL[r.id]) n++; }); all.checked = !!n && n === LIST.rows.length; all.indeterminate = !!n && n < LIST.rows.length;
     w = {}; LIST.l.forEach(function (u) { w[u.id] = u; }); $$('[data-ck]').forEach(function (c) { var u = w[c.getAttribute('data-ck')], k = u ? sel(u) : 0; c.checked = k === 2; c.indeterminate = k === 1; c.closest('tr').classList.toggle('pk', k > 0); });
@@ -2898,9 +2999,68 @@ var CE = function (A) {
     else if (b === 'chk') okRows(l);
     else if (b === 'off') endRows(l.filter(function (r) { return !r.off; }));
     else if (b === 'on') act(onlyMsg(l.filter(function (r) { return r.off; }), function (r) { return r.off; }, '을 다시 거래 중으로 바꿨어요', '만 다시 거래 중으로 바꿨어요'), function (d, un) { each(ids, d, function (r) { if (r.off) MAT.setv(d, r, 'off', '', un); }); });
-    else if (b === 'nk' || b === 'nk0') act('', function (d, un) { var m = {}, k; each(ids, d, function (r) { if (norm(r.supplier) && !!r.nk !== (b === 'nk')) { MAT.setv(d, r, 'nk', b === 'nk' ? 1 : '', un); m[r.supplier + (r.plant ? ' ' + r.plant : '')] = 1; } }); k = Object.keys(m); return { msg: josa(k.length > 2 ? k.slice(0, 2).join(', ') + ' 등 ' + k.length + '곳' : k.join(', '), '을', '를') + ' KPI 평가에' + (b === 'nk' ? '서 뺐어요' : ' 넣었어요') }; });
+    else if (b === 'ev') evalForm(l);
     else if (b === 'xls') xlsForm('sel');
     else if (b === 'del') delForm(ids);
+  }
+  /* ---------- KPI 평가 ----------
+     업체·공장마다 평가할지(raw data의 nk)와 평가 첫 달·마지막 달(KPI 자료)을 한 창에서 정한다. rows: 그 업체·공장의 줄 */
+  function evalForm(rows) {
+    var d = D(), L = MAT.look(), now = MD.today().slice(0, 7), g = [], no = rows.filter(function (r) { return !r.plant; }), one, m, all;
+    MAT.pack(d, rows.filter(function (r) { return norm(r.supplier) && r.plant; }), function (r) { return norm(r.supplier); }).sort(function (a, b) { return coll.compare(a.r.supplier, b.r.supplier); }).forEach(function (u) {
+      var seen = Object.create(null); u.rows.forEach(function (r) { var k = norm(r.plant), e; if (seen[k]) { seen[k].ids.push(r.id); return; } e = L.ev(r); g.push(seen[k] = { s: r.supplier, p: r.plant, ids: [r.id], off: e.off, nk: !!r.nk, from: e.from, to: e.to, w: [!!r.nk, e.from, e.to], ms: L.months(e.v) }); });
+    });
+    if (!g.length) { toast(rows.length ? '공장을 지정하면 KPI를 평가할 수 있어요' : '이 업체는 raw data에 없어요', null, true); return; }
+    one = g.every(function (x) { return same(x.s, g[0].s); }); all = g.length > 1;
+    function month(i, k, v, t) { return '<input class="inp" type="month" data-em="' + k + '" data-i="' + i + '" aria-label="' + esc(t) + '" placeholder="2026-01" value="' + esc(v) + '">'; }
+    function line(i, x, t) { return '<span class="swl">평가<button class="ce-sw" role="switch" aria-checked="' + !x.nk + '" aria-label="' + esc(t) + ' 평가" data-en="' + i + '"></button></span><span class="mm">' + month(i, 'from', x.from, t + ' 평가 첫 달') + '<i>~</i>' + month(i, 'to', x.to, t + ' 평가 마지막 달') + '</span>'; }
+    function eq(k) { return g.every(function (x) { return x[k] === g[0][k]; }) ? g[0][k] : ''; }
+    m = modal((one ? g[0].s : g.length + '곳') + ' KPI 평가', '<p>첫 달을 비우면 처음부터, 마지막 달을 비우면 계속 평가해요.</p>' + (all ? '<div class="pl0 evs"><div><b>모두</b><small id="evm"></small></div>' + line('*', { nk: true, from: eq('from'), to: eq('to') }, '모두') + '<button class="btn sm ghost" id="evz">기간 비우기</button></div>' : '') +
+      '<div class="pls evs">' + g.map(function (x, i) { return '<div data-mk="' + esc('ev-' + x.s + '|' + x.p) + '"><div><b>' + esc(one ? x.p : x.s) + '</b><small data-es="' + i + '"></small></div><div class="evc">' + line(i, x, one ? x.p : x.s + ' ' + x.p) + '</div></div>'; }).join('') + '</div>' +
+      (no.length ? '<p class="hint" style="margin-top:12px">공장이 없는 ' + MAT.nl(no) + '줄은 공장을 지정해야 평가할 수 있어요.</p>' : ''), '<button class="btn" data-act="close">취소</button><button class="btn primary" id="ok">저장</button>', 'lg');
+    function bad(x) { return [x.from, x.to].some(function (v) { return v && !/^\d{4}-(0[1-9]|1[0-2])$/.test(v); }) ? '2026-01처럼 적어 주세요' : x.from && x.to && x.from > x.to ? '마지막 달이 첫 달보다 빨라요' : ''; }
+    /* 상태와, 보이지 않게 되는 기록을 고치는 대로 보여 준다 */
+    var el0 = $$('.pls.evs>div', m);
+    function show() {
+      g.forEach(function (x, i) {
+        var b = bad(x), e = MAT.evState(x.nk, x.off, x.from, x.to, now), n = b ? 0 : x.ms.filter(function (q) { return x.from && q < x.from || x.to && q > x.to; }).length, k = x.nk ? x.ms.length - n : 0, row = el0[i], el = $('[data-es]', row),
+          t = [one ? '' : x.p, b || e[1] + (e[0] === 'off' ? last(x) : ''), k ? '기록이 있는 ' + k + '달은 그대로 보여요' : '', n ? '기간 밖 기록 ' + n + '달은 남겨 두고 안 보여 줘요' : ''].filter(Boolean).join(' · ');
+        if (el.textContent !== t) el.textContent = t; el.classList.toggle('bad', !!b);
+        $$('[data-em]', row).forEach(function (c) { c.classList.toggle('bad', !!b); c.disabled = x.nk; if (c.value !== x[c.getAttribute('data-em')] && c !== document.activeElement) c.value = x[c.getAttribute('data-em')]; }); $('[data-en]', row).setAttribute('aria-checked', !x.nk);
+      });
+      /* '모두'는 모두 켜져 있을 때만 켜짐. 일부만 켜져 있을 때 누르면 모두 켠다 */
+      if (all) { var on = g.filter(function (x) { return !x.nk; }), mix = on.length && on.length < g.length || on.some(function (x) { return x.from !== on[0].from || x.to !== on[0].to; }) ? '서로 달라요' : ''; $('[data-en="*"]', m).setAttribute('aria-checked', on.length === g.length); $$('[data-i="*"], #evz', m).forEach(function (c) { c.disabled = !on.length; }); if ($('#evm', m).textContent !== mix) $('#evm', m).textContent = mix; }
+      $('#ok', m).disabled = g.some(bad) || !g.some(diff);
+    }
+    /* 거래가 끝난 업체를 마지막으로 평가하는 달 */
+    function last(x) { var z = x.to && x.to < x.off ? x.to : x.off; return x.from && x.from > z ? ' · 평가하는 달이 없어요' : ' · ' + z.replace('-', '.') + '까지 평가'; }
+    function diff(x) { return x.nk !== x.w[0] || x.from !== x.w[1] || x.to !== x.w[2]; }
+    function set(i, k, v) { g.forEach(function (x, j) { if ((i === '*' ? !x.nk || k === 'nk' : +i === j)) x[k] = v; }); show(); }
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-en]'); if (b) set(b.getAttribute('data-en'), 'nk', b.getAttribute('aria-checked') === 'true');
+      else if (e.target.closest('#evz')) { set('*', 'from', ''); set('*', 'to', ''); $$('[data-i="*"]', m).forEach(function (c) { c.value = ''; }); }
+    });
+    ['input', 'change'].forEach(function (n) { m.addEventListener(n, function (e) { var k = e.target.getAttribute('data-em'); if (k && !half(e.target)) set(e.target.getAttribute('data-i'), k, e.target.value.trim()); }); });
+    /* 연도나 달 하나만 적은 칸은 값이 빈칸으로 읽힌다. 비운 것으로 저장하지 않게 가린다 */
+    function half(c) { return !c.disabled && !!c.validity && c.validity.badInput; }
+    show();
+    $('#ok', m).onclick = function () {
+      var ch = g.filter(diff), h = $$('[data-em]', m).filter(half)[0]; if (h) { toast('연도와 달을 모두 적어 주세요', null, true); h.focus(); return; }
+      closeModal(); if (!ch.length) return;
+      act('', function (d, un) {
+        var t = [], per = 0, gone = []; un.per = []; ch.forEach(function (x) {
+          var r = find(x), f = x.from !== x.w[1], z = x.to !== x.w[2]; if (!r) { gone.push(one ? x.p : x.s + ' ' + x.p); return; } t.push({ s: r.supplier, p: r.plant, nk: x.nk });
+          if (x.nk !== x.w[0]) MAT.setv(d, r, 'nk', x.nk ? 1 : '', un); if (f || z) { per = 1; un.per.push({ s: r.supplier, p: r.plant, from: f ? x.from : null, to: z ? x.to : null, or: { from: x.from, to: x.to } }); }
+        });
+        /* 창을 연 사이에 다른 탭에서 이름을 바꿨을 수 있다. 그 이름의 줄이 없으면 처음의 줄들이 함께 옮겨 간 곳을 찾는다 */
+        function find(x) {
+          var l = d.rows.filter(function (r) { return x.ids.indexOf(r.id) >= 0 && norm(r.supplier) && norm(r.plant); }), n = d.rows.filter(function (r) { return same(r.supplier, x.s) && same(r.plant, x.p); });
+          return n[0] || (l.length && l.every(function (r) { return same(r.supplier, l[0].supplier) && same(r.plant, l[0].plant); }) ? l[0] : null);
+        }
+        if (!t.length) throw { say: '이 업체는 지워졌어요' }; var w = t.length > 1 ? t.length + '곳' : t[0].s + ' ' + t[0].p, off = t.every(function (x) { return x.nk; }), on = t.every(function (x) { return !x.nk; });
+        return { msg: (per || !off && !on ? w + '의 KPI 평가를 바꿨어요' : josa(w, '을', '를') + (off ? ' KPI 평가에서 뺐어요' : ' 다시 평가해요')) + (gone.length ? '. 그사이 없어진 ' + josa(gone.length > 2 ? gone.length + '곳' : gone.join(', '), '은', '는') + ' 빠졌어요' : '') };
+      }); if (DR) freshDrawer();
+    };
   }
   /* 고른 것이 그 줄의 일부 공장뿐이면 어느 공장만 바뀌는지 적는다. left: 고르지 않은 공장 가운데 결과가 달라지는 것 */
   function only(l, left) {
@@ -3038,7 +3198,7 @@ var CE = function (A) {
   var from = null;
   function markFocus() {
     var a = document.activeElement, k; if (!a || a === document.body || a.closest('#modal-root,#drawer-root')) return;
-    k = ['data-open', 'data-act', 'data-b', 'data-pf', 'data-nf', 'id'].filter(function (n) { return a.getAttribute(n); })[0]; from = k ? '[' + k + '="' + CSS.escape(a.getAttribute(k)) + '"]' + (k === 'data-act' && a.getAttribute('data-to') ? '[data-to="' + CSS.escape(a.getAttribute('data-to')) + '"]' : '') : null;
+    k = ['data-open', 'data-ev', 'data-act', 'data-b', 'data-pf', 'data-nf', 'id'].filter(function (n) { return a.getAttribute(n); })[0]; from = k ? '[' + k + '="' + CSS.escape(a.getAttribute(k)) + '"]' + (k === 'data-act' && a.getAttribute('data-to') ? '[data-to="' + CSS.escape(a.getAttribute('data-to')) + '"]' : '') : null;
   }
   function backFocus() { setTimeout(function () { var a = document.activeElement, e; if (DR || $('#modal-root').innerHTML || a && a !== document.body && a.isConnected && !a.closest('#drawer-root')) return; e = from && $(from); if (e) e.focus({ preventScroll: true }); }, 0); }
   function openRow(id) { markFocus(); var d = D(), r = MAT.byId(d, id); if (!r) { toast('이 줄은 지워졌어요'); return; } DR = load(MAT.unit(d, r)); DR.id = DR.ids[0]; showDrawer(); keepUrl(DR.id); }
@@ -3061,10 +3221,10 @@ var CE = function (A) {
   /* 공장마다의 거래 종료와 KPI 평가 제외 */
   function plantSet() {
     var L = MAT.look(); if (!DR.id && !onPlants().length) return ''; return '<section class="pset"><h3>공장별 설정</h3><div class="set2">' + DR.P.map(function (x) {
-      if (!x.on) return ''; var i = esc(pk(x)), g = x.id && x.p0 && L.kp && !x.f.nk ? L.grade({ supplier: DR.b.supplier, plant: x.p0 }) : null, n = x.p || '공장 없음';
-      return '<div data-mk="ps-' + esc(n) + '"><b>' + esc(n) + '</b>' + (g ? '<small>KPI ' + g.g + '등급 · ' + g.total + '점</small>' : '<small></small>') +
-        '<span class="sws"><span class="swl">거래 종료' + (x.f.off ? '<input type="date" class="inp" data-v="off" data-p="' + i + '" aria-label="' + esc(n) + ' 거래 종료일" value="' + esc(x.f.off) + '">' : '') + sw('off', i, x.f.off, n + ' 거래 종료') + '</span><span class="swl">KPI 평가 제외' + sw('nk', i, x.f.nk, n + ' KPI 평가 제외') + '</span></span></div>';
-    }).join('') + '</div><div class="hint">거래 종료로 바꾸면 새로 등록할 때 나오지 않아요. KPI 평가 제외는 이 업체의 같은 공장 줄에 모두 적혀요.</div></section>';
+      if (!x.on) return ''; var i = esc(pk(x)), q = { supplier: DR.b.supplier, plant: x.p0, off: x.b && x.b.off }, own = x.id && x.p0 && !x.f.nk, g = own && L.kp ? L.grade(q) : null, e = own ? L.ev(q) : null, n = x.p || '공장 없음';
+      return '<div data-mk="ps-' + esc(n) + '"><b>' + esc(n) + '</b>' + '<small>' + [g ? 'KPI ' + g.g + '등급 · ' + g.total + '점' : '', e && e.k && (e.k !== 'on' || MAT.span(e)) && !(e.k === 'off' && x.f.off) ? e.t + ' ' + MAT.span(e) : ''].filter(Boolean).join(' · ') + '</small>' +
+        '<span class="sws"><span class="swl">거래 종료' + (x.f.off ? '<input type="date" class="inp" data-v="off" data-p="' + i + '" aria-label="' + esc(n) + ' 거래 종료일" value="' + esc(x.f.off) + '">' : '') + sw('off', i, x.f.off, n + ' 거래 종료') + '</span><span class="swl">KPI 평가' + sw('nk', i, !x.f.nk, n + ' KPI 평가') + '</span></span></div>';
+    }).join('') + '</div><div class="hint">거래 종료로 바꾸면 새로 등록할 때 나오지 않아요. KPI 평가를 끄면 이 업체의 같은 공장 줄에 모두 적용돼요.</div></section>';
   }
   function drawerHTML() {
     var d = D(), n = !DR.id, r = n ? null : MAT.byId(d, DR.id), u = r && MAT.unit(d, r), h, c, pl = u ? MAT.uval(u, 'plant') : '';
@@ -3088,10 +3248,10 @@ var CE = function (A) {
       l = L.audits(r.supplier); s = L.sup(r.supplier);
       h += '<section><h3>AUDIT <span>' + (l.length ? l.length + '건' : '없음') + '</span>' + (s ? link('audit', 'audits?new=' + enc(s.s.id), 'AUDIT 등록', 'btn sm') : '') + '</h3>' + (l.length ? '<ul class="ul">' + l.slice(0, 3).map(function (a) { return '<li data-mk="a-' + a.id + '">' + link('audit', 'audits?a=' + enc(a.id), '<time>' + dot(a.date) + '</time><span>' + esc([a.type, (a.materials || []).join(', ')].filter(Boolean).join(' · ')) + '</span><em class="' + (a.result ? '' : 'd') + '">' + esc(MAT.short(a)) + (a.score === null || a.score === '' || a.score === undefined ? '' : ' ' + a.score + '점') + '</em>') + '</li>'; }).join('') + '</ul>' + (l.length > 3 && s ? link('audit', 'supplier/' + enc(s.s.id), '이 업체의 AUDIT 모두 보기', 'btn sm ghost') : '') : '') + '</section>';
     }
-    if (r.supplier && L.kp) {
+    if (r.supplier) {
       K = []; no = u.rows.filter(function (x) { return x.plant && x.nk; }).map(function (x) { return x.plant; });
       u.rows.forEach(function (x) { var v = L.ven(x), l = L.months(v); if (x.nk || !v) return; if (!l.length && L.ym && L.sc.active(v, L.ym)) l = [L.ym]; l.slice(0, many ? 1 : 3).forEach(function (ym) { var g = L.sc.score(v, ym); K.push('<li data-mk="k-' + x.id + ym + '">' + link('kpi', 'score?ym=' + ym + '&f=all&v=' + enc(v.id), '<time>' + ym.slice(2, 4) + '년 ' + +ym.slice(5) + '월</time><span>' + (many ? esc(x.plant) + ' · ' : '') + g.total + '점</span><em>' + g.g + '등급</em>') + '</li>'); }); });
-      h += '<section><h3>KPI <span>' + (K.length ? no.length ? '평가 제외 ' + esc(no.join(', ')) : '' : no.length ? '평가 제외' : !u.rows.some(function (x) { return x.plant; }) ? '공장을 지정하면 평가할 수 있어요' : '평가 없음') + '</span></h3>' + (K.length ? '<ul class="ul">' + K.join('') + '</ul>' : '') + '</section>';
+      h += '<section><h3>KPI <span>' + (K.length ? no.length ? '평가 제외 ' + esc(no.join(', ')) : '' : no.length ? '평가 제외' : !u.rows.some(function (x) { return x.plant; }) ? '공장을 지정하면 평가할 수 있어요' : '평가 없음') + '</span>' + (MAT.supRows(D(), r.supplier).some(function (x) { return x.plant; }) ? '<button class="btn sm" data-act="ev-row">평가 기간</button>' : '') + '</h3>' + (K.length ? '<ul class="ul">' + K.join('') + '</ul>' : '') + '</section>';
     }
     return h;
   }
@@ -3106,6 +3266,11 @@ var CE = function (A) {
   function closeDrawer(force) {
     if (!DR) return; if (!force && dirty()) { var m = modal('저장하지 않은 내용이 있어요', '<p>고친 내용을 저장하지 않고 닫을까요?</p>', '<button class="btn" id="drop">저장하지 않고 닫기</button><button class="btn primary" data-act="close">계속 고치기</button>'); $('#drop', m).onclick = function () { closeModal(); closeDrawer(true); }; return; }
     var root = $('#drawer-root'); DR = null; root.classList.remove('dr-in'); keepUrl(); setTimeout(function () { if (!DR) root.innerHTML = ''; }, 190); backFocus();
+  }
+  /* 고치는 중에 KPI 쪽만 바뀌었을 때: 쓰던 칸은 두고 공장별 설정의 짧은 글(등급·평가 상태)만 새로 적는다 */
+  function notes() {
+    var e = document.createElement('div'), o = {}; e.innerHTML = plantSet(); $$('[data-mk]', e).forEach(function (x) { o[x.getAttribute('data-mk')] = $('small', x).textContent; });
+    $$('#drawer-root .pset [data-mk]').forEach(function (x) { var k = x.getAttribute('data-mk'), t = $('small', x); if (k in o && t.textContent !== o[k]) t.textContent = o[k]; });
   }
   /* 칸 아래의 짧은 안내 */
   function hints() {
@@ -3127,7 +3292,7 @@ var CE = function (A) {
     if (!DR || !DR.id) { hints(); return; } var d = D(), r = DR.ids.map(function (i) { return MAT.byId(d, i); }).filter(Boolean)[0], O = DR, t, a = document.activeElement, N, q;
     if (!r) { closeModal(); closeDrawer(true); toast('다른 화면에서 이 줄이 지워졌어요', null, true); return; }
     t = touched(); N = load(MAT.unit(d, r)); N.id = N.ids[0];
-    if (JSON.stringify([N.b, N.P.map(function (x) { return [x.id, x.p0, x.b]; })]) === JSON.stringify([O.b, O.P.filter(function (x) { return x.id; }).map(function (x) { return [x.id, x.p0, x.b]; })])) { if (!t.length && !(a && a.closest && a.closest('#drawer-root'))) showDrawer(); else hints(); return; }
+    if (JSON.stringify([N.b, N.P.map(function (x) { return [x.id, x.p0, x.b]; })]) === JSON.stringify([O.b, O.P.filter(function (x) { return x.id; }).map(function (x) { return [x.id, x.p0, x.b]; })])) { if (!t.length && !(a && a.closest && a.closest('#drawer-root'))) showDrawer(); else { hints(); notes(); } return; }
     DR = N; if (t.length) {
       t.forEach(function (k) { if (ONE.indexOf(k) >= 0) N.v[k] = O.v[k]; });
       O.P.forEach(function (x) {
@@ -3314,30 +3479,51 @@ var CE = function (A) {
     var d = D(), now = inF(d).filter(inS), l = MAT.nl(now), all = MAT.nl(d.rows), s = MAT.nl(picked()), m;
     function split(rows, n) { var k = XL.packs(d, rows).length; return k > n ? '품목코드나 거래 종료가 공장마다 다른 원자재는 줄을 나눠서, 엑셀에는 ' + k + '줄로 나와요.' : ''; }
     if (!d.rows.length) { xls(function () { return XL.form(D()); }, '원자재_raw_data_입력양식.xlsx'); return; }
-    m = modal('엑셀 받기', '<div class="opt">' + (s ? radio('xw', 'sel', '고른 ' + s + '줄', split(picked(), s), w === 'sel') : '') + (now.length < d.rows.length ? radio('xw', 'now', '지금 보이는 ' + l + '줄', split(now, l), w !== 'sel') : '') + radio('xw', 'all', '전체 ' + all + '줄', split(d.rows, all), w !== 'sel' && now.length >= d.rows.length) + radio('xw', 'form', '빈 입력 양식', '적어서 엑셀 가져오기에 넣으면 돼요.') + '</div>', '<button class="btn" data-act="close">취소</button><button class="btn primary" id="ok">받기</button>');
+    m = modal('엑셀 받기', '<div class="opt">' + (s ? radio('xw', 'sel', '고른 ' + s + '줄', split(picked(), s), w === 'sel') : '') + (now.length < d.rows.length ? radio('xw', 'now', '지금 보이는 ' + l + '줄', split(now, l), w !== 'sel') : '') + radio('xw', 'all', '전체 ' + all + '줄', split(d.rows, all), w !== 'sel' && now.length >= d.rows.length) + radio('xw', 'form', '빈 입력 양식', '적어서 ‘엑셀로 등록’에 넣으면 돼요.') + '</div>', '<button class="btn" data-act="close">취소</button><button class="btn primary" id="ok">받기</button>');
     $('#ok', m).onclick = function () {
       var k = $('[name=xw]:checked', m).value, f = '원자재_raw_data_' + MD.today() + '.xlsx'; closeModal(); if (k === 'form') { xls(function () { return XL.form(D()); }, '원자재_raw_data_입력양식.xlsx'); return; }
       xls(function () { var d = D(), l, g = F; if (k === 'all') F = F0(); l = flat(order(d, k === 'all' ? d.rows : k === 'sel' ? picked() : inF(d).filter(inS))); F = g; return XL.list(d, l, k === 'all' ? '전체' : k === 'sel' ? '고른 줄' : '거른 줄'); }, f);
     };
   }
 
-  /* ---------- 엑셀 가져오기 ---------- */
-  var IM = null, KN = { 'new': '새 줄', upd: '바뀌는 줄', same: '같은 줄', bad: '문제 있는 줄' };
-  function vImport() {
-    bar(IM ? '' : '<button class="btn" data-act="form">' + ic('xls') + '빈 양식 받기</button>'); if (IM) return stepTwo();
+  /* ---------- 엑셀로 등록 ----------
+     목록 위의 창에서 파일이나 붙여 넣은 표를 읽고(1), 바뀌는 내용을 보고 넣는다(2). IM이 있으면 2단계다 */
+  var IM = null, reads = 0, KN = { 'new': '새 줄', upd: '바뀌는 줄', same: '같은 줄', bad: '문제 있는 줄' };
+  function imBox() { return $('#modal-root .imw'); }
+  function imOpen(f) { IM = null; reads++; imPaint(true); if (f) readFile(f); }
+  /* 창이 없으면 열고, 있으면 속만 바꾼다. 읽은 뒤에는 바깥을 잘못 눌러 닫히지 않게 한다 */
+  function imPaint(top) {
+    var fo = held(), m = imBox() || modal('엑셀로 등록', '', '', 'lg imw'), b = $('.md-b', m), y = top ? 0 : b.scrollTop, s = $('.scrim', m.parentNode);
+    m.classList.toggle('two', !!IM); b.innerHTML = IM ? stepTwo() : stepOne(); b.scrollTop = y; $('.md-f', m).innerHTML = imFoot(); if (IM) s.removeAttribute('data-act'); else s.setAttribute('data-act', 'close'); fo();
+  }
+  /* 창의 속을 다시 그리기 전에 부른다. 돌려준 함수는 그린 뒤에 같은 단추·칸으로 초점을 되돌린다. 없으면 창에 둔다 */
+  function held() {
+    var a = document.activeElement, w = imBox(), k; if (!a || !w || a === w || !w.contains(a)) return function () { };
+    ['data-ip', 'data-io', 'data-ic', 'data-is', 'data-act'].forEach(function (n) { if (!k && a.hasAttribute(n)) k = '[' + n + '="' + a.getAttribute(n) + '"]'; }); if (!k && a.id) k = '#' + a.id; if (!k && a.tagName === 'SUMMARY') k = 'summary';
+    return function () { if (w.contains(document.activeElement)) return; var e = k && $('.md-b ' + k + ',.md-f ' + k, w); (e && !e.disabled ? e : w).focus({ preventScroll: true }); };
+  }
+  function stepOne() {
     return '<div class="im0"><section class="box"><h3>엑셀 파일</h3><div class="drop" id="drop">' + ic('file') + '<b>파일을 놓거나 눌러서 고르기</b><span>.xlsx · .csv</span><input type="file" id="imFile" accept=".xlsx,.xlsm,.csv,.txt,.xls" aria-label="엑셀 파일 고르기"></div></section>' +
       '<section class="box"><h3>표 붙여 넣기</h3><textarea class="ta imta" id="imText" aria-label="엑셀에서 복사한 표" placeholder="엑셀에서 제목 줄까지 복사해서 여기에 붙여 넣어 주세요" spellcheck="false"></textarea></section></div>' +
       '<p class="hint" style="margin:14px 4px 0;font-size:14.5px">넣기 전에 바뀌는 내용을 먼저 보여 줘요. 파일에 없는 줄은 지우지 않고, 빈칸은 적어 둔 값을 지우지 않아요.</p><div id="imErr"></div>';
   }
+  function imFoot() {
+    if (!IM) return '<button class="btn l" data-act="form">' + ic('xls') + '빈 양식 받기</button><button class="btn" data-act="close">취소</button>';
+    var n = IM.p.n, g = can2() ? goN() : 0;
+    return '<span class="ims">' + (g ? '새 줄 <b>' + n['new'] + '</b>' + (n.upd ? ' · 바뀌는 줄 <b>' + (IM.opt.upd ? n.upd : 0) + '</b>' : '') : can2() ? '넣을 내용이 없어요' : '원자재명이나 업체 열을 골라 주세요') + '</span>' + (can2() && n.upd ? '<label class="ckl"><input type="checkbox" class="ck" data-io="upd"' + (IM.opt.upd ? ' checked' : '') + '>바뀌는 줄도 고치기</label>' : '') +
+      '<button class="btn" data-act="close">취소</button><button class="btn primary" data-act="im-go"' + (g ? '' : ' disabled') + '>' + (g ? g + '줄 넣기' : '넣기') + '</button>';
+  }
+  function imRes() { var fo = held(), e = $('#imRes'), f = imBox(); if (e) e.innerHTML = preview(); if (f) $('.md-f', f).innerHTML = imFoot(); fo(); }
   function imErr(t) { var e = $('#imErr'); if (e) e.innerHTML = t ? '<div class="err" role="alert">' + esc(t) + '</div>' : ''; }
   /* 원자재명이나 업체 열이 있는 첫 시트부터 (표지는 건너뛴다) */
-  function loadSheets(l, name) { var i = -1, any = 0; l.forEach(function (s, k) { if (s.hidden || i >= 0) return; if (IMP.columns(s, IMP.header(s)).some(function (c) { return c.f === 'name' || c.f === 'supplier'; })) i = k; }); if (i < 0) { l.some(function (s, k) { any = k; return !s.hidden; }); i = any; } IM = { sheets: l, name: name, si: i, open: false, see: 'all', opt: { plant0: '', cat0: '', upd: true } }; setSheet(i); draw(); $('.main').scrollTop = 0; }
+  function loadSheets(l, name) { var i = -1, any = 0; l.forEach(function (s, k) { if (s.hidden || i >= 0) return; if (IMP.columns(s, IMP.header(s)).some(function (c) { return c.f === 'name' || c.f === 'supplier'; })) i = k; }); if (i < 0) { l.some(function (s, k) { any = k; return !s.hidden; }); i = any; } IM = { sheets: l, name: name, si: i, open: false, see: 'all', opt: { plant0: '', cat0: '', upd: true } }; setSheet(i); imPaint(true); $('.modal', $('#modal-root')).focus({ preventScroll: true }); }
   function setSheet(i) { IM.si = i; setHead(IMP.header(IM.sheets[i])); }
   function setHead(h) { var s = IM.sheets[IM.si], c = D().cfg, o; IM.hi = h; IM.cols = IMP.columns(s, h, c.imp && c.imp.h); o = IMP.suggest(s, h, IM.cols); ['plant', 'mat', 'sup', 'sep'].forEach(function (k) { IM.opt[k] = o[k]; }); replan(); if (!IM.cols.some(function (c) { return c.f === 'name' || c.f === 'supplier'; })) IM.open = true; }
-  function replan() { var d = D(); IM.col = IMP.collect(d, IM.sheets[IM.si], IM.hi, IM.cols, IM.opt); IM.p = IMP.plan(d, IM.col, IM.opt); if (IM.see !== 'all' && !IM.p.n[IM.see]) IM.see = 'all'; }
+  function replan() { var d = IM.d = D(); IM.col = IMP.collect(d, IM.sheets[IM.si], IM.hi, IM.cols, IM.opt); IM.p = IMP.plan(d, IM.col, IM.opt); if (IM.see !== 'all' && !IM.p.n[IM.see]) IM.see = 'all'; }
   function readFile(f) {
-    if (!f) return; var z = $('#drop'); if (z) z.classList.add('busy'); imErr('');
-    f.arrayBuffer().then(IMP.readBuffer).then(function (l) { loadSheets(l, f.name); }, function (e) { if (z) z.classList.remove('busy'); imErr(e && e.message || '파일을 읽지 못했어요.'); });
+    if (!f) return; var z = $('#drop'), n = ++reads; if (z) z.classList.add('busy'); imErr('');
+    function late() { return n !== reads || !imBox(); }      /* 읽는 사이에 창을 닫았거나 다른 파일을 골랐다 */
+    f.arrayBuffer().then(IMP.readBuffer).then(function (l) { if (!late()) loadSheets(l, f.name); }, function (e) { if (late()) return; if (z) z.classList.remove('busy'); imErr(e && e.message || '파일을 읽지 못했어요.'); });
   }
   function paste(t) { var s; if (!t.trim()) return; s = IMP.parseText(t); if (!s.rows.length || s.ncol < 2) { imErr('표로 읽을 수 없어요. 엑셀에서 두 열 이상을 골라 복사해 주세요.'); return; } loadSheets([s], '붙여 넣은 표'); }
   function can2() { return IM.cols.some(function (c) { return c.f === 'name' || c.f === 'supplier'; }); }
@@ -3355,7 +3541,7 @@ var CE = function (A) {
   }
   function short2(v, k) { return k === 'off' || k === 'state' ? v : v === true ? '예' : v === '' ? '빈칸' : k === 'nk' ? (v ? '제외' : '평가') : v; }
   function preview() {
-    var p = IM.p, n = p.n, all = p.view.length, l = p.view.filter(function (g) { return IM.see === 'all' || g.i.k === IM.see; }), g = goN(), nw = [p.add.plant.length ? '새 공장 ' + p.add.plant.join(', ') : '', p.add.category.length ? '새 종류 ' + p.add.category.join(', ') : ''].filter(Boolean);
+    var p = IM.p, n = p.n, all = p.view.length, l = p.view.filter(function (g) { return IM.see === 'all' || g.i.k === IM.see; }), nw = [p.add.plant.length ? '새 공장 ' + p.add.plant.join(', ') : '', p.add.category.length ? '새 종류 ' + p.add.category.join(', ') : ''].filter(Boolean);
     return '<div class="stats" role="group">' + [['all', '전체', all]].concat(['new', 'upd', 'same', 'bad'].map(function (k) { return [k, KN[k], n[k]]; })).map(function (s) { return '<button class="stat' + (IM.see === s[0] ? ' on' : '') + '" data-ip="' + s[0] + '" aria-pressed="' + (IM.see === s[0]) + '"><span>' + s[1] + '</span><b>' + s[2] + '</b></button>'; }).join('') + '</div>' +
       (nw.length ? '<div class="notice" data-mk="imnew"><span>목록에 없던 이름이에요: <b>' + esc(nw.join(' · ')) + '</b></span></div>' : '') +
       (l.length ? '<div class="tw"><table class="list imt"><thead><tr><th>줄</th><th></th><th>' + esc(MAT.label('supplier')) + '</th><th>' + esc(MAT.label('name')) + '</th><th>' + esc(MAT.label('plant')) + '</th><th>내용</th></tr></thead><tbody>' + l.slice(0, 300).map(function (g, j) {
@@ -3363,19 +3549,18 @@ var CE = function (A) {
         if (i.k === 'bad') t = esc(i.why); else if (i.k === 'upd') t = i.ch.map(function (c) { return '<span class="df"><small>' + esc(MAT.label(c[0])) + '</small><s>' + esc(short2(c[1], c[0])) + '</s><i>→</i><b>' + esc(short2(c[2], c[0])) + '</b></span>'; }).join('');
         else if (i.k === 'new') t = '<span class="sm" style="white-space:normal">' + esc(Object.keys(v).filter(function (k) { return MAT.KEYS.indexOf(k) < 0 && v[k] !== ''; }).map(function (k) { return short2(k === 'state' ? '거래 종료' : v[k], k); }).join(' · ')) + '</span>'; if (g.note) t += '<span class="df"><small>' + esc(g.note) + '</small></span>';
         return '<tr data-mk="im' + i.n + '-' + j + '"><td class="rn">' + i.n + '</td><td><span class="kd ' + i.k + '">' + KN[i.k] + '</span></td><td class="sup"><b>' + esc(w.supplier) + '</b></td><td class="nm"><b>' + esc(w.name) + '</b><span class="s2">' + esc(w.category) + '</span></td><td class="pt"><span class="ps">' + g.plants.map(function (p) { return '<i class="pc">' + esc(p) + '</i>'; }).join('') + '</span></td><td>' + t + '</td></tr>';
-      }).join('') + '</tbody></table></div>' + (l.length > 300 ? '<p class="hint" style="padding:12px 8px">앞의 300줄만 보여 줘요. 넣을 때는 ' + l.length + '줄을 모두 다뤄요.</p>' : '') : '<div class="empty"><b>읽을 줄이 없어요</b>제목 줄이 맞는지 확인해 주세요.</div>') +
-      '<div class="imf"><span>' + (g ? '새 줄 <b>' + n['new'] + '</b>' + (n.upd ? ' · 바뀌는 줄 <b>' + (IM.opt.upd ? n.upd : 0) + '</b>' : '') : '넣을 내용이 없어요') + '</span>' + (n.upd ? '<label class="ckl"><input type="checkbox" class="ck" data-io="upd"' + (IM.opt.upd ? ' checked' : '') + '>바뀌는 줄도 고치기</label>' : '') + '<button class="btn primary" data-act="im-go"' + (g ? '' : ' disabled') + '>' + (g ? g + '줄 넣기' : '넣기') + '</button></div>';
+      }).join('') + '</tbody></table></div>' + (l.length > 300 ? '<p class="hint" style="padding:12px 8px">앞의 300줄만 보여 줘요. 넣을 때는 ' + l.length + '줄을 모두 다뤄요.</p>' : '') : '<div class="empty"><b>읽을 줄이 없어요</b>제목 줄이 맞는지 확인해 주세요.</div>');
   }
-  function imDraw() { var y = $('.main').scrollTop; $('#view').innerHTML = stepTwo(); $('.main').scrollTop = y; }
   function imGo() {
     var b = $('[data-act="im-go"]'); if (b) b.disabled = true; toast('넣는 중이에요', null, true);
-    setTimeout(function () { replan(); careful(function (d, un) { IMP.apply(d, IM.p, IM.opt, un); }, imPut); if (b) b.disabled = false; }, 40);
+    setTimeout(function () { if (!IM) return; replan(); careful(function (d, un) { IMP.apply(d, IM.p, IM.opt, un); }, imPut, imPaint); if (b) b.disabled = false; }, 40);
   }
   function imPut() {
     var ok = act('', function (d, un) {
         var n = IMP.apply(d, IM.p, IM.opt, un), c = d.cfg; c.imp = c.imp || {}; c.imp.h = c.imp.h || {}; if (!IM.cols.own) IM.cols.forEach(function (x) { if (x.h && x.n) c.imp.h[IMP.hkey(x.h)] = x.f; });
         if (!n.add && !n.upd) throw { say: '넣은 줄이 없어요' }; return { msg: [n.add ? '새 줄 ' + n.add + '개를 넣었어요' : '', n.upd ? n.upd + '줄을 고쳤어요' : '', n.miss ? '못 넣은 줄 ' + n.miss + '개' : ''].filter(Boolean).join(' · ') };
-      }, { quiet: 1 }); if (ok) { IM = null; F = F0(); LIST.n = 0; location.hash = '#/list'; }
+      }, { quiet: 1 }), g = F.g; if (!ok) { imPaint(); return; }
+    closeModal(); IM = null; F = F0(); F.g = g; SEL = {}; LIST.n = 0; keepUrl(); $('.main').scrollTop = 0; draw();
   }
 
   /* ---------- 구성 편집 ----------
@@ -3431,7 +3616,7 @@ var CE = function (A) {
     function real(l) { return l.filter(function (x) { return !x.sample; }).length; }
     var N = { rm: L.rm ? '이슈 ' + real(L.rm.issues) + '건' : '', audit: L.au ? 'AUDIT ' + real(L.au.audits) + '건' : '', kpi: L.kp ? '업체 ' + L.kp.vendors.length + '곳' : '' };
     var rows = Object.keys(APN).map(function (a) { var s = inStep(a, d); if (s === false) any = true; return '<div data-mk="st-' + a + '"><dt>' + APN[a] + '<small>' + N[a] + '</small></dt><dd class="stc' + (s ? '' : ' off') + '"><i></i>' + (s === null ? '아직 자료 없음' : s ? '맞춰짐' : '맞추기 전') + '</dd></div>'; }).join('');
-    return '<div class="cards"><section class="box"><h3>백업 · 복원</h3><p>원자재 목록과 구성 편집 내용을 파일 하나로 저장하거나 되돌려요.' + (d.lastBackup ? ' 마지막 백업 ' + esc(d.lastBackup) : '') + '</p><div class="row"><button class="btn primary" data-act="backup">백업 파일 받기</button><button class="btn" data-act="restore">백업에서 복원</button></div></section>' +
+    return '<div class="cards"><section class="box"><h3>백업 · 복원</h3><p>원자재 목록과 구성 편집 내용을 파일 하나로 저장하거나 되돌려요.' + (d.lastBackup ? ' 마지막 백업 ' + esc(d.lastBackup) : '') + '</p><p>KPI 평가 기간은 협력사 KPI 백업에 들어가요.</p><div class="row"><button class="btn primary" data-act="backup">백업 파일 받기</button><button class="btn" data-act="restore">백업에서 복원</button></div></section>' +
       '<section class="box"><h3>함께 쓰는 화면</h3><p>이름을 고치거나 줄을 넣으면 세 화면에도 그대로 들어가요.</p><dl class="kv">' + rows + '</dl>' + (any ? '<div class="row" style="margin-top:12px"><button class="btn" data-act="sync">지금 맞추기</button></div>' : '') + '</section>' +
       '<section class="box"><h3>저장된 내용</h3><p>이 PC의 이 브라우저에만 저장돼 있어요.</p><dl class="kv"><div><dt>업체</dt><dd>' + uniq(d.rows, function (r) { return norm(r.supplier); }) + '곳</dd></div><div><dt>원자재</dt><dd>' + uniq(d.rows, matKey) + '종</dd></div><div><dt>업체·원자재 줄</dt><dd>' + MAT.nl(d.rows) + '</dd></div><div><dt>포털 전체 사용량</dt><dd>' + (size / 1048576).toFixed(1) + ' / 10MB</dd></div></dl></section></div>';
   }
@@ -3454,21 +3639,24 @@ var CE = function (A) {
     });
   }
   function notice() {
-    var d = D(), t = MD.today(), n = d.lastBackup ? Math.round((Date.parse(t) - Date.parse(d.lastBackup)) / 864e5) : null, need = d.rows.length && cur !== 'data' && cur !== 'config' && !IM && (n === null || n >= 7);
+    var d = D(), t = MD.today(), n = d.lastBackup ? Math.round((Date.parse(t) - Date.parse(d.lastBackup)) / 864e5) : null, need = d.rows.length && cur !== 'data' && cur !== 'config' && (n === null || n >= 7);
     $('#notice').innerHTML = need ? '<div class="notice"><span>' + (n === null ? '아직 백업 파일을 받은 적이 없어요.' : '마지막 백업 후 ' + n + '일이 지났어요.') + ' 자료는 이 브라우저에만 저장되니 백업을 받아 두세요.</span><button class="btn sm" data-act="backup">백업 받기</button></div>' : '';
   }
 
-  /* ---------- 창 ---------- */
+  /* ---------- 창 ----------
+     shut: 이 창을 취소하면 돌아갈 창(엑셀로 등록하다가 확인을 받을 때) */
+  var shut = null;
   function modal(title, body, foot, cls) {
-    var root = $('#modal-root'); markFocus();
-    root.innerHTML = '<div class="modal-wrap"><div class="scrim" data-act="close"></div><div class="modal ' + (cls || '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="md-h"><h3>' + esc(title) + '</h3><button class="ib" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="md-b">' + body + '</div><div class="md-f">' + foot + '</div></div></div>';
+    var root = $('#modal-root'); markFocus(); shut = null;
+    root.innerHTML = '<div class="modal-wrap"><div class="scrim" data-act="close"></div><div class="modal ' + (cls || '') + '" tabindex="-1" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="md-h"><h3>' + esc(title) + '</h3><button class="ib" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="md-b">' + body + '</div><div class="md-f">' + foot + '</div></div></div>';
     requestAnimationFrame(function () { root.classList.add('md-in'); }); setTimeout(function () { var b = $('.md-f .primary:not(:disabled)', root) || $('.md-h .ib', root); if (b) b.focus({ preventScroll: true }); }, 60);
     return $('.modal', root);
   }
-  function closeModal() { var root = $('#modal-root'), had = !!root.innerHTML; root.classList.remove('md-in'); root.innerHTML = ''; if (had) backFocus(); }
+  function dismiss() { var f = shut; closeModal(); if (f) f(); else { IM = null; reads++; } }
+  function closeModal() { var root = $('#modal-root'), had = !!root.innerHTML; shut = null; root.classList.remove('md-in'); root.innerHTML = ''; if (had) backFocus(); }
 
   /* ---------- 그리기 ---------- */
-  var V = { list: vList, 'import': vImport, config: 1, data: vData };
+  var V = { list: vList, config: 1, data: vData };
   var PC = '#3B3C42', MOC = { pills: [['.stats', '.stat.on', '::before', PC], ['#gp', '.on', '::before', PC], ['.vtabs', '.on', '::before', PC]], rows: 'table.raw tbody tr[data-row]', nums: '.stat b' };
   function paint() {
     var c = cur === 'config'; $('#view').className = 'view' + (c ? ' v-cfg' : ''); if (c) { bar(); notice(); CFG.mount($('#view'), arg); marks(); return; }
@@ -3477,12 +3665,12 @@ var CE = function (A) {
   function draw() { if (cur === 'config') { paint(); return; } var m = $('.main'), y = m.scrollTop, k = spot(), s = MO.snap(m, MOC); paint(); m.scrollTop = y; more(); now(); put0(k); MO.play(s, m, MOC); }
   function route() {
     CFG.finish();
-    var p = location.hash.replace(/^#\/?/, '').split('?'), h = p[0].split('/'), was = cur, m = $('.main'), s = MO.snap(m, MOC), q = new URLSearchParams(p[1] || ''), nw = h[0] === 'new', row = q.get('row');
-    cur = nw ? 'list' : V[h[0]] ? h[0] : 'list'; arg = h[1] || ''; closeModal(); if (DR) closeDrawer(true); hideSug();
-    if (cur === 'list' && !nw) { if (!row || p[1].split('&').length > 1 || was !== 'list') setF(q); LIST.n = 0; } if (cur !== 'import') IM = null; if (cur !== 'list') SEL = {};
+    var p = location.hash.replace(/^#\/?/, '').split('?'), h = p[0].split('/'), was = cur, m = $('.main'), s = MO.snap(m, MOC), q = new URLSearchParams(p[1] || ''), nw = h[0] === 'new', im = h[0] === 'import', row = q.get('row');
+    cur = nw || im ? 'list' : V[h[0]] ? h[0] : 'list'; arg = h[1] || ''; closeModal(); IM = null; if (DR) closeDrawer(true); hideSug();
+    if (cur === 'list' && !nw && !im) { if (!row || p[1].split('&').length > 1 || was !== 'list') setF(q); LIST.n = 0; } if (cur !== 'list') SEL = {};
     paint(); portalSay({ sqe: 'view', v: cur });
     m.scrollTop = 0; if (was === cur) MO.play(s, m, MOC); else { MO.play(s, m, { pills: [MOC.pills[2]] }); MO.enter($('#view'), MOC); }
-    if (nw) { openNew({ category: q.get('cat') || '', name: q.get('name') || '', supplier: q.get('sup') || '', plant: q.get('plant') || '' }); keepUrl(); } else if (row) openRow(row);
+    if (nw) { openNew({ category: q.get('cat') || '', name: q.get('name') || '', supplier: q.get('sup') || '', plant: q.get('plant') || '' }); keepUrl(); } else if (im) { keepUrl(); imOpen(); } else if (row) openRow(row); else if (cur === 'list' && q.get('eval')) { keepUrl(); evalForm(MAT.supRows(D(), F.sup)); }
   }
   function go(app, sub) { if (INP) portalSay({ sqe: 'go', to: '#/app/' + app + '/' + sub }); else location.href = FILE[app] + '#/' + sub; }
 
@@ -3493,6 +3681,7 @@ var CE = function (A) {
     if ((b = t.closest('[data-sug]'))) { takeSug(+b.getAttribute('data-sug')); return; }
     if ((b = t.closest('a[data-app]'))) { if (INP) { e.preventDefault(); go(b.getAttribute('data-app'), b.getAttribute('data-sub')); } return; }
     if ((b = t.closest('[data-home]'))) { portalSay({ sqe: 'go', to: '#/home?' + b.getAttribute('data-home') + '=' + enc(b.getAttribute('data-nm')) }); return; }
+    if ((b = t.closest('[data-ev]'))) { k = MAT.byId(D(), b.getAttribute('data-ev')); if (k) evalForm(MAT.supRows(D(), k.supplier)); return; }
     if ((b = t.closest('[data-ck]'))) { check(b.getAttribute('data-ck'), b.checked, e.shiftKey); return; }
     if (DR && t.hasAttribute('data-sg') && !$('.sug')) { suggest(t); return; }      /* 이미 커서가 있는 칸을 다시 누름 */
     if (t.id === 'ckall') { (LIST.rows || []).forEach(function (r) { if (t.checked) SEL[r.id] = 1; else delete SEL[r.id]; }); marks(); return; }
@@ -3500,12 +3689,12 @@ var CE = function (A) {
     if ((b = t.closest('[data-g]'))) { k = b.getAttribute('data-g'); F.g = k === 'mat' ? k : ''; LIST.n = 0; keepUrl(); draw(); return; }
     if ((b = t.closest('[data-by]'))) { k = b.getAttribute('data-by'); if (F.by !== k) { F.by = k; F.desc = ''; } else if (!F.desc) F.desc = '1'; else F.by = F.desc = ''; keepUrl(); draw(); return; }
     if ((b = t.closest('[data-b]'))) { bulk(b.getAttribute('data-b')); return; }
-    if ((b = t.closest('[data-ip]'))) { IM.see = b.getAttribute('data-ip'); $('#imRes').innerHTML = preview(); return; }
-    if ((b = t.closest('[data-sw]'))) { k = b.getAttribute('data-sw'); v = atP(b.getAttribute('data-p')); if (!v) return; v.f[k] = v.f[k] ? '' : k === 'off' ? v.b && v.b.off || MD.today() : 1; b.setAttribute('aria-checked', !!v.f[k]); if (k === 'off') showDrawer(); hints(); return; }
+    if ((b = t.closest('[data-ip]'))) { IM.see = b.getAttribute('data-ip'); imRes(); return; }
+    if ((b = t.closest('[data-sw]'))) { k = b.getAttribute('data-sw'); v = atP(b.getAttribute('data-p')); if (!v) return; v.f[k] = v.f[k] ? '' : k === 'off' ? v.b && v.b.off || MD.today() : 1; b.setAttribute('aria-checked', !!v.f[k] === (k !== 'nk')); if (k === 'off') showDrawer(); hints(); return; }
     if (!(b = t.closest('[data-act]'))) { if ((b = t.closest('tr[data-row]')) && !t.closest('select,input,label,.kcell') && !String(getSelection())) openRow(b.getAttribute('data-id')); return; }
     switch (b.getAttribute('data-act')) {
       case 'undo': undo(); break;
-      case 'close': closeModal(); break;
+      case 'close': dismiss(); break;
       case 'close-dr': closeDrawer(); break;
       case 'new': openNew(F.st || F.blank ? {} : { supplier: F.sup || '', name: F.name || (F.q && !D().rows.filter(inS).length ? F.q : ''), category: F.cat === '-' ? '' : F.cat, plant: F.plant === '-' ? '' : F.plant }); break;
       case 'add-to': k = MAT.byId(D(), b.getAttribute('data-id')); if (k) { v = MAT.supRows(D(), k.supplier).map(function (r) { return r.plant; }).filter(function (p, i, a) { return p && a.indexOf(p) === i; }); openNew(mode() === 'mat' ? { name: k.name, category: k.category } : { supplier: k.supplier, plant: v.length === 1 ? v[0] : '' }); } break;
@@ -3521,7 +3710,9 @@ var CE = function (A) {
       case 'copy-row': k = DR.v; openNew({ category: k.category, name: k.name, supplier: k.supplier, itemCode: k.itemCode, spec: k.spec, memo: k.memo }, onPlants()); keepUrl(); break;
       case 'xls': xlsForm(); break;
       case 'form': xls(function () { return XL.form(D()); }, '원자재_raw_data_입력양식.xlsx'); break;
-      case 'im-back': IM = null; draw(); break;
+      case 'ev-row': evalForm(MAT.supRows(D(), DR.b.supplier)); break;
+      case 'import': imOpen(); break;
+      case 'im-back': imOpen(); break;
       case 'im-go': imGo(); break;
       case 'backup': backup(); break;
       case 'restore': $('#restoreFile').click(); break;
@@ -3557,22 +3748,35 @@ var CE = function (A) {
     }
     else if (t.hasAttribute('data-v')) { typed(t); if (t.hasAttribute('data-sg')) { v = MAT.spell(D(), t.getAttribute('data-sg'), t.value); if (v !== t.value && !DR.id) { t.value = v; typed(t); } if (!DR.id || t.getAttribute('data-sg') === 'supplier') follow(t.getAttribute('data-sg')); } if (t.getAttribute('data-v') === 'off' && !t.value) showDrawer(); }
     else if (t.id === 'imFile') readFile(t.files[0]);
-    else if ((k = t.getAttribute('data-ic'))) { IM.cols.forEach(function (c) { if (String(c.i) === k) c.f = t.value; else if (t.value && c.f === t.value && !/^(name|supplier|memo)$/.test(t.value)) c.f = ''; }); IM.open = true; replan(); imDraw(); }
-    else if ((k = t.getAttribute('data-io'))) { IM.opt[k] = t.checked; if (k === 'upd') $('#imRes').innerHTML = preview(); else { IM.open = true; replan(); imDraw(); } }
-    else if ((k = t.getAttribute('data-is'))) { if (k === 'sheet') setSheet(+t.value); else if (k === 'head') setHead(+t.value); else { IM.opt[k] = t.value; IM.open = true; replan(); } imDraw(); }
+    else if ((k = t.getAttribute('data-ic'))) { IM.cols.forEach(function (c) { if (String(c.i) === k) c.f = t.value; else if (t.value && c.f === t.value && !/^(name|supplier|memo)$/.test(t.value)) c.f = ''; }); IM.open = true; replan(); imPaint(); }
+    else if ((k = t.getAttribute('data-io'))) { IM.opt[k] = t.checked; if (k === 'upd') imRes(); else { IM.open = true; replan(); imPaint(); } }
+    else if ((k = t.getAttribute('data-is'))) { if (k === 'sheet') setSheet(+t.value); else if (k === 'head') setHead(+t.value); else { IM.opt[k] = t.value; IM.open = true; replan(); } imPaint(); }
     else if (t.id === 'restoreFile') { var f = t.files[0]; t.value = ''; if (f) restore(f); }
   });
   document.addEventListener('toggle', function (e) { if (e.target.id === 'imMap' && IM) IM.open = e.target.open; }, true);
+  /* 목록에서도 복사한 표를 바로 붙여 넣거나 파일을 끌어 놓으면 '엑셀로 등록' 창이 열린다 */
+  function free() { return cur === 'list' && !DR && !$('#modal-root').innerHTML; }
   document.addEventListener('paste', function (e) {
-    var t = e.target, s = e.clipboardData && e.clipboardData.getData('text/plain') || ''; if (cur !== 'import' || IM || $('#modal-root').innerHTML || DR) return;
-    if (t.id !== 'imText' && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; if (s.indexOf('\t') < 0 && s.indexOf('\n') < 0) return; e.preventDefault(); paste(s);
+    var t = e.target, w = imBox(), s = e.clipboardData && e.clipboardData.getData('text/plain') || ''; if (IM || !w && !free()) return;
+    if (t.id !== 'imText' && t.type !== 'file' && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || s.indexOf('\t') < 0 && (!w || s.indexOf('\n') < 0)) return; e.preventDefault(); if (!w) imOpen(); paste(s);
   });
-  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function (n) { document.addEventListener(n, function (e) { if (cur !== 'import' || IM) return; var z = $('#drop'); e.preventDefault(); if (z) z.classList.toggle('over', n === 'dragenter' || n === 'dragover'); if (n === 'drop' && e.dataTransfer && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); }); });
+  var dragT = 0, escT = 0;
+  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function (n) {
+    document.addEventListener(n, function (e) {
+      var x = e.dataTransfer, z = !IM && imBox() && $('#drop'), over = n === 'dragenter' || n === 'dragover', ok = z || free(); if (!x || Array.prototype.indexOf.call(x.types || [], 'Files') < 0) return;
+      e.preventDefault(); if (!ok) { x.dropEffect = 'none'; return; }      /* 다른 곳에 놓아도 브라우저가 그 파일을 열지 않게 */
+      if (z) z.classList.toggle('over', over); else if (over) { $('#drops').classList.add('on'); clearTimeout(dragT); dragT = setTimeout(function () { $('#drops').classList.remove('on'); }, 600); }
+      if (n === 'drop') { $('#drops').classList.remove('on'); if (x.files[0]) { if (z) readFile(x.files[0]); else imOpen(x.files[0]); } }
+    });
+  });
   document.addEventListener('keydown', function (e) {
     var t = e.target, n = $('.sug') && t.hasAttribute('data-sg') ? sg.l.length : 0; if (e.isComposing) return;      /* 한글을 조합하는 중의 Enter */
     if (n && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); sg.at = e.key === 'ArrowDown' ? (sg.at + 1) % n : (sg.at <= 0 ? n : sg.at) - 1; suggest(t); return; }
     if (n && e.key === 'Enter' && sg.at >= 0) { e.preventDefault(); takeSug(sg.at); return; }
-    if (e.key === 'Escape') { if ($('.sug')) { hideSug(); return; } if ($('#modal-root').innerHTML) closeModal(); else if (DR) closeDrawer(); else if (picked().length && cur === 'list') { SEL = {}; marks(); } return; }
+    if (e.key === 'Escape') { if ($('.sug')) { hideSug(); return; }
+      /* 읽어 둔 표가 있으면 한 번 더 눌러야 닫힌다 */
+      if (IM && imBox() && Date.now() - escT > 4000) { escT = Date.now(); toast('읽은 내용을 버리고 닫으려면 Esc를 한 번 더 눌러 주세요', null, true); return; } escT = 0;
+      if ($('#modal-root').innerHTML) dismiss(); else if (DR) closeDrawer(); else if (picked().length && cur === 'list') { SEL = {}; marks(); } return; }
     if (e.key === 'Enter' && t.hasAttribute('data-newp')) { e.preventDefault(); newPlant(t); return; }
     if (e.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox') { if (t.closest('.modal')) { var ok = $('#ok'); if (ok && !ok.disabled) ok.click(); } else if (t.closest('.drawer')) { hideSug(); t.blur(); saveRow(); } return; }
     if (e.key === 'Tab') trap(e);
@@ -3590,8 +3794,8 @@ var CE = function (A) {
   var redrawT = 0;
   function redraw() {
     clearTimeout(redrawT); var a = document.activeElement, v = $('#view');
-    if ($('#modal-root').innerHTML || document.hasFocus() && a && v.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox') { redrawT = setTimeout(redraw, 1000); return; }
-    if (cur === 'import' && IM) replan(); if (cur !== 'import' || IM) draw(); freshDrawer();
+    if ($('#modal-root').innerHTML || document.hasFocus() && a && v.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox') { if (IM && imBox() && IM.d !== D()) { replan(); imRes(); } redrawT = setTimeout(redraw, 1000); return; }
+    draw(); freshDrawer();
   }
   function changed(k) { if (k && k !== MD.KEY && Object.keys(MD.APPS).every(function (a) { return MD.APPS[a] !== k; })) return; clearTimeout(redrawT); redrawT = setTimeout(redraw, 150); }
   window.addEventListener('storage', function (e) { changed(e.key); });

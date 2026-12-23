@@ -1115,7 +1115,7 @@ var MD = (function () {
       old.forEach(function (p) { if (st.vendors.some(function (v) { return v.plant === p.id; })) st.plants.push(p); });
       groups(d.rows, function (r) { return norm(r.supplier) && norm(r.plant) ? norm(r.supplier) + '|' + norm(r.plant) : null; }).forEach(function (l) {
         var p = kpPlant(st, l[0].plant), v = st.vendors.filter(function (x) { return x.plant === p.id && same(x.name, l[0].supplier); })[0], cats = [], on = l.filter(function (r) { return !r.off; });
-        /* 새 업체는 이번 달부터. 이미 적어 둔 달의 업체 수와 평균이 바뀌지 않게. 앞당기려면 KPI 화면에서 시작 달을 고친다 */
+        /* 새 업체는 이번 달부터. 이미 적어 둔 달의 업체 수와 평균이 바뀌지 않게. 앞당기려면 raw data 목록의 'KPI 평가' 창에서 첫 달을 고친다 */
         if (!v) { v = make1(dig(st, 'v', key2(l[0].plant, l[0].supplier), st.vendors, l, d.n), { id: uid('v'), cats: [], from: last && ym, to: '' }); v.plant = p.id; st.vendors.push(v); }
         v.name = l[0].supplier; (on.length ? on : l).forEach(function (r) { put(cats, r.category); });
         if (cats.length) v.cats = v.cats.map(function (k) { return cats.filter(function (x) { return same(x, k); })[0]; }).filter(Boolean).concat(cats.filter(function (x) { return !v.cats.some(function (k) { return same(x, k); }); }));      /* 적어 둔 차례는 그대로 */
@@ -1314,7 +1314,7 @@ function pageURL(file, sub) {
 }
 var FEATURES = [
   { id: 'mat', name: '원자재 raw data', icon: 'table', file: 'pages/materials.html',
-    views: [['list', '목록'], ['import', '엑셀 가져오기']], alias: { new: 'list' } },
+    views: [['list', '목록']], alias: { new: 'list', import: 'list' } },
   { id: 'rm', name: '원자재 issue 관리 내역', icon: 'box', file: 'pages/rm_issue_v2.html',
     views: [['issues', '목록'], ['materials', '원자재별'], ['dash', '현황판']],
     alias: { material: 'materials' } },
@@ -1322,10 +1322,10 @@ var FEATURES = [
     views: [['audits', 'AUDIT 이력'], ['plan', 'AUDIT 일정'], ['materials', '원자재별 협력사'], ['library', 'QSA·QPA 질문'], ['sheets', '체크시트'], ['dash', '현황판']],
     alias: { supplier: 'materials', sheet: 'sheets', monthly: 'plan' } },
   { id: 'kpi', name: '협력사 KPI', icon: 'chart', file: 'pages/kpi.html',
-    views: [['score', '월별 평가'], ['reply', '불량·지연 대응'], ['trend', '월별 추이'], ['vendors', '업체 목록']] }
+    views: [['score', '월별 평가'], ['reply', '불량·지연 대응'], ['trend', '월별 추이']] }
 ];
-/* 예전에 따로 있던 메뉴의 주소 → 지금 자리 (AUDIT 일정은 AUDIT 관리 안의 화면) */
-var MOVED = { plan: '#/app/audit/plan' };
+/* 예전에 따로 있던 메뉴나 화면의 주소 → 지금 자리 (AUDIT 일정은 AUDIT 관리 안의 화면, KPI의 업체 목록은 raw data 목록) */
+var MOVED = { plan: '#/app/audit/plan', 'kpi/vendors': '#/app/mat/list' };
 function byId(id) { for (var i = 0; i < FEATURES.length; i++) if (FEATURES[i].id === id) return FEATURES[i]; return null; }
 
 var PICON = {
@@ -1406,9 +1406,9 @@ var NAVMO = { rows: '.nw, #pnav > a, #pnav > hr, .si', pops: ['.sub'], pills: [[
 function renderNav() {
   var h = '<a class="ni' + (curId || aiOn ? '' : ' on') + '" href="#/home"' + (curId || aiOn ? '' : ' aria-current="page"') + ' title="홈">' + pic('home') + '<span class="lb">홈</span></a>';
   FEATURES.forEach(function (f) {
-    var on = curId === f.id, open = !!openGrp[f.id], v = viewOf(f);
+    var on = curId === f.id, many = f.views.length > 1, open = many && !!openGrp[f.id], v = viewOf(f);      /* 화면이 하나뿐이면 펼칠 것이 없다 */
     h += '<div class="nw"><a class="ni' + (on ? ' on' : '') + '" href="#/app/' + f.id + '" data-f="' + f.id + '" title="' + esc(f.name) + '"' + (on ? ' aria-current="page"' : '') + '>' + pic(f.icon) + '<span class="lb">' + esc(f.name) + '</span></a>' +
-      '<button class="aff" data-tog="' + f.id + '" aria-expanded="' + open + '" aria-label="' + esc(f.name) + ' 화면 ' + (open ? '접기' : '펼치기') + '">' + pic(open ? 'minus' : 'plus') + '</button></div>';
+      (many ? '<button class="aff" data-tog="' + f.id + '" aria-expanded="' + open + '" aria-label="' + esc(f.name) + ' 화면 ' + (open ? '접기' : '펼치기') + '">' + pic(open ? 'minus' : 'plus') + '</button>' : '') + '</div>';
     if (open) h += '<div class="sub">' + f.views.map(function (x) {
       var son = on && v === x[0];
       return '<a class="si' + (son ? ' on' : '') + '" href="#/app/' + f.id + '/' + x[0] + '"' + (son ? ' aria-current="page"' : '') + '>' + esc(x[1]) + '</a>';
@@ -1745,13 +1745,14 @@ function supView(n) {
   smp = !D.rows.length && (D.issues.some(function (i) { return i.sample; }) || ids.some(function (i) { return au.nm[i].sample; }) || !!D.rm && D.rm.materials.some(function (m) { return m.suppliers.some(function (s) { return (m.sample || s.sample) && MD.same(s.name, n); }); }));
   if (!plants.length) { mats.forEach(function (m) { m.plants.forEach(function (p) { add(plants, p); }); }); vs.forEach(function (v) { add(plants, K.plant(v)); }); }
 
+  var noEval = vs.length > 0 && vs.every(function (v) { return v.nk; }), evalHref = noEval ? '#/app/mat/list?sup=' + enc(n) + '&eval=1' : vs.length ? '#/app/kpi/score' : '';
   var isHref = '#/app/rm/issues/sup-' + enc(n), live = mats.filter(function (m) { return m.on || !m.raw; }), one = live.length === 1 ? live[0] : null, a = l[0], ks = vs.map(function (v) { return K.last(v); }).filter(Boolean), w = worst(ks), same = w ? ks.filter(function (x) { return x.ym === w.ym; }) : [];
   var h = head(word('supplier'), n, [[word('code'), esc(code)], [word('contact'), esc(who)], ['거래', trade(D.rows)], [word('plant'), few(plants, 4)]], tagsOf(D.rows, smp),
     (D.rows.length ? '<a class="btn" href="' + esc('#/app/mat/list?sup=' + enc(n)) + '">raw data 보기</a>' : '') + '<a class="btn primary" href="' + esc('#/app/rm/issues/new?' + where({ cat: one && one.cat, name: one && one.name, sup: n, plant: plants.length === 1 ? plants[0] : '' })) + '">' + pic('plus') + '이슈 등록</a>');
   h += '<div class="tiles">' + issueTiles(D, isHref) +
     (a ? tile('aud', '#/app/audit/audits?a=' + enc(a.id), '최근 AUDIT', hasScore(a) ? parseFloat(a.score) : '–', hasScore(a) ? '점' : '', esc(a.date || '날짜 없음') + ' · ' + l.length + '회', resChip(a.result)) : tile('aud', ids.length ? '#/app/audit/audits?new=' + enc(ids[0]) : '', '최근 AUDIT', '–', '', ids.length ? '이력 없음 · 등록하기' : '이력 없음')) +
     (w ? tile('kpi', '#/app/kpi/score?ym=' + w.ym + '&f=all&v=' + enc(w.v.id), 'KPI · ' + mName(w.ym), w.s.total, '점', esc(same.length > 1 ? '가장 낮은 ' + w.plant + ' · 공장 ' + same.length + '곳' : w.plant) + (w.v.nk ? ' · 평가 제외' : same.length < 2 && w.ym < K.now ? ' · ' + (+K.now.slice(5)) + '월 기록 없음' : ''), grade(w.s, 1))
-      : tile('kpi', vs.length ? '#/app/kpi/vendors' : '', 'KPI', '–', '', vs.length && vs.every(function (v) { return v.nk; }) ? '평가 제외' : '평가한 달 없음')) +
+      : tile('kpi', evalHref, 'KPI', '–', '', noEval ? '평가 제외' : '평가한 달 없음')) +
     tile('fnd', ids.length ? '#/app/audit/audits?s=' + enc(ids[0]) + '&open=1' : '', '개선 미완료 지적', fs.length, '건', fs.some(function (x) { return x.f.due && x.f.due < today(); }) ? '기한 지남 ' + fs.filter(function (x) { return x.f.due && x.f.due < today(); }).length + '건' : fs.length ? '기한 지난 것 없음' : '남은 것 없음') + '</div><div class="board">';
   if (mats.length) h += cell('mats', 'full', '납품 원자재 <small>' + mats.length + '종</small>', '<table class="tb"><thead><tr><th>원자재</th><th>종류</th><th>공장</th><th>품목코드</th><th>규격</th><th class="r">진행 중</th><th class="r">이슈</th></tr></thead><tbody>' + mats.slice(0, 10).map(function (m) {
     return '<tr data-mk="' + esc(m.cat + m.name) + '"><td class="nm"><a href="' + esc(homeHash('mat', m.name)) + '">' + esc(m.name) + '</a>' + (m.raw && !m.on ? ' <span class="tag">거래 종료</span>' : '') + '</td><td data-l="종류">' + esc(m.cat || '–') + '</td><td data-l="공장">' + (few(m.plants, 3) || '–') + '</td><td data-l="품목코드">' + (few(m.codes, 2) || '–') + '</td><td data-l="규격" class="cl">' + (few(m.specs, 2) || '–') + '</td><td class="r" data-l="진행 중">' + num(m.o, isHref) + '</td><td class="r" data-l="이슈">' + num(m.n, isHref) + '</td></tr>';
@@ -1760,7 +1761,7 @@ function supView(n) {
   h += pair(ks.length ? kpiCard(K, vs) : null, td.length ? todoCard(td) : null) +
     pair(auditCard(l, ps, true, au && au.nm, ids.length ? more('#/app/audit/supplier/' + enc(ids[0]), '업체 화면') : ''), findCard(fs, ids.length ? '#/app/audit/audits?s=' + enc(ids[0]) + '&open=1' : '')) + '</div>';
   return h + noneLine([!mats.length && ['mats', D.rows.length ? '납품 원자재명이 비어 있어요' + (cats.length ? ' (' + esc(cats.join(', ')) + ')' : '') + '.' : '납품 원자재가 raw data에 없어요.', '#/app/mat/list?sup=' + enc(n), 'raw data에서 적기'], !D.issues.length && ['iss', '등록된 이슈가 없어요.'],
-    !l.length && ['aud', 'AUDIT 이력이 없어요.', ids.length ? '#/app/audit/audits?new=' + enc(ids[0]) : '', 'AUDIT 등록'], !ks.length && ['kpi', vs.length && vs.every(function (v) { return v.nk; }) ? 'KPI 평가에서 뺀 업체예요.' : 'KPI로 평가한 달이 없어요.', vs.length ? '#/app/kpi/score' : '', '평가하기']]);
+    !l.length && ['aud', 'AUDIT 이력이 없어요.', ids.length ? '#/app/audit/audits?new=' + enc(ids[0]) : '', 'AUDIT 등록'], !ks.length && ['kpi', noEval ? 'KPI 평가에서 뺀 업체예요.' : 'KPI로 평가한 달이 없어요.', evalHref, '평가하기']]);
 }
 function num(n, href) { return n ? '<a class="nu" href="' + esc(href) + '">' + n + '</a>' : '<span class="dim">0</span>'; }
 
@@ -1827,7 +1828,7 @@ function sumView() {
   var m = rmModel(), a = auModel(), r = rawSum(), k = kpiSum(kpi()), y = today().slice(0, 4);
   var h = '<div class="ph"><h1>홈</h1><div class="ph-r"><a class="btn primary" href="#/app/rm/issues/new">' + pic('plus') + '이슈 등록</a></div></div>';
   h += '<section class="hsec"><h2><a href="#/app/mat/list">원자재 raw data</a></h2>';
-  if (!r || !r.all) h += '<div class="blank"><b>아직 원자재 목록이 없어요</b>어느 공장에 어느 업체가 무엇을 납품하는지 적어 두면 이슈·AUDIT·KPI가 함께 써요.<div class="row"><a class="btn" href="#/app/mat/new">' + pic('plus') + '한 줄 추가</a><a class="btn" href="#/app/mat/import">엑셀 가져오기</a></div></div>';
+  if (!r || !r.all) h += '<div class="blank"><b>아직 원자재 목록이 없어요</b>어느 공장에 어느 업체가 무엇을 납품하는지 적어 두면 이슈·AUDIT·KPI가 함께 써요.<div class="row"><a class="btn" href="#/app/mat/new">' + pic('plus') + '한 줄 추가</a><a class="btn" href="#/app/mat/import">엑셀로 등록</a></div></div>';
   else h += '<div class="stats">' + stat('#/app/mat/list?st=on', r.sups, word('supplier')) + stat('#/app/mat/list?g=mat&amp;st=on', r.mats, word('name')) + stat('#/app/mat/list?chk=1', r.chk, '확인 필요') + stat('#/app/mat/list?plant=-&amp;st=on', r.none, word('plant') + ' 없음') + '</div>';
   h += '</section><section class="hsec"><h2><a href="#/app/rm/issues">원자재 issue 관리 내역</a></h2>';
   if (!m || !m.total) {
@@ -1913,7 +1914,8 @@ function showFeature(f, sub, push) {
 var booted = false;
 function route() {
   var m = location.hash.match(/^#\/app\/([^\/?]+)\/?(.*)$/), f = m ? byId(m[1]) : null;
-  if (m && !f && MOVED[m[1]]) { location.replace(MOVED[m[1]]); return; }
+  var to = m && MOVED[f ? f.id + '/' + m[2].split(/[\/?]/)[0] : m[1]];
+  if (to) { location.replace(to); return; }
   var was = curId, first = !booted; booted = true;
   curId = f ? f.id : ''; aiOn = !f && location.hash === '#/ai';
   Object.keys(frames).forEach(function (k) { frames[k].hidden = !f || k !== f.id; });
