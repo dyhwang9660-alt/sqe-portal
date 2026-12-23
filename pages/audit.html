@@ -1923,21 +1923,21 @@ var MD = (function () {
   function key2(a, b) { return norm(a) + '|' + norm(b); }
   function join(a, b) { return !b || a && a.indexOf(b) >= 0 ? a || '' : a ? a + '\n' + b : b; }
   function bury(st, t, k, e, op, c, into) {      /* op: 없앤 일, into: 메모를 이어 붙인 곳 */
-    var b, o = clone(e), was = into ? into.memo || '' : ''; st.md = st.md || {}; b = st.md.bin = st.md.bin || {}; ['suppliers', 'materials', 'code', 'contact', 'md'].forEach(function (x) { delete o[x]; }); o.r = op.id; if (op.to) o.z = c.d.n;
+    var b, o = clone(e), was = into ? into.memo || '' : ''; st.md = st.md || {}; b = st.md.bin = st.md.bin || {}; ['suppliers', 'materials', 'code', 'contact', 'md'].forEach(function (x) { delete o[x]; }); o.r = op.id; o.z = c.d.n; if (!op.to) o.x = 1;      /* z: 어디까지 맞추면서 맡겼는지, x: 줄을 지운 것 */
     if (into && e.memo) { into.memo = join(was, e.memo); if (into.memo !== was) o._ = [into.id, into.memo, was]; }
     delete b[t + k]; b[t + k] = o; k = Object.keys(b); if (k.length > 800) delete b[k[0]];
   }
   function dig(st, t, k, l, rows, n) {
-    var b = st.md && st.md.bin, o = b && b[t + k], x; if (!o) return null; delete b[t + k]; x = [o.r, o.z]; delete o.r; delete o.z; if (!rows.some(function (r) { return x[0] && r.id === x[0] || r.chk && x[1] === n; })) return null;
+    var b = st.md && st.md.bin, o = b && b[t + k], x; if (!o) return null; delete b[t + k]; x = [o.r, o.x ? -1 : o.z]; delete o.r; delete o.z; delete o.x; if (!rows.some(function (r) { return x[0] && r.id === x[0] || r.chk && x[1] === n; })) return null;
     if (o._) { x = l.filter(function (y) { return y.id === o._[0]; })[0]; if (x && x.memo === o._[1]) x.memo = o._[2]; delete o._; }
     if (l.some(function (y) { return y.id === o.id; })) delete o.id; return o;
   }
   /* 보관한 것도 이름 바꾸기를 따라간다. 그래야 이름을 바꾸면서 없어진 것이 되돌릴 때 제 이름으로 돌아온다 */
-  function rebin(st, o) {
+  function rebin(st, o, n) {
     var b = st.md && st.md.bin, m = o.op === 'mat', f, t, p; if (!b || o.op === 'del') return;
-    if (o.op === 'row') {      /* 보관한 KPI 업체의 줄이 다른 공장으로 가면 그 공장의 것으로. 그 공장에 이미 있으면 그대로 둔다 */
+    if (o.op === 'row') {      /* 보관한 KPI 업체의 줄이 다른 공장으로 가면 그 공장의 것으로. 같은 업체·공장의 줄이 여럿이면 먼저 떠난 줄이 맡긴 것을 뒤의 줄이 이어받는다. 그 공장에 이미 있으면 그대로 둔다 */
       f = 'v' + key2(o.from.plant, o.from.supplier); t = 'v' + key2(o.to.plant, o.to.supplier); p = st.plants && kpPlant(st, o.to.plant);
-      if (f !== t && b[f] && b[f].r === o.id && norm(o.to.plant) && same(o.from.supplier, o.to.supplier) && !(p && st.vendors.some(function (v) { return v.plant === p.id && same(v.name, o.to.supplier); }))) { p = b[f]; delete b[f]; b[t] = p; } return;
+      if (f !== t && b[f] && (b[f].r === o.id || b[f].z === n) && norm(o.to.plant) && same(o.from.supplier, o.to.supplier) && !(p && st.vendors.some(function (v) { return v.plant === p.id && same(v.name, o.to.supplier); }))) { p = b[f]; delete b[f]; p.r = o.id; b[t] = p; } return;
     }
     f = m ? key2(o.from.category, o.from.name) : norm(o.from); t = m ? key2(o.to.category, o.to.name) : norm(o.to); if (f === t) return;
     Object.keys(b).forEach(function (k) {
@@ -2162,7 +2162,7 @@ var MD = (function () {
   function sync(app, st) {
     if (!shape(app, st)) return false;
     var was = JSON.stringify(st), d = read() || make(app, st), c = Ctx(d), l = st.md || {}, n = l.id === d.id ? l.n : (l.p || {})[d.id] || 0, ok, had = !!read(), n0 = d.n, l0; tape = [];
-    d.log.forEach(function (o) { if (o.n > n) { APPLY[app](st, o, c); rebin(st, o); } });
+    d.log.forEach(function (o) { if (o.n > n) { APPLY[app](st, o, c); rebin(st, o, d.n); } });
     PUSH[app](st, c); PULL[app](st, d); ok = write(d);
     /* raw data를 저장하지 못했으면(저장 공간 부족) 처음 만든 것은 없던 일로. 그러지 않으면 맞출 때마다 새로 만들어 끝없이 저장한다 */
     if (!ok) while (tape.length) { l0 = tape.pop(); if (l0[2] === undefined) delete l0[0].md[l0[1]]; else l0[0].md[l0[1]] = l0[2]; }      /* 이 화면에서 고친 코드·담당자가 다음에 다시 올라가게 */
