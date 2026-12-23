@@ -109,7 +109,10 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .fx{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 8px 0 14px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;font-weight:500;max-width:260px}
 .fx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fx svg.i{width:15px;height:15px}
-#gp{margin-left:auto}
+#fo{margin-left:auto}
+#gp{margin-left:0}
+.fall{height:38px;padding:0 12px;border-radius:999px;font-size:15px;font-weight:500;color:var(--ink2);white-space:nowrap;transition:background-color .16s,color .16s}
+.fall:hover{background:var(--hover);color:var(--ink)}
 
 /* 표 */
 .tw{overflow-x:auto;margin:0 -10px;padding:0 10px}
@@ -164,10 +167,18 @@ table.list td.gz{border-bottom-color:var(--line2)}
 table.raw tr:hover .ga{color:var(--ink2)}
 table.raw tr:hover .ga:hover{color:#fff}
 .ga svg.i{width:15px;height:15px}
+/* 접고 펼치기: 몇 종인지 적힌 글을 누른다 */
+.fo{margin:-3px -7px;padding:3px 7px;border-radius:9px;font-size:inherit;text-align:left;color:inherit;transition:background-color .16s,color .16s}
+.fo:hover,.fo:focus-visible{background:rgba(20,20,22,.08);color:var(--ink)}
+.fo svg.i{width:13px;height:13px;margin-left:3px;vertical-align:-2px;stroke-width:2.2}
+.fo[aria-expanded=true] svg.i{transform:rotate(180deg)}
+.fp{font-size:14.5px;color:var(--ink2)}
 /* 묶음의 가운데를 보는 동안 위에 붙어 있는 이름 */
 .now{position:sticky;top:calc(var(--th,78px) + var(--nw,0px));z-index:4;height:0;pointer-events:none}
 .now>div{display:flex;align-items:center;gap:9px;height:36px;padding:0 10px 0 50px;background:var(--pane);border-bottom:1px solid var(--line2);font-size:13.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .2s cubic-bezier(.22,.8,.26,1)}
-.now.on>div{opacity:1;transform:none}
+.now.on>div{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.now em{flex:none;margin-left:auto;font-style:normal;font-weight:500;color:var(--ink2)}
+.now.on>div:hover em{text-decoration:underline;text-underline-offset:3px}
 .now b{overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:600;color:var(--ink)}
 .now span{flex:none}
 .miss{font-weight:500!important;color:var(--ink3)!important}
@@ -431,7 +442,8 @@ table.raw tr.ended td:not(.live){color:var(--ink3)}
   .stat span{font-size:14px}
   .stat b{font-size:20px}
   .search{max-width:none;flex-basis:100%}
-  #gp{margin-left:0}
+  #fo{margin-left:0}
+  .fo{display:inline-block;margin:-5px -7px;padding:5px 7px}
   .form,.im0{grid-template-columns:minmax(0,1fr)}
   .fg{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fg>.w2,.fg>.w3{grid-column:1/-1}
@@ -2863,24 +2875,38 @@ var CE = function (A) {
   function scr() { var s = D().cfg.scr, a = -1, b = -1; if (mode() === 'sup') return s; s.forEach(function (c, i) { if (c.indexOf('supplier') >= 0) a = i; if (c.indexOf('name') >= 0) b = i; }); s = s.slice(); if (a >= 0 && a < b) s.splice(a, 1, s.splice(b, 1, s[a])[0]); return s; }
   function piece(u, k) { if (LC[k]) return LC[k](u); var l = MAT.parts(u, k); return l.length === 1 && !l[0][0] ? esc(l[0][1]) : l.map(function (x) { return '<span class="bp"><i>' + esc(x[0]) + '</i>' + esc(x[1]) + '</span>'; }).join(''); }
   function long(k) { return /^(spec|contact|memo)$/.test(k) || /^c_/.test(k); }
+  /* 접은 묶음(u.fold)의 칸. 묶음마다 하나인 값은 펼쳤을 때의 첫 줄과 같고, 줄마다 다른 값은 모아서 적는다. 품목코드·규격처럼 모아 적을 수 없는 것은 비운다 */
+  function foldPiece(u, k) {
+    var l = u.gr.l, m = Object.create(null), o = [], no = 0; if (GL[mode()][k]) return piece(l[0], k); if (k === 'issue' || k === 'state') return LC[k](u);
+    if (k === 'plant') { u.rows.map(function (r) { return [r, '']; }).concat(u.rest.map(function (r) { return [r, ' r']; })).forEach(function (x) { var r = x[0], p = norm(r.plant); if (!p) { if (!x[1]) no++; return; } if (!m[p]) o.push(m[p] = { p: r.plant, c: x[1], off: true }); if (!x[1]) m[p].c = ''; if (!r.off) m[p].off = false; }); m = ended(u); D().lists.plants.forEach(function (p, i) { o.forEach(function (x) { if (same(x.p, p)) x.i = i; }); }); return '<span class="ps">' + o.sort(function (a, b) { return !!a.c - !!b.c || (a.i === undefined ? 999 : a.i) - (b.i === undefined ? 999 : b.i); }).map(function (x) { return '<i class="pc' + x.c + (x.off && !m ? ' x' : '') + '"' + (x.off && !m ? ' title="거래 종료"' : x.c ? ' title="지금 조건에는 맞지 않는 공장"' : '') + '>' + esc(x.p) + '</i>'; }).join('') + (no ? '<span class="sm">' + wordH('plant') + ' 없음 ' + no + '</span>' : '') + '</span>'; }
+    if (k !== 'name' && k !== 'supplier' && k !== 'category') return '';
+    l.forEach(function (x) { var v = x.r[k], n = norm(v); if (!n) no++; else if (!m[n]) { m[n] = 1; o.push(v); } });
+    m = no ? '<span class="sm nb">' + (k === 'name' ? esc(MAT.label(k)) : wordH(k)) + ' 없음 ' + no + '</span>' : ''; if (!o.length) return m;
+    no = k === 'category' ? 2 : 3; return '<span class="' + (k === 'category' ? '' : 'fp') + '" title="' + esc(o.slice(0, 40).join(', ') + (o.length > 40 ? ' …' : '')) + '">' + esc(o.slice(0, no).join(', ')) + (o.length > no ? ' <span class="nb">외 ' + (o.length - no) + '</span>' : '') + '</span>' + (m ? ' ' + m : '');
+  }
+  function foldTags(u) { var n = u.gr.l.filter(function (x) { return x.rows.some(function (r) { return r.chk; }); }).length, o = u.gr.l.filter(ended).length; return (n ? '<span class="tg k">확인 필요 ' + n + '</span>' : '') + (o ? '<span class="tg">거래 종료' + (o < u.gr.l.length ? ' ' + o : '') + '</span>' : ''); }
   /* 묶음에 줄이 여럿이면 무엇이 몇 가지인지 */
   function total(u) { var g = u.gr, n; if (!g || g.l.length < 2) return ''; if (mode() === 'mat') return word('supplier') + ' ' + g.l.length + '곳'; n = uniq(g.rows.concat(g.rest), function (r) { return norm(r.plant); }); return word('name') + ' ' + uniq(g.rows, matKey) + '종' + (n ? ' · ' + word('plant') + ' ' + n + '곳' : ''); }
   /* 칸 하나: [모양, 내용, 좁은 화면에서 앞에 붙는 이름] */
   function cell(u, c) {
+    return u.fold ? cell0(u, c, foldPiece, foldTags, String) : cell0(u, c, piece, tags, function (h) { return /^<select/.test(h) ? h : '<button data-open="' + u.id + '">' + h + '</button>'; });
+  }
+  function cell0(u, c, piece, tags, open) {
     var g = GL[mode()], top = mode() === 'mat' ? 'name' : 'supplier', lead = c.every(function (k) { return g[k]; }), ks = u.g0 === false ? c.filter(function (k) { return !g[k]; }) : c, a, b, x = '',
       cls = (u.gz === false ? lead ? ' gl' : '' : ' gz') + (lead ? ' ld' : '') + ((lead || ks[0] === top) && u.gr && u.gr.on ? ' live' : '');
     if (!ks.length) return ['e' + cls, '', ''];
-    function open(h) { return /^<select/.test(h) ? h : '<button data-open="' + u.id + '">' + h + '</button>'; }
-    a = piece(u, ks[0]); b = ks[1] ? piece(u, ks[1]) : ''; if (a && long(ks[0])) a = '<span class="clip" title="' + esc(MAT.uval(u, ks[0])) + '">' + a + '</span>';
+    a = piece(u, ks[0]); b = ks[1] ? piece(u, ks[1]) : ''; if (a && long(ks[0])) a = '<span class="clip" title="' + esc(MAT.uval(u.fold ? u.gr.l[0] : u, ks[0])) + '">' + a + '</span>';
     if (ks[0] === 'name') a = open(a) + tags(u); if (ks[1] === 'name') b = open(b) + tags(u);
     if (ks[0] === 'name' && c[0] === 'supplier') a = '<span class="s2 m">' + a + '</span>';      /* 업체 이름이 빠진 줄에서도 원자재명은 같은 크기로 */
-    if (ks[0] === top) { x = total(u); if (u.r[ks[0]]) a += '<button class="ga" data-act="add-to" data-id="' + u.id + '" data-to="' + esc(u.r[ks[0]]) + '" aria-label="' + esc(u.r[ks[0]]) + '에 ' + (mode() === 'mat' ? wordH('supplier') : wordH('name')) + ' 추가" title="' + (mode() === 'mat' ? '이 원자재의 업체 추가' : '이 업체의 원자재 추가') + '">' + ic('plus') + '</button>'; }
-    x = (x.length > 18 ? x.split(' · ') : [x]).filter(Boolean).map(function (s) { return '<span class="nb">' + esc(s) + '</span>'; }).join(' · '); if (x && ks[1] === 'name') a += ' <span class="sm">' + x + '</span>'; else b = [b, x].filter(Boolean).join(ks[1] === 'plant' ? ' ' : ' · ');
+    if (ks.indexOf(top) >= 0) x = total(u);
+    if (ks[0] === top) { if (u.r[ks[0]]) a += '<button class="ga" data-act="add-to" data-id="' + u.id + '" data-to="' + esc(u.r[ks[0]]) + '" aria-label="' + esc(u.r[ks[0]]) + '에 ' + (mode() === 'mat' ? wordH('supplier') : wordH('name')) + ' 추가" title="' + (mode() === 'mat' ? '이 원자재의 업체 추가' : '이 업체의 원자재 추가') + '">' + ic('plus') + '</button>'; }
+    x = (x.length > 18 ? x.split(' · ') : [x]).filter(Boolean).map(function (s, i, l) { return '<span class="nb">' + esc(s) + (i === l.length - 1 ? ic('down') : '') + '</span>'; }).join(' · '); if (x) x = '<button class="fo" data-fold="' + u.id + '" aria-expanded="' + !u.fold + '" aria-label="' + esc(u.r[top] + ' ' + total(u)) + '" title="' + (u.fold ? '펼치기' : '접기') + '">' + x + '</button>';
+    if (x && ks[1] === 'name') { x = ' <span class="sm">' + x + '</span>'; if (ks[0] === top) a += x; else b += x; } else b = [b, x].filter(Boolean).join(ks[1] === 'plant' ? ' ' : ' · ');
     return [(LK[ks[0]] || '') + (a || b ? '' : ' e') + cls, a + (b ? '<span class="s2' + (ks[1] === 'name' ? ' m' : '') + '">' + b + '</span>' : ''), LK[ks[0]] ? '' : MAT.label(piece(u, ks[0]) ? ks[0] : ks[1])];
   }
   function sel(u) { var n = u.rows.filter(function (r) { return SEL[r.id]; }).length; return n === u.rows.length ? 2 : n ? 1 : 0; }
   function rowHTML(u) {
-    var r = u.r, k = sel(u); return '<tr data-row data-id="' + u.id + '" class="' + (k ? 'pk ' : '') + (ended(u) ? 'ended' : '') + '"><td class="kcell' + (u.gz ? ' gz' : ' gl') + '"><input type="checkbox" class="ck" data-ck="' + u.id + '" aria-label="' + esc([r.supplier || '업체 없음', r.name || '원자재명 없음', MAT.uval(u, 'plant')].filter(Boolean).join(' ')) + ' 고르기"' + (k === 2 ? ' checked' : '') + '></td>' +
+    var r = u.r, k = sel(u); return '<tr data-row data-id="' + u.id + '" class="' + (k ? 'pk ' : '') + (u.fold ? 'fd ' : '') + (ended(u) ? 'ended' : '') + '"><td class="kcell' + (u.gz ? ' gz' : ' gl') + '"><input type="checkbox" class="ck" data-ck="' + u.id + '" aria-label="' + esc(u.fold ? (mode() === 'mat' ? r.name : r.supplier) + ' ' + total(u) + ' 모두' : [r.supplier || '업체 없음', r.name || '원자재명 없음', MAT.uval(u, 'plant')].filter(Boolean).join(' ')) + ' 고르기"' + (k === 2 ? ' checked' : '') + '></td>' +
       scr().map(function (c) { var x = cell(u, c); return '<td class="' + x[0] + '"' + (x[2] ? ' data-l="' + esc(x[2]) + '"' : '') + '>' + x[1] + '</td>'; }).join('') + '</tr>';
   }
 
@@ -2913,11 +2939,39 @@ var CE = function (A) {
     l = MAT.pack(d, rows); if (rows.length < d.rows.length) { rows.forEach(function (r) { in1[r.id] = 1; }); d.rows.forEach(function (r) { if (!in1[r.id] && r.plant) { var k = MAT.k3(r); (full[k] = full[k] || []).push(r); } }); l.forEach(function (u) { u.rest = (full[u.k] || []).sort(function (a, b) { return at(pi, a.plant) - at(pi, b.plant); }); }); }
     l.sort(std); if (F.by) { l.forEach(function (u) { u.v = sortVal(u, F.by, ci, pi); }); l.map(function (u, i) { return [u, i]; }).sort(function (a, b) { var x = a[0].v, y = b[0].v; return (x === '') - (y === '') || s * (typeof x === 'number' && typeof y === 'number' ? x - y : c(String(x), String(y))) || a[1] - b[1]; }).forEach(function (x, i) { l[i] = x[0]; }); }
     l.forEach(function (u) { var k = gkey(u), g = by[k]; if (!g) gs.push(g = by[k] = { k: k, l: [], rows: [], rest: [], on: !!live[k] }); g.l.push(u); g.rows = g.rows.concat(u.rows); g.rest = g.rest.concat(u.rest || []); if (!ended(u)) g.on = true; u.gr = g; });
+    /* 이슈로 정렬하면 묶음끼리는 합계로 견준다. 접은 줄에 적히는 수와 차례가 맞고, 접거나 펼쳐도 자리가 바뀌지 않는다 */
+    if (F.by === 'issue') gs = gs.map(function (g, i) { return [g, MAT.look().uissues(g).length, i]; }).sort(function (a, b) { return !a[1] - !b[1] || s * (a[1] - b[1]) || a[2] - b[2]; }).map(function (x) { return x[0]; });
     gs.forEach(function (g) { g.l.forEach(function (u, i) { u.g0 = !i; u.gz = i === g.l.length - 1; out.push(u); }); }); return out;
   }
   function flat(l) { return [].concat.apply([], l.map(function (u) { return u.rows; })); }
   function sortVal(u, k, ci, pi) { var v, o; if (k === 'category' || k === 'plant') { v = (k === 'plant' ? pi : ci)[norm(u.r[k])]; return v === undefined ? '' : v; } if (k === 'audit') { o = MAT.look().audit(u.r); return o && o.date || ''; } if (k === 'grade') { v = ''; u.rows.forEach(function (r) { o = r.nk ? null : MAT.look().grade(r); if (o && (v === '' || o.total < v)) v = o.total; }); return v; } if (k === 'ev') { v = ''; u.rows.forEach(function (r) { o = ['on', 'pre', 'end', 'off', 'nk'].indexOf(MAT.look().ev(r).k); if (o >= 0 && (v === '' || o < v)) v = o; }); return v; } if (k === 'state') { v = MAT.uval(u, k); return v === '확인 필요' ? 0 : v === '거래 중' ? 1 : 2; } return MAT.uval(u, k); }
   function some(a, b) { return LIST.l.slice(a, b).map(rowHTML).join(''); }
+
+  /* ---------- 접고 펼치기 ---------- */
+  /* 무엇을 접어 두었는지는 이 브라우저에 남는다: { sup|mat: { all 모두 접어 둠, x 그와 반대인 묶음 } }. 모두 접어 두면 나중에 들어온 업체도 접혀 있다.
+     찾거나 거르는 동안에는 맞는 줄이 안 숨게 펼쳐 놓고 시작하고, 그때 접은 것은 그 조건에서만 쓴다 */
+  var FK = 'sqe-mat-fold', FM = null, FT = null, FN = false;      /* FN: 저장하지 못해 이 탭에서만 기억한다 */
+  function folds() {
+    var o = null, k = ['q', 'sup', 'name', 'plant', 'cat', 'st', 'ev', 'blank'].map(function (k) { return F[k]; }).join('\n'); if (k.trim()) { k += '\n' + mode(); if (!FT || FT.k !== k) FT = { k: k, all: 0, x: {} }; return FT; } FT = null;
+    if (!FN) try { o = JSON.parse(localStorage.getItem(FK)); } catch (e) { } o = o && typeof o === 'object' ? o : FM || {}; ['sup', 'mat'].forEach(function (m) { if (!o[m] || !o[m].x || typeof o[m].x !== 'object') o[m] = { all: 0, x: {} }; }); FM = o; return o[mode()];
+  }
+  function foldSave() { if (!FT) try { localStorage.setItem(FK, JSON.stringify(FM)); FN = false; } catch (e) { FN = true; } }
+  /* 화면의 줄 → 접은 묶음은 한 줄로 */
+  function tuck(l) {
+    var o = [], b = folds(); LIST.many = LIST.open = 0;
+    l.forEach(function (u) {
+      var g = u.gr, f = g.l.length > 1, c = f && !b.all !== !b.x['$' + g.k]; if (f && u.g0) { LIST.many++; if (!c) LIST.open++; }
+      if (!c) o.push(u); else if (u.g0) o.push({ fold: 1, id: u.id, k: u.k, r: u.r, rows: g.rows, rest: g.rest, gr: g, g0: true, gz: true });
+    }); return o;
+  }
+  function foldSet(g, on) { var b = folds(), k = '$' + g.k; if (!!b.all === !!on) delete b.x[k]; else b.x[k] = 1; foldSave(); }
+  function spin(id) { var e = $('[data-fold="' + CSS.escape(id) + '"] svg'); if (e) MO.an(e, { transform: e.closest('[aria-expanded=true]') ? 'rotate(0deg)' : 'rotate(180deg)' }, 260); }
+  function toggle(id, up) { var u = LIST.l.filter(function (u) { return u.id === id; })[0]; if (!u || u.gr.l.length < 2) return; foldSet(u.gr, !u.fold); draw(up ? id : ''); spin(id); }
+  /* 내려 보다가 위에 붙은 이름을 눌러 접는다. 접은 줄이 그 자리에 보이게 올린다 */
+  function foldHere(id) { toggle(id, true); $$('table.raw tr[data-id="' + CSS.escape(id) + '"] td').forEach(MO.flash); }
+  function seat(id) { var m = $('.main'), n = $('#now'), tr = $('table.raw tr[data-id="' + CSS.escape(id) + '"]'); if (tr && n) m.scrollTop += tr.getBoundingClientRect().top - m.getBoundingClientRect().top - parseFloat(getComputedStyle(n).top); }
+  function foldAll() { var b = folds(); b.all = LIST.open ? 1 : 0; b.x = {}; foldSave(); draw(); }
+  function foldBtn() { return LIST.many ? '<button class="fall" data-act="fold-all">모두 ' + (LIST.open ? '접기' : '펼치기') + '</button>' : ''; }
 
   /* ---------- 목록 ---------- */
   function fsel(id, label, l, v) { return '<label class="fsel' + (v ? ' on' : '') + '" data-k="' + id + '"><select data-fs="' + id + '" aria-label="' + label + '"><option value="">' + label + ' 전체</option>' + l.map(function (o) { o = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(o[0]) + '"' + (o[0] === v || v && v !== '-' && same(o[0], v) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' + ic('down') + '</label>'; }
@@ -2931,11 +2985,11 @@ var CE = function (A) {
     var on1 = /^o/.test(F.st), z = on1 ? a.filter(function (r) { return !r.off === (F.st === 'on'); }) : a;      /* 거래 중·거래 종료만 보는 동안에는 그 안에서 센다 */
     var S = [['sup', wordH('supplier'), uniq(z, function (r) { return norm(r.supplier); })], ['mat', wordH('name'), uniq(z, matKey)], ['chk', '확인 필요', MAT.nl(a.filter(function (r) { return r.chk; }))], ['blank', '빈칸 있음', MAT.nl(a.filter(function (r) { return !r.off && MAT.blanks(r).length; }))]];
     h = '<div class="stats n4" role="group">' + S.map(function (s) { return '<button class="stat' + (on === s[0] ? ' on' : '') + '" data-st="' + s[0] + '" aria-pressed="' + (on === s[0]) + '"><span>' + s[1] + '</span><b>' + s[2] + '</b></button>'; }).join('') + '</div>';
-    LIST.l = order(d, l); LIST.rows = l; nn = LIST.l.length;
+    LIST.l = order(d, l); LIST.rows = l; nn = LIST.l.length; LIST.many = 0;
     if (F.st === 'chk' && l.length) { LIST.l.forEach(function (u) { var k = MAT.from(u.rows.filter(function (r) { return r.chk; })[0]); ck[k] = (ck[k] || 0) + 1; }); h += '<div class="notice" data-mk="nchk"><span><b>' + Object.keys(ck).map(function (k) { return k + ' ' + ck[k]; }).join(' · ') + '</b> 화면에서 자동으로 들어온 줄이에요. 이름이 맞는지 보고 확인해 주세요.</span><button class="btn sm primary" data-act="chk-all">' + nn + '줄 모두 확인 완료</button></div>'; }
     if (np) h += '<div class="notice" data-mk="nplant"><span>' + wordH('plant') + ' 칸이 비어 있는 줄이 <b>' + np + '줄</b> 있어요. 이 칸을 채워야 KPI를 평가할 수 있어요.</span><button class="btn sm' + (F.st === 'chk' ? '' : ' primary') + '" data-act="plant-blank">한꺼번에 지정</button></div>';
     if (!l.length) return h + '<div class="empty"><b>' + (F.st === 'chk' && !F.q ? '확인할 줄이 없어요' : F.blank && !F.q ? '빈칸이 있는 줄이 없어요' : '찾는 줄이 없어요') + '</b><div class="row">' + (any ? '<button class="btn" data-act="f-clear">조건 지우기</button>' : '') + (F.q || F.sup || F.name ? '<button class="btn primary" data-act="new">' + ic('plus') + '새 줄 추가</button>' : '') + '</div></div>';
-    LIST.n = Math.min(LIST.l.length, Math.max(STEP, LIST.n));
+    LIST.l = tuck(LIST.l); LIST.n = Math.min(LIST.l.length, Math.max(STEP, LIST.n));
     return h + '<div class="now" id="now" aria-hidden="true" data-mo="off"><div></div></div><div class="tw fit"><table class="list raw' + (mode() === 'mat' ? ' bymat' : '') + '"><thead>' + ths() + '</thead><tbody>' + some(0, LIST.n) + '</tbody></table></div>' + (LIST.n < LIST.l.length ? '<div class="more" id="more"></div>' : '');
   }
   /* 거르기에 업체·공장마다 센 곳 수를 함께 적는다 */
@@ -2943,19 +2997,19 @@ var CE = function (A) {
   function vList() {
     var d = D(); bar('<button class="btn" data-act="import">' + ic('file') + '엑셀로 등록</button><button class="btn" data-act="xls">' + ic('xls') + '엑셀 받기</button><button class="btn primary" data-act="new">' + ic('plus') + '새 줄</button>');
     if (!d.rows.length) { bar(); return '<div class="empty big"><b>원자재 목록을 넣어 주세요</b>여기에 넣은 원자재와 업체를 이슈·AUDIT·KPI 화면이 함께 써요.<div class="row"><button class="btn primary" data-act="import">' + ic('file') + '엑셀로 등록</button><button class="btn" data-act="new">직접 추가</button><button class="btn ghost" data-act="form">빈 양식 받기</button></div></div>'; }
-    return '<div class="fbar"><div class="search">' + ic('find') + '<input id="q" type="search" placeholder="' + wordH('name') + '·' + wordH('supplier') + '·코드·규격 찾기" aria-label="찾기" autocomplete="off" value="' + esc(F.q) + '"></div>' +
+    var res = results(); return '<div class="fbar"><div class="search">' + ic('find') + '<input id="q" type="search" placeholder="' + wordH('name') + '·' + wordH('supplier') + '·코드·규격 찾기" aria-label="찾기" autocomplete="off" value="' + esc(F.q) + '"></div>' +
       fsel('plant', wordH('plant'), d.lists.plants.concat(d.rows.some(function (r) { return !r.plant; }) ? [['-', word('plant') + ' 없음']] : []), F.plant) + fsel('cat', wordH('category'), d.lists.categories.concat(d.rows.some(function (r) { return !r.category; }) ? [['-', word('category') + ' 없음']] : []), F.cat) + fsel('sup', wordH('supplier'), sups(d), F.sup) + fsel('st', '상태', [['on', '거래 중'], ['off', '거래 종료'], ['chk', '확인 필요']], F.st) + fsel('ev', 'KPI 평가', evN(d), F.ev) +
       (F.name ? '<button class="fx" data-act="f-name" aria-label="원자재명 조건 지우기"><span>' + esc(F.name) + '</span>' + ic('x') + '</button>' : '') +
-      '<div class="pills s" id="gp" role="group" aria-label="묶어 보기">' + [['sup', wordH('supplier') + '별'], ['mat', wordH('name') + '별']].map(function (g) { return '<button data-g="' + g[0] + '"' + (mode() === g[0] ? ' class="on" aria-pressed="true"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div></div><div id="res">' + results() + '</div>';
+      '<span id="fo">' + foldBtn() + '</span><div class="pills s" id="gp" role="group" aria-label="묶어 보기">' + [['sup', wordH('supplier') + '별'], ['mat', wordH('name') + '별']].map(function (g) { return '<button data-g="' + g[0] + '"' + (mode() === g[0] ? ' class="on" aria-pressed="true"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div></div><div id="res">' + res + '</div>';
   }
   /* 찾는 말을 적는 동안에는 결과만 다시 그린다 */
-  function find() { LIST.n = 0; keepUrl(); $('#res').innerHTML = results(); fit(); marks(); }
+  function find() { LIST.n = 0; keepUrl(); $('#res').innerHTML = results(); $('#fo').innerHTML = foldBtn(); fit(); marks(); }
   /* 원자재가 많은 업체를 내려 보는 동안에도 어느 업체인지 위에 보인다 (원자재별로 볼 때는 원자재명) */
   function now() {
     var n = $('#now'), b = $('table.raw tbody'), l, y, u, r, i = 0, j, m, on = false, h; if (!n || !b || !(l = b.rows).length) return; y = $('.main').getBoundingClientRect().top + parseFloat(getComputedStyle(n).top) + 36; j = l.length;
     while (i < j) { m = (i + j) >> 1; if (l[m].getBoundingClientRect().bottom > y) j = m; else i = m + 1; }
-    u = LIST.l[i]; if (u && l[i] && u.gr.l.length > 1 && u.r[mode() === 'mat' ? 'name' : 'supplier']) { r = l[i].getBoundingClientRect(); on = u.g0 ? r.top < y - 72 && r.bottom > y : r.top < y; }
-    if (on) { h = '<b>' + esc(u.r[mode() === 'mat' ? 'name' : 'supplier']) + '</b><span>' + esc(total(u)) + '</span>'; if (n._h !== h) { n._h = h; n.firstChild.innerHTML = h; } } n.classList.toggle('on', on);
+    u = LIST.l[i]; if (u && l[i] && !u.fold && u.gr.l.length > 1 && u.r[mode() === 'mat' ? 'name' : 'supplier']) { r = l[i].getBoundingClientRect(); on = u.g0 ? r.top < y - 72 && r.bottom > y : r.top < y; }
+    if (on) { h = '<b>' + esc(u.r[mode() === 'mat' ? 'name' : 'supplier']) + '</b><span>' + esc(total(u)) + '</span>' + '<em>접기</em>'; n._u = u.gr.l[0].id; if (n._h !== h) { n._h = h; n.firstChild.innerHTML = h; } } n.classList.toggle('on', on);
   }
   /* 아래로 내리면 이어서 그린다 */
   function more() {
@@ -2963,7 +3017,7 @@ var CE = function (A) {
     t = LIST.n; LIST.n = Math.min(LIST.l.length, t + STEP); $('table.raw tbody').insertAdjacentHTML('beforeend', some(t, LIST.n)); if (LIST.n >= LIST.l.length) m.remove();
   }
   /* 다시 그린 뒤에도 키보드로 누르던 단추에 초점이 남는다 */
-  function spot() { var a = document.activeElement, k; if (!a || !a.closest || !a.closest('#view,#bulk,#bar')) return ''; k = ['data-by', 'data-g', 'data-st', 'data-pf', 'data-nf', 'data-b', 'data-ck', 'data-ev', 'data-open', 'data-act'].filter(function (n) { return a.getAttribute(n); })[0]; return k ? [k, a.getAttribute(k), a.getAttribute('data-to')] : ''; }
+  function spot() { var a = document.activeElement, k; if (!a || !a.closest || !a.closest('#view,#bulk,#bar')) return ''; k = ['data-by', 'data-g', 'data-st', 'data-pf', 'data-nf', 'data-b', 'data-ck', 'data-ev', 'data-fold', 'data-open', 'data-act'].filter(function (n) { return a.getAttribute(n); })[0]; return k ? [k, a.getAttribute(k), a.getAttribute('data-to')] : ''; }
   function put0(s) {
     var a = document.activeElement, e; if (!s || a && a !== document.body && a.isConnected || DR || $('#modal-root').innerHTML) return;
     e = $('[' + s[0] + '="' + CSS.escape(s[1]) + '"]' + (s[2] ? '[data-to="' + CSS.escape(s[2]) + '"]' : '')) || /^data-[pn]f$/.test(s[0]) && $('[data-open="' + CSS.escape(s[1]) + '"]') || s[0] === 'data-b' && $('#bulk button'); if (e) e.focus({ preventScroll: true });
@@ -2986,7 +3040,7 @@ var CE = function (A) {
   }
   var lastCk = '';
   function check(id, on, shift) {
-    var l = LIST.l.map(function (u) { return u.id; }), a = l.indexOf(lastCk), b = l.indexOf(id);
+    var l = LIST.l.map(function (u) { return u.id; }), a = l.indexOf(lastCk), b = l.indexOf(id); if (a < 0) LIST.l.forEach(function (u, i) { if (u.fold && u.rows.some(function (r) { return r.id === lastCk; })) a = i; });
     (shift && a >= 0 && b >= 0 ? LIST.l.slice(Math.min(a, b), Math.max(a, b) + 1) : LIST.l.slice(b, b + 1)).forEach(function (u) { u.rows.forEach(function (r) { if (on) SEL[r.id] = 1; else delete SEL[r.id]; }); }); lastCk = id; marks();
   }
   function each(ids, d, fn) { var n = 0; ids.forEach(function (i) { var r = MAT.byId(d, i); if (r && fn(r) !== false) n++; }); return n; }
@@ -3471,7 +3525,10 @@ var CE = function (A) {
     if (!ok) return; if (next) { openNew({ supplier: v.supplier, category: v.category }, P); var e = $('#drawer-root [data-v="name"]'); if (e) { e.focus(); hideSug(); } } else { closeDrawer(true); lit(id); }
   }
   /* 방금 고친 줄을 잠깐 짙게 */
-  function lit(id) { var u = id && LIST.l.filter(function (u) { return u.rows.some(function (r) { return r.id === id; }); })[0], tr = u && $('table.raw tr[data-id="' + u.id + '"]'); if (tr) { var b = tr.getBoundingClientRect(); if (b.top < 140 || b.bottom > innerHeight - 60) tr.scrollIntoView({ block: 'center' }); $$('td', tr).forEach(MO.flash); } }
+  function lit(id) {
+    function at() { return id && LIST.l.filter(function (u) { return u.rows.some(function (r) { return r.id === id; }); })[0]; }
+    var u = at(), tr; if (u && u.fold) { foldSet(u.gr, false); draw(); u = at(); } tr = u && $('table.raw tr[data-id="' + u.id + '"]'); if (tr) { var b = tr.getBoundingClientRect(); if (b.top < 140 || b.bottom > innerHeight - 60) tr.scrollIntoView({ block: 'center' }); $$('td', tr).forEach(MO.flash); }
+  }
 
   /* ---------- 엑셀 받기 ---------- */
   function xls(make, name) { toast('엑셀 파일을 만드는 중이에요', null, true); SQEAsset.excel().then(function () { return XL.save(make(), name); }).then(function () { toast('엑셀 파일을 받았어요'); }, function (e) { console.error(e); toast(e && e.tool ? e.message : '엑셀 파일을 만들지 못했어요', null, true); }); }
@@ -3662,7 +3719,7 @@ var CE = function (A) {
     var c = cur === 'config'; $('#view').className = 'view' + (c ? ' v-cfg' : ''); if (c) { bar(); notice(); CFG.mount($('#view'), arg); marks(); return; }
     $('#view').innerHTML = V[cur](); notice(); fit(); marks();
   }
-  function draw() { if (cur === 'config') { paint(); return; } var m = $('.main'), y = m.scrollTop, k = spot(), s = MO.snap(m, MOC); paint(); m.scrollTop = y; more(); now(); put0(k); MO.play(s, m, MOC); }
+  function draw(id) { if (cur === 'config') { paint(); return; } var m = $('.main'), y = m.scrollTop, k = spot(), s = MO.snap(m, MOC); paint(); m.scrollTop = y; if (id) seat(id); more(); now(); put0(k); MO.play(s, m, MOC); }
   function route() {
     CFG.finish();
     var p = location.hash.replace(/^#\/?/, '').split('?'), h = p[0].split('/'), was = cur, m = $('.main'), s = MO.snap(m, MOC), q = new URLSearchParams(p[1] || ''), nw = h[0] === 'new', im = h[0] === 'import', row = q.get('row');
@@ -3691,7 +3748,9 @@ var CE = function (A) {
     if ((b = t.closest('[data-b]'))) { bulk(b.getAttribute('data-b')); return; }
     if ((b = t.closest('[data-ip]'))) { IM.see = b.getAttribute('data-ip'); imRes(); return; }
     if ((b = t.closest('[data-sw]'))) { k = b.getAttribute('data-sw'); v = atP(b.getAttribute('data-p')); if (!v) return; v.f[k] = v.f[k] ? '' : k === 'off' ? v.b && v.b.off || MD.today() : 1; b.setAttribute('aria-checked', !!v.f[k] === (k !== 'nk')); if (k === 'off') showDrawer(); hints(); return; }
-    if (!(b = t.closest('[data-act]'))) { if ((b = t.closest('tr[data-row]')) && !t.closest('select,input,label,.kcell') && !String(getSelection())) openRow(b.getAttribute('data-id')); return; }
+    if ((b = t.closest('[data-fold]'))) { toggle(b.getAttribute('data-fold')); return; }
+    if ((b = t.closest('#now'))) { foldHere(b._u); return; }
+    if (!(b = t.closest('[data-act]'))) { if ((b = t.closest('tr[data-row]')) && !t.closest('select,input,label,.kcell') && !String(getSelection())) (b.classList.contains('fd') ? toggle : openRow)(b.getAttribute('data-id')); return; }
     switch (b.getAttribute('data-act')) {
       case 'undo': undo(); break;
       case 'close': dismiss(); break;
@@ -3699,6 +3758,7 @@ var CE = function (A) {
       case 'new': openNew(F.st || F.blank ? {} : { supplier: F.sup || '', name: F.name || (F.q && !D().rows.filter(inS).length ? F.q : ''), category: F.cat === '-' ? '' : F.cat, plant: F.plant === '-' ? '' : F.plant }); break;
       case 'add-to': k = MAT.byId(D(), b.getAttribute('data-id')); if (k) { v = MAT.supRows(D(), k.supplier).map(function (r) { return r.plant; }).filter(function (p, i, a) { return p && a.indexOf(p) === i; }); openNew(mode() === 'mat' ? { name: k.name, category: k.category } : { supplier: k.supplier, plant: v.length === 1 ? v[0] : '' }); } break;
       case 'f-clear': k = F.g; F = F0(); F.g = k; LIST.n = 0; keepUrl(); draw(); break;
+      case 'fold-all': foldAll(); break;
       case 'f-name': F.name = ''; LIST.n = 0; keepUrl(); draw(); break;
       case 'chk-all': okRows(LIST.rows.filter(function (r) { return r.chk; })); break;
       case 'plant-blank': plantForm(LIST.rows.filter(function (r) { return !r.plant && !r.off; })); break;
@@ -3797,7 +3857,7 @@ var CE = function (A) {
     if ($('#modal-root').innerHTML || document.hasFocus() && a && v.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox') { if (IM && imBox() && IM.d !== D()) { replan(); imRes(); } redrawT = setTimeout(redraw, 1000); return; }
     draw(); freshDrawer();
   }
-  function changed(k) { if (k && k !== MD.KEY && Object.keys(MD.APPS).every(function (a) { return MD.APPS[a] !== k; })) return; clearTimeout(redrawT); redrawT = setTimeout(redraw, 150); }
+  function changed(k) { if (k && k !== MD.KEY && k !== FK && Object.keys(MD.APPS).every(function (a) { return MD.APPS[a] !== k; })) return; clearTimeout(redrawT); redrawT = setTimeout(redraw, 150); }
   window.addEventListener('storage', function (e) { changed(e.key); });
   window.addEventListener('message', function (e) {
     var d = e.data; if (e.source !== window.parent || !d) return;
