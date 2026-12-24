@@ -17,7 +17,7 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const PORTAL_ORIGINS = ['https://dyhwang9660-alt.github.io', 'null', 'file://'];   // null·file:// 은 업데이트 파일로 연 포털
 const DATA = process.env.SQE_MCP_DATA || path.join(__dirname, 'sqe_mcp_data');
 const OLD_PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];    // initialize로 시작하는 방식
@@ -66,14 +66,14 @@ function putOp(st, op) {
 }
 
 /* 포털 자료의 사본(snap) + 포털이 아직 받아 가지 않은 변경(ops) */
-const S = { sid: '', client: null, seq: 0, ops: [], acked: { rm: 0, audit: 0 }, log: [], synced: '', snap: { rm: null, audit: null }, seen: 0, waits: new Set(), pending: new Set() };
+const S = { sid: '', client: null, seq: 0, ops: [], acked: { rm: 0, audit: 0 }, log: [], synced: '', snap: { rm: null, audit: null, mat: null }, seen: 0, waits: new Set(), pending: new Set() };
 
 function load() {
   const d = readJSON('portal.json', {});
-  Object.assign(S, { sid: d.sid || crypto.randomBytes(6).toString('hex'), client: d.client || null, seq: d.seq || 0, ops: d.ops || [], acked: d.acked || { rm: 0, audit: 0 }, log: d.log || [], synced: d.synced || '', snap: { rm: d.rm || null, audit: d.audit || null } });
+  Object.assign(S, { sid: d.sid || crypto.randomBytes(6).toString('hex'), client: d.client || null, seq: d.seq || 0, ops: d.ops || [], acked: d.acked || { rm: 0, audit: 0 }, log: d.log || [], synced: d.synced || '', snap: { rm: d.rm || null, audit: d.audit || null, mat: d.mat || null } });
 }
 function save() {
-  try { writeJSON('portal.json', { sid: S.sid, client: S.client, seq: S.seq, ops: S.ops, acked: S.acked, log: S.log, synced: S.synced, rm: S.snap.rm, audit: S.snap.audit }); }
+  try { writeJSON('portal.json', { sid: S.sid, client: S.client, seq: S.seq, ops: S.ops, acked: S.acked, log: S.log, synced: S.synced, rm: S.snap.rm, audit: S.snap.audit, mat: S.snap.mat }); }
   catch (e) { logError(e); }      // 못 적어도 메모리에는 있으니 계속하고, 다음 저장 때 다시 적는다
 }
 const live = () => S.waits.size > 0 || Date.now() - S.seen < 10000;      // 포털이 열려 있는지
@@ -87,6 +87,8 @@ function hello(client, take) {
   S.seen = Date.now();
   return { sid: S.sid, acked: S.acked, version: VERSION, log: S.log.slice(-30) };
 }
+/* raw data(원자재·업체 목록)는 읽기만 한다. 품목코드와 거래 종료를 공장까지 맞춰 보는 데 쓰는 칸만 둔다. 보내지 않는 포털도 있다 */
+const MAT_KEEP = ['category', 'name', 'supplier', 'plant', 'itemCode', 'off'];
 function push(b) {
   S.seen = Date.now();
   const done = b.done || {};
@@ -94,6 +96,7 @@ function push(b) {
     if (Number.isInteger(done[app])) S.acked[app] = Math.max(S.acked[app], Math.min(done[app], S.seq));
     if (b[app] && Array.isArray(b[app][coll])) S.snap[app] = b[app];
   }
+  if (b.mat && Array.isArray(b.mat.rows)) S.snap.mat = { rows: b.mat.rows.filter(isObj).map(r => { const o = {}; MAT_KEEP.forEach(k => { if (r[k]) o[k] = r[k]; }); return o; }) };
   S.ops = S.ops.filter(o => o.seq > S.acked[o.app]);
   S.ops.forEach(o => { if (S.snap[o.app] && b[o.app]) putOp(S.snap[o.app], o); });
   S.synced = stamp();
@@ -101,7 +104,7 @@ function push(b) {
 }
 /* 포털에서 연결을 끊음: 사본을 지운다. 포털이 아직 못 받은 변경은 남겨 둔다 */
 function bye() {
-  Object.assign(S, { client: null, snap: { rm: null, audit: null }, seen: 0, synced: '' });
+  Object.assign(S, { client: null, snap: { rm: null, audit: null, mat: null }, seen: 0, synced: '' });
   save(); wake();
 }
 /* 새 변경이 생길 때까지 기다렸다가 준다. 기다리는 동안 포털이 닫히면 바로 안다 */
@@ -152,7 +155,7 @@ function stamp() { const d = new Date(); return dayOf(d) + ' ' + two(d.getHours(
 const uid = p => (p || 'ai') + crypto.randomBytes(6).toString('hex');
 const str = v => (v == null ? '' : String(v));
 const trim = v => str(v).trim();
-const norm = v => str(v).replace(/\s+/g, '').toLowerCase();
+const norm = v => str(v).replace(/\(주\)|㈜|주식회사|\s+/g, '').toLowerCase();      // 포털(MD.norm)과 같은 규칙. 고치면 함께 고친다
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -169,7 +172,7 @@ function ym(v, label) {
   if (!m || +m[2] < 1 || +m[2] > 12) throw new Bad((label || '월') + '은(는) 2026-01 같은 형식으로 적어 주세요 (받은 값: ' + v + ')');
   return m[1] + '-' + two(+m[2]);
 }
-/* 선택지에서 고른다. 띄어쓰기·대소문자는 봐준다 */
+/* 선택지에서 고른다. 띄어쓰기·대소문자·(주)는 봐준다 */
 function pick(v, options, label) {
   const o = options.find(x => norm(x) === norm(v));
   if (o !== undefined) return o;
@@ -286,12 +289,33 @@ function rmFilter(st, a) {
   }), i => [str(i.reportDate), str(i.no)], true);
 }
 
+/* 이 원자재·협력사·공장의 raw data 줄. 포털의 MD.codeOf와 같은 규칙: 공장이 맞는 줄, 없으면 공장을 적지 않은 줄. 이슈에 공장이 없으면 모든 공장 */
+const NOSUP = '(협력사 미지정)';
+function rawRows(m, sup, plant) {
+  const key = r => [r.category, r.name, r.supplier].map(norm).join('|'), want = key({ category: m.category, name: m.name, supplier: sup === NOSUP ? '' : sup });
+  const l = ((S.snap.mat || {}).rows || []).filter(r => key(r) === want);
+  if (!norm(plant)) return l;
+  const hit = l.filter(r => norm(r.plant) === norm(plant));
+  return hit.length ? hit : l.filter(r => !r.plant);
+}
+const rmSup = (m, name) => (m.suppliers || []).find(x => norm(x.name) === norm(name)) || {};
+function rmCode(m, it) {
+  if (S.snap.mat) return rawRows(m, it.supplier, it.plant).map(r => trim(r.itemCode)).filter((v, i, l) => v && l.indexOf(v) === i).join(', ');
+  const v = trim(rmSup(m, it.supplier).code);      // raw data를 받지 못했으면 협력사에 하나만 적힌 것밖에 모른다
+  return v && v + ' (공장마다 다를 수 있음)';
+}
+/* 거래가 끝난 곳인지. 끝났으면 어디까지 끝났는지 적은 말 */
+function rmEnded(m, it) {
+  if (rmSup(m, it.supplier).off) return it.supplier + '은(는) 이 원자재의 거래가 모두 종료된 협력사입니다';
+  const l = rawRows(m, it.supplier, it.plant);
+  return l.length && l.every(r => r.off) ? it.supplier + '은(는) ' + (trim(it.plant) || '모든 공장') + '에서 이 원자재의 거래가 종료된 협력사입니다' : '';
+}
 const T = {};      // AI가 쓰는 도구들
 T.search_issues = a => { const st = state('rm'); return page(rmFilter(st, a), a, it => rmRow(st, it)); };
 
 T.get_issue = a => {
   const st = state('rm'), it = byNo(st.issues, a.no, '이슈'), m = rmMat(st, it), empty = [];
-  const out = { '번호': it.no, '원자재 종류': m.category, '원자재': m.name, '협력사': it.supplier, '품목코드': ((m.suppliers || []).find(x => x.name === it.supplier) || {}).code };
+  const out = { '번호': it.no, '원자재 종류': m.category, '원자재': m.name, '협력사': it.supplier, '거래 종료': rmEnded(m, it), '품목코드': rmCode(m, it) };
   rmFields(st).forEach(f => {
     const v = f.key === 'status' ? rmStatus(it) : f.type === 'check' ? (it[f.key] ? '예' : '아니요') : it[f.key];
     if (v == null || v === '') empty.push(f.label); else out[f.label] = v;
@@ -350,7 +374,8 @@ T.create_issue = async a => {
   ops.push({ coll: 'issues', id: it.id, add: it });
   const done = await commit('rm', ops, it.no + ' 등록', clip([m.name, it.supplier, it.description].join(' · ')));
   const now = S.snap.rm || st; it = find(now.issues, it.id) || it;      // 포털이 번호를 다시 매겼을 수 있다
-  return { '결과': it.no + ' 등록. ' + done, '등록 내용': rmRow(now, it) };
+  const end = rmEnded(rmMat(now, it), it);      // 남은 재고에서 나온 이슈일 수 있어 막지 않고 알리기만 한다
+  return slim({ '결과': it.no + ' 등록. ' + done, '거래 종료': end && end + '. 이슈는 그대로 등록했습니다. 협력사가 맞는지 사용자에게 알려 주세요', '등록 내용': rmRow(now, it) });
 };
 
 T.update_issue = async a => {
@@ -369,8 +394,8 @@ T.update_issue = async a => {
     op.push = { history: { id: uid(), date: today(), text: '', status: ch.status, author: 'AI', ts: Date.now() } };
   }
   ch.updatedAt = stamp();
-  const done = await commit('rm', ops.concat([op]), it.no + ' 수정', note.join(' / '));
-  return { '결과': it.no + ' 수정. ' + done, '바뀐 내용': note };
+  const done = await commit('rm', ops.concat([op]), it.no + ' 수정', note.join(' / ')), now = S.snap.rm || st, on = find(now.issues, it.id) || it;
+  return slim({ '결과': it.no + ' 수정. ' + done, '거래 종료': ['supplier', 'materialId', 'plant'].some(k => has(ch, k)) ? rmEnded(rmMat(now, on), on) : '', '바뀐 내용': note });
 };
 
 T.add_issue_progress = async a => {
@@ -622,7 +647,8 @@ T.search_suppliers = a => {
   const rows = (st.suppliers || []).filter(x => { const ms = x.materials || []; return wordsIn(a.query, [x.name, x.code, x.contact, x.memo].concat(ms.map(m => m.name))) && (!a.category || ms.some(m => same(m.category, a.category))); });
   return page(order(rows, x => [str(x.name)]), a, x => {
     const al = audits.filter(y => y.supplierId === x.id), nx = plans.find(p => p.supplierId === x.id && planState(st, p) === '예정');
-    return slim({ '협력사': x.name, '업체 코드': x.code, '담당': x.contact, '메모': x.memo, '원자재': (x.materials || []).map(m => m.name + (m.category ? ' (' + m.category + ')' : '')), 'AUDIT 횟수': al.length,
+    return slim({ '협력사': x.name, '거래 종료': x.off ? '모든 원자재의 거래가 종료된 협력사입니다' : '', '업체코드': x.code, '담당': x.contact, '메모': x.memo,
+      '원자재': (x.materials || []).map(m => { const s = [m.category, m.off && !x.off ? '거래 종료' : ''].filter(Boolean).join(', '); return m.name + (s ? ' (' + s + ')' : ''); }), 'AUDIT 횟수': al.length,
       '최근 AUDIT': al[0] ? [al[0].no, al[0].date, al[0].result || '판정 전'].join(' ') : '', '다음 일정': nx ? nx.date || nx.ym : '', '샘플': x.sample ? true : null });
   });
 };
@@ -722,7 +748,7 @@ function tools() {
     t('save_plan', 'AUDIT 일정 등록·수정', 'AUDIT 일정을 새로 넣거나 고칩니다. plan_id를 비우면 새로 넣습니다.',
       [{ plan_id: P('고칠 일정 (search_plans에 나오는 값)'), supplier: P('협력사 이름 (새 일정이면 필수)'), month: P('예정 월. YYYY-MM. 방문일이 미정일 때'), date: P('방문일. YYYY-MM-DD'), end_date: P('종료일 (여러 날일 때)'), kind: P('구분 (예: 정기, 승인)'),
         topic: P('AUDIT 주제'), ours: P('당사 참석자'), memo: P('비고'), cancel: P('true면 취소로 표시, false면 취소를 풂', 'boolean') }, catNew, mats, allow], [], true),
-    t('search_suppliers', '협력사 찾기', '협력사와 담당·원자재·AUDIT 횟수·최근 결과를 봅니다.', [{ query: P('협력사·원자재·담당자 이름 일부'), category: P('원자재 종류') }, lim]),
+    t('search_suppliers', '협력사 찾기', '협력사와 담당·원자재·거래 종료 여부·AUDIT 횟수·최근 결과를 봅니다.', [{ query: P('협력사·원자재·담당자 이름 일부'), category: P('원자재 종류') }, lim]),
     t('summarize', '건수 집계', '이슈·AUDIT·지적사항·일정을 월, 협력사, 상태 등으로 묶어 건수를 셉니다. 개수나 추이를 물으면 이걸 쓰세요.',
       [{ what: P('무엇을 셀지', 'string', { enum: Object.keys(GROUPS) }), group_by: P('무엇으로 묶을지. ' + Object.keys(GROUPS).map(k => k + ': ' + Object.keys(GROUPS[k]).join(', ')).join(' / ')), query: P('찾을 말') }, rmF, auF, { open_only: P('개선이 끝나지 않은 지적만', 'boolean') }, dates], ['what', 'group_by'])
   ];
