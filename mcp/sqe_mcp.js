@@ -390,7 +390,8 @@ T.update_issue = async a => {
   Object.keys(ch).forEach(k => { if (k !== 'materialId') note.push(diff(name[k] || '협력사', it[k], ch[k])); });
   const op = { coll: 'issues', id: it.id, set: ch };
   if (has(ch, 'status')) {
-    if (ch.status === '완료' && !ch.closeDate && !it.closeDate) ch.closeDate = today();
+    if (ch.status !== '완료') ch.closeDate = '';      // 진행 중이면 완료일이 없다. 다시 완료하면 그날이 완료일
+    else if (!ch.closeDate) ch.closeDate = trim(vals.closeDate) || today();
     op.push = { history: { id: uid(), date: today(), text: '', status: ch.status, author: 'AI', ts: Date.now() } };
   }
   ch.updatedAt = stamp();
@@ -405,7 +406,7 @@ T.add_issue_progress = async a => {
   const to = a.status ? pick(a.status, STATUSES, '진행 상태') : '';
   if (to && to !== rmStatus(it)) {
     h.status = ch.status = to;
-    if (to === '완료' && !it.closeDate) ch.closeDate = h.date;
+    ch.closeDate = to === '완료' ? h.date : '';
   }
   const done = await commit('rm', [{ coll: 'issues', id: it.id, set: ch, push: { history: h } }], it.no + ' 진행 이력 추가', clip(text) + (h.status ? ' / 상태: ' + h.status : ''));
   return { '결과': it.no + ' 진행 이력 추가. ' + done };
