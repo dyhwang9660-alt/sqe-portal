@@ -1215,8 +1215,10 @@ table.list td,.list td,.mtable td{transition:background-color .14s}
 .ce-pos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ce-note{margin:14px 0 0;font-size:14px;color:var(--ink3)}
 .ce-all{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
-.ce-all th{font-size:13px;font-weight:500;color:var(--ink3);padding:0 0 6px;text-align:center;white-space:nowrap}
+.ce-all th{font-size:13px;font-weight:500;color:var(--ink3);padding:0 5px 6px;text-align:center;white-space:nowrap}
 .ce-all th:first-child,.ce-all td:first-child{text-align:left}
+.ce-all th:first-child{padding-left:0}
+@media (max-width:760px){.ce-all th:not(:first-child){white-space:normal;word-break:keep-all;line-height:1.3;vertical-align:bottom}}
 .ce-all td{padding:0;border-top:1px solid var(--line);text-align:center;height:42px}
 .ce-all td:first-child button{width:100%;min-height:40px;text-align:left;font-weight:550}
 .ce-all td:first-child button:hover{text-decoration:underline;text-underline-offset:3px}
