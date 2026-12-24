@@ -1064,6 +1064,12 @@ table.list td,.list td,.mtable td{transition:background-color .14s}
   .rawt td>span{min-width:0}
 }
 @media (max-width:760px){.cell-h h3 small{display:block;margin:2px 0 0} .f[data-fk="supplier"]{grid-column:1/-1} .dr-top{padding:0 8px 0 18px;gap:0} .dr-top .btn{padding:0 10px}}
+@media (max-width:760px){.optlist .check{white-space:normal;word-break:keep-all;align-items:flex-start}.optlist .check input{flex:none;margin-top:2px}}
+/* 포털 안의 폰 화면(폭 300px쯤): 이슈 창 머리의 단추를 둘째 줄로 내려 닫기 단추가 밀려나지 않게 하고, 숫자 칸의 이름이 잘리지 않게 한다 */
+@media (max-width:380px){
+  .dr-top{flex-wrap:wrap;padding:12px 8px 8px 18px} .dr-top::after{content:"";order:1;flex-basis:100%} .dr-top .btn{order:2} .dr-top [data-act="edit-issue"]{margin-left:-10px}
+  .stat{padding:0 12px 0 13px;gap:4px} .stat span{font-size:14px}
+}
 @media (max-width:760px){.notice{flex-wrap:wrap;padding:14px}.notice span{flex:1 1 200px}.toast{max-width:calc(100vw - 32px);border-radius:20px}}
 .mo-out{position:fixed;inset:0;z-index:60;pointer-events:none}
 .dr-bg,.scrim{transition:opacity .2s}

@@ -2663,12 +2663,14 @@ var CE = function (A) {
         var y = KPI.score(v, q), z = st.rec[q][id], T = function (n, d) { return logs(d, 'reply').filter(function (e) { return KPI.has(e[1]); }).map(function (e) { return '<p><b>' + n + ' ' + esc(e[0]) + '</b> ' + esc(e[1]) + '</p>'; }).join(''); };
         return '<li><div class="t"><button data-go="' + q + '" data-gv="' + id + '">' + mon(q) + '</button><span>' + y.total + '점</span>' + gr(y.g) + '</div><p>' + esc(KPI.why(z, y) || '감점 없음') + '</p>' + (KPI.has(z.why) ? '<p><b>이유</b> ' + esc(z.why) + '</p>' : '') + logs(z, 'list').map(function (e) { return '<p><b>' + esc(e[0]) + '</b> ' + esc(e[1]) + '</p>'; }).join('') + (z.rate > 0 ? T('불량', z.bad || {}) : '') + (z.late || []).map(function (x) { return T('지연', x); }).join('') + '</li>';
       }).join('') + '</ul>' : '<p>입력한 기록이 없어요.</p>');
-    if (!fresh) {      /* 다시 그릴 때는 속만 바꾼다. 보던 자리와 고른 칸이 그대로이고, 누르던 단추도 떨어져 나가지 않는다 */
-      var at = stops($('.drawer', root)).indexOf(document.activeElement); $('.dr-h div', root).innerHTML = top; $('.dr-b', root).innerHTML = h; drawLines(root);
-      if (at >= 0 && document.activeElement === document.body) { at = stops($('.drawer', root))[at]; if (at) at.focus({ preventScroll: true }); } return;
+    var foot = '<button class="btn" data-raw="' + esc('list?' + q1('sup', v.name) + '&eval=1') + '">평가 기간</button><button class="btn" data-raw="' + esc('list?' + q1('sup', v.name)) + '">raw data 보기</button>' + (inPortal ? '<button class="btn" data-home="' + esc(v.name) + '">한눈에 보기</button>' : ''), box = $('.drawer', root);
+    if (!fresh) {      /* 다시 그릴 때는 속만 바꾼다. 보던 자리와 고른 칸이 그대로이고, 누르던 단추도 떨어져 나가지 않는다. 아래 단추는 이름이 바뀌었을 때만 새로 */
+      var at = stops(box).indexOf(document.activeElement); $('.dr-h div', root).innerHTML = top; $('.dr-b', root).innerHTML = h; drawLines(root);
+      if (box.getAttribute('aria-label') !== v.name) { box.setAttribute('aria-label', v.name); $('.dr-f', root).innerHTML = foot; }
+      if (at >= 0 && document.activeElement === document.body) { at = stops(box)[at]; if (at) at.focus({ preventScroll: true }); } return;
     }
     if (!root.hasAttribute('data-id')) opener = document.activeElement;
-    h = '<div class="scrim" data-act="close-dr"></div><aside class="drawer" role="dialog" aria-modal="true" tabindex="-1" aria-label="' + esc(v.name) + '"><div class="dr-h"><div>' + top + '</div><button class="ib" data-act="close-dr" aria-label="닫기">' + ic('x') + '</button></div><div class="dr-b">' + h + '</div><div class="dr-f"><button class="btn" data-raw="' + esc('list?' + q1('sup', v.name) + '&eval=1') + '">평가 기간</button><button class="btn" data-raw="' + esc('list?' + q1('sup', v.name)) + '">raw data 보기</button>' + (inPortal ? '<button class="btn" data-home="' + esc(v.name) + '">한눈에 보기</button>' : '') + '</div></aside>';
+    h = '<div class="scrim" data-act="close-dr"></div><aside class="drawer" role="dialog" aria-modal="true" tabindex="-1" aria-label="' + esc(v.name) + '"><div class="dr-h"><div>' + top + '</div><button class="ib" data-act="close-dr" aria-label="닫기">' + ic('x') + '</button></div><div class="dr-b">' + h + '</div><div class="dr-f">' + foot + '</div></aside>';
     root.innerHTML = h; root.setAttribute('data-id', id); drawLines(root); $('.drawer', root).focus({ preventScroll: true });
     MO.enter($('.dr-b', root), {});
     requestAnimationFrame(function () { root.classList.add('dr-in'); });
@@ -2829,8 +2831,8 @@ var CE = function (A) {
     if (q.get('f') && F[cur] !== undefined) F[cur] = q.get('f');
     if (was !== cur) { F.cat = ''; F.fine = false; pins = {}; }
     F.mat = (cur === 'score' && !q.get('v') && q.get('mat')) || ''; if (F.mat && !q.get('f')) F.score = 'all';
-    /* 홈에서 달과 거르기를 정해 왔으면 홈에 적힌 수와 같은 줄이 나오게 공장·원자재 종류는 전체로 */
-    if (F.mat || (q.get('ym') && q.get('f') && !q.get('v'))) { ui.p = ''; F.cat = ''; keepUi(); }
+    /* 홈에서 달과 거르기를 정해 왔으면 홈에 적힌 수와 같은 줄이 나오게 공장·원자재 종류는 전체로, 따로 펴 두었던 줄은 접는다 */
+    if (F.mat || (q.get('ym') && q.get('f') && !q.get('v'))) { ui.p = ''; F.cat = ''; F.fine = false; pins = {}; keepUi(); }
     if (cur === 'score' && q.get('v')) {      /* 그 업체의 창까지 연다 */
       v = KPI.vendor(q.get('v')); if (v) { pins[v.id] = 1; F.cat = ''; if (pid() && pid() !== v.plant) ui.p = ''; } else toast('원자재 raw data에 없는 업체예요. 합치거나 지웠는지 확인해 주세요.', null, true);
     }
