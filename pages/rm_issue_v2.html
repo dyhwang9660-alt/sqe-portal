@@ -2943,10 +2943,11 @@ var RM = (function () {
     st.dash = st.dash.filter(function (c) { return DASH_CARDS[c.key]; });
     DEFAULT_DASH.forEach(function (k) { if (!st.dash.some(function (c) { return c.key === k; })) st.dash.push({ key: k, visible: false, size: DASH_CARDS[k].size }); });
     st.materials.forEach(function (m) { if (!m.id) m.id = uid(); if (!Array.isArray(m.suppliers)) m.suppliers = []; });
-    st.issues.forEach(function (it) {
-      if (!it.id) it.id = uid();
+    /* id가 없는 예전 자료에는 읽을 때마다 같은 id를 붙인다. 다르면 다른 탭과 합칠 때 서로 다른 것으로 보여 두 번씩 남는다 */
+    st.issues.forEach(function (it, n) {
+      if (!it.id) it.id = 'i-' + n;
       if (!Array.isArray(it.history)) it.history = [];
-      it.history.forEach(function (h) { if (!h.id) h.id = uid(); });
+      it.history.forEach(function (h, i) { if (!h.id) h.id = 'h-' + it.id + '-' + i; });
       if (!it.status) it.status = STATUSES[0];
       if (STATUSES.indexOf(it.status) < 0) { it.statusPrev = it.status; it.status = STATUSES[0]; }
     });
@@ -3733,8 +3734,23 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   /* 저장하기 전에 늘 원자재 raw data와 맞춘다. 저장했으면 true이고, '바꿨어요' 같은 알림은 이것을 보고 띄운다. 저장하지 못해도 바꾼 것은 화면에 남는다 */
   function save() { sync(); return write(); }
   function write() {
-    try { var t = JSON.stringify(st); localStorage.setItem(KEY, t); seen = t; broken = false; ui.savedAt = new Date(); storageOK = true; hold(false); renderSaved(); portalSay({ sqe: 'changed' }); return true; }
+    try { var t = JSON.stringify(st); localStorage.setItem(KEY, t); if (unsaved) { late = [seen]; clearTimeout(lateT); lateT = setTimeout(settle, 1000); } seen = t; broken = false; ui.savedAt = new Date(); storageOK = true; hold(false); if (fillCodes()) return save(); renderSaved(); portalSay({ sqe: 'changed' }); return true; }
     catch (e) { storageOK = false; hold(true); renderSaved(); toast('저장하지 못했어요. 데이터·백업에서 백업을 바로 받아 주세요.', 'error', 7000); return false; }
+  }
+  /* 들고 있던 기록을 막 저장했으면 1초 동안 그 전의 글(late)을 남겨 둔다. 두 탭이 같은 순간에 저장하면(raw data가 바뀌면 함께 맞춘다) 서로 못 보고 덮어서,
+     그사이 다른 탭이 저장한 것이 오면 한 번 더 합쳐 빠진 것을 채운다(sync). 평소의 저장에는 쓰지 않는다 */
+  var late = null, lateT = 0;
+  function settle() { late = null; pull(); if (hasCode() && !broken) { save(); redraw(); } }
+  function hasCode() { return st.issues.some(function (i) { return '_code' in i; }); }
+  /* 등록 창에 적은 품목코드는 이슈의 임시 칸(_code)에 두었다가, 이슈가 저장되면 raw data의 그 공장 줄에 채우고 칸을 지운다. 저장하지 못한 동안에는 이슈를 따라 합치기와 백업에도 담기고, 백업을 되돌리면 화면을 열 때 채운다 */
+  function fillCodes() {
+    var n = 0, miss = [];
+    st.issues.forEach(function (i) {
+      if (!('_code' in i)) return; var c = i._code, p = placeOf(i), put = !!(c && p && MD.fillCode(p, c));
+      if (put) n++; if (late) return;   /* 아직 다른 탭이 덮을 수 있으니 settle에서 한 번 더 보고 지운다 */
+      delete i._code; n++; if (c && !put && !(p && MD.codeOf(p).code === c)) miss.push(i.no + ' ' + c);
+    });
+    if (miss.length) toast('품목코드는 raw data에서 적어 주세요: ' + miss.join(', '), '', 7000); return n;
   }
   /* 저장하지 못한 기록이 생기거나 다시 저장되면 포털에 알린다. 포털은 전체 백업을 받을 때 그 기록을 여기서 받아 간다(dump) */
   function hold(on) { if (on !== unsaved) { unsaved = on; portalSay({ sqe: 'unsaved', on: on }); } }
@@ -3756,43 +3772,69 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   /* 고치기 직전에 부른다. 다른 탭에서 방금 저장한 것이 있으면 소식을 기다리지 않고 먼저 읽어, 그 위에 고친다 */
   function catchUp() { if (lsGet(KEY) !== seen) pull(); }
   function issueNow(id) { catchUp(); var it = issueById(id || ui.drawer); if (!it) lost(); return it; }
-  /* 저장하지 못한 기록(mine)을 들고 있는데 다른 탭이 저장했으면(st) 둘을 합친다. base: 이 화면이 마지막으로 읽거나 쓴 것 */
-  function merge(base, mine) {
-    var md = st.md, to = {};
-    mine.materials = mine.materials.filter(function (m) { var x = matById(m.id) ? null : findMat(m.category, m.name); if (x) to[m.id] = x.id; return !x; });   /* 같은 원자재를 따로 만들었으면 저쪽 것으로 */
-    mine.issues.forEach(function (i) { if (to[i.materialId]) i.materialId = to[i.materialId]; });
-    st = RM.normalize(mix(base, mine, st)); if (md) st.md = md;
+  /* 저장하지 못한 기록(mine)을 들고 있는데 다른 탭이 저장했으면(st) 둘을 합친다. base: 이 화면이 마지막으로 읽거나 쓴 것.
+     raw data에서 바뀐 이름은 셋 모두에 먼저 적용하고 같은 원자재는 저쪽 id로 모은다. 한쪽에만 적용하면 고치지 않은 것도 고친 것으로 보여, 지운 이슈가 되살아나거나 예전 이름이 남는다.
+     his: 양쪽이 같은 칸을 고쳤으면 저쪽 것을 남긴다(이미 저장했던 것을 다시 합칠 때. 서로 제 것을 고집하며 번갈아 저장하지 않게) */
+  function merge(base, mine, his) {
+    var raw, a, m, t, mats; MD.sync('rm', st); raw = lsGet(MD.KEY);
+    [base, mine].forEach(function (x) {
+      var to = {}; MD.sync('rm', x);
+      x.materials.forEach(function (m) { var y = matById(m.id) ? null : findMat(m.category, m.name); if (y) m.id = to[m.id] = y.id; m.suppliers.forEach(function (s) { delete s.md; }); });
+      x.issues.forEach(function (i) { i.materialId = to[i.materialId] || i.materialId; });
+    });
+    if (raw && lsGet(MD.KEY) !== raw) lsSet(MD.KEY, raw);   /* 견주려고 맞추면서 올린 줄은 뺀다(저쪽에서 지운 이슈의 줄일 수 있다). 합친 뒤에 필요한 줄만 다시 올라간다 */
+    a = byId(base.issues); m = byId(mine.issues); t = byId(st.issues); mats = byId(mine.materials.concat(st.materials)); st = RM.normalize(mix(base, mine, st, his));
+    st.issues.forEach(function (i) {
+      var y = t[i.id];
+      if (!matById(i.materialId) && mats[i.materialId]) st.materials.push(mats[i.materialId]);   /* 한쪽에서 없어진 원자재라도 이슈가 쓰면 남긴다 */
+      if (!y) { if (st.issues.some(function (x) { return x !== i && x.no === i.no; })) i.no = nextNo(i.reportDate); }   /* 저쪽에 없는 이슈인데 그사이 저쪽이 같은 번호를 썼으면 다음 번호로 */
+      else if (i !== y && i !== m[i.id]) relink(i, a[i.id], his ? y : m[i.id], his ? m[i.id] : y);
+    });
   }
-  /* a: 고치기 전, m: 이쪽, t: 저쪽. 한쪽만 고친 것은 고친 쪽, 양쪽이 같은 칸을 고쳤으면 이쪽. 목록의 줄은 id로 짝짓고, 한쪽이 지운 줄이라도 다른 쪽에서 고쳤으면 남긴다 */
-  function mix(a, m, t) {
+  function byId(l) { var o = {}; l.forEach(function (x) { o[x.id] = x; }); return o; }
+  /* 합친 이슈(i)의 상태 이력을 합친 순서대로 다시 잇는다. 상태와 완료일은 맨 나중 상태 이력을 적은 뒤의 것이고, 이력마다의 was는 바로 앞 상태 이력을 적은 뒤의 것이다 */
+  function relink(i, a, m, t) {
+    var k = '', s; a = steps(a); m = steps(m); t = steps(t);
+    function now() { return m[k] && (!t[k] || JSON.stringify(a[k]) !== JSON.stringify(m[k])) ? m[k] : t[k]; }
+    i.history.forEach(function (h) { if (!h.status) return; if (s = now()) h.was = RM.putState({}, s); k = h.id; });
+    if (s = now()) RM.putState(i, s);
+  }
+  /* 상태 이력을 하나씩 적은 뒤의 상태 { 이력 id: 상태 }. ''는 첫 상태 이력을 적기 전 */
+  function steps(it) { var o = {}, k = ''; if (it) { it.history.forEach(function (h) { if (h.status) { o[k] = h.was; k = h.id; } }); o[k] = RM.putState({}, it); } return o; }
+  /* a: 고치기 전, m: 이쪽, t: 저쪽. 한쪽만 고친 것은 고친 쪽, 양쪽이 같은 칸을 고쳤으면 이쪽(his면 저쪽). 목록의 줄은 id로 짝짓고, 한쪽이 지운 줄이라도 다른 쪽에서 고쳤으면 남긴다 */
+  function mix(a, m, t, his) {
     function same(x, y) { return JSON.stringify(x) === JSON.stringify(y); }
     function rows(l) { return Array.isArray(l) && l.every(function (x) { return x && x.id; }); }
     function by(l, id) { return l.filter(function (x) { return x.id === id; })[0]; }
+    function still(x, y) { return JSON.stringify(x, bare) === JSON.stringify(y, bare); } function bare(k, v) { return k === 'was' ? undefined : v; }      /* 앞 이력을 지우면 따라 바뀌는 was는 고친 것이 아니다 */
     if (same(m, t) || same(a, m)) return t; if (same(a, t)) return m;
     if (rows(m) && rows(t)) {
       a = rows(a) ? a : [];
-      return t.map(function (x) { var y = by(m, x.id), o = by(a, x.id); return y ? mix(o, y, x) : o && same(o, x) ? null : x; }).filter(Boolean)
-        .concat(m.filter(function (x) { var o = by(a, x.id); return !by(t, x.id) && !(o && same(o, x)); }));
+      return t.map(function (x) { var y = by(m, x.id), o = by(a, x.id); return y ? mix(o, y, x, his) : o && still(o, x) ? null : x; }).filter(Boolean)
+        .concat(m.filter(function (x) { var o = by(a, x.id); return !by(t, x.id) && !(o && still(o, x)); }));
     }
-    if (!m || !t || typeof m !== 'object' || typeof t !== 'object' || Array.isArray(m) || Array.isArray(t)) return m;
-    var out = {}; Object.keys(t).concat(Object.keys(m)).forEach(function (k) { var v = mix((a || {})[k], m[k], t[k]); if (v !== undefined) out[k] = v; }); return out;
+    if (!m || !t || typeof m !== 'object' || typeof t !== 'object' || Array.isArray(m) || Array.isArray(t)) return his ? t : m;
+    var out = {}; Object.keys(t).concat(Object.keys(m)).forEach(function (k) { var v = mix((a || {})[k], m[k], t[k], his); if (v !== undefined) out[k] = v; }); return out;
   }
   /* 화면에 보이는 것이 바뀌었는지 견줄 글 (맞춘 표시와 원자재 id는 뺀다) */
   function look() { return JSON.stringify([st.issues, st.fields, st.layout, st.columns, st.dash, st.lists, st.scr, st.names, st.materials.map(function (m) { return [m.category, m.name, m.memo, m.off, m.suppliers.map(function (s) { return [s.name, s.code, s.off]; })]; })]); }
 
   /* ---------- 원자재 raw data와 맞추기 (MD) ----------
      raw data에서 이름을 바꾸거나 합치면 걸어 둔 조건, 보고 있던 원자재, 열어 둔 등록 창에도 똑같이 적용한다.
-     fresh: 저장된 자료를 새로 읽고 맞춘다. 바뀐 것이 있으면 true */
+     fresh: 저장된 자료를 새로 읽고 맞춘다. 저장할 것이 있으면 true */
   function sync(fresh) {
     var md = st.md || {}, ids = [ui.mat, ui.filters.materialId], at = ids.map(function (id) { var m = id && matById(id); return m ? { category: m.category, name: m.name } : null; });
-    if (fresh) { var mine = unsaved ? st : null, base = null; try { base = JSON.parse(seen); } catch (e) { } st = load(); if (mine) { if (broken) st = mine; else merge(RM.normalize(base), mine); } }
+    if (fresh) {
+      var was = unsaved ? [seen] : late, mine = st, base = null; if (was) try { base = JSON.parse(was[0]); } catch (e) { }
+      st = load(); if (was) { if (broken || seen === null) st = mine; else merge(RM.normalize(base), mine, !unsaved); }
+    }
     var on = MD.sync('rm', st), d = MD.read(), log = d ? d.log.filter(function (o) { return o.to && o.n > (md.id === d.id ? md.n : (md.p || {})[d.id] || 0); }) : [], w = ui.draft;
     log.forEach(function (o) { at.forEach(function (k) { if (k) renamed(k, o, true); }); renamed(ui.filters, o); if (o.op === 'cat' && ui.opened[o.from]) ui.opened[o.to] = true; });
     at = at.map(function (k, i) { var m = k && !matById(ids[i]) && findMat(k.category, k.name); return m ? m.id : ids[i]; });
     if (at[0] !== ui.mat) { ui.mat = at[0]; if (ui.view === 'material') { ui.shown = 'material/' + ui.mat; history.replaceState(null, '', '#/material/' + ui.mat); } }
     ui.filters.materialId = at[1] && matById(at[1]) ? at[1] : '';
     if (w && '_cat' in w) refreshForm(log);
-    return on;
+    return on || !!was && JSON.stringify(st) !== seen;
   }
   /* 바꾼 일 하나(o)를 { category, name, supplier, plant }에 적용 (any: 협력사·공장은 안 가린다) */
   function renamed(v, o, any) {
@@ -4662,7 +4704,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (q.sup) d.supplier = (supOf(m, q.sup) || { name: known(supList(null), q.sup) }).name;
     else if (!it && on.length === 1) d.supplier = on[0].name;
     if (q.plant) d.plant = known(st.lists.plants, q.plant);
-    d._code = ''; ui.draft = d; ui.isNew = isNew; ui.autoP = '';   /* _code: 직접 적은 품목코드. raw data에 있으면 그것을 보기만 한다 */
+    d._code = d._code || ''; ui.draft = d; ui.isNew = isNew; ui.autoP = '';   /* _code: 직접 적은 품목코드. raw data에 있으면 그것을 보기만 한다 */
     if (isNew) follow();
     ui.orig = JSON.stringify(d);
     var h = '<div class="mbg"><div class="modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="' + (isNew ? '이슈 등록' : '이슈 수정') + '"><div class="mh"><div><h2>' + (isNew ? '이슈 등록' : esc(d.no) + ' 수정') + '</h2><p>' +
@@ -4816,18 +4858,15 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (code && d.sample && s && (s.sample || m.sample)) s.code = code;   /* 샘플은 raw data로 올라가지 않아 여기에 적어 둔다 */
     d.materialId = m.id;
     var was = prev && placeOf(prev);
-    delete d._cat; delete d._matName; delete d._code; d.updatedAt = nowStamp();
+    delete d._cat; delete d._matName; delete d._code; if (code && !d.sample) d._code = code; d.updatedAt = nowStamp();   /* 적은 품목코드는 이 공장 줄에만 (fillCodes) */
     if (wasNew) {
       delete d.reopen; if (d.status === '완료' && !d.closeDate) d.closeDate = RM.today();
       d.no = nextNo(d.reportDate); d.createdAt = d.updatedAt; delete d.sample; st.issues.push(d);
     }
     else st.issues = st.issues.map(function (i) { return i.id === d.id ? d : i; });
     if (d.owner) lsSet(AKEY, d.owner);
-    if (ok = save()) {
-      raw = MD.read(); n0 = raw && raw.rows.length > n0;
-      if (code && !d.sample) { if (MD.fillCode(placeOf(d), code)) ok = save(); else code = 'x'; }   /* 적은 품목코드는 이 공장 줄에만 */
-    }
-    closeForm(true); render(); if (ok) savedToast(d.no + (wasNew ? ' 등록했어요' : ' 저장했어요') + (n0 ? '. raw data에 확인 필요로 추가했어요' : '') + (code === 'x' ? '. 품목코드는 raw data에서 적어 주세요' : ''), was);
+    if (ok = save()) { raw = MD.read(); n0 = raw && raw.rows.length > n0; code = code && !d.sample && !RM.supplierCode(st, d); }
+    closeForm(true); render(); if (ok) savedToast(d.no + (wasNew ? ' 등록했어요' : ' 저장했어요') + (n0 ? '. raw data에 확인 필요로 추가했어요' : '') + (code ? '. 품목코드는 raw data에서 적어 주세요' : ''), was);
     if (wasNew) openDrawer(d.id);
   }
   /* '전체 수정' 창(w)에서 고친 칸만 지금 저장된 이슈(prev)에 덮은 것. o: 창을 열 때의 값
@@ -5224,10 +5263,11 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     else if (d.sqe === 'ops' && Array.isArray(d.ops) && (location.protocol === 'file:' || e.origin === location.origin)) takeOps(d.ops);
     else if (d.sqe === 'dump') portalSay({ sqe: 'dump', id: d.id, text: JSON.stringify(st) });   /* 전체 백업에 담을 지금 자료. 저장하려던 글과 같다 */
   });
-  /* 메뉴로 다른 화면에 가기 전에 열어 둔 창을 닫는다. 적던 것이 있어 묻고 '취소'하면 false이고 옮기지 않는다. 이슈 주소면 상세는 닫지 않고 그 이슈로 바꾼다 */
+  /* 메뉴로 다른 화면에 가기 전에 열어 둔 창을 닫는다. 적던 것이 있으면 한 번만 묻고, '취소'하면 false이고 모두 그대로 둔다. 이슈 주소면 상세는 닫지 않고 그 이슈로 바꾼다 */
   function leaveFor(hash) {
-    if (ui.draft) { closeForm(); if (ui.draft) return false; }
-    var to = /^#\/issues\/i-(.+)$/.exec(hash); return !ui.drawer || !!to && (dec(to[1]) === ui.drawer || !typing()) || closeDrawer();
+    var to = /^#\/issues\/i-(.+)$/.exec(hash), stay = !ui.drawer || !!to && dec(to[1]) === ui.drawer, w = stay ? '' : typing();
+    if (!sure(ui.draft && JSON.stringify(ui.draft) !== ui.orig ? '저장하지 않은 내용이' : w)) return false;
+    closeForm(true); if (!stay && (w || !to)) closeDrawer(true); return true;
   }
 
   /* ---------- AI가 등록·수정한 것 ----------
@@ -5272,7 +5312,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   MO.modals($('#modal-root'), '.mbg', '', true);
   MO.auto({ own: '#modal-root, #drawer-root' });
   SQEAsset.warm();
-  if (!broken && sync()) write();
+  if (!broken && (sync() || hasCode())) write();
   route();
   if (migratedCount) toast('이전 버전 데이터(이슈 ' + migratedCount + '건)를 새 구조로 옮겼어요', '', 5000);
   window.__RM = { state: function () { return st; }, ui: ui };

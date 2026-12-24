@@ -3040,7 +3040,8 @@ var CE = function (A) {
     draw(); again();
   }
   /* 다른 창에서 KPI 자료·AUDIT 점수·raw data를 고쳤을 때. 저장하는 창은 raw data를 먼저, KPI 자료를 나중에 쓰므로 조금 기다렸다가
-     KPI.save()로 다른 창의 것을 받고, raw data와 맞추고, 바뀐 것이 있을 때만 저장한다. 아직 저장하지 않은 입력도 이때 함께 저장된다 */
+     KPI.save()로 다른 창의 것을 받고, raw data와 맞추고, 바뀐 것이 있을 때만 저장한다. 아직 저장하지 않은 입력도 이때 함께 저장된다.
+     저장하지 못한 것을 들고 있으면 더 기다린다. 다른 창과 같은 때에 저장하면 한쪽이 덮이므로, 다른 창의 자료를 먼저 받아 합친다 */
   var otherT = 0;
   window.addEventListener('storage', function (e) {
     if (e.key === MD.ALL) { if (cur === 'data') draw(); else notice(); return; }      /* 포털에서 전체 백업을 받았다 */
@@ -3048,7 +3049,7 @@ var CE = function (A) {
     clearTimeout(otherT); otherT = setTimeout(function () {
       var was = JSON.stringify(st.sum); KPI.readAudits(); save(true); redraw();
       if (JSON.stringify(st.sum) !== was) portalSay({ sqe: 'changed' });
-    }, 150);
+    }, held && e.key !== KPI.KEY ? 500 + Math.random() * 700 : 150);
   });
   var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { drawLines(document); grow($$('.ta', $('#view')).filter(function (t) { return t.value; })); stick(); }, 120); });
 
