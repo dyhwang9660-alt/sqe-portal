@@ -273,17 +273,24 @@ function rmOptions(st, f) {
 const onForm = (layout, key) => !layout || !layout.length || layout.some(l => l.t === 'f' && l.key === key);
 const rmMat = (st, it) => find(st.materials, it.materialId) || {};
 const rmStatus = it => (it.status === '완료' ? '완료' : '진행중');
+/* 완료일은 완료한 이슈에만 있다. 예전 자료에 남은 진행 중인 이슈의 완료일은 지우지 않고 보여 주지만 않는다. 포털의 closedOn과 같은 규칙. 고치면 함께 고친다 */
+const rmClosed = it => (rmStatus(it) === '완료' ? str(it.closeDate) : '');
+function rmNoClose(vals, status) {      // 끝나지 않은 이슈에 완료일이 오면 저장하지 않고 돌려준다
+  if (status === '완료') return;
+  if (trim(vals.closeDate)) throw new Bad('진행 중인 이슈에는 완료일을 적을 수 없습니다. 완료로 함께 바꿔야 완료일을 적을 수 있습니다 (status: 완료)' + askUser);
+  delete vals.closeDate;
+}
 const rmHist = it => order(it.history || [], h => [str(h.date), h.ts || 0]);
 
 function rmRow(st, it) {
   const m = rmMat(st, it), h = rmHist(it).filter(x => x.text).pop();
   return slim({ '번호': it.no, '등록일': it.reportDate, '상태': rmStatus(it), '구분': it.source, '원자재 종류': m.category, '원자재': m.name, '협력사': it.supplier, '공장': it.plant, '이슈 유형': it.issueType, '심각도': it.severity,
-    '담당자': it.owner, '8D': it.report8d, '완료일': it.closeDate, '이슈 내역': clip(it.description), '최신 진행': h ? clip(h.date + ' ' + h.text) : '', '샘플': it.sample ? true : null });
+    '담당자': it.owner, '8D': it.report8d, '완료일': rmClosed(it), '이슈 내역': clip(it.description), '최신 진행': h ? clip(h.date + ' ' + h.text) : '', '샘플': it.sample ? true : null });
 }
 function rmFilter(st, a) {
   return order((st.issues || []).filter(it => {
     const m = rmMat(st, it);
-    if (a.query && !wordsIn(a.query, [m.category, m.name].concat(plain(it), (it.history || []).map(h => h.text)))) return false;
+    if (a.query && !wordsIn(a.query, [m.category, m.name].concat(plain(Object.assign({}, it, { closeDate: rmClosed(it) })), (it.history || []).map(h => h.text)))) return false;
     return same(rmStatus(it), a.status) && same(m.category, a.category) && like(m.name, a.material) && like(it.supplier, a.supplier) &&
       ['source', 'plant', 'issueType', 'severity', 'report8d'].every(k => same(it[k], a[k])) && like(it.owner, a.owner) && inRange(it.reportDate, a);
   }), i => [str(i.reportDate), str(i.no)], true);
@@ -317,7 +324,7 @@ T.get_issue = a => {
   const st = state('rm'), it = byNo(st.issues, a.no, '이슈'), m = rmMat(st, it), empty = [];
   const out = { '번호': it.no, '원자재 종류': m.category, '원자재': m.name, '협력사': it.supplier, '거래 종료': rmEnded(m, it), '품목코드': rmCode(m, it) };
   rmFields(st).forEach(f => {
-    const v = f.key === 'status' ? rmStatus(it) : f.type === 'check' ? (it[f.key] ? '예' : '아니요') : it[f.key];
+    const v = f.key === 'status' ? rmStatus(it) : f.key === 'closeDate' ? rmClosed(it) : f.type === 'check' ? (it[f.key] ? '예' : '아니요') : it[f.key];
     if (v == null || v === '') empty.push(f.label); else out[f.label] = v;
   });
   out['진행 이력'] = rmHist(it).reverse().map(h => slim({ '날짜': h.date, '내용': h.text, '상태 변경': h.status, '작성자': h.author }));
@@ -362,7 +369,8 @@ T.create_issue = async a => {
   const f8 = fields.find(f => f.key === 'report8d');
   if (f8 && (rmOptions(st, f8) || []).indexOf('미요청') >= 0) it.report8d = '미요청';
   Object.keys(vals).forEach(k => { if (vals[k] !== '' || (k !== 'status' && k !== 'reportDate')) it[k] = vals[k]; });
-  const miss = fields.filter(f => f.required && f.type !== 'check' && onForm(st.layout, f.key) && !trim(it[f.key])).map(f => f.label)
+  rmNoClose(vals, it.status);
+  const miss = fields.filter(f => f.required && f.type !== 'check' && !(f.key === 'closeDate' && it.status !== '완료') && onForm(st.layout, f.key) && !trim(it[f.key])).map(f => f.label)
     .concat([['material', '원자재(material)'], ['supplier', '협력사(supplier)']].filter(x => !trim(a[x[0]])).map(x => x[1]));
   if (miss.length) throw new Bad('꼭 필요한 항목이 빠졌습니다: ' + miss.join(', ') + askUser);
   const m = rmMaterial(st, a, ops);
@@ -383,11 +391,12 @@ T.update_issue = async a => {
   const m = trim(a.material) ? rmMaterial(st, a, ops) : m0;
   if (m.id !== m0.id || trim(a.supplier)) vals.supplier = m.id ? rmSupplier(m, a.supplier || it.supplier, a.itemCode, flag(a.allow_new), ops) : trim(a.supplier);
   if (m.id !== m0.id) { vals.materialId = m.id; note.push(diff('원자재', m0.name, m.name)); }
+  rmNoClose(vals, has(vals, 'status') ? vals.status : rmStatus(it));
   fields.forEach(f => { if (f.required && has(vals, f.key) && !trim(vals[f.key])) throw new Bad(f.label + '은(는) 꼭 입력하는 항목이라 비울 수 없습니다'); });
-  Object.keys(vals).forEach(k => { const old = k === 'status' ? rmStatus(it) : has(it, k) ? it[k] : vals[k] === false ? false : ''; if (vals[k] !== old) ch[k] = vals[k]; });
+  Object.keys(vals).forEach(k => { const old = k === 'status' ? rmStatus(it) : k === 'closeDate' ? rmClosed(it) : has(it, k) ? it[k] : vals[k] === false ? false : ''; if (vals[k] !== old) ch[k] = vals[k]; });
   if (!Object.keys(ch).length && !ops.length) throw new Bad('바뀌는 내용이 없습니다. 고칠 항목과 새 값을 보내 주세요');
   const name = {}; fields.forEach(f => { name[f.key] = f.label; });
-  Object.keys(ch).forEach(k => { if (k !== 'materialId') note.push(diff(name[k] || '협력사', it[k], ch[k])); });
+  Object.keys(ch).forEach(k => { if (k !== 'materialId') note.push(diff(name[k] || '협력사', k === 'closeDate' ? rmClosed(it) : it[k], ch[k])); });
   const op = { coll: 'issues', id: it.id, set: ch };
   if (has(ch, 'status')) {
     if (ch.status !== '완료') ch.closeDate = '';      // 진행 중이면 완료일이 없다. 다시 완료하면 그날이 완료일
@@ -709,7 +718,7 @@ function formProps(st, fields, options, layout, create) {
   fields(st).forEach(f => {
     if (st && create && !onForm(layout, f.key)) return;
     const o = options(st, f);
-    out[f.key] = P((f.label || f.key) + (create && f.required ? ' (필수)' : '') + (o && o.length ? '. 선택지: ' + o.join(', ') : f.type === 'date' ? '. YYYY-MM-DD' : ''), f.type === 'check' ? 'boolean' : f.type === 'number' ? 'number' : 'string');
+    out[f.key] = P((f.label || f.key) + (create && f.required && f.key !== 'closeDate' ? ' (필수)' : '') + (o && o.length ? '. 선택지: ' + o.join(', ') : f.type === 'date' ? '. YYYY-MM-DD' : '') + (f.key === 'closeDate' ? '. 완료한 이슈에만 적습니다. 진행 중인 이슈에는 저장되지 않습니다' : ''), f.type === 'check' ? 'boolean' : f.type === 'number' ? 'number' : 'string');
   });
   return out;
 }

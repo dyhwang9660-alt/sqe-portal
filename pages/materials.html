@@ -1979,7 +1979,7 @@ var MAT = (function () {
     var L = look(), m = {}, left, out = []; ids.forEach(function (i) { m[i] = 1; }); left = d.rows.filter(function (r) { return !m[r.id]; });
     d.rows.forEach(function (r) {
       if (!m[r.id]) return; var a = L.sup(r.supplier), x = L.mat(r), t = [];
-      if (a && !left.some(function (y) { return same(y.supplier, r.supplier); }) && (a.s.memo || a.s.chemical === false)) t.push('‘' + r.supplier + '’의 AUDIT 메모·CHEMICAL 여부');
+      if (a && !left.some(function (y) { return same(y.supplier, r.supplier); }) && a.s.memo) t.push('‘' + r.supplier + '’의 AUDIT 메모');
       if (x && x.memo && !left.some(function (y) { return same(y.name, r.name) && same(y.category, r.category); })) t.push('‘' + r.name + '’의 이슈 화면 메모');
       t.forEach(function (s) { if (out.indexOf(s) < 0) out.push(s); });
     });
@@ -2574,6 +2574,7 @@ var CE = function (A) {
     t.hidden = false; t.classList.toggle('nb', !btn); clearTimeout(timer); timer = setTimeout(function () { t.hidden = true; }, 5000);
     if (was) MO.an(t, { opacity: 0, transform: 'translateY(14px)' }, 240);
   }
+  function quiet() { root.querySelector('.ce-toast').hidden = true; }      /* 저장하지 못했으면 그 화면의 알림만 남긴다 */
   function places(ch) { return ch.length ? '바뀐 곳: ' + ch.map(function (k) { return TN[k]; }).join(', ') : ''; }
 
   /* ---------- 고치기 ---------- */
@@ -2586,7 +2587,7 @@ var CE = function (A) {
     ch.forEach(function (k) { marks[k] = key || 1; }); delete marks[tab];
     last = A.snap(); var ok = A.save() !== false; A.after();
     draw(o.noPanel); if (key) flash(key, true);
-    if (ok) toast(msg, [o.note, places(ch)].filter(Boolean).join(' · '), true);
+    if (ok) toast(msg, [o.note, places(ch)].filter(Boolean).join(' · '), true); else quiet();
   }
   function edit(msg, key, fn, o) {
     finish();
@@ -2599,7 +2600,8 @@ var CE = function (A) {
     var was = shots();
     A.restore(h[0]); h[1].slice().reverse().forEach(function (f) { f(); });
     var ch = diff(was, shots()); ch.forEach(function (k) { delete marks[k]; });
-    last = A.snap(); A.save(); A.after(); draw(); toast('되돌렸어요', places(ch));
+    last = A.snap(); var ok = A.save() !== false; A.after(); draw();
+    if (ok) toast('되돌렸어요', places(ch)); else quiet();
   }
   function toggle(p, k) {
     var f = field(k), off = has(p, k);
@@ -2830,17 +2832,45 @@ var CE = function (A) {
     d.rows.forEach(function (r) { var o = m[norm(r.supplier)]; ['code', 'contact'].forEach(function (f) { if (o[f] && !r[f]) r[f] = o[f]; }); });
   }
   function back(d, was) { was = JSON.parse(was); Object.keys(d).forEach(function (k) { delete d[k]; }); Object.keys(was).forEach(function (k) { d[k] = was[k]; }); }
-  function commit(d, was) {
-    if (!MD.write(d)) { back(d, was); toast('저장하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있으니 백업을 받아 두세요.', null, true); return false; }
+  /* 하던 변경을 물린다. 목록이 물리기 전의 줄을 들고 있으면 다시 눌렀을 때 바뀐 것이 없다고 하므로 목록도 새로 그린다 */
+  function undone(d, was) { if (JSON.stringify(d) === was) return; back(d, was); if (cur === 'list') draw(); }
+  /* 저장하지 못한 변경. 화면은 저장된 자료로 되돌리지만, 고치려던 것은 여기 적어 두었다가 백업 파일에 넣는다 (포털의 전체 백업에도: dump).
+     fn(d, un)은 그 변경을 자료에 다시 하는 함수, k는 줄 창에서 한 것이면 그 창의 번호(다시 누르면 바꿔 적고, 저장하지 않고 닫으면 버린다) */
+  var MISS = [], nDR = 0, told = false;
+  function tell() { var on = MISS.length > 0; if (on === told) return; told = on; portalSay({ sqe: 'unsaved', on: on }); notice(); }
+  function missed(fn, k) { MISS = MISS.filter(function (x) { return !k || x.k !== k; }).concat({ fn: fn, k: k || 0 }); tell(); }
+  function unmiss(k) { if (!MISS.length) return; MISS = k ? MISS.filter(function (x) { return x.k !== k; }) : []; tell(); }
+  /* 저장된 자료에 저장하지 못한 변경까지 한 사본 */
+  function tried(o) {      /* o: 하나가 안 되어도 나머지는 담고, 안 된 것이 있으면 o.bad = 1 */
+    var d = MAT.clone(D()); MISS.forEach(function (x) { var un = [], was = JSON.stringify(d); MAT.begin(d, un); try { x.fn(d, un); } catch (e) { if (!e || !e.say) { if (!o) throw e; o.bad = 1; } back(d, was); } }); return d;
+  }
+  /* 두 자료에서 다른 칸 { 자리: 1 } */
+  function moved(a, b) {
+    function leaf(o, p, m) { if (o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(function (k) { leaf(o[k], p + '/' + k, m); }); else m[p] = JSON.stringify(o); return m; }
+    function flat(d) { var o = { rows: {}, cfg: d.cfg, has: {}, order: d.lists }; d.rows.forEach(function (r) { o.rows[r.id] = r; }); ['categories', 'plants'].forEach(function (k) { o.has[k] = {}; d.lists[k].forEach(function (v) { o.has[k][v] = 1; }); }); return leaf(o, '', {}); }
+    var x = flat(a), y = flat(b), m = {}; Object.keys(x).concat(Object.keys(y)).forEach(function (p) { if (x[p] !== y[p]) m[p] = 1; }); return m;
+  }
+  /* 저장한다. 저장하지 못했던 변경 가운데 이번에 저장된 것(다시 한 것, 같은 칸을 새로 고친 것)만 뺀다. 다른 것을 저장했다고 남은 것까지 저장된 것처럼 보이면 안 된다 */
+  function keep(d, k) {
+    var b = null, c, s; if (MISS.length) try { b = JSON.parse(localStorage.getItem(MD.KEY)); } catch (e) { }
+    if (!MD.write(d)) return false; if (!MISS.length) return true; s = b ? moved(b, d) : {}; c = MAT.clone(d);      /* c: 차례로 다시 해 보는 사본 */
+    MISS = MISS.filter(function (x) {
+      var was, un = [], t; if (k && x.k === k) return false; was = JSON.stringify(c); MAT.begin(c, un); try { x.fn(c, un); } catch (e) { back(c, was); return !(e && e.say); }
+      t = Object.keys(moved(JSON.parse(was), c)); if (t.length && !t.some(function (p) { return s[p] && p.slice(0, 7) !== '/order/'; })) return true; back(c, was); return false;
+    });
+    if (!Object.keys(moved(d, c)).length) MISS = []; tell(); return true;
+  }
+  function commit(d, was, fn, k) {
+    if (!keep(d, k)) { undone(d, was); missed(fn, k); toast('저장하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있으니 백업을 받아 두세요.', null, true); return false; }
     if (!INP) syncAll(); portalSay({ sqe: 'changed' }); return true;
   }
   /* 평가 기간을 고치지 못한 까닭. MAT.periods가 돌려준 값: null 저장하지 못함, false KPI 자료를 읽지 못함 */
-  function noPer(x) { return x === false ? 'KPI 자료를 읽지 못해서 평가 기간은 그대로예요. 협력사 KPI 화면을 확인해 주세요.' : '평가 기간을 저장하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있으니 백업을 받아 두세요.'; }
+  function noPer(x) { return x === false ? 'KPI 자료를 읽지 못해서 평가 기간은 그대로예요. 협력사 KPI 화면을 확인해 주세요.' : '평가 기간을 저장하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있어요. 기간은 백업 파일에 들어가지 않으니 다시 적어 주세요.'; }
   /* 되돌릴 수 있는 변경. fn(d, un)은 un에 반대로 고치는 법을 적고, 하지 못하면 { say } 를 던진다. un.per 는 KPI 평가 기간 고치기(MAT.periods에 넘길 목록) */
   function act(msg, fn, o) {
     o = o || {}; var d = D(), was = JSON.stringify(d), un = [], m, hit; MAT.begin(d, un);
-    try { m = fn(d, un); } catch (e) { back(d, was); if (!e || !e.say) throw e; toast(e.say, null, true); return false; }
-    hit = JSON.stringify(d) !== was; if (hit && !commit(d, was)) return false;
+    try { m = fn(d, un); } catch (e) { undone(d, was); if (!e || !e.say) throw e; toast(e.say, null, true); return false; }
+    hit = JSON.stringify(d) !== was; if (hit && !commit(d, was, fn, o.k)) { if (un.per && un.per.length) toast(noPer(null), null, true); return false; }
     if (un.per && un.per.length) {
       un.back = MAT.periods(un.per); portalSay({ sqe: 'changed' });
       if (!un.back) { if (!o.quiet) draw(); toast(noPer(un.back), hit ? un : null, true); return false; }
@@ -2850,7 +2880,7 @@ var CE = function (A) {
   }
   function undo() {
     var un = undoTo, d, was, n; if (!un) return; undoTo = null; d = D(); was = JSON.stringify(d); n = d.n;
-    un.slice().reverse().forEach(function (f) { f(d); }); MAT.nameFirst(d, n); if (!commit(d, was)) return; n = []; if (un.back && un.back.length) { n = MAT.periods(un.back); portalSay({ sqe: 'changed' }); } draw(); if (DR) freshDrawer();
+    un.slice().reverse().forEach(function (f) { f(d); }); MAT.nameFirst(d, n); if (!commit(d, was, function (d) { var n = d.n; un.slice().reverse().forEach(function (f) { f(d); }); MAT.nameFirst(d, n); })) return; n = []; if (un.back && un.back.length) { n = MAT.periods(un.back); portalSay({ sqe: 'changed' }); } draw(); if (DR) freshDrawer();
     if (!n) { toast(noPer(n), null, true); return; }
     toast(un.left ? '되돌렸어요. 그사이 다른 자료에서 쓰게 된 ' + un.left + '줄은 그대로 두었어요' : un.keep ? '되돌렸어요. 합쳐진 KPI·AUDIT 기록은 그대로예요' : '되돌렸어요');
   }
@@ -2875,7 +2905,8 @@ var CE = function (A) {
      #/list?row=줄 id는 그 줄의 창을 열고, #/list?id=줄 id는 거르기를 비우고 그 줄로 옮겨 가 잠깐 짙게 보인다 */
   function setF(q) { F = F0(); Object.keys(F).forEach(function (k) { F[k] = q.get(k) || ''; }); if (q.get('chk')) F.st = 'chk'; if (!/^(on|off|chk)$/.test(F.st)) F.st = ''; if (!/^(on|off)$/.test(F.ev)) F.ev = ''; if (F.g !== 'mat') F.g = ''; }
   function url(row) { var o = Object.keys(F).filter(function (k) { return F[k] && !(k === 'st' && F.st === 'chk'); }).map(function (k) { return k + '=' + enc(F[k]); }); if (F.st === 'chk') o.push('chk=1'); if (row) o.push('row=' + enc(row)); return '#/list' + (o.length ? '?' + o.join('&') : ''); }
-  function keepUrl(row) { if (cur === 'list') history.replaceState(null, '', url(row)); }
+  var here = '#/list';      /* 지금 보고 있는 화면의 주소 */
+  function keepUrl(row) { if (cur === 'list') history.replaceState(null, '', here = url(row)); }
 
   function bar(acts) {
     $('#bar').innerHTML = (cur !== 'list' ? '<h1><a href="#/list">원자재 raw data</a>' + ic('right') + (cur === 'config' ? '구성 편집' : '데이터·백업') + '</h1>' : '<h1>원자재 raw data</h1>') + '<nav class="pills vtabs" aria-label="화면">' + VT.map(function (v) { return '<a href="#/' + v[0] + '"' + (cur === v[0] ? ' class="on" aria-current="page"' : '') + '>' + v[1] + '</a>'; }).join('') + '</nav><div class="acts">' + (acts || '') + '</div>';
@@ -3328,10 +3359,19 @@ var CE = function (A) {
     var a = document.activeElement, k; if (!a || a === document.body || a.closest('#modal-root,#drawer-root')) return;
     k = ['data-open', 'data-ev', 'data-act', 'data-b', 'data-pf', 'data-nf', 'id'].filter(function (n) { return a.getAttribute(n); })[0]; from = k ? '[' + k + '="' + CSS.escape(a.getAttribute(k)) + '"]' + (k === 'data-act' && a.getAttribute('data-to') ? '[data-to="' + CSS.escape(a.getAttribute('data-to')) + '"]' : '') : null;
   }
-  function backFocus() { setTimeout(function () { var a = document.activeElement, e; if (DR || $('#modal-root').innerHTML || a && a !== document.body && a.isConnected && !a.closest('#drawer-root')) return; e = from && $(from); if (e) e.focus({ preventScroll: true }); }, 0); }
-  function openRow(id) { markFocus(); var d = D(), r = MAT.byId(d, id); if (!r) { toast('이 줄은 지워졌어요'); return; } DR = load(MAT.unit(d, r)); DR.id = DR.ids[0]; showDrawer(); keepUrl(DR.id); }
+  /* 줄 창에서 마지막으로 있던 자리. 그 위에 뜬 확인 창을 닫으면 여기로 돌아온다 (닫기 단추는 적던 자리가 아니라서 뺀다) */
+  var spotDR = null;
+  function drSel(a) { return a.matches('[data-pc="row"] input[type=checkbox]') ? '[data-pc="row"] input[value="' + CSS.escape(a.value) + '"]' : ['data-newp', 'data-sw', 'data-act', 'data-v'].filter(function (n) { return a.hasAttribute(n); }).slice(0, 1).map(function (n) { return '[' + n + '="' + CSS.escape(a.getAttribute(n)) + '"]' + ['data-p', 'data-k'].map(function (m) { return a.hasAttribute(m) ? '[' + m + '="' + CSS.escape(a.getAttribute(m)) + '"]' : ''; }).join(''); })[0]; }
+  function backFocus() {
+    setTimeout(function () {
+      var a = document.activeElement, r = $('#drawer-root'), e; if ($('#modal-root').innerHTML || a && a !== document.body && a.isConnected && (DR || !a.closest('#drawer-root'))) return;
+      if (DR) { e = spotDR && (spotDR[0].isConnected ? spotDR[0] : spotDR[1] && $(spotDR[1], r)) || $('.drawer', r); if (e) { e.focus({ preventScroll: true }); hideSug(); } return; }
+      e = from && $(from); if (e) e.focus({ preventScroll: true });
+    }, 0);
+  }
+  function openRow(id) { markFocus(); var d = D(), r = MAT.byId(d, id); if (!r) { toast('이 줄은 지워졌어요'); return; } spotDR = null; nDR++; DR = load(MAT.unit(d, r)); DR.id = DR.ids[0]; showDrawer(); keepUrl(DR.id); }
   function openNew(p, plants) {
-    markFocus();
+    markFocus(); spotDR = null; nDR++;
     var d = D(), v = {}, o, f = {}, au; ONE.concat(per()).forEach(function (k) { v[k] = ''; }); Object.keys(p || {}).forEach(function (k) { if (k in v) v[k] = MAT.spell(d, k, p[k]); });
     o = MAT.supRows(d, v.supplier)[0]; au = {}; if (o) { v.code = o.code; v.contact = o.contact; au = { code: v.code, contact: v.contact }; }
     if (v.name && !v.category) v.category = kinds(v.name)[0] || ''; if (v.category) au.category = v.category;      /* 앞 줄이나 거르기에서 넘겨받은 종류도 저절로 적힌 값이다 */
@@ -3370,7 +3410,7 @@ var CE = function (A) {
     var L = MAT.look(), h = '', r = u.r, many = u.rows.length > 1, l, s, m, open, K, no;
     if (r.name && L.rm) {
       l = L.uissues(u); m = L.mat(r); open = l.filter(function (i) { return i.status !== '완료'; }).length;
-      h += '<section><h3>이슈 <span>' + (l.length ? l.length + '건' + (open ? ' · 진행 ' + open : '') : '없음') + '</span>' + link('rm', 'issues/new?cat=' + enc(r.category) + '&name=' + enc(r.name) + '&sup=' + enc(r.supplier) + '&plant=' + enc(many ? '' : r.plant), '이슈 등록', 'btn sm') + '</h3>' + (l.length ? '<ul class="ul">' + l.slice(0, 5).map(function (i) { return '<li data-mk="i-' + i.id + '">' + link('rm', 'issues/i-' + i.id, '<time>' + dot(i.reportDate) + '</time><span>' + esc((many && i.plant ? i.plant + ' · ' : '') + (i.description || i.issueType || i.no)) + '</span><em class="' + (i.status === '완료' ? 'd' : '') + '">' + esc(i.status) + '</em>') + '</li>'; }).join('') + '</ul>' + (l.length > 5 && m ? link('rm', 'material/' + m.id, '이 원자재의 이슈 모두 보기', 'btn sm ghost') : '') : '') + '</section>';
+      h += '<section><h3>이슈 <span>' + (l.length ? l.length + '건' + (open ? ' · 진행 ' + open : '') : '없음') + '</span>' + link('rm', 'issues/new?cat=' + enc(r.category) + '&name=' + enc(r.name) + '&sup=' + enc(r.supplier) + '&plant=' + enc(many ? '' : r.plant), '이슈 등록', 'btn sm') + '</h3>' + (l.length ? '<ul class="ul">' + l.slice(0, 5).map(function (i) { return '<li data-mk="i-' + i.id + '">' + link('rm', 'issues/i-' + i.id, '<time>' + dot(i.reportDate) + '</time><span>' + esc((many && i.plant ? i.plant + ' · ' : '') + (i.description || i.issueType || i.no)) + '</span><em class="' + (i.status === '완료' ? 'd' : '') + '">' + (i.status === '완료' ? '완료' : '진행중') + '</em>') + '</li>'; }).join('') + '</ul>' + (l.length > 5 && m ? link('rm', 'material/' + m.id, '이 원자재의 이슈 모두 보기', 'btn sm ghost') : '') : '') + '</section>';
     }
     if (r.supplier && L.au) {
       l = L.audits(r.supplier); s = L.sup(r.supplier);
@@ -3386,14 +3426,14 @@ var CE = function (A) {
   /* 다시 그려도 보던 자리와 적던 칸은 그대로 */
   function showDrawer() {
     var root = $('#drawer-root'), y = root.innerHTML ? $('.dr-b', root).scrollTop : -1, a = document.activeElement, q = null, e;
-    if (y >= 0 && a && root.contains(a)) q = a.matches('[data-pc="row"] input[type=checkbox]') ? '[data-pc="row"] input[value="' + CSS.escape(a.value) + '"]' : ['data-newp', 'data-sw', 'data-act', 'data-v'].filter(function (n) { return a.hasAttribute(n); }).slice(0, 1).map(function (n) { return '[' + n + '="' + CSS.escape(a.getAttribute(n)) + '"]' + ['data-p', 'data-k'].map(function (m) { return a.hasAttribute(m) ? '[' + m + '="' + CSS.escape(a.getAttribute(m)) + '"]' : ''; }).join(''); })[0];
+    if (y >= 0 && a && root.contains(a)) q = drSel(a);
     root.innerHTML = drawerHTML(); hints(); grow($$('.ta', root).filter(function (t) { return t.value; }));
     if (y >= 0) { $('.dr-b', root).scrollTop = y; e = q && $(q, root); if (e) e.focus({ preventScroll: true }); } if (!root.classList.contains('dr-in')) requestAnimationFrame(function () { root.classList.add('dr-in'); });
     if (y < 0) { var f = !DR.id && $$('[data-sg]', root).filter(function (i) { return !i.value; })[0]; setTimeout(function () { var a = f && f.isConnected ? f : $('.drawer', root); if (a && DR && !root.contains(document.activeElement)) { a.focus({ preventScroll: true }); hideSug(); } }, 60); }
   }
   function closeDrawer(force) {
     if (!DR) return; if (!force && dirty()) { var m = modal('저장하지 않은 내용이 있어요', '<p>고친 내용을 저장하지 않고 닫을까요?</p>', '<button class="btn" id="drop">저장하지 않고 닫기</button><button class="btn primary" data-act="close">계속 고치기</button>'); $('#drop', m).onclick = function () { closeModal(); closeDrawer(true); }; return; }
-    var root = $('#drawer-root'); DR = null; root.classList.remove('dr-in'); keepUrl(); setTimeout(function () { if (!DR) root.innerHTML = ''; }, 190); backFocus();
+    var root = $('#drawer-root'); DR = null; unmiss(nDR); root.classList.remove('dr-in'); keepUrl(); setTimeout(function () { if (!DR) root.innerHTML = ''; }, 190); backFocus();
   }
   /* 고치는 중에 KPI 쪽만 바뀌었을 때: 쓰던 칸은 두고 공장별 설정의 짧은 글(등급·평가 상태)만 새로 적는다 */
   function notes() {
@@ -3448,10 +3488,11 @@ var CE = function (A) {
   }
   function suggest(el) {
     var box = el.parentNode.querySelector('.sug'), l = sugFor(el); if (l.length === 1 && l[0].t === el.value) l = []; sg.l = l; sg.el = el; sg.at = Math.min(sg.at, l.length - 1); if (!l.length) { hideSug(); return; }
-    if (!box) { hideSug(); el.insertAdjacentHTML('afterend', '<div class="sug" role="listbox"></div>'); box = el.nextSibling; } el.setAttribute('aria-expanded', 'true');
+    if (!box) { hideSug(); el.insertAdjacentHTML('afterend', '<div class="sug" role="listbox" tabindex="-1"></div>'); box = el.nextSibling; } el.setAttribute('aria-expanded', 'true');
     box.innerHTML = l.map(function (o, i) { return '<button type="button" role="option" tabindex="-1" data-sug="' + i + '" data-mk="sg-' + esc(o.t + o.s) + '" class="' + (i === sg.at ? 'on' : '') + '" aria-selected="' + (i === sg.at) + '"><b>' + esc(o.t) + (o.off ? ' (거래 종료)' : '') + '</b><small>' + esc(o.s) + '</small></button>'; }).join(''); if (sg.at >= 0) $('.on', box).scrollIntoView({ block: 'nearest' });
   }
-  function hideSug() { $$('.sug').forEach(function (s) { if (s.previousSibling && s.previousSibling.setAttribute) s.previousSibling.setAttribute('aria-expanded', 'false'); s.remove(); }); sg.at = -1; }
+  /* box: 그 칸의 목록만 닫는다. 없으면 모두 */
+  function hideSug(box) { var l = $$('.sug', box); if (box && !l.length) return; l.forEach(function (s) { if (s.previousSibling && s.previousSibling.setAttribute) s.previousSibling.setAttribute('aria-expanded', 'false'); s.remove(); }); sg.at = -1; }
   function takeSug(i) { var o = sg.l[i], el = sg.el; if (!o) return; el.value = o.t; hideSug(); typed(el); follow(el.getAttribute('data-sg'), o.v); el.focus({ preventScroll: true }); hideSug(); }
   /* 그 원자재명이 적혀 있는 종류들. 거래 중인 것부터 */
   function kinds(n) { var o = [], l; if (!norm(n)) return o; l = D().rows.filter(function (r) { return r.category && same(r.name, n); }); l.filter(function (r) { return !r.off; }).concat(l).forEach(function (r) { if (!o.some(function (c) { return same(c, r.category); })) o.push(r.category); }); return o; }
@@ -3502,8 +3543,9 @@ var CE = function (A) {
   }
   function saveRow(next) {
     $$('#drawer-root [data-newp]').forEach(function (e) { if (e.value.trim()) newPlant(e); }); if (!checked()) return; if (!DR.id) { saveNew(next); return; }
-    var d = D(), r = MAT.byId(d, DR.id), t = touched(), v = DR.v, S = null, M = null, PL = '', q = '', G = [], tried = {}, A, B, w, note, gone, more, rec, ids = DR.ids, nb; if (!r) { freshDrawer(); return; } if (!t.length) { closeDrawer(true); return; }
-    w = {}; nb = MD.why(d, ids); ids.forEach(function (i) { ['audit', 'kpi'].forEach(function (k) { if (nb[i] && nb[i][k]) w[k] = k === 'kpi' ? (w[k] || 0) + nb[i][k] : Math.max(w[k] || 0, nb[i][k]); }); }); note = w.audit || w.kpi ? ' 예전 이름으로 적은 ' + MAT.whyText(w) + '은 그대로 남아서, 예전 이름이 ‘확인 필요’ 줄로 다시 들어와요.' : '';
+    var d = D(), r = MAT.byId(d, DR.id), t = touched(), v = DR.v, S = null, M = null, PL = '', q = '', G = [], tried = {}, A, B, w, note, gone, more, rec, ids = DR.ids, nb, ms; if (!r) { freshDrawer(); return; } if (!t.length) { closeDrawer(true); return; }
+    /* KPI는 공장마다 적혀 있어서, 같은 달은 한 번만 센다 (합칠 때 보여 주는 수와 같게) */
+    w = {}; ms = {}; nb = MD.why(d, ids); ids.forEach(function (i) { var n = nb[i] || {}, L = MAT.look(); if (n.audit) w.audit = Math.max(w.audit || 0, n.audit); if (n.kpi) { L.months(L.ven(MAT.byId(d, i))).forEach(function (m) { ms[m] = 1; }); w.kpi = Object.keys(ms).length; } }); note = w.audit || w.kpi ? ' 예전 이름으로 적은 ' + MAT.whyText(w) + '은 그대로 남아서, 예전 이름이 ‘확인 필요’ 줄로 다시 들어와요.' : '';
     if (t.indexOf('supplier') >= 0) {
       A = r.supplier; B = v.supplier; if (!A || !B) S = 'one'; else if (same(A, B)) S = A === B ? null : 'all'; else S = ask('sup', A, B, MAT.nl(MAT.supRows(d, A)), MAT.taken(d, 'sup', B));
     }
@@ -3582,7 +3624,7 @@ var CE = function (A) {
       return { fn: fn, once: once };
     }
     function go(S, M, PL) {
-      var j = job(S, M, PL); function done() { var to = ''; if (act('저장했어요', function (d, un) { j.fn(d, un); to = un.id; }, { once: j.once })) { closeDrawer(true); lit(to); } }
+      var j = job(S, M, PL); function done() { var to = ''; if (act('저장했어요', function (d, un) { j.fn(d, un); to = un.id; }, { once: j.once, k: nDR })) { closeDrawer(true); lit(to); } }
       if (j.once) done(); else careful(j.fn, done);
     }
     v = MAT.clone(v); if (!q && !G.length) { go(S, M, PL); return; }
@@ -3630,7 +3672,7 @@ var CE = function (A) {
       X.P.filter(function (x) { return x.on; }).forEach(function (x) { if (!x.p && had) { dup.push(''); return; } var a = put(d, r, x, un); if (a) { id = id || a.r.id; n.push(x.p); } else dup.push(x.p); });
       dup = dup.filter(Boolean); if (!n.length) throw { say: '이 업체의 ‘' + (r.name || r.category) + '’ 줄이 이미 있어요' + (P.length ? '' : '. 공장을 골라 주세요') };
       return { msg: (had ? '있던 줄에 ' + josa(n.join(', '), '을', '를') + ' 더했어요' : '새 줄을 넣었어요') + (dup.length ? ' · ' + josa(dup.join(', '), '은', '는') + ' 이미 적혀 있어요' : '') };
-    });
+    }, { k: nDR });
     if (!ok) return; if (next) { openNew({ supplier: v.supplier, category: v.category }, P); var e = $('#drawer-root [data-v="name"]'); if (e) { e.focus(); hideSug(); } } else { closeDrawer(true); lit(id); }
   }
   /* 방금 고친 줄을 잠깐 짙게. mark: 다른 화면에서 찾아온 줄이면 조금 더 오래 표시해 둔다 */
@@ -3726,8 +3768,8 @@ var CE = function (A) {
     setTimeout(function () { if (!IM) return; replan(); careful(function (d, un) { IMP.apply(d, IM.p, IM.opt, un); }, imPut, imPaint); if (b) b.disabled = false; }, 40);
   }
   function imPut() {
-    var ok = act('', function (d, un) {
-        var n = IMP.apply(d, IM.p, IM.opt, un), c = d.cfg; c.imp = c.imp || {}; c.imp.h = c.imp.h || {}; if (!IM.cols.own) IM.cols.forEach(function (x) { if (x.h && x.n) c.imp.h[IMP.hkey(x.h)] = x.f; });
+    var I = IM, ok = act('', function (d, un) {
+        var n = IMP.apply(d, I.p, I.opt, un), c = d.cfg; c.imp = c.imp || {}; c.imp.h = c.imp.h || {}; if (!I.cols.own) I.cols.forEach(function (x) { if (x.h && x.n) c.imp.h[IMP.hkey(x.h)] = x.f; });
         if (!n.add && !n.upd) throw { say: '넣은 줄이 없어요' }; return { msg: [n.add ? '새 줄 ' + n.add + '개를 넣었어요' : '', n.upd ? n.upd + '줄을 고쳤어요' : '', n.miss ? '못 넣은 줄 ' + n.miss + '개' : ''].filter(Boolean).join(' · ') };
       }, { quiet: 1 }), g = F.g; if (!ok) { imPaint(); return; }
     closeModal(); IM = null; F = F0(); F.g = g; SEL = {}; LIST.n = 0; keepUrl(); $('.main').scrollTop = 0; draw();
@@ -3739,12 +3781,29 @@ var CE = function (A) {
   function optList(id) { return id === 'plants' || id === 'categories' ? D().lists[id] : null; }
   function optRows(id, v) { var k = id === 'plants' ? 'plant' : id === 'categories' ? 'category' : ''; return D().rows.filter(function (r) { return k ? same(r[k], v) : (r.cf || {})[id] === v; }); }
   function sample(p) { var d = D(), f = F, l; F = F0(); l = order(d, d.rows.slice(0, 400)); l = p === 'excel' ? XL.packs(d, flat(l)).slice(0, 8) : l.slice(0, 8); F = f; return l; }
+  /* 구성 편집에서 저장하지 못한 변경을 다시 하는 함수. a 고치려던 자료, b 저장된 자료 */
+  function redo(a, b) {
+    function ne(x, y) { return JSON.stringify(x) !== JSON.stringify(y); }
+    return function (d) {
+      a.log.forEach(function (o) { if (o.n > b.n) MD.rename(d, o.op, o.from, o.to); });
+      Object.keys(a.cfg).forEach(function (k) { if (ne(a.cfg[k], b.cfg[k])) d.cfg[k] = MAT.clone(a.cfg[k]); });
+      ['categories', 'plants'].forEach(function (k) {
+        var x = a.lists[k], y = b.lists[k], l; function no(l) { return function (v) { return l.indexOf(v) < 0; }; } function on(l) { return function (v) { return l.indexOf(v) >= 0; }; } if (!ne(x, y)) return;
+        l = d.lists[k].filter(function (v) { return x.indexOf(v) >= 0 || y.indexOf(v) < 0; }); l = l.concat(x.filter(no(y)).filter(no(l)));
+        d.lists[k] = ne(x.filter(on(y)), y.filter(on(x))) ? x.filter(on(l)).concat(l.filter(no(x))) : l;      /* 차례를 바꾼 것이면 차례도 */
+      });
+      a.rows.forEach(function (r) { var x = MAT.byId(d, r.id), y = MAT.byId(b, r.id); if (x && y && ne(r.cf, y.cf)) { if (r.cf) x.cf = MAT.clone(r.cf); else delete x.cf; } });
+    };
+  }
   function bare(h) { return String(h).replace(/ (id|data-[a-z]+)="[^"]*"/g, ''); }
   var CFG = CE({
     st: function () { return D(); }, cfg: C, settings: function () { return {}; },
     snap: function () { var d = D(); return JSON.stringify([d.cfg, d.lists]); },
     restore: function (j) { var d = D(); j = JSON.parse(j); d.cfg = j[0]; d.lists = j[1]; D(); },
-    save: function () { var d = D(); if (!MD.write(d)) { toast('저장하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있어요.', null, true); return false; } if (!INP) syncAll(); portalSay({ sqe: 'changed' }); return true; }, after: function () { },
+    save: function () {
+      var d = D(); if (keep(d)) { if (!INP) syncAll(); portalSay({ sqe: 'changed' }); return true; }
+      missed(redo(d, MAT.clone(D()))); toast('저장하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있으니 백업을 받아 두세요.', null, true); return false;
+    }, after: function () { },
     tabs: [['form', '입력 창'], ['list', '목록'], ['excel', '엑셀']], formTitle: '새 줄 추가', okLabel: '저장', empty: '원자재를 넣으면 여기에 보여요',
     col: {}, alias: {}, autos: MAT.AUTO.reduce(function (o, a) { o[a[0]] = a[3]; return o; }, {}), listFix: { list: MAT.FIXL }, excelFix: MAT.FIXL,
     types: [['text', '한 줄 글'], ['textarea', '여러 줄 글'], ['number', '숫자'], ['date', '날짜'], ['select', '선택지'], ['check', '체크']],
@@ -3789,13 +3848,13 @@ var CE = function (A) {
     var N = { rm: L.rm ? '이슈 ' + real(L.rm.issues) + '건' : '', audit: L.au ? 'AUDIT ' + real(L.au.audits) + '건' : '', kpi: L.kp ? '평가 업체 ' + uniq(ev, function (v) { return norm(v.name); }) + '곳 · 공장마다 ' + ev.length + '건' : '' };
     function cnt(t, f, u) { var n = uniq(live, f), o = uniq(d.rows, f) - n; return '<div><dt>' + t + (o ? '<small>거래 종료 ' + o + '</small>' : '') + '</dt><dd>' + n + u + '</dd></div>'; }
     var rows = Object.keys(APN).map(function (a) { var s = inStep(a, d); if (s === false) any = true; return '<div data-mk="st-' + a + '"><dt>' + APN[a] + '<small>' + N[a] + '</small></dt><dd class="stc' + (s ? '' : ' off') + '"><i></i>' + (s === null ? '아직 자료 없음' : s ? '맞춰짐' : '맞추기 전') + '</dd></div>'; }).join('');
-    return '<div class="cards"><section class="box"><h3>백업 · 복원</h3><p>원자재 목록과 구성 편집 내용을 파일 하나로 저장하거나 되돌려요.' + (last ? ' 마지막 백업 ' + esc(day(last)) : '') + '</p><p>KPI 평가 기간은 협력사 KPI 백업에 들어가요.' + (INP ? ' 네 자료를 한 번에 받으려면 왼쪽 아래 ‘백업 받기’를 눌러요.' : '') + '</p><div class="row"><button class="btn primary" data-act="backup">백업 받기</button><button class="btn" data-act="restore">백업에서 복원</button></div></section>' +
+    return '<div class="cards"><section class="box"><h3>백업 · 복원</h3><p>원자재 목록과 구성 편집 내용을 파일 하나로 저장하거나 되돌려요.' + (last ? ' 마지막 백업 ' + esc(day(last)) : '') + '</p><p>KPI 평가 기간은 협력사 KPI 백업에 들어가요.' + (INP ? ' 네 자료를 한 번에 받으려면 왼쪽 아래 ‘백업 받기’를 눌러요.' : '') + '</p>' + (MISS.length ? '<p><b>저장하지 못한 변경이 있어요.</b> 백업 파일에는 들어가요.</p>' : '') + '<div class="row"><button class="btn primary" data-act="backup">백업 받기</button><button class="btn" data-act="restore">백업에서 복원</button></div></section>' +
       '<section class="box"><h3>함께 쓰는 화면</h3><p>이름을 고치거나 줄을 넣으면 세 화면에도 그대로 들어가요.</p><dl class="kv">' + rows + '</dl>' + (any ? '<div class="row" style="margin-top:12px"><button class="btn" data-act="sync">지금 맞추기</button></div>' : '') + '</section>' +
       '<section class="box"><h3>저장된 내용</h3><p>이 PC의 이 브라우저에만 저장돼 있어요.</p><dl class="kv">' + cnt('업체', one, '곳') + cnt('원자재', matKey, '종') + '<div><dt>업체·원자재 줄</dt><dd>' + MAT.nl(d.rows) + '</dd></div><div><dt>포털 전체 사용량</dt><dd>' + (size / 1048576).toFixed(1) + ' / 10MB</dd></div></dl></section></div>';
   }
   function backup() {
-    var d = D(), k; d.lastBackup = MD.today(); MD.write(d); k = document.createElement('a'); k.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' })); k.download = '원자재_raw_data_백업_' + MD.today() + '.json'; k.click(); setTimeout(function () { URL.revokeObjectURL(k.href); }, 1500);
-    toast('백업 파일을 받았어요'); if (cur === 'data') draw(); else notice();
+    var d = D(), k, ok, no = {}; d.lastBackup = MD.today(); ok = MD.write(d); d = tried(no); d.lastBackup = MD.today(); k = document.createElement('a'); k.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' })); k.download = '원자재_raw_data_백업_' + MD.today() + '.json'; k.click(); setTimeout(function () { URL.revokeObjectURL(k.href); }, 1500);
+    toast('백업 파일을 받았어요' + (no.bad ? '. 저장하지 못한 변경 가운데 넣지 못한 것이 있어요' : MISS.length ? '. 저장하지 못한 변경도 들어 있어요' : '') + (ok ? '' : '. 저장 공간이 모자라 받은 날은 적지 못했어요'), null, !!MISS.length || !ok); if (cur === 'data') draw(); else notice();
   }
   function restore(f) {
     f.text().then(function (t) {
@@ -3804,9 +3863,9 @@ var CE = function (A) {
       if (b === null && all) { toast('이 백업에는 원자재 raw data 자료가 없어요', null, true); return; }
       if (b && /^\d{4}-\d\d-\d\d$/.test(at) && at > String(b.lastBackup || '')) b.lastBackup = at;
       if (!b || !Array.isArray(b.rows) || !b.lists || !Array.isArray(b.lists.plants)) { toast('원자재 raw data 백업 파일이 아니에요', null, true); return; }
-      m = modal('백업에서 복원', '<p>지금 목록 ' + MAT.nl(d.rows) + '줄을 백업의 <b>' + MAT.nl(b.rows.filter(Boolean)) + '줄</b>' + (b.lastBackup ? '(' + esc(day(b.lastBackup)) + ')' : '') + '로 바꿀까요?</p><p>이슈·AUDIT·KPI 기록은 그대로예요. ' + (b.id === d.id ? '백업한 뒤에 넣은 원자재·업체는 세 화면에서도 빠지고, 기록이 있는 것만 ‘확인 필요’ 줄로 다시 들어와요.' : '세 화면에 있는데 백업에 없는 원자재·업체는 ‘확인 필요’ 줄로 다시 들어와요.') + ' 백업한 뒤에 바꾼 이름은 바꾼 대로 두어요.</p>', '<button class="btn" data-act="close">취소</button><button class="btn primary" id="ok">복원</button>');
+      m = modal('백업에서 복원', '<p>지금 목록 ' + MAT.nl(d.rows) + '줄을 백업의 <b>' + MAT.nl(b.rows.filter(Boolean)) + '줄</b>' + (b.lastBackup ? '(' + esc(day(b.lastBackup)) + ')' : '') + '로 바꿀까요?</p><p>이슈·AUDIT·KPI 기록은 그대로예요. ' + (b.id === d.id ? '백업한 뒤에 넣은 원자재·업체는 세 화면에서도 빠지고, 기록이 있는 것만 ‘확인 필요’ 줄로 다시 들어와요.' : '세 화면에 있는데 백업에 없는 원자재·업체는 ‘확인 필요’ 줄로 다시 들어와요.') + ' 백업한 뒤에 바꾼 이름은 바꾼 대로 두어요.' + (MISS.length ? ' 저장하지 못한 변경은 버려져요.' : '') + '</p>', '<button class="btn" data-act="close">취소</button><button class="btn primary" id="ok">복원</button>');
       $('#ok', m).onclick = function () {
-        closeModal(); was = JSON.parse(JSON.stringify(D())); if (!MD.restore(b)) { toast('저장하지 못했어요', null, true); return; } if (!INP) syncAll(); portalSay({ sqe: 'changed' }); SEL = {}; draw();
+        closeModal(); was = JSON.parse(JSON.stringify(D())); if (!MD.restore(b)) { toast('복원하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있어요. 지금 목록은 그대로예요', null, true); return; } unmiss(); if (!INP) syncAll(); portalSay({ sqe: 'changed' }); SEL = {}; draw();
         /* 되돌리기: 복원하면서 새로 들어온 줄은 지운 것으로 남겨 세 화면에서도 빠지게 한다 */
         toast('복원했어요', [function (d) {
           var n = d.id === was.id ? d.n : 0, k = {}, x; was.rows.forEach(function (r) { k[MD.keyOf(r)] = 1; }); x = d.rows.filter(function (r) { return !k[MD.keyOf(r)]; });
@@ -3817,7 +3876,7 @@ var CE = function (A) {
   }
   function notice() {
     var d = D(), t = MD.today(), z = MD.backed(d.lastBackup), n = z ? Math.round((Date.parse(t) - Date.parse(z)) / 864e5) : null, need = d.rows.length && cur !== 'data' && cur !== 'config' && (n === null || n >= 7);
-    $('#notice').innerHTML = need ? '<div class="notice"><span>' + (n === null ? '아직 백업 파일을 받은 적이 없어요.' : '마지막 백업 후 ' + n + '일이 지났어요.') + ' 자료는 이 브라우저에만 저장되니 백업을 받아 두세요.</span><button class="btn sm" data-act="backup-all">백업 받기</button></div>' : '';
+    $('#notice').innerHTML = MISS.length && cur !== 'data' ? '<div class="notice" data-mk="miss"><span><b>저장하지 못한 변경이 있어요.</b> 백업 파일에는 들어가니 꼭 받아 두세요.</span><button class="btn sm" data-act="miss-drop">버리기</button><button class="btn sm" data-act="backup-all">백업 받기</button></div>' : need ? '<div class="notice"><span>' + (n === null ? '아직 백업 파일을 받은 적이 없어요.' : '마지막 백업 후 ' + n + '일이 지났어요.') + ' 자료는 이 브라우저에만 저장되니 백업을 받아 두세요.</span><button class="btn sm" data-act="backup-all">백업 받기</button></div>' : '';
   }
 
   /* ---------- 창 ----------
@@ -3851,7 +3910,7 @@ var CE = function (A) {
   }
   function draw(id) { if (cur === 'config') { paint(); return; } var m = $('.main'), y = m.scrollTop, k = spot(), s = MO.snap(m, MOC); paint(); m.scrollTop = y; if (id) seat(id); more(); now(); put0(k); MO.play(s, m, MOC); }
   function route() {
-    CFG.finish();
+    CFG.finish(); here = location.hash;
     var p = location.hash.replace(/^#\/?/, '').split('?'), h = p[0].split('/'), was = cur, m = $('.main'), s = MO.snap(m, MOC), q = new URLSearchParams(p[1] || ''), nw = h[0] === 'new', im = h[0] === 'import', row = q.get('row'), id = h[0] === 'list' && q.get('id') || '';
     cur = nw || im ? 'list' : V[h[0]] ? h[0] : 'list'; arg = h[1] || ''; closeModal(); IM = null; if (DR) closeDrawer(true); hideSug();
     if (id) { F = F0(); if (q.get('g') === 'mat') F.g = 'mat'; LIST.n = 0; unfold(id); }
@@ -3907,8 +3966,9 @@ var CE = function (A) {
       case 'im-go': imGo(); break;
       case 'backup': backup(); break;
       case 'backup-all': if (INP) portalSay({ sqe: 'backup' }); else backup(); break;      /* 포털 안에서는 네 자료를 한 번에 */
+      case 'miss-drop': if (confirm('저장하지 못한 변경을 버릴까요? 백업 파일에도 들어가지 않아요.')) unmiss(); break;
       case 'restore': $('#restoreFile').click(); break;
-      case 'sync': if (INP) { portalSay({ sqe: 'changed' }); } syncAll(); draw(); toast('세 화면과 맞췄어요'); break;
+      case 'sync': if (INP) { portalSay({ sqe: 'changed' }); } syncAll(); draw(); k = Object.keys(APN).some(function (a) { return inStep(a, D()) === false; }); toast(k ? '맞추지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있어요' : '세 화면과 맞췄어요', null, k); break;
     }
   });
 
@@ -3920,8 +3980,8 @@ var CE = function (A) {
     else if (t.hasAttribute('data-v')) { typed(t); if (t.hasAttribute('data-sg')) { sg.at = -1; suggest(t); } }
     else if (DR && t.hasAttribute('data-newp')) hints();
   });
-  document.addEventListener('focusin', function (e) { var t = e.target; if (t.hasAttribute && t.hasAttribute('data-sg') && DR) { sg.at = -1; suggest(t); } });
-  document.addEventListener('focusout', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-sg')) setTimeout(function () { var a = document.activeElement; if (!a || !a.closest || !a.closest('.rel')) hideSug(); }, 120); });
+  document.addEventListener('focusin', function (e) { var t = e.target; if (DR && t.closest && t.closest('.dr-b,.dr-f')) spotDR = [t, drSel(t)]; if (t.hasAttribute && t.hasAttribute('data-sg') && DR) { sg.at = -1; suggest(t); } });
+  document.addEventListener('focusout', function (e) { var b = e.target.closest && e.target.closest('.rel'); if (b) setTimeout(function () { if (!b.contains(document.activeElement)) hideSug(b); }, 120); });
   document.addEventListener('mousedown', function (e) { if (e.target.closest && e.target.closest('.sug')) e.preventDefault();
     /* 새 공장을 적다가 바로 저장을 눌러도 창이 다시 그려지며 누른 것이 사라지지 않게 (적은 공장은 저장할 때 읽는다) */
     var a = document.activeElement; if (e.target.closest && e.target.closest('.dr-f .btn,[data-act="close-dr"]') && a && a.hasAttribute('data-newp')) e.preventDefault();
@@ -3980,7 +4040,8 @@ var CE = function (A) {
   var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(fit, 120); });
 
   /* ---------- 다른 화면에서 바뀐 것 · 포털 ---------- */
-  window.addEventListener('hashchange', route);
+  /* 브라우저의 '뒤로'로 옮겨 갈 때도 적던 것이 있으면 묻는다. 취소하면 주소만 보고 있는 화면으로 되돌린다 */
+  window.addEventListener('hashchange', function () { if (unsaved() && !confirm('저장하지 않은 내용이 있어요. 닫을까요?')) { history.replaceState(null, '', here); return; } route(); });
   /* 바뀐 자료를 다시 읽어 그리기만 하고 저장하지 않는다. 다른 탭이 저장하는 도중일 수 있어서, 맞추는 일은 그 화면과 포털이 맡는다.
      적는 중이거나 가운데 창이 열려 있으면 나중에. 줄 창은 고치지 않은 칸만 새 값으로 바꾼다 */
   var redrawT = 0;
@@ -3994,9 +4055,10 @@ var CE = function (A) {
   window.addEventListener('message', function (e) {
     var d = e.data; if (e.source !== window.parent || !d) return;
     if (d.sqe === 'home') location.hash = '#/list';
-    else if (d.sqe === 'nav' && typeof d.hash === 'string' && /^#\/[^<>"]*$/.test(d.hash)) { if (unsaved() && !confirm('저장하지 않은 내용이 있어요. 닫을까요?')) return; if (location.hash === d.hash) route(); else if (d.push) location.hash = d.hash; else location.replace(d.hash); }
+    else if (d.sqe === 'dump') { try { portalSay({ sqe: 'dump', id: d.id, text: JSON.stringify(tried()) }); } catch (x) { } }      /* 답하지 못하면 포털이 이 화면의 기록이 빠졌다고 알린다 */
+    else if (d.sqe === 'nav' && typeof d.hash === 'string' && /^#\/[^<>"]*$/.test(d.hash)) { if (unsaved()) { if (!confirm('저장하지 않은 내용이 있어요. 닫을까요?')) return; closeModal(); closeDrawer(true); } if (location.hash === d.hash) route(); else if (d.push) location.hash = d.hash; else location.replace(d.hash); }
   });
-  window.addEventListener('beforeunload', function (e) { if (unsaved()) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', function (e) { if (unsaved() || MISS.length) { e.preventDefault(); e.returnValue = ''; } });
   MO.modals($('#modal-root'), '.scrim', 'md-in', false);
   MO.auto({ own: '#modal-root, #drawer-root' });
   SQEAsset.warm();

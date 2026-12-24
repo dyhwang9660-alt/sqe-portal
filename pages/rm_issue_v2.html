@@ -1070,6 +1070,9 @@ table.list td,.list td,.mtable td{transition:background-color .14s}
   .dr-top{flex-wrap:wrap;padding:12px 8px 8px 18px} .dr-top::after{content:"";order:1;flex-basis:100%} .dr-top .btn{order:2} .dr-top [data-act="edit-issue"]{margin-left:-10px}
   .stat{padding:0 12px 0 13px;gap:4px} .stat span{font-size:14px}
 }
+.gone{position:sticky;top:-18px;z-index:2;margin:0 0 14px;padding:11px 16px;border-radius:16px;background:var(--soon-w);color:var(--soon-t);font-weight:600}
+.drawer button:disabled{opacity:.42;pointer-events:none}
+@media (max-width:760px){.frng{flex-wrap:wrap}}
 @media (max-width:760px){.notice{flex-wrap:wrap;padding:14px}.notice span{flex:1 1 200px}.toast{max-width:calc(100vw - 32px);border-radius:20px}}
 .mo-out{position:fixed;inset:0;z-index:60;pointer-events:none}
 .dr-bg,.scrim{transition:opacity .2s}
@@ -2419,6 +2422,7 @@ var CE = function (A) {
     t.hidden = false; t.classList.toggle('nb', !btn); clearTimeout(timer); timer = setTimeout(function () { t.hidden = true; }, 5000);
     if (was) MO.an(t, { opacity: 0, transform: 'translateY(14px)' }, 240);
   }
+  function quiet() { root.querySelector('.ce-toast').hidden = true; }      /* 저장하지 못했으면 그 화면의 알림만 남긴다 */
   function places(ch) { return ch.length ? '바뀐 곳: ' + ch.map(function (k) { return TN[k]; }).join(', ') : ''; }
 
   /* ---------- 고치기 ---------- */
@@ -2431,7 +2435,7 @@ var CE = function (A) {
     ch.forEach(function (k) { marks[k] = key || 1; }); delete marks[tab];
     last = A.snap(); var ok = A.save() !== false; A.after();
     draw(o.noPanel); if (key) flash(key, true);
-    if (ok) toast(msg, [o.note, places(ch)].filter(Boolean).join(' · '), true);
+    if (ok) toast(msg, [o.note, places(ch)].filter(Boolean).join(' · '), true); else quiet();
   }
   function edit(msg, key, fn, o) {
     finish();
@@ -2444,7 +2448,8 @@ var CE = function (A) {
     var was = shots();
     A.restore(h[0]); h[1].slice().reverse().forEach(function (f) { f(); });
     var ch = diff(was, shots()); ch.forEach(function (k) { delete marks[k]; });
-    last = A.snap(); A.save(); A.after(); draw(); toast('되돌렸어요', places(ch));
+    last = A.snap(); var ok = A.save() !== false; A.after(); draw();
+    if (ok) toast('되돌렸어요', places(ch)); else quiet();
   }
   function toggle(p, k) {
     var f = field(k), off = has(p, k);
@@ -2771,25 +2776,39 @@ var RM = (function () {
   function latestHistory(it) { var h = sortedHistory(it); return h.length ? h[h.length - 1] : null; }
   /* ---------- 진행 상태와 완료일 ----------
      상태는 모두 setStatus로 바꾼다. 완료로 바꾸면 그날(date: 이력에 적은 날짜)이 완료일이고, 진행 중으로 돌리면 완료일을 비운다.
-     비운 완료일은 reopen: { d 완료일, on 돌린 날, of 그때의 마지막 상태 이력 }에 적어 두고, 같은 날 다시 완료하면 그 날짜로 되돌린다.
+     비운 완료일은 reopen: { d 완료일, on 돌린 날 }에 적어 두고, 같은 날 다시 완료하면 그 날짜로 되돌린다.
+     지금 상태는 맨 나중에 적은 상태 이력이 정한다(lastStatus). 이력의 날짜가 아니라 적은 순서라, 지난 날짜로 적어도 적는 순간 그 상태가 된다.
+     상태가 적힌 이력은 pushHistory로 넣는다. 바꾸기 전 상태를 was: { status, closeDate, reopen }에 적어 두어, 그 이력을 지우면 그때로 돌아간다(followHistory).
      예전 자료에 남은 '진행 중인데 완료일이 있는' 값은 지우지 않고, 화면과 엑셀에는 완료된 이슈의 완료일만 보인다(closedOn) */
-  function lastStatus(it) { var l = sortedHistory(it).filter(function (h) { return h.status; }); return l[l.length - 1] || null; }
+  function statusLog(it) { return (it.history || []).filter(function (h) { return h.status; }); }   /* 이력은 적은 순서대로 쌓인다 */
+  function lastStatus(it) { var l = statusLog(it); return l[l.length - 1] || null; }
   function setStatus(it, s, date) {
-    var t = today(), r = it.reopen, h; s = liveStatus(s);
+    var t = today(), r = it.reopen; s = liveStatus(s);
     if (s === '완료') { if (isOpen(it)) it.closeDate = date && date !== t ? date : r && r.on === t ? r.d : t; delete it.reopen; }
-    else if (!isOpen(it)) { h = lastStatus(it); it.reopen = { d: it.closeDate || '', on: t, of: h ? h.id : '' }; it.closeDate = ''; }
+    else if (!isOpen(it)) { it.reopen = { d: it.closeDate || '', on: t }; it.closeDate = ''; }
     it.status = s;
   }
-  /* 상태가 적힌 이력을 고치거나 지운 뒤: 남은 마지막 상태 이력에 맞춘다. was: 고치기 전의 마지막 상태 이력(사본)
-     남은 것이 없으면 진행 중. 다만 완료로 등록한 이슈를 진행 중으로 돌린 이력만 지운 것이면 다시 완료.
-     이력이 말하는 상태가 고치기 전과 같으면 손대지 않는다 (예전 자료는 이력과 상태가 어긋나 있기도 하다) */
-  function followHistory(it, was) {
-    var h = lastStatus(it), r = it.reopen, s = h ? liveStatus(h.status) : r && !r.of ? '완료' : STATUSES[0], now = liveStatus(it.status);
-    if (s !== now && !(was && s === liveStatus(was.status))) {
-      setStatus(it, s, h && h.date);
-      if (s !== '완료') it.reopen.of = was ? was.id : ''; else if (r && r.of === (h ? h.id : '')) it.closeDate = r.d;   /* 그 이력으로 완료였을 때의 완료일 */
+  function putState(to, from) { to.status = from.status; to.closeDate = from.closeDate || ''; if (from.reopen) to.reopen = clone(from.reopen); else delete to.reopen; return to; }
+  function pushHistory(it, h) { if (h.status) { h.was = putState({}, it); setStatus(it, h.status, h.date); } it.history.push(h); }
+  /* 이력 h를 고치거나(fix) 지우고, 그 이력이 정한 상태도 맞춘다. 맨 나중 상태 이력이면 이슈의 상태와 완료일이 바뀌고,
+     그 뒤에 적은 상태 이력이 있으면 지금 상태는 그대로 두고 그 이력의 was만 바꾼다(나중에 그것까지 지웠을 때 맞게 돌아가도록).
+     날짜만 고치면 그 날짜로 적힌 완료일만 따라간다(직접 고친 완료일은 그대로). 이력과 상태가 어긋나 있는 예전 자료는 손대지 않는다 */
+  function followHistory(it, h, fix) {
+    var s0 = h.status || '', d0 = h.date, at = it.history.indexOf(h), l = statusLog(it), p, n, x, b, s;
+    l.forEach(function (o) { var i = it.history.indexOf(o); if (i < at) p = o; else if (i > at && !n) n = o; });   /* 바로 앞과 바로 뒤의 상태 이력 */
+    if (fix) fix(h); else it.history = it.history.filter(function (o) { return o !== h; });
+    s = fix && h.status || ''; x = n ? n.was : it;   /* x: 이 이력을 적은 뒤의 상태 */
+    if (s === s0 && (!s || h.date === d0)) return;
+    if (x && (!s0 || liveStatus(s0) === x.status)) {
+      if (s && s0 && liveStatus(s) === x.status) { if (!isOpen(x) && x.closeDate === d0) x.closeDate = h.date; }
+      else { b = s0 ? h.was || guessWas(p, d0, x) : putState({}, x); putState(x, b); if (s) { setStatus(x, s, h.date); h.was = b; } }
     }
-    else if (s === '완료' && now === s && h && was && it.closeDate === was.date) it.closeDate = h.date;   /* 직접 고친 완료일이면 그대로 둔다 */
+    if (!s) delete h.was;
+  }
+  /* was가 없는 예전 이력은 바로 앞의 상태 이력(p)으로 미루어 본다. 앞의 것이 없으면 진행 중. 예전 판은 진행 중으로 돌려도 완료일을 남겨 두었다 */
+  function guessWas(p, date, x) {
+    var s = p ? liveStatus(p.status) : STATUSES[0];
+    return s === x.status ? { status: s, closeDate: p && s === '완료' && x.closeDate === date ? p.date : x.closeDate, reopen: x.reopen } : { status: s, closeDate: s === '완료' ? x.closeDate || p.date : '' };
   }
   function closedOn(it) { return isOpen(it) ? '' : it.closeDate || ''; }
 
@@ -3029,7 +3048,7 @@ var RM = (function () {
     FIELD_TYPES: FIELD_TYPES, CUSTOM_TYPES: CUSTOM_TYPES, DEFAULT_FIELDS: DEFAULT_FIELDS, DEFAULT_LAYOUT: DEFAULT_LAYOUT,
     FIXED_COLUMNS: FIXED_COLUMNS, DASH_CARDS: DASH_CARDS, DEFAULT_DASH: DEFAULT_DASH,
     pad: pad, today: today, parseYMD: parseYMD, toUTCDate: toUTCDate, daysBetween: daysBetween, addDays: addDays, shortDate: shortDate, uid: uid, clone: clone,
-    isOpen: isOpen, liveStatus: liveStatus, sortedHistory: sortedHistory, latestHistory: latestHistory, lastStatus: lastStatus, setStatus: setStatus, followHistory: followHistory, closedOn: closedOn,
+    isOpen: isOpen, liveStatus: liveStatus, sortedHistory: sortedHistory, latestHistory: latestHistory, lastStatus: lastStatus, setStatus: setStatus, putState: putState, pushHistory: pushHistory, followHistory: followHistory, closedOn: closedOn,
     defaultState: defaultState, defaultColumns: defaultColumns, screenCells: screenCells, allColumnKeys: allColumnKeys, normalize: normalize, migrateV1: migrateV1,
     findOrCreateMaterial: findOrCreateMaterial, ensureSupplier: ensureSupplier, materialOf: materialOf, supplierCode: supplierCode, codeAt: codeAt, codesAt: codesAt,
     categoryOrder: categoryOrder, hierarchySort: hierarchySort, fieldByKey: fieldByKey, columnLabel: columnLabel, optionsOf: optionsOf,
@@ -3633,6 +3652,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   function ic(n, cls) { return '<svg class="i ' + (cls || '') + '" viewBox="0 0 16 16" aria-hidden="true">' + ICON[n] + '</svg>'; }
 
   var storageOK = true, migratedCount = 0;
+  var unsaved = false;   /* 저장에 실패해 이 화면에만 들고 있는 기록이 있는지 (hold) */
   var seen = null, broken = false;   /* seen: 마지막으로 읽거나 쓴 저장 글, broken: 저장된 글이 깨져 있는지 (그러면 직접 저장할 때까지 덮어쓰지 않는다) */
   var st = load();
   var ui = {
@@ -3652,6 +3672,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   function dShort(s) { return fmtDate(s).slice(2); }   /* 좁은 칸: 26.12.03 */
   /* 글 속의 상태 이름: '진행 중으로', '완료로' */
   function toState(s) { s = s === '진행중' ? '진행 중' : String(s || ''); var c = (s.charCodeAt(s.length - 1) - 44032) % 28; return s + (c > 0 && c !== 8 ? '으로' : '로'); }
+  function jo(w, a, b) { var c = String(w).charCodeAt(String(w).length - 1) - 44032; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); }   /* 받침이 있으면 a, 없으면 b: '심각도를', '담당은' */
   /* 상태 아이콘·색 번호 (예전 이력에 남은 접수·효과확인도 그릴 수 있게 4가지를 그대로 둠) */
   var SIDX = { '접수': 0, '진행중': 1, '효과확인': 2, '완료': 3 };
   function stIdx(s) { return SIDX[s] === undefined ? 1 : SIDX[s]; }
@@ -3677,12 +3698,14 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     }
     return RM.defaultState();
   }
-  /* 저장하기 전에 늘 원자재 raw data와 맞춘다 */
+  /* 저장하기 전에 늘 원자재 raw data와 맞춘다. 저장했으면 true이고, '바꿨어요' 같은 알림은 이것을 보고 띄운다. 저장하지 못해도 바꾼 것은 화면에 남는다 */
   function save() { sync(); return write(); }
   function write() {
-    try { var t = JSON.stringify(st); localStorage.setItem(KEY, t); seen = t; broken = false; ui.savedAt = new Date(); storageOK = true; renderSaved(); portalSay({ sqe: 'changed' }); return true; }
-    catch (e) { storageOK = false; renderSaved(); toast('저장하지 못했어요. 데이터·백업에서 백업을 바로 받아 주세요.', 'error', 7000); return false; }
+    try { var t = JSON.stringify(st); localStorage.setItem(KEY, t); seen = t; broken = false; ui.savedAt = new Date(); storageOK = true; hold(false); renderSaved(); portalSay({ sqe: 'changed' }); return true; }
+    catch (e) { storageOK = false; hold(true); renderSaved(); toast('저장하지 못했어요. 데이터·백업에서 백업을 바로 받아 주세요.', 'error', 7000); return false; }
   }
+  /* 저장하지 못한 기록이 생기거나 다시 저장되면 포털에 알린다. 포털은 전체 백업을 받을 때 그 기록을 여기서 받아 간다(dump) */
+  function hold(on) { if (on !== unsaved) { unsaved = on; portalSay({ sqe: 'unsaved', on: on }); } }
   /* 다른 탭·다른 화면에서 바뀐 것 받기. 저장하는 쪽은 raw data를 먼저, 이 화면의 자료를 바로 뒤에 쓰는데 소식은 하나씩 온다.
      raw data 소식에 곧바로 맞춰 저장하면 뒤따라오는 자료를 옛것으로 덮으므로 잠깐 기다렸다가 저장된 것부터 다시 읽는다 */
   var pullT = 0;
@@ -3692,9 +3715,35 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     else if (e.key === MD.ALL || e.key === BKEY) { renderNotice(); renderSaved(); if (ui.view === 'data') renderView(); }   /* 포털이나 다른 탭에서 백업을 받음 */
   });
   function pull() {
-    var a = look(); if (sync(lsGet(KEY) !== seen) && !broken) write();
-    var b = look(); if (a !== b || ui.view === 'material' || ui.draft) redraw();
+    var a = look(), had = issueById(ui.drawer), b; if ((sync(lsGet(KEY) !== seen) || unsaved) && !broken) write();
+    b = look(); if (a !== b || ui.view === 'material' || ui.draft) redraw();
+    if (had && !issueById(had.id)) { renderDrawer(); lost(); return false; }   /* 열어 둔 이슈가 지워짐: 다시 그리기를 기다리지 않고 바로 알린다 */
     return a !== b;
+  }
+  function lost() { toast('다른 탭에서 지워진 이슈예요', 'error', 5000); }
+  /* 고치기 직전에 부른다. 다른 탭에서 방금 저장한 것이 있으면 소식을 기다리지 않고 먼저 읽어, 그 위에 고친다 */
+  function catchUp() { if (lsGet(KEY) !== seen) pull(); }
+  function issueNow(id) { catchUp(); var it = issueById(id || ui.drawer); if (!it) lost(); return it; }
+  /* 저장하지 못한 기록(mine)을 들고 있는데 다른 탭이 저장했으면(st) 둘을 합친다. base: 이 화면이 마지막으로 읽거나 쓴 것 */
+  function merge(base, mine) {
+    var md = st.md, to = {};
+    mine.materials = mine.materials.filter(function (m) { var x = matById(m.id) ? null : findMat(m.category, m.name); if (x) to[m.id] = x.id; return !x; });   /* 같은 원자재를 따로 만들었으면 저쪽 것으로 */
+    mine.issues.forEach(function (i) { if (to[i.materialId]) i.materialId = to[i.materialId]; });
+    st = RM.normalize(mix(base, mine, st)); if (md) st.md = md;
+  }
+  /* a: 고치기 전, m: 이쪽, t: 저쪽. 한쪽만 고친 것은 고친 쪽, 양쪽이 같은 칸을 고쳤으면 이쪽. 목록의 줄은 id로 짝짓고, 한쪽이 지운 줄이라도 다른 쪽에서 고쳤으면 남긴다 */
+  function mix(a, m, t) {
+    function same(x, y) { return JSON.stringify(x) === JSON.stringify(y); }
+    function rows(l) { return Array.isArray(l) && l.every(function (x) { return x && x.id; }); }
+    function by(l, id) { return l.filter(function (x) { return x.id === id; })[0]; }
+    if (same(m, t) || same(a, m)) return t; if (same(a, t)) return m;
+    if (rows(m) && rows(t)) {
+      a = rows(a) ? a : [];
+      return t.map(function (x) { var y = by(m, x.id), o = by(a, x.id); return y ? mix(o, y, x) : o && same(o, x) ? null : x; }).filter(Boolean)
+        .concat(m.filter(function (x) { var o = by(a, x.id); return !by(t, x.id) && !(o && same(o, x)); }));
+    }
+    if (!m || !t || typeof m !== 'object' || typeof t !== 'object' || Array.isArray(m) || Array.isArray(t)) return m;
+    var out = {}; Object.keys(t).concat(Object.keys(m)).forEach(function (k) { var v = mix((a || {})[k], m[k], t[k]); if (v !== undefined) out[k] = v; }); return out;
   }
   /* 화면에 보이는 것이 바뀌었는지 견줄 글 (맞춘 표시와 원자재 id는 뺀다) */
   function look() { return JSON.stringify([st.issues, st.fields, st.layout, st.columns, st.dash, st.lists, st.scr, st.names, st.materials.map(function (m) { return [m.category, m.name, m.memo, m.off, m.suppliers.map(function (s) { return [s.name, s.code, s.off]; })]; })]); }
@@ -3704,7 +3753,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
      fresh: 저장된 자료를 새로 읽고 맞춘다. 바뀐 것이 있으면 true */
   function sync(fresh) {
     var md = st.md || {}, ids = [ui.mat, ui.filters.materialId], at = ids.map(function (id) { var m = id && matById(id); return m ? { category: m.category, name: m.name } : null; });
-    if (fresh) st = load();
+    if (fresh) { var mine = unsaved ? st : null, base = null; try { base = JSON.parse(seen); } catch (e) { } st = load(); if (mine) { if (broken) st = mine; else merge(RM.normalize(base), mine); } }
     var on = MD.sync('rm', st), d = MD.read(), log = d ? d.log.filter(function (o) { return o.to && o.n > (md.id === d.id ? md.n : (md.p || {})[d.id] || 0); }) : [], w = ui.draft;
     log.forEach(function (o) { at.forEach(function (k) { if (k) renamed(k, o, true); }); renamed(ui.filters, o); if (o.op === 'cat' && ui.opened[o.from]) ui.opened[o.to] = true; });
     at = at.map(function (k, i) { var m = k && !matById(ids[i]) && findMat(k.category, k.name); return m ? m.id : ids[i]; });
@@ -3744,9 +3793,9 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (v === 'config') { a = { columns: 'list', lists: 'form' }[a] || a; ui.cfgTab = CFG.tabs[a] ? a : ui.cfgTab; }
     if (['dash', 'issues', 'materials', 'material', 'config', 'data'].indexOf(v) < 0) v = 'issues';
     /* 다른 화면에서 넘어올 때 한 번만 쓰는 주소: #/issues/new (?cat=&name=&sup=&plant= 로 값을 채움), #/issues/q-d8, #/issues/st-완료, #/issues/cat-이름, #/issues/sup-협력사, #/issues/i-이슈id,
-       #/issues/f?cat=&name=&sup=&plant=&st=&type=&ym=&q= (있는 조건만 적는다. 홈의 숫자와 막대가 쓴다) */
+       #/issues/f?cat=&name=&sup=&plant=&st=&type=&ym=&q= (있는 조건만 적는다. 홈의 숫자와 막대가 쓴다. cat=- 는 종류가 빈 원자재, plant=- 는 공장이 빈 이슈) */
     if (v === 'issues' && a) { once = a; history.replaceState(null, '', '#/issues'); }
-    if (ui.drawer && (once ? once.indexOf('i-') !== 0 : v === 'config')) { var ct = $('#cmp-text'); if (!ct || !ct.value.trim()) closeDrawer(true); }
+    if (ui.drawer && (once ? once.indexOf('i-') !== 0 : v === 'config')) { if (!typing()) closeDrawer(true); }
     if (once && once.indexOf('q-') === 0) { ui.filters = blankFilters(); var qk = once.slice(2); if (QUICK.some(function (x) { return x[0] === qk; })) ui.filters.quick = qk; }
     if (once && once.indexOf('st-') === 0) { ui.filters = blankFilters(); ui.filters.status = RM.liveStatus(once.slice(3)); openDoneIf(); }
     if (once && once.indexOf('cat-') === 0) { ui.filters = blankFilters(); ui.filters.category = once.slice(4); }
@@ -3764,7 +3813,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   function dec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
   /* 주소로 받은 조건 → 거르기. 이름은 MD.same으로 견주어 이 화면의 표기로 바꾼다. 원자재가 여러 종류에 있거나 없는 이름이면 이름(name)으로 거른다 */
   function linkFilters(q) {
-    var f = blankFilters(), m = q.name ? q.cat ? findMat(q.cat, q.name) : onlyMat(q.name) : null;
+    var f = blankFilters(), m = q.name ? q.cat ? findMat(q.cat === '-' ? '' : q.cat, q.name) : onlyMat(q.name) : null;
     if (q.cat) f.category = known(RM.categoryOrder(st), q.cat);
     if (m) f.materialId = m.id; else if (q.name) f.name = known(st.materials.map(function (x) { return x.name; }), q.name);
     if (q.sup) f.supplier = known(allSuppliers(), q.sup); if (q.plant) f.plant = known(st.lists.plants, q.plant); if (q.type) f.issueType = known(st.lists.issueTypes, q.type);
@@ -4153,6 +4202,10 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     return '<span class="fsel' + (on ? ' on' : '') + '"><select data-filter="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"><option value="">' + esc(label) + (on ? ' 전체' : '') + '</option>' + optsHTML + '</select>' + ic('down') +
       (on ? '<button class="fx" data-act="clear-filter" data-k="' + k + '" title="' + esc(label) + ' 조건 빼기" aria-label="' + esc(label) + ' 조건 빼기">' + ic('x') + '</button>' : '') + '</span>';
   }
+  /* 조건 값 '-'는 빈 것만 고른다(raw data 목록의 '-'와 같은 약속). 현황판의 '(미지정)' 막대와 홈이 넘기는 cat=- · plant=- 가 쓴다 */
+  var NONE = { category: '종류 없음', plant: '공장 없음', source: '구분 없음', supplier: '협력사 없음' };
+  function noneOr(k, label) { return function (v) { return v === '-' ? NONE[k] : label ? label(v) : v; }; }
+  function fits(want, v, like) { return want === '-' ? !v : like ? MD.same(v, want) : v === want; }
   function optList(list, v, label) { return opts(list, v, undefined, label); }
   /* 고르는 칸이 따로 없는 조건(주소로 받은 것)을 보여 주는 알약 */
   function condPill(k, text) { return '<span class="fpill on" data-mk="f-' + k + '">' + esc(text) + '<button class="ib" data-act="clear-filter" data-k="' + k + '" title="' + esc(text) + ' 조건 빼기" aria-label="' + esc(text) + ' 조건 빼기">' + ic('x') + '</button></span>'; }
@@ -4162,18 +4215,18 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   function viewIssues() {
     var f = ui.filters, L = st.lists, so = statOn();
     var matOpts = RM.categoryOrder(st).map(function (cat) {
-      var ms = st.materials.filter(function (m) { return m.category === cat && (!f.category || f.category === cat); }).sort(byName);
+      var ms = st.materials.filter(function (m) { return m.category === cat && (!f.category || (f.category === '-' ? '' : f.category) === cat); }).sort(byName);
       return ms.length ? '<optgroup label="' + esc(cat) + '">' + ms.map(function (m) { return '<option value="' + m.id + '"' + (f.materialId === m.id ? ' selected' : '') + '>' + esc(m.name) + (m.off ? ' (거래 종료)' : '') + '</option>'; }).join('') + '</optgroup>' : '';
     }).join('');
     /* '조건 더'의 것: 접어도 걸린 조건은 보인다 */
-    var f8 = RM.fieldByKey(st, 'report8d'), more = [['category', '종류', RM.categoryOrder(st)], ['plant', '공장', L.plants], ['issueType', '유형', L.issueTypes]].concat(f8 ? [['report8d', '8D', RM.optionsOf(st, f8), function (v) { return '8D ' + v; }]] : []), open = ui.showFilters, rng = ui.showRng || f.from || f.to;
+    var f8 = RM.fieldByKey(st, 'report8d'), more = [['category', '종류', RM.categoryOrder(st), noneOr('category')], ['plant', '공장', L.plants, noneOr('plant')], ['issueType', '유형', L.issueTypes]].concat(f8 ? [['report8d', '8D', RM.optionsOf(st, f8), function (v) { return '8D ' + v; }]] : []), open = ui.showFilters, rng = ui.showRng || f.from || f.to;
     var base = statBase(), fm = f.materialId ? matById(f.materialId) : null;
     var qn = (QUICK.filter(function (x) { return x[0] === f.quick; })[0] || [])[1];
     var h = '<div class="stats" role="group" aria-label="이슈 지표">' + STATS.map(function (x) {
       return '<button class="stat' + (so === x[0] ? ' on' : '') + '" data-act="stat" data-s="' + x[0] + '" aria-pressed="' + (so === x[0]) + '"><span>' + x[1] + '</span><b>' + statCount(x[0], base) + '</b></button>';
     }).join('') + '</div>';
     h += '<div class="fbar"><label class="search">' + ic('search') + '<input type="search" id="q" placeholder="번호·원자재·협력사 찾기" title="Lot, 품목코드, 내용, 진행 이력으로도 찾아요" aria-label="이슈 찾기" value="' + esc(f.q) + '"></label>' +
-      fsel('materialId', '원자재', matOpts) + (f.name ? condPill('name', f.name) : '') + fsel('supplier', '협력사', optList(allSuppliers(), f.supplier, function (n) { return n + (supEnded(n, fm && supOf(fm, n) ? fm : null) ? ' (거래 종료)' : ''); })) + fsel('source', '구분', optList(L.sources, f.source)) +
+      fsel('materialId', '원자재', matOpts) + (f.name ? condPill('name', f.name) : '') + fsel('supplier', '협력사', optList(allSuppliers(), f.supplier, noneOr('supplier', function (n) { return n + (supEnded(n, fm && supOf(fm, n) ? fm : null) ? ' (거래 종료)' : ''); }))) + fsel('source', '구분', optList(L.sources, f.source, noneOr('source'))) +
       fsel('severity', '심각도', optList(RM.SEVERITIES, f.severity)) + fsel('owner', '담당', optList(uniq('owner'), f.owner)) +
       more.map(function (x) { return open || f[x[0]] ? fsel(x[0], x[1], optList(x[2], f[x[0]], x[3])) : ''; }).join('') +
       (more.every(function (x) { return f[x[0]]; }) ? '' : '<button class="fpill" data-act="filt-toggle" aria-expanded="' + !!open + '" title="' + more.map(function (x) { return x[1]; }).join(' · ') + '로 거르기">' + (open ? ic('fold') + '접기' : ic('plus') + '조건 더') + '</button>') +
@@ -4191,16 +4244,16 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     var q = (f.q || '').trim().toLowerCase(), t = RM.today();
     return list.filter(function (it) {
       var m = RM.materialOf(st, it) || {};
-      if (f.category && !MD.same(m.category, f.category)) return false;
+      if (f.category && !fits(f.category, m.category, 1)) return false;
       if (f.name && !MD.same(m.name, f.name)) return false;
       if (f.materialId && it.materialId !== f.materialId) return false;
-      if (f.source && it.source !== f.source) return false;
-      if (f.plant && !MD.same(it.plant, f.plant)) return false;
+      if (f.source && !fits(f.source, it.source)) return false;
+      if (f.plant && !fits(f.plant, it.plant, 1)) return false;
       if (f.issueType && it.issueType !== f.issueType) return false;
       if (f.severity && it.severity !== f.severity) return false;
       if (f.report8d && it.report8d !== f.report8d) return false;
       if (f.ym && (it.reportDate || '').slice(0, 7) !== f.ym) return false;
-      if (f.supplier && !MD.same(it.supplier, f.supplier)) return false;
+      if (f.supplier && !fits(f.supplier, it.supplier, 1)) return false;
       if (f.owner && (it.owner || '').trim() !== f.owner) return false;
       if (f.month && (it.reportDate || '').slice(0, 7) !== RM.today().slice(0, 7)) return false;
       if (f.status === '_open') { if (!RM.isOpen(it)) return false; } else if (f.status && it.status !== f.status) return false;
@@ -4219,13 +4272,13 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   function filtersActive() { var f = ui.filters; return Object.keys(f).some(function (k) { return !!f[k]; }); }
   function describeFilters(raw) {   /* raw: 엑셀에 적을 때. 날짜를 저장된 모양 그대로 */
     var f = ui.filters, o = [];
-    if (f.category) o.push(f.category);
+    if (f.category) o.push(noneOr('category')(f.category));
     if (f.materialId) { var m = matById(f.materialId); if (m) o.push(m.name); }
     if (f.name) o.push(f.name);
-    if (f.supplier) o.push(f.supplier);
+    if (f.supplier) o.push(noneOr('supplier')(f.supplier));
     if (f.month) o.push('이번 달 신규'); if (f.ym) o.push(ymText(f.ym) + ' 등록');
     if (f.owner) o.push('담당 ' + f.owner);
-    if (f.source) o.push('구분 ' + f.source); if (f.plant) o.push(f.plant); if (f.issueType) o.push('유형 ' + f.issueType); if (f.severity) o.push('심각도 ' + f.severity); if (f.report8d) o.push('8D ' + f.report8d);
+    if (f.source) o.push(f.source === '-' ? NONE.source : '구분 ' + f.source); if (f.plant) o.push(noneOr('plant')(f.plant)); if (f.issueType) o.push('유형 ' + f.issueType); if (f.severity) o.push('심각도 ' + f.severity); if (f.report8d) o.push('8D ' + f.report8d);
     if (f.status) o.push('상태 ' + (f.status === '완료' ? '완료' : '진행 중'));
     if (f.from || f.to) o.push('등록일 ' + (raw ? f.from + '~' + f.to : fmtDate(f.from) + '~' + fmtDate(f.to)));
     if (f.quick) o.push((QUICK.filter(function (x) { return x[0] === f.quick; })[0] || ['', ''])[1]);
@@ -4362,34 +4415,46 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   function flashCell(id, k) { var tr = $all('#tbl tr.r').filter(function (r) { return r.getAttribute('data-id') === id; })[0]; if (tr) MO.flash(tr.querySelector('.c-' + k)); }
   function popSet(v) {
     var p = $('.cpop'); if (!p) return;
-    var it = issueById(p.getAttribute('data-id')), k = p.getAttribute('data-k'); closePop(); if (!it) return;
+    var k = p.getAttribute('data-k'), it, ok; closePop(); if (!(it = issueNow(p.getAttribute('data-id')))) return;
     if (k === 'status') {
       if (RM.liveStatus(it.status) === v) return;
       addHistory(it, { date: RM.today(), text: '', status: v, author: lastAuthor() || it.owner || '' });
-      save(); render(); flashCell(it.id, 'status'); toast(it.no + ' 진행 상태를 ' + toState(v) + ' 바꿨어요'); return;
+      ok = save(); render(); flashCell(it.id, 'status'); if (ok) toast(it.no + ' 진행 상태를 ' + toState(v) + ' 바꿨어요'); return;
     }
     if ((it[k] || '') === v) return;
-    it[k] = v; it.updatedAt = nowStamp(); save(); render(); flashCell(it.id, k); toast(it.no + ' ' + RM.columnLabel(st, k) + (v ? '을(를) ' + v + '(으)로 바꿨어요' : '을(를) 비웠어요'));
+    it[k] = v; it.updatedAt = nowStamp(); ok = save(); render(); flashCell(it.id, k); if (ok) toast(it.no + ' ' + jo(RM.columnLabel(st, k), '을', '를') + (v ? ' ' + toState(v) + ' 바꿨어요' : ' 비웠어요'));
   }
   window.addEventListener('scroll', function () { closePop(); }, true);
   window.addEventListener('resize', closePop);
 
   /* ================= 이슈 상세 패널 ================= */
   function openDrawer(id) {
-    var fresh = !ui.drawer; if (fresh) ui.back = focusKey(document.activeElement); ui.drawer = id; ui.histEdit = null; ui.fedit = null; renderDrawer(); if ($('.drawer') && !$('#modal-root .modal')) $('.drawer').focus({ preventScroll: true });
+    if (ui.drawer && ui.drawer !== id && !sure(typing())) return;
+    var fresh = !ui.drawer; if (fresh) ui.back = focusKey(document.activeElement); if (ui.drawer !== id) { ui.drawer = id; ui.histEdit = null; ui.fedit = null; } renderDrawer(); if ($('.drawer') && !$('#modal-root .modal')) $('.drawer').focus({ preventScroll: true });
     if (fresh) requestAnimationFrame(function () { requestAnimationFrame(function () { var r = $('#drawer-root'); if (r) r.classList.add('dr-in'); }); });
     document.body.classList.add('has-dr'); if (window.innerWidth < 1280) document.body.classList.add('lock');
     markSel(); MO.enter($('.dr-body'), { rows: '.tl li' }, fresh ? 0 : 14);
   }
   function markSel() { document.querySelectorAll('.list tr.r').forEach(function (r) { r.classList.toggle('sel', r.getAttribute('data-id') === ui.drawer); }); }
+  /* 닫았으면 true. 적다 만 것이 있으면 먼저 묻는다 */
   function closeDrawer(force) {
-    var t = $('#cmp-text');
-    if (!force && t && t.value.trim() && !confirm('작성 중인 진행 내용이 있어요. 닫을까요?')) return;
-    ui.drawer = null; ui.histEdit = null; ui.fedit = null;
+    if (!force && !sure(typing())) return false;
+    ui.drawer = drawn = null; ui.histEdit = null; ui.fedit = null;
     var r = $('#drawer-root'), had = r.contains(document.activeElement); r.classList.remove('dr-in'); document.body.classList.remove('has-dr'); markSel(); if (had) focusTo(ui.back);
     setTimeout(function () { if (!ui.drawer) r.innerHTML = ''; }, 200);
     if (!ui.draft) document.body.classList.remove('lock');
+    return true;
   }
+  /* ---------- 적다 만 것 ----------
+     상세를 닫거나, 다른 이슈·화면으로 옮기거나, 새로고침하기 전에 typing()으로 본다. 적던 것이 있으면 물을 글, 없으면 '' */
+  function typing() {
+    var t = ui.drawer && $('#cmp-text'); if (!t) return '';
+    return t.value.trim() ? '작성 중인 진행 내용이' : heDirty() ? '고치던 이력이' : ui.fedit && $all('#drawer-root [data-fin]').some(touched) ? '고치던 내용이' : '';
+  }
+  function heDirty() { return ui.histEdit && $all('#drawer-root [data-he]').some(touched) ? '고치던 이력이' : ''; }
+  function sure(w) { return !w || confirm(w + ' 있어요. 닫을까요?'); }
+  /* 처음 보여 준 값에서 바뀌었는지 */
+  function touched(e) { var o = e.tagName === 'SELECT' && ($('option[selected]', e) || e.options[0]); return e.value !== (o ? o.value : e.defaultValue); }
   /* ---------- 초점 ----------
      창을 열면 창 안에서 시작하고, Tab은 창 안에서만 돌고, 닫으면 열기 전 자리로 돌아간다. 다시 그려도 보던 단추를 놓치지 않게 요소 대신 표시(key)를 적어 둔다 */
   function focusKey(a) {
@@ -4418,6 +4483,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   function canInline(f, it) { return f && !(f.key === 'closeDate' && RM.isOpen(it)) && NO_INLINE.indexOf(f.type) < 0 && NO_INLINE.indexOf(f.key) < 0; }
   var drawing = false;
   function commitFedit(el) {
+    catchUp();
     var k = el.getAttribute('data-fin'), it = issueById(ui.drawer), f = RM.fieldByKey(st, k);
     if (!it || !f || ui.fedit !== k) return;
     /* 칸을 연 뒤에 raw data에서 이름이 바뀌었을 수 있으므로, 처음 보여 준 값과 견준다 */
@@ -4425,12 +4491,12 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (f.type !== 'textarea') v = v.trim();
     ui.fedit = null;
     if (v === old.trim() || (f.type === 'textarea' && v === old)) { softRender(); return; }
-    if (f.required && !String(v).trim()) { toast(f.label + '은(는) 꼭 입력하는 항목이라 비울 수 없어요', 'error'); softRender(); return; }
+    if (f.required && !String(v).trim()) { toast(jo(f.label, '은', '는') + ' 꼭 입력하는 항목이라 비울 수 없어요', 'error'); softRender(); return; }
     var was = k === 'plant' ? placeOf(it) : null;
     it[k] = v;
     if (k === 'owner' && v) lsSet(AKEY, v);
-    it.updatedAt = nowStamp(); save(); softRender();
-    savedToast(it.no + ' ' + f.label + ' 저장했어요', was);
+    it.updatedAt = nowStamp(); var ok = save(); softRender();
+    if (ok) savedToast(it.no + ' ' + f.label + ' 저장했어요', was);
   }
   /* ---------- 이슈를 고친 뒤 남은 줄 ----------
      이름이나 공장을 잘못 적으면 raw data에 '확인 필요' 줄이 자동으로 들어간다. 바로잡은 뒤 그 줄을 아무도 쓰지 않으면 알려만 주고, 지우는 것은 raw data에서 직접 한다 */
@@ -4453,10 +4519,20 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (drawing || !t.hasAttribute || !t.hasAttribute('data-fin') || !document.body.contains(t)) return;
     commitFedit(t);
   });
+  /* 다른 탭에서 지워진 이슈인데 적던 글이 있으면: 글을 복사할 수 있게 창은 두고, 닫기 말고는 못 누르게 한다 */
+  function goneBox() {
+    var b = $('.dr-body'); if (!b || $('.gone', b)) return;
+    $all('#drawer-root [data-act]').forEach(function (e) { if (/^drawer-/.test(e.getAttribute('data-act'))) return; if (e.tagName === 'BUTTON') e.disabled = true; else { e.removeAttribute('data-act'); e.removeAttribute('href'); e.classList.remove('ed'); } });
+    b.insertAdjacentHTML('afterbegin', '<p class="gone" role="alert" data-mk="gone">다른 탭에서 지워진 이슈예요. 적던 글은 복사해 두세요.</p>');
+  }
+  var drawn = null;   /* 지금 그려져 있는 이슈. 같은 이슈를 다시 그릴 때만 적던 것을 되돌려 놓는다 */
   function renderDrawer() {
     var root = $('#drawer-root'), it = issueById(ui.drawer);
-    if (!it) { ui.drawer = null; root.innerHTML = ''; root.classList.remove('dr-in'); document.body.classList.remove('has-dr'); return; }
-    var keepCmp = $('#cmp-text') ? { text: $('#cmp-text').value, date: $('#cmp-date').value, author: $('#cmp-author').value, status: $('#cmp-status').value } : null;
+    if (!it && drawn === ui.drawer && typing()) { goneBox(); return; }
+    if (!it) { ui.drawer = drawn = null; root.innerHTML = ''; root.classList.remove('dr-in'); document.body.classList.remove('has-dr'); return; }
+    var again = drawn === it.id, keepCmp = again && $('#cmp-text') ? { text: $('#cmp-text').value, date: $('#cmp-date').value, author: $('#cmp-author').value, status: $('#cmp-status').value } : null, keepHe = {};
+    if (ui.histEdit && !it.history.some(function (h) { return h.id === ui.histEdit; })) ui.histEdit = null;
+    if (again && ui.histEdit) $all('.edit[data-hid="' + ui.histEdit + '"] [data-he]', root).forEach(function (e) { if (touched(e)) keepHe[e.getAttribute('data-he')] = e.value; });
     var m = RM.materialOf(st, it) || { category: '', name: '' }, code = RM.supplierCode(st, it), t = RM.today();
     var facts = '', longs = '', empties = [];
     st.layout.forEach(function (l) {
@@ -4517,28 +4593,26 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       '<ol class="tl">' + tl + '</ol></div></aside>' +
       '<datalist id="dl-owner">' + uniq('owner').map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist>';
     var wasIn = root.classList.contains('dr-in'), body0 = $('.dr-body'), scr = body0 ? body0.scrollTop : 0, had = root.contains(document.activeElement), key = had ? focusKey(document.activeElement) : '';
-    drawing = true; root.innerHTML = html; drawing = false;
+    drawing = true; root.innerHTML = html; drawing = false; drawn = it.id;
     if (wasIn) root.classList.add('dr-in');
     if (scr) $('.dr-body').scrollTop = scr;
-    if (keepCmp) { $('#cmp-text').value = keepCmp.text; $('#cmp-date').value = keepCmp.date; $('#cmp-author').value = keepCmp.author; }
+    if (keepCmp) { $('#cmp-text').value = keepCmp.text; $('#cmp-date').value = keepCmp.date; $('#cmp-author').value = keepCmp.author; if ($('#cmp-status option[value="' + keepCmp.status + '"]')) $('#cmp-status').value = keepCmp.status; }
+    Object.keys(keepHe).forEach(function (k) { $('.edit [data-he="' + k + '"]', root).value = keepHe[k]; });
     var fi = $('#drawer-root [data-fin]');
     if (fi) { fi.focus(); if (fi.setSelectionRange && (fi.type === 'text' || fi.tagName === 'TEXTAREA')) { var n = fi.value.length; fi.setSelectionRange(n, n); } }
     else if (had && !focusTo(key, root)) $('.drawer').focus({ preventScroll: true });
   }
   /* entry: { date, text, status, author }. 상태가 있으면 그 상태로 바꾸고, 완료면 적은 날짜가 완료일이다 */
   function addHistory(it, entry) {
-    entry.id = RM.uid(); entry.ts = Date.now();
-    if (entry.status) RM.setStatus(it, entry.status, entry.date);
-    it.history.push(entry); it.updatedAt = nowStamp();
+    entry.id = RM.uid(); entry.ts = Date.now(); RM.pushHistory(it, entry); it.updatedAt = nowStamp();
     if (entry.author) lsSet(AKEY, entry.author);
   }
-  /* 이력 하나를 고치거나(fix) 지운다. 상태가 적힌 이력이면 이슈의 상태와 완료일도 남은 이력에 맞춘다 */
+  function histById(it, id) { var h = it.history.filter(function (x) { return x.id === id; })[0]; if (!h) toast('다른 탭에서 지워진 이력이에요', 'error', 5000); return h; }
+  /* 이력 하나를 고치거나(fix) 지운다. 지금 상태를 정한 이력이면 이슈의 상태와 완료일도 함께 바뀐다 */
   function editHistory(it, h, fix) {
-    var was = RM.clone(RM.lastStatus(it)), old = [h.status || '', h.date], s0 = RM.liveStatus(it.status);
-    if (fix) fix(h); else it.history = it.history.filter(function (x) { return x !== h; });
-    if (fix ? (h.status || '') !== old[0] || h.status && h.date !== old[1] : old[0]) RM.followHistory(it, was);
-    it.updatedAt = nowStamp(); save(); render();
-    toast('진행 이력을 ' + (fix ? '고쳤어요' : '지웠어요') + (it.status !== s0 ? '. 진행 상태도 ' + toState(it.status) + ' 맞췄어요' : ''));
+    var s0 = RM.liveStatus(it.status), ok; RM.followHistory(it, h, fix);
+    it.updatedAt = nowStamp(); ok = save(); render();
+    if (ok) toast('진행 이력을 ' + (fix ? '고쳤어요' : '지웠어요') + (it.status !== s0 ? '. 진행 상태도 ' + toState(it.status) + ' 맞췄어요' : ''));
   }
 
   /* ================= 등록·수정 양식 ================= */
@@ -4691,8 +4765,10 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   }
   function closeModal() { var r = $('#modal-root'), had = r.contains(document.activeElement); r.innerHTML = ''; if (!ui.drawer) document.body.classList.remove('lock'); if (had && !focusTo(ui.back2) && ui.drawer) $('.drawer').focus({ preventScroll: true }); }
   function saveForm() {
-    sync();   /* 그사이 raw data에서 바뀐 이름부터 적용한다 */
-    var d = ui.draft, miss = [], raw = MD.read(), n0 = raw ? raw.rows.length : 0;
+    catchUp(); sync();   /* 그사이 다른 탭에서 저장한 것과 raw data에서 바뀐 이름부터 받는다 */
+    var wasNew = ui.isNew, prev = wasNew ? null : issueById(ui.draft.id), miss = [], raw = MD.read(), n0 = raw ? raw.rows.length : 0, d, ok;
+    if (!wasNew && !prev) { lost(); $('#form-err').textContent = '다른 탭에서 지워진 이슈예요. 적은 글은 복사해 두세요.'; return; }
+    d = wasNew ? RM.clone(ui.draft) : editOnto(prev, ui.draft, JSON.parse(ui.orig));
     $all('#modal-root .f').forEach(function (x) { x.classList.remove('invalid'); });
     st.fields.forEach(function (f) {
       if (!f.required || !st.layout.some(function (l) { return l.key === f.key; }) || f.key === 'closeDate' && RM.isOpen(d)) return;
@@ -4707,23 +4783,32 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if (s) d.supplier = s.name; else if ((s = RM.ensureSupplier(m, d.supplier, '')) && d.sample && !m.sample) s.sample = true;
     if (code && d.sample && s && (s.sample || m.sample)) s.code = code;   /* 샘플은 raw data로 올라가지 않아 여기에 적어 둔다 */
     d.materialId = m.id;
-    var prev = ui.isNew ? null : issueById(d.id), was = prev && placeOf(prev);
-    delete d._cat; delete d._matName; delete d._code;
-    if (!prev) delete d.reopen;
-    else if (RM.liveStatus(prev.status) === d.status) { if (prev.reopen) d.reopen = prev.reopen; else delete d.reopen; if (RM.isOpen(d)) d.closeDate = prev.closeDate; }   /* 창에서 눌렀다가 제자리로 돌린 것은 없던 일로 */
-    if (d.status === '완료' && !d.closeDate && (!prev || RM.isOpen(prev))) d.closeDate = RM.today();
-    if (prev && prev.status !== d.status) d.history.push({ id: RM.uid(), date: RM.today(), text: '', status: d.status, author: d.owner || lastAuthor(), ts: Date.now() });
-    d.updatedAt = nowStamp();
-    if (ui.isNew) { d.no = nextNo(d.reportDate); d.createdAt = d.updatedAt; delete d.sample; st.issues.push(d); }
+    var was = prev && placeOf(prev);
+    delete d._cat; delete d._matName; delete d._code; d.updatedAt = nowStamp();
+    if (wasNew) {
+      delete d.reopen; if (d.status === '완료' && !d.closeDate) d.closeDate = RM.today();
+      d.no = nextNo(d.reportDate); d.createdAt = d.updatedAt; delete d.sample; st.issues.push(d);
+    }
     else st.issues = st.issues.map(function (i) { return i.id === d.id ? d : i; });
     if (d.owner) lsSet(AKEY, d.owner);
-    var wasNew = ui.isNew;
-    if (save()) {
+    if (ok = save()) {
       raw = MD.read(); n0 = raw && raw.rows.length > n0;
-      if (code && !d.sample) { if (MD.fillCode(placeOf(d), code)) save(); else code = 'x'; }   /* 적은 품목코드는 이 공장 줄에만 */
-      closeForm(true); render(); savedToast(d.no + (wasNew ? ' 등록했어요' : ' 저장했어요') + (n0 ? '. raw data에 확인 필요로 추가했어요' : '') + (code === 'x' ? '. 품목코드는 raw data에서 적어 주세요' : ''), was);
-      if (wasNew) openDrawer(d.id);
+      if (code && !d.sample) { if (MD.fillCode(placeOf(d), code)) ok = save(); else code = 'x'; }   /* 적은 품목코드는 이 공장 줄에만 */
     }
+    closeForm(true); render(); if (ok) savedToast(d.no + (wasNew ? ' 등록했어요' : ' 저장했어요') + (n0 ? '. raw data에 확인 필요로 추가했어요' : '') + (code === 'x' ? '. 품목코드는 raw data에서 적어 주세요' : ''), was);
+    if (wasNew) openDrawer(d.id);
+  }
+  /* '전체 수정' 창(w)에서 고친 칸만 지금 저장된 이슈(prev)에 덮은 것. o: 창을 열 때의 값
+     창을 연 뒤 다른 탭에서 적은 이력·상태·다른 칸은 그대로 남고, 같은 칸을 고쳤으면 나중에 저장하는 이 창의 것이 남는다. 원자재와 협력사는 함께 움직인다 */
+  function editOnto(prev, w, o) {
+    var d = RM.clone(prev), m = RM.materialOf(st, prev) || {}, who = ['_cat', '_matName', 'supplier'], a = RM.clone(o);
+    function did(k) { return JSON.stringify(w[k]) !== JSON.stringify(o[k]); }
+    d._cat = m.category || ''; d._matName = m.name || '';
+    Object.keys(w).forEach(function (k) { if (['status', 'closeDate', 'reopen', 'history'].indexOf(k) < 0 && (who.indexOf(k) < 0 ? did(k) : who.some(did))) d[k] = w[k]; });
+    /* 상태를 바꿨으면 이력도 하나 적는다. 창에서 눌렀다가 제자리로 돌린 것은 없던 일로. a: 상태만 눌렀을 때의 완료일 → 다르면 직접 적은 것 */
+    if (did('status') && RM.liveStatus(prev.status) !== w.status) RM.pushHistory(d, { id: RM.uid(), date: RM.today(), text: '', status: w.status, author: d.owner || lastAuthor(), ts: Date.now() });
+    RM.setStatus(a, w.status); if (w.status === '완료' && !RM.isOpen(d) && w.closeDate !== a.closeDate) d.closeDate = w.closeDate || (RM.isOpen(prev) ? RM.today() : '');
+    return d;
   }
 
   /* ================= 구성 편집 =================
@@ -4863,7 +4948,15 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       var data = obj && obj.data ? obj.data : obj;
       if (!data || !Array.isArray(data.issues)) { toast('이 프로그램의 백업 파일이 아니에요', 'error'); return; }
       if (!confirm('백업 파일(이슈 ' + data.issues.length + '건' + (at ? ', ' + fmtDate(at) + '에 받음' : '') + ')로 지금 자료(이슈 ' + st.issues.length + '건)를 바꿔요.\n지금 이슈와 구성은 사라져요. 원자재 목록은 raw data에 맞춰져요. 계속할까요?')) return;
-      st = RM.normalize(data); save(); closeDrawer(true); go('issues'); toast('백업에서 복원했어요 (이슈 ' + st.issues.length + '건)');
+      /* 저장하지 못하면 화면의 자료도, 함께 맞춘 raw data도 바꾸기 전으로 돌린다 */
+      var was = [st, lsGet(MD.KEY), unsaved, storageOK, ui.mat, ui.filters.materialId];
+      st = RM.normalize(data);
+      if (!save()) {
+        try { if (was[1] === null) localStorage.removeItem(MD.KEY); else if (lsGet(MD.KEY) !== was[1]) localStorage.setItem(MD.KEY, was[1]); } catch (e) { }
+        st = was[0]; hold(was[2]); storageOK = was[3]; ui.mat = was[4]; ui.filters.materialId = was[5];
+        render(); toast('저장하지 못해서 복원하지 않았어요. 지금 자료는 그대로예요', 'error', 7000); return;
+      }
+      closeDrawer(true); go('issues'); toast('백업에서 복원했어요 (이슈 ' + st.issues.length + '건)');
     };
     r.readAsText(file, 'utf-8');
   }
@@ -4912,12 +5005,12 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'fedit': {
         var fk2 = t.getAttribute('data-k'), ff = RM.fieldByKey(st, fk2) || (fk2 === 'description' ? { key: 'description', type: 'textarea', label: '이슈 내역' } : null);
         if (!ff) break;
-        if (ff.type === 'check') { var itc = issueById(ui.drawer); itc[fk2] = !itc[fk2]; itc.updatedAt = nowStamp(); save(); render(); break; }
+        if (ff.type === 'check') { var fv = !(issueById(ui.drawer) || {})[fk2], itc = issueNow(); if (!itc) break; itc[fk2] = fv; itc.updatedAt = nowStamp(); save(); render(); break; }
         ui.fedit = fk2; renderDrawer(); break;
       }
       case 'nav': go(t.getAttribute('data-to')); break;
       case 'side-toggle': document.body.classList.toggle('side-open'); break;
-      case 'open-mat': if (ui.drawer) closeDrawer(true); ui.matFilter = 'all'; go('material', id); break;
+      case 'open-mat': if (ui.drawer && !closeDrawer()) break; ui.matFilter = 'all'; go('material', id); break;
       case 'tree-toggle': { var cat = t.getAttribute('data-cat'); ui.opened[cat] = !ui.opened[cat]; renderSide(); break; }
       case 'brand': goHome(); break;
       case 'side-search': { var ss = $('#side-search'); ss.hidden = !ss.hidden; if (!ss.hidden) $('#tree-q').focus(); else if (ui.treeQ) { ui.treeQ = ''; $('#tree-q').value = ''; renderSide(); } break; }
@@ -4932,32 +5025,39 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'drawer-close': closeDrawer(false); break;
       case 'drawer-bg': closeDrawer(false); break;
       case 'st-menu': $('#stmenu').classList.toggle('open'); break;
-      case 'st-set': { var it = issueById(ui.drawer); addHistory(it, { date: RM.today(), text: '', status: t.getAttribute('data-v'), author: lastAuthor() || it.owner || '' }); save(); render(); toast('진행 상태를 ' + toState(it.status) + ' 바꿨어요'); break; }
-      case 'hist-add': {
-        var it2 = issueById(ui.drawer), text = $('#cmp-text').value.trim(), stv = $('#cmp-status').value;
-        if (!text && !stv) { $('#cmp-text').focus(); toast('진행 내용을 입력하세요', 'error'); break; }
-        addHistory(it2, { date: $('#cmp-date').value || RM.today(), text: text, author: $('#cmp-author').value.trim(), status: stv || undefined });
-        $('#cmp-text').value = ''; save(); render(); toast('진행 이력을 기록했어요'); break;
+      case 'st-set': {
+        var sv = t.getAttribute('data-v'), it = issueNow(), ok; if (!it) break;
+        if (RM.liveStatus(it.status) === sv) { render(); toast('이미 ' + toState(sv) + ' 바뀌어 있어요'); break; }   /* 다른 탭에서 먼저 바꿈 */
+        addHistory(it, { date: RM.today(), text: '', status: sv, author: lastAuthor() || it.owner || '' }); ok = save(); render(); if (ok) toast('진행 상태를 ' + toState(it.status) + ' 바꿨어요'); break;
       }
-      case 'hist-edit': ui.histEdit = t.getAttribute('data-hid'); renderDrawer(); break;
+      case 'hist-add': {
+        var text = $('#cmp-text').value.trim(), stv = $('#cmp-status').value, en = { date: $('#cmp-date').value || RM.today(), text: text, author: $('#cmp-author').value.trim(), status: stv || undefined }, it2, ok2;
+        if (!text && !stv) { $('#cmp-text').focus(); toast('진행 내용을 입력하세요', 'error'); break; }
+        if (!(it2 = issueNow())) break;
+        addHistory(it2, en); $('#cmp-text').value = $('#cmp-status').value = ''; $('#cmp-date').value = RM.today();   /* 다음 기록은 오늘부터 */
+        ok2 = save(); render(); if (ok2) toast('진행 이력을 기록했어요'); break;
+      }
+      case 'hist-edit': if (!sure(heDirty())) break; ui.histEdit = t.getAttribute('data-hid'); renderDrawer(); break;
       case 'hist-cancel': ui.histEdit = null; renderDrawer(); break;
       case 'hist-save': {
-        var it3 = issueById(ui.drawer), box = t.closest('.edit'), h = it3.history.filter(function (x) { return x.id === t.getAttribute('data-hid'); })[0];
+        /* 고친 칸만 덮는다. 그사이 다른 탭에서 고친 다른 칸은 그대로 */
+        var hv = {}, hid = t.getAttribute('data-hid'), it3, h; $all('[data-he]', t.closest('.edit')).forEach(function (e) { if (touched(e)) hv[e.getAttribute('data-he')] = e.value.trim(); });
+        if (!(it3 = issueNow())) break;
+        if (!(h = histById(it3, hid))) break;
         ui.histEdit = null;
         editHistory(it3, h, function (x) {
-          x.date = $('[data-he="date"]', box).value || x.date; x.text = $('[data-he="text"]', box).value.trim(); x.author = $('[data-he="author"]', box).value.trim();
-          var ns = $('[data-he="status"]', box).value; if (ns) x.status = ns; else delete x.status;
+          if (hv.date) x.date = hv.date; ['text', 'author'].forEach(function (k) { if (k in hv) x[k] = hv[k]; });
+          if (hv.status) x.status = hv.status; else if ('status' in hv) delete x.status;
         }); break;
       }
       case 'hist-del': {
-        var it4 = issueById(ui.drawer);
         if (!confirm('이 진행 이력을 지울까요?')) break;
-        var h4 = it4.history.filter(function (x) { return x.id === t.getAttribute('data-hid'); })[0]; if (h4) editHistory(it4, h4); break;
+        var it4 = issueNow(), h4 = it4 && histById(it4, t.getAttribute('data-hid')); if (h4) editHistory(it4, h4); break;
       }
       case 'new': { var mid = t.getAttribute('data-mat') || (ui.view === 'material' ? ui.mat : null); openForm(null, true, { mat: mid }); break; }
-      case 'edit-issue': openForm(issueById(ui.drawer), false); break;
+      case 'edit-issue': { var ei = issueNow(); if (ei) openForm(ei, false); break; }
       case 'duplicate': {
-        var src = issueById(ui.drawer), copy = RM.clone(src);
+        var src = issueNow(), copy = src && RM.clone(src); if (!src) break;
         copy.id = RM.uid(); copy.no = ''; copy.reportDate = RM.today(); copy.occurDate = ''; copy.status = RM.STATUSES[0]; copy.closeDate = ''; delete copy.dueDate; delete copy.statusPrev; delete copy.reopen; copy.history = [];
         copy.report8d = '미요청'; copy.recurrence = false; delete copy.sample; delete copy.createdAt; delete copy.updatedAt;
         openForm(null, true, { mat: src.materialId }); var keep = ui.draft;
@@ -4970,7 +5070,8 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'delete-issue': {
         var it5 = issueById(ui.drawer);
         if (!confirm(it5.no + ' 이슈를 삭제할까요? 진행 이력도 함께 지워지고 되돌릴 수 없어요.')) break;
-        st.issues = st.issues.filter(function (x) { return x.id !== it5.id; }); save(); closeDrawer(true); render(); toast(it5.no + ' 삭제했어요'); break;
+        if (!issueNow()) break;
+        st.issues = st.issues.filter(function (x) { return x.id !== it5.id; }); var ok5 = save(); closeDrawer(true); render(); if (ok5) toast(it5.no + ' 삭제했어요'); break;
       }
       case 'issue-report': withExcel(function () { if (issueById(ui.drawer)) writeX(RMExport.buildIssueReport(ExcelJS, st, issueById(ui.drawer), { today: RM.today() }), '원자재_이슈보고서_' + issueById(ui.drawer).no + '.xlsx'); }); break;
       case 'form-close': closeForm(false); break;
@@ -4984,7 +5085,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'drill': {
         ui.filters = blankFilters();
         var f = t.getAttribute('data-df'), v = t.getAttribute('data-v');
-        if (f) ui.filters[f] = v;
+        if (f) ui.filters[f] = v === '(미지정)' ? '-' : v;
         openDoneIf();
         go('issues'); break;
       }
@@ -4996,18 +5097,18 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       case 'backup': backup(); break;
       case 'backup-all': if (PORTAL.on && storageOK) portalSay({ sqe: 'backup' }); else backup(); break;   /* 안내 띠: 포털 안이면 네 자료를 한 번에 받는다 */
       case 'restore': $('#restore-file').click(); break;
-      case 'sample-add': { var n = RMSamples.addTo(st, RM.today(), nextNo); save(); go('issues'); render(); toast('샘플 이슈 ' + n + '건을 넣었어요. 데이터·백업에서 한 번에 지울 수 있어요'); break; }
+      case 'sample-add': { catchUp(); var n = RMSamples.addTo(st, RM.today(), nextNo), ok6 = save(); go('issues'); render(); if (ok6) toast('샘플 이슈 ' + n + '건을 넣었어요. 데이터·백업에서 한 번에 지울 수 있어요'); break; }
       case 'sample-del': {
         var ns2 = st.issues.filter(function (i) { return i.sample; }).length;
         if (!confirm('샘플 이슈 ' + ns2 + '건을 지울까요? 직접 등록한 이슈는 그대로예요.')) break;
-        st.issues = st.issues.filter(function (i) { return !i.sample; });
-        dropSamples(); save(); render(); toast('샘플 데이터를 지웠어요'); break;
+        catchUp(); st.issues = st.issues.filter(function (i) { return !i.sample; });
+        dropSamples(); var ok7 = save(); render(); if (ok7) toast('샘플 데이터를 지웠어요'); break;
       }
       case 'wipe': {
         if (!st.issues.length) { toast('지울 이슈가 없어요'); break; }
         if (!confirm('이슈 ' + st.issues.length + '건과 진행 이력을 모두 지울까요? 원자재 목록은 남아요.\n먼저 백업을 받아 두세요. 되돌릴 수 없어요.')) break;
         if (prompt('정말 지우려면 "삭제"라고 입력하세요') !== '삭제') { toast('삭제를 취소했어요'); break; }
-        st.issues = []; dropSamples(); save(); closeDrawer(true); render(); toast('이슈를 모두 지웠어요'); break;
+        catchUp(); st.issues = []; dropSamples(); var ok8 = save(); closeDrawer(true); render(); if (ok8) toast('이슈를 모두 지웠어요'); break;
       }
       case 'go-config': go('config', t.getAttribute('data-tab')); break;
     }
@@ -5065,7 +5166,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
       if ($('#moremenu.open')) { $('#moremenu').classList.remove('open'); return; }
       if (ui.draft) { closeForm(false); return; }
       if ($('#modal-root').innerHTML) { closeModal(); return; }
-      if (ui.histEdit) { ui.histEdit = null; renderDrawer(); return; }
+      if (ui.histEdit) { if (sure(heDirty())) { ui.histEdit = null; renderDrawer(); } return; }
       if (ui.drawer) { closeDrawer(false); return; }
     }
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.id === 'memo') { e.preventDefault(); e.target.blur(); return; }
@@ -5075,7 +5176,7 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"][data-act]')) { e.preventDefault(); e.target.click(); return; }
   });
   window.addEventListener('beforeunload', function (e) {
-    var dirty = (ui.draft && JSON.stringify(ui.draft) !== ui.orig) || ($('#cmp-text') && $('#cmp-text').value.trim());
+    var dirty = unsaved || (ui.draft && JSON.stringify(ui.draft) !== ui.orig) || typing() || (ui.memo && $all('#memo').some(touched));
     if (dirty) { e.preventDefault(); e.returnValue = ''; }
   });
 
@@ -5087,16 +5188,22 @@ if (typeof module !== 'undefined') module.exports = RMExport;
   window.addEventListener('message', function (e) {
     var d = e.data; if (e.source !== window.parent || !d) return;
     if (d.sqe === 'home') goHome();
-    else if (d.sqe === 'nav' && typeof d.hash === 'string' && /^#\/[^<>"]*$/.test(d.hash)) { if (ui.draft) { closeForm(); if (ui.draft) return; } if (ui.drawer && d.hash.indexOf('#/issues/i-') !== 0) closeDrawer(true); if (location.hash === d.hash) route(); else if (d.push) location.hash = d.hash; else location.replace(d.hash); }
+    else if (d.sqe === 'nav' && typeof d.hash === 'string' && /^#\/[^<>"]*$/.test(d.hash)) { if (!leaveFor(d.hash)) { portalSay({ sqe: 'view', v: ui.view }); return; } if (location.hash === d.hash) route(); else if (d.push) location.hash = d.hash; else location.replace(d.hash); }
     else if (d.sqe === 'ops' && Array.isArray(d.ops) && (location.protocol === 'file:' || e.origin === location.origin)) takeOps(d.ops);
+    else if (d.sqe === 'dump') portalSay({ sqe: 'dump', id: d.id, text: JSON.stringify(st) });   /* 전체 백업에 담을 지금 자료. 저장하려던 글과 같다 */
   });
+  /* 메뉴로 다른 화면에 가기 전에 열어 둔 창을 닫는다. 적던 것이 있어 묻고 '취소'하면 false이고 옮기지 않는다. 이슈 주소면 상세는 닫지 않고 그 이슈로 바꾼다 */
+  function leaveFor(hash) {
+    if (ui.draft) { closeForm(); if (ui.draft) return false; }
+    var to = /^#\/issues\/i-(.+)$/.exec(hash); return !ui.drawer || !!to && (dec(to[1]) === ui.drawer || !typing()) || closeDrawer();
+  }
 
   /* ---------- AI가 등록·수정한 것 ----------
      등록·수정 창을 열어 둔 동안에는 받지 않는다. 포털이 다시 보내 주므로 창을 닫은 뒤에 들어간다.
      글을 적는 중이면 자료에는 바로 넣고 화면만 나중에 다시 그린다 */
   function takeOps(ops) {
     if (ui.draft || $('#modal-root').innerHTML) return;
-    var was = {}, codes = [], done = SQEOps.done('rm'), l; ops = RM.clone(ops);
+    var was = {}, codes = [], done = SQEOps.done('rm'), ok = true, l; ops = RM.clone(ops);
     ops.forEach(function (o) {
       if (o.app !== 'rm' || !(o.seq > done)) return;
       if (o.coll === 'issues' && !o.add && issueById(o.id) && !was[o.id]) was[o.id] = RM.clone(issueById(o.id));
@@ -5110,16 +5217,17 @@ if (typeof module !== 'undefined') module.exports = RMExport;
     l = SQEOps.put('rm', st, ops); if (!l.length) return;
     Object.keys(was).forEach(function (id) { aiStatus(issueById(id), was[id]); });
     if (!save()) return;
-    if (codes.filter(function (c) { return c.ids.filter(function (id) { var it = issueById(id), p = it && placeOf(it); return p && MD.fillCode(p, c.code); }).length; }).length) save();
+    if (codes.filter(function (c) { return c.ids.filter(function (id) { var it = issueById(id), p = it && placeOf(it); return p && MD.fillCode(p, c.code); }).length; }).length) ok = save();
     SQEOps.mark('rm', l[l.length - 1].seq); portalSay({ sqe: 'changed' });
-    var n = l.filter(function (o) { return o.note; }).pop(); if (n) toast('AI: ' + n.note);
+    var n = l.filter(function (o) { return o.note; }).pop(); if (n && ok) toast('AI: ' + n.note);
     redraw();
   }
-  /* AI가 상태를 바꿨으면 화면에서 바꿀 때와 똑같이 완료일을 맞춘다. AI가 적은 완료일이 있으면 그날로 */
+  /* AI가 상태를 바꿨으면 화면에서 바꿀 때와 똑같이 완료일을 맞추고, 함께 적은 이력에 바꾸기 전 상태를 남긴다. AI가 적은 완료일이 있으면 그날로 */
   function aiStatus(it, was) {
-    var s = it && RM.liveStatus(it.status), h, l, d; if (!it || s === RM.liveStatus(was.status)) return;
-    h = RM.lastStatus(it); l = it.history; d = it.closeDate !== was.closeDate && it.closeDate || h && RM.liveStatus(h.status) === s && h.date;
-    it.status = was.status; it.closeDate = was.closeDate; it.history = was.history; RM.setStatus(it, s, d || ''); it.history = l;
+    var s = it && RM.liveStatus(it.status), h, d; if (!it || s === RM.liveStatus(was.status)) return;
+    h = RM.lastStatus(it); if (h && was.history.some(function (x) { return x.id === h.id; })) h = null;
+    d = it.closeDate !== was.closeDate && it.closeDate || h && RM.liveStatus(h.status) === s && h.date;
+    if (h) h.was = RM.putState({}, was); RM.setStatus(RM.putState(it, was), s, d || '');
   }
   var redrawT = 0;
   function redraw() {
