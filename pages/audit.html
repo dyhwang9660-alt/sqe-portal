@@ -1904,7 +1904,8 @@ var MD = (function () {
       if (!p && l.length || l.some(function (r) { return same(r.plant, p); })) return;
       var b = l.filter(function (r) { return !r.plant; })[0];
       if (b) { b.plant = p; put(c.d.lists.plants, p); return; }
-      b = add(c, app, l[0] || q, p); if (l.length && allOff(l)) b.off = l[0].off;      /* 거래가 끝난 업체의 남은 재고에서 나온 이슈일 수 있다 */
+      b = add(c, app, l[0] || q, p); if (l.length && !c.boot) b.itemCode = '';      /* 품목코드는 공장마다 다를 수 있어 다른 공장의 것을 베끼지 않는다 */
+      if (l.length && allOff(l)) b.off = l[0].off;      /* 거래가 끝난 업체의 남은 재고에서 나온 이슈일 수 있다 */
       l.push(b);
     });
   }
@@ -2085,7 +2086,8 @@ var MD = (function () {
   function both(e, k, rows, rk) {
     var b = (e.md || {})[k], v = String(e[k] || '').trim(), m = '';
     rows.forEach(function (r) { m = m || r[rk]; });
-    if (v && (b === undefined ? !m : v !== b)) rows.forEach(function (r) { if (!r[rk] || r[rk] === m || rk !== 'itemCode') r[rk] = v; }); else v = m;
+    /* 품목코드는 공장마다 다를 수 있어, raw data에 하나도 없을 때만 올린다 (고치는 것은 raw data 화면에서, 빈 공장 줄 하나만 채우는 것은 fillCode) */
+    if (v && (b === undefined || rk === 'itemCode' ? !m && v !== b : v !== b)) rows.forEach(function (r) { r[rk] = v; }); else v = m;
     e[k] = v; tape.push([e, k, b]); (e.md = e.md || {})[k] = v;
   }
   function flag(e, k, v) { if (v) e[k] = v; else delete e[k]; }
@@ -2267,6 +2269,30 @@ var MD = (function () {
     return write(fix(b));
   }
 
+  /* ---------- 이슈의 품목코드 ----------
+     q: { category, name, supplier, plant }. 공장까지 맞는 줄의 품목코드. 공장이 적히지 않은 이슈면 그 업체의 코드를 모두 적는다.
+     { id: 줄 id(없으면 ''), code: 품목코드 } */
+  var cx = { r: null, m: null };
+  function codeOf(q) {
+    var d = mem || read(), k = norm(q.category) + '|' + norm(q.name) + '|' + norm(q.supplier === NOSUP ? '' : q.supplier), l, o = []; if (!d) return { id: '', code: '' };
+    if (cx.r !== raw || !cx.m) { cx = { r: raw, m: Object.create(null) }; d.rows.forEach(function (r) { var x = norm(r.category) + '|' + norm(r.name) + '|' + norm(r.supplier); (cx.m[x] = cx.m[x] || []).push(r); }); }
+    l = cx.m[k] || []; if (norm(q.plant)) { k = l.filter(function (r) { return same(r.plant, q.plant); }); l = k.length ? k : l.filter(function (r) { return !r.plant; }); }
+    l.forEach(function (r) { put(o, r.itemCode); }); return { id: l.length ? l[0].id : '', code: o.join(', ') };
+  }
+  /* 이슈를 저장한 뒤(sync 다음) 그 공장 줄의 품목코드가 비어 있을 때만 채운다. 채웠으면 true */
+  function fillCode(q, code) {
+    var d = read(), t; code = String(code == null ? '' : code).trim(); if (!d || !code || !norm(q.plant)) return false;
+    t = codeOf(q); t = !t.code && d.rows.filter(function (r) { return r.id === t.id && same(r.plant, q.plant); })[0]; if (!t) return false;
+    t.itemCode = code; return write(d);
+  }
+
+  /* ---------- 전체 백업 (포털의 '백업 받기') ----------
+     파일 하나에 네 자료를 담는다: { sqe: 'all', at, data: { mat, rm, audit, kpi } }. 화면마다 있는 '백업에서 복원'은 part()로 자기 것만 꺼내 쓴다 */
+  var ALL = 'sqe-backup-all';      /* 전체 백업을 마지막으로 받은 날 */
+  function part(b, app) { return b && b.sqe === 'all' && b.data ? b.data[app] || null : b; }
+  /* 마지막 백업 날. own: 그 화면에서 따로 받은 날 */
+  function backed(own) { var a = ''; try { a = localStorage.getItem(ALL) || ''; } catch (e) { } own = String(own || '').slice(0, 10); return a > own ? a : own; }
+
   /* ---------- KPI 점수 (협력사 KPI 화면과 포털 홈이 같이 쓴다) ---------- */
   function rules0() {      /* 협력사 등급 평가 기준표. max는 그 칸의 끝 값(없으면 그 위로 전부), s는 점수 */
     return { rate: [{ max: 0, s: 50 }, { max: 3, s: 45 }, { max: 5, s: 40 }, { max: null, s: 35 }],
@@ -2312,7 +2338,7 @@ var MD = (function () {
   function open(to) { if (window.parent !== window) window.parent.postMessage({ sqe: 'go', to: '#/app/mat/' + to }, '*'); else location.href = 'materials.html#/' + to; }
 
   return { KEY: KEY, APPS: APPS, NOSUP: NOSUP, TEXT: TEXT, norm: norm, same: same, uid: uid, today: today, fresh: fresh, fix: fix, read: read, write: write, store: store, sync: sync, syncStored: syncStored,
-    rename: rename, move: move, insert: insert, set: set, remove: remove, gone: gone, why: why, clash: clash, restore: restore, keyOf: keyOf, rules0: rules0, scorer: scorer, open: open };
+    rename: rename, move: move, insert: insert, set: set, remove: remove, gone: gone, why: why, clash: clash, restore: restore, keyOf: keyOf, codeOf: codeOf, fillCode: fillCode, ALL: ALL, part: part, backed: backed, rules0: rules0, scorer: scorer, open: open };
 })();
 </script>
 <script>
