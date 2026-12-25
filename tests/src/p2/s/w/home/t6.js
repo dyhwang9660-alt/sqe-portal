@@ -1,0 +1,9 @@
+// 대시보드의 이어진 주소를 실제 화면에서 열어 봄
+const L=require('./lib.js'),ok=L.ok;(async()=>{const b=await L.chromium.launch();const cx=await L.ctx(b);const p=await cx.open('SQE_portal.html',L.seed());await L.raw(p);await p.reload();await p.waitForTimeout(500);
+const hs=async h=>{await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(450);return p.evaluate(()=>[...new Set([...document.querySelectorAll('#view a')].map(a=>a.getAttribute('href')))])};
+const all=[...await hs('#/home?sup='+encodeURIComponent('다온케미칼')),...await hs('#/home?mat=PGMEA'),...await hs('#/home?sup='+encodeURIComponent('나눔필러')),...await hs('#/home?mat='+encodeURIComponent('구형 실리카')),...await hs('#/home?sup='+encodeURIComponent('라임소재'))];
+const seen={};for(const h of all){const k=h.replace(/=[^&]*/g,'=').replace(/(i-|sup-|supplier\/|material\/).*/,'$1');if(seen[k]||/^#\/home/.test(h))continue;seen[k]=1;if(process.env.ONLY&&!h.includes(process.env.ONLY))continue;
+await p.evaluate(()=>location.hash='#/home');await p.waitForTimeout(150);await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(1100);const id=h.split('/')[2];const f=p.frames().find(f=>f.url().includes({mat:'materials',rm:'rm_issue',audit:'audit.html',kpi:'pages/kpi'}[id]));
+const s=f?await f.evaluate(()=>{const v=s=>[...document.querySelectorAll(s)].filter(e=>e.offsetParent||e.getClientRects().length).map(e=>e.textContent.trim().replace(/\s+/g,' ').slice(0,70));return{hash:location.hash.slice(0,60),h1:v('h1').slice(0,2),dlg:v('#modal-root h2,#drawer-root h2,#modal-root h1').slice(0,2),chips:[...document.querySelectorAll('.fchip,.pchip.on,.chip.on,[aria-pressed=true]')].map(e=>e.textContent.trim()).slice(0,6)}}):null;
+console.log(decodeURIComponent(h),'→',JSON.stringify(s));await p.keyboard.press('Escape');if(f)await f.evaluate(()=>{const c=document.querySelector('#modal-root [data-close],#modal-root .x');if(c)c.click()}).catch(()=>{})}
+console.log('실패',L.bad());await b.close()})()

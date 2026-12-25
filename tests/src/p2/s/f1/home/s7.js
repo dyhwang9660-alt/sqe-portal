@@ -1,0 +1,7 @@
+// 표·흐린 글자·AI 사진과 계산된 색
+const {K,ok,run,go,anims,D}=require('./k.js');run(async b=>{const p=await K.start(b,'SQE_portal.html#/home',{vp:{width:1440,height:1700}});await p.evaluate(require('./odd.js'));await p.evaluate(()=>refresh());
+const dim=()=>p.evaluate(()=>{const o={};document.querySelectorAll('.side *, .stagewrap *, #modal-root *').forEach(e=>{if(!e.offsetParent)return;const t=[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim());if(!t)return;const c=getComputedStyle(e),m=c.color.match(/\d+/g).map(Number);if(Math.max(...m.slice(0,3))>120&&m[0]<200)o[c.color+' '+c.fontSize+' '+(e.className||e.tagName)+' '+e.textContent.slice(0,14)]=1});return Object.keys(o)});
+const small=()=>p.evaluate(()=>[...new Set([...document.querySelectorAll('.side *, .stagewrap *')].filter(e=>e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&parseFloat(getComputedStyle(e).fontSize)<13).map(e=>getComputedStyle(e).fontSize+' '+(e.className||e.tagName)+' '+getComputedStyle(e).color))]);
+const dash=()=>p.evaluate(()=>(document.querySelector('.stagewrap').innerText.match(/.{0,12}\d{4}-\d\d(-\d\d)?.{0,6}/g)||[]).concat(document.body.innerText.match(/.{0,8}진행중 \d.{0,6}/g)||[]));
+for(const [n,h] of [['sum','#/home'],['sup','#/home?sup=한빛케미칼'],['mat','#/home?mat=PGMEA'],['mat2','#/home?mat=2116 글라스클로스'],['sup2','#/home?sup=가온글라스'],['ai','#/ai']]){await go(p,h.replace(/=(.*)/,(m,v)=>'='+encodeURIComponent(v)),900);await p.screenshot({path:D+'v_'+n+'.png'});console.log(n,JSON.stringify({dim:await dim(),dash:await dash(),small:await small()}))}
+})

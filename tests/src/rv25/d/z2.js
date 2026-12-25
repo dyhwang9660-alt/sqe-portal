@@ -1,0 +1,10 @@
+const {run,ctx,tab,dump,D,ok,modal,toast}=require('./h.js');const {sum}=require('./c3.js');
+const diff=(A,B)=>{for(const q in A){const a=A[q].split(' '),b=B[q].split(' ');const x=a.filter(i=>!b.includes(i)),y=b.filter(i=>!a.includes(i));if(x.length||y.length)console.log('   ',q,'-',x.join(' '),'\n       +',y.join(' '))}};exports.diff=diff;
+if(require.main===module)run('여러 줄 제조사 지정',async b=>{const c=await ctx(b,{ls:'k1'});const p=await tab(c,'SQE_portal.html#/app/mat',1500);const f=p.f('mat');const bar=()=>f.locator('button:visible',{hasText:'제조사 지정'});
+const pick=async l=>{for(const [n,s] of l){const id=(await p.db('mat')).rows.find(r=>r.name===n&&r.supplier===s).id;await f.locator('input[data-ck^="'+id+'"]').first().check()}await p.waitForTimeout(300)};
+const doit=async(l,mk)=>{const A=await sum(p);await pick(l);await bar().click();await p.waitForTimeout(500);console.log('\n##',JSON.stringify(l),'→',mk,'\n창',await modal(f));await p.shot('z2_'+(mk||'x'));const rd=f.locator('#modal-root label',{hasText:mk});if(await rd.count())await rd.first().click();else await f.locator('#modal-root input:visible:not([type=radio])').first().fill(mk);await p.waitForTimeout(300);console.log('적은 뒤',(await modal(f)).slice(0,700));await f.click('#modal-root .btn.primary');await p.waitForTimeout(700);if(await modal(f)){console.log('또',await modal(f));await p.shot('z2_ask_'+mk);await f.click('#modal-root .btn.primary');await p.waitForTimeout(700)}console.log('알림',await toast(f));diff(A,await sum(p))};
+await doit([['PET 이형필름','미르포장'],['18㎛ 동박','라온포일'],['35㎛ 동박','라온포일']],'한울소재');
+const u=await sum(p);await f.click('#toast button');await p.waitForTimeout(800);console.log('되돌리기',await toast(f));diff(u,await sum(p));
+await doit([['BPA 에폭시 수지','나래레진'],['브롬화 에폭시','나래레진'],['페놀 경화제','나래레진']],'아토캠');
+await doit([['PGMEA','한빛케미칼'],['NMP','한빛케미칼']],'세진정밀');
+await dump(p,'z2');ok(!c.errs.length,'오류 없음')});

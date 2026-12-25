@@ -1,0 +1,5 @@
+/* 2번을 이슈 화면에서. 포털의 AI.give가 보내는 글을 그대로 보낸다 */
+const K=require('./g5.js');const {t}=K;const ver=process.argv[2]||'new';
+K.run(async b=>{const cx=await K.cx(b);const p=await K.tab(cx,ver,'SQE_portal.html#/app/rm/issues',1800);const o=await K.tab(cx,'site','SQE_portal.html#/app/rm/issues',1500),fo=K.fr(o,'rm');console.log('멈춤',(await K.halt(p)||{}).h);
+ await fo.evaluate(()=>location.hash='#/issues/i-I1');await o.waitForTimeout(800);await fo.fill('#cmp-text','예전 탭에서 적은 글');await fo.click('[data-act="hist-add"]');await o.waitForTimeout(1000);const at=async()=>JSON.stringify((await K.db(p,'rm')).issues.find(x=>x.id==='I1').history||[]).includes('예전 탭');t('예전 탭에서 이력을 적음',await at());await o.close();await p.waitForTimeout(300);
+ await p.evaluate(()=>{for(let i=0;i<window.length;i++)window[i].postMessage({sqe:'ops',ops:[{seq:1,app:'rm',coll:'issues',id:'I2',push:{history:{id:'h1',date:'2026-12-20',author:'AI',text:'AI 글',status:''}},note:'이력'}]},'*')});await p.waitForTimeout(1200);console.log('AI 글이 들어감',JSON.stringify((await K.db(p,'rm')).issues).includes('AI 글'));t('예전 탭에서 적은 이력이 남음',await at())});

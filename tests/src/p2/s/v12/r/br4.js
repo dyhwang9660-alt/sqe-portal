@@ -1,0 +1,9 @@
+// 엑셀로 등록: 두 줄의 공장을 한 번에 밀어 옮김
+const x=require('./k.js'),L=require('./lib.js');
+const s=p=>p.evaluate(()=>{const g=k=>JSON.parse(localStorage.getItem(k)),d=g('sqe-mat-v1'),k=g('sqe-kpi-v1'),pn=i=>(k.plants.find(z=>z.id===i)||{}).name;return'raw '+d.rows.map(r=>[r.name,r.supplier,r.plant,r.chk?'확인':''].filter(Boolean).join('/')).join(' | ')+'\n   KPI '+Object.keys(k.rec).map(m=>Object.keys(k.rec[m]).map(id=>{const v=k.vendors.find(z=>z.id===id);return m+' '+k.rec[m][id].id+':'+v.name+'/'+pn(v.plant)}).join(', ')).join(' | ')});
+x.run(async(b,v)=>{const p0=L.mk(v==='site'?'e65240e':'V16',[['동박','35um','대한','C공장'],['필러','SF10','대한','B공장']]);L.kpi(p0,'대한','B공장','2026-09','kB');L.kpi(p0,'대한','C공장','2026-10','kC');
+ const p=await x.start(b,v,'pages/materials.html#/list',{seed:o=>{Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))},arg:p0.LS,t:900});console.log('-- 처음\n  ',await s(p));const id=p0.get('mat').rows.map(r=>r.id);
+ const T=[['고유번호','원자재 종류','원자재명','업체','공장'],[id[0],'동박','35um','대한','A공장'],[id[1],'필러','SF10','대한','C공장']];
+ console.log('미리 보기',await x.imp(p,T,false));console.log('  ',await p.evaluate(()=>{const e=document.querySelector('#modal-root .md-b');return e?e.innerText.replace(/\s+/g,' ').slice(-600):''}));
+ await p.click('[data-act="im-go"]');await p.waitForTimeout(300);const t=await p.evaluate(()=>{const e=document.querySelector('#modal-root .md-b');return e?e.innerText.replace(/\s+/g,' '):''});console.log('  물음:',t.slice(0,300));if(await p.$('#modal-root #ok'))await p.click('#modal-root #ok');await p.waitForTimeout(400);
+ console.log('  알림',await x.toast(p));console.log('-- 넣은 뒤\n  ',await s(p));const u=await p.$('#toast [data-act="undo"]');if(u){await u.click();await p.waitForTimeout(400);console.log('  알림',await x.toast(p));console.log('-- 되돌리기\n  ',await s(p))}console.log(p.errs);await p.context().close()});

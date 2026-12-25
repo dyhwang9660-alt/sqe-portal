@@ -1,0 +1,17 @@
+/* 엑셀: 제조사가 있는 자료(seed2). 거른 파일의 어느 조각에도 상관없는 회사 이름이 없는지, 규격 검사용으로 저장 */
+const T=require('./h.js'),{ok}=T,fs=require('fs'),cp=require('child_process'),D=__dirname+'/xl';fs.mkdirSync(D,{recursive:true});
+const NAMES=['한빛케미칼','나래레진','라온포일','세진정밀','도담필러','가온글라스','미르포장','온새미테크','아토캠'];
+const parts=f=>{const n=cp.execSync('unzip -Z1 "'+f+'"').toString().trim().split('\n');return n.map(x=>[x,cp.execSync('unzip -p "'+f+'" "'+x.replace(/\[/g,'\\[').replace(/\]/g,'\\]')+'"',{maxBuffer:1<<27}).toString()])};
+T.run('엑셀',async c=>{const p=await T.seeded(c,T.seed2);const a=await T.tab(c,'pages/audit.html#/data');
+ await a.evaluate(()=>{const s=AU.supLike('아토캠');const q=(i,kind)=>({itemId:'L'+i,kind,sec:'기본',title:'t'+i,point:'',questions:[{text:'협력사 질문',answer:''}],score:3,note:''});AU.st.sheets.push({id:'k1',no:'CK-2026-001',supplierId:s.id,materials:['DICY 경화제'],kind:'QSA+QPA',purposeId:'regular',purpose:'정기 점검',date:'2026-11-20',ours:'홍OO',theirs:'정OO',auditId:null,items:[q(1,'QSA'),q(2,'QPA')]});AU.save()});await a.reload();await a.waitForTimeout(700);
+ const dl=async(sel,n)=>{const [d]=await Promise.all([a.waitForEvent('download',{timeout:30000}),a.locator(sel).first().click()]);const f=D+'/'+n+'.xlsx';await d.saveAs(f);await a.waitForTimeout(300);return [f,d.suggestedFilename()]};
+ const has=(f,n)=>parts(f).filter(x=>x[1].includes(n)).map(x=>x[0]);
+ let [f]=await dl('[data-act="xls-all"]','all');ok(NAMES.every(n=>has(f,n).length),'전체 엑셀에는 모든 회사');const wb=parts(f).find(x=>x[0]==='xl/workbook.xml')[1];ok(/원자재별 제조사/.test(wb)&&!/협력사/.test(wb),'시트 이름',(wb.match(/sheet name="[^"]+"|name="[^"]+" sheetId/g)||[]));
+ const all=parts(f).map(x=>x[1]).join('');ok(['공급사','공급사코드','제조사 최근 판정'].every(x=>all.includes('>'+x+'<')),'새 머리글');ok(!/업체|협력사/.test(all),'예전 낱말이 없음',(all.match(/>[^<]*(업체|협력사)[^<]*</g)||[]).slice(0,5));
+ for(const [who,rel] of [['아토캠',['아토캠','나래레진','도담필러','온새미테크']],['라온포일',['라온포일']],['한빛케미칼',['한빛케미칼','세진정밀']],['나래레진',['나래레진']]]){
+  await T.go(a,'#/audits?all=1');await a.evaluate(n=>{const s=AU.supLike(n).id,e=[...document.querySelectorAll('select')].find(e=>[...e.options].some(o=>o.value===s));e.value=s;e.dispatchEvent(new Event('change',{bubbles:true}))},who);await a.waitForTimeout(300);
+  [f]=await dl('[data-act="xls-filter"]','f_'+who);const extra=NAMES.filter(n=>!rel.includes(n)).map(n=>[n,has(f,n)]).filter(x=>x[1].length);ok(!extra.length&&rel.every(n=>has(f,n).length),'거른 엑셀 '+who+': 이 제조사와 그 공급사만',extra);
+  await T.go(a,'#/supplier/'+await a.evaluate(n=>AU.supLike(n).id,who));const r=await dl('[data-act="xls-sup"]','s_'+who);const e2=NAMES.filter(n=>!rel.includes(n)).filter(n=>has(r[0],n).length);ok(!e2.length,'한 곳 이력 '+who+' '+r[1],e2)}
+ await T.go(a,'#/sheet/k1');[f]=await dl('[data-act="xls-sheet"]','sheet');[f]=await dl('[data-act="xls-sheet-blank"]','blank');await T.go(a,'#/plan?ym=2026-12');[f]=await dl('[data-act="pl-xls"]','plan').catch(e=>['없음 '+e.message.slice(0,80)]);console.log(f);
+ const M=await a.evaluate(async()=>{await SQEAsset.excel();const ws=AUExport.auditBook(AU.st.audits,'전체','2026').getWorksheet('원자재별 제조사'),o=[];ws.eachRow(r=>o.push(r.values.slice(1).join(' | ')));return o});console.log(M.join('\n'));
+ const v=cp.spawnSync('dotnet',[__dirname+'/../../oxv/bin/Release/net8.0/oxv.dll',...fs.readdirSync(D).map(x=>D+'/'+x)]);console.log(v.stdout.toString().slice(0,2500),v.stderr.toString().slice(0,500));ok(v.status===0,'규격 검사')});

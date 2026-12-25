@@ -1,0 +1,4 @@
+/* 새로 만든 창(합쳐지는 줄 확인)과 등록 창의 안내가 움직이며 나오는지, 움직임 줄이기에서는 가만히 있는지. node bmo.js */
+const U=require('./uu.js'),{K,X,V}=U;
+K.go(async b=>{for(const motion of [1,0]){const P=X.mk(V,[['용제','x','S2','A공장','M1',{memo:'R0',itemCode:'IC-S2'}],['용제','x','M1','A공장','',{memo:'R1',itemCode:'IC-M1'}]]);const p=await U.open(b,P,{motion});await p.row('R1');await p.put('supplier','S2');const r=await p.evaluate(async()=>{document.querySelector('#drawer-root [data-act="save-row"]').click();let n=0,own=0;for(let i=0;i<14;i++){await new Promise(f=>setTimeout(f,16));const l=document.getAnimations().filter(a=>a.effect&&a.effect.target&&document.querySelector('#modal-root').contains(a.effect.target));n=Math.max(n,l.length)}return {n,t:(document.querySelector('#modal-root h3,#modal-root h2')||{}).innerText}});
+ K.ok(/합쳐져요/.test(r.t)&&(motion?r.n>0:r.n===0),(motion?'움직임 켬':'움직임 줄이기')+': 창에 잡힌 움직임 수',r);await p.cx.close()}});

@@ -1,0 +1,4 @@
+// 까다로운 자료: 유형 8가지와 빈 유형, 같은 이름의 원자재가 두 종류, 업체 미지정
+module.exports=()=>{const d=JSON.parse(localStorage.getItem('rm-issue-manager-v2')),m=d.materials.find(x=>x.name==='PGMEA'),a=d.issues.filter(i=>i.supplier==='한빛케미칼');
+['이물','함량 미달','치수 불량','포장 파손','기타','색상 불량','라벨 오류',''].forEach((t,i)=>{if(a[i])a[i].issueType=t});const l=d.issues.filter(i=>i.materialId===m.id),cp=(o,x)=>Object.assign(JSON.parse(JSON.stringify(o)),x);
+d.materials.push(cp(m,{id:'m-odd',category:'세정제',suppliers:[{name:'나래레진',code:'ZZ-9'}]}));d.issues.push(cp(l[0],{id:'i-odd',no:'RM-2026-900',materialId:'m-odd',supplier:'나래레진',status:'진행중',reportDate:'2026-12-01'}),cp(l[0],{id:'i-un',no:'RM-2026-901',supplier:'(협력사 미지정)',plant:'',status:'진행중',reportDate:'2026-12-02'}));m.suppliers.push({name:'(협력사 미지정)',code:''});localStorage.setItem('rm-issue-manager-v2',JSON.stringify(d))};

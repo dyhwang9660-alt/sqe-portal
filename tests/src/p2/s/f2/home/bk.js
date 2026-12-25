@@ -1,0 +1,29 @@
+// 전체 백업·복원: 제조사가 든 백업, 1차 판에서 받은 제조사 없는 백업을 제조사가 적힌 자료 위에(전부·일부)
+const fs=require('fs');const {start,run,go,ok,frame,seed1,seed2,D}=require('./k.js');const part=process.argv[2];
+const KEYS={mat:'sqe-mat-v1',rm:'rm-issue-manager-v2',audit:'sqe-audit-v1',kpi:'sqe-kpi-v1'};
+const all=p=>p.evaluate(k=>{const o={};for(const x in k)o[x]=JSON.parse(localStorage.getItem(k[x]));return o},KEYS);
+const tour=async p=>{for(const x of ['mat','audit','kpi','rm'])await go(p,'#/app/'+x,x==='rm'?1900:1100);for(const x of ['audit','kpi','mat'])await go(p,'#/app/'+x,350);await go(p,'#/home',500)};
+const take=async p=>{await p.click('#btnBk');await p.waitForTimeout(300);const [d]=await Promise.all([p.waitForEvent('download'),p.click('.modal [data-bk=take]')]);const f=JSON.parse(fs.readFileSync(await d.path()));await p.keyboard.press('Escape');await p.waitForTimeout(300);return f};
+const put=async(p,f)=>{await p.click('#btnBk');await p.waitForTimeout(300);await p.setInputFiles('#bkFile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(f))});await p.waitForTimeout(300);await Promise.all([p.waitForNavigation(),p.click('[data-bk=apply]')]);await p.waitForTimeout(1300);await tour(p)};
+const mk=o=>o.mat.rows.map(r=>[r.id||'',r.category,r.name,r.supplier,r.maker||'',r.plant].join('|')).sort().join('\n');
+const au=o=>{const n={};o.audit.suppliers.forEach(s=>n[s.id]=s.name);return o.audit.audits.map(a=>a.id+'='+n[a.supplierId]+':'+a.result+':'+a.score+':'+(a.findings||[]).length).sort().join('\n')};
+const kp=o=>{const v={},pl={};o.kpi.plants.forEach(x=>pl[x.id]=x.name);o.kpi.vendors.forEach(x=>v[x.id]=pl[x.plant]+'/'+x.name);const l=[];Object.keys(o.kpi.rec).forEach(m=>Object.keys(o.kpi.rec[m]).forEach(i=>l.push(m+' '+(v[i]||'?'+i)+' '+JSON.stringify(o.kpi.rec[m][i]))));return l.sort().join('\n')};
+const is=o=>o.rm.issues.map(i=>i.id+'='+i.supplier+':'+i.status+':'+i.materialId).sort().join('\n');
+const n=s=>s?s.split('\n').length:0,vals=s=>s.split('\n').map(x=>x.replace(/^(\S+) .*?(\{|\[)/,'$1 $2')).sort().join('\n');
+const diff=(a,b)=>{const x=a.split('\n'),y=b.split('\n');return JSON.stringify({빠짐:x.filter(k=>!y.includes(k)).slice(0,4),늘음:y.filter(k=>!x.includes(k)).slice(0,4)})};
+const same=(a,b,t)=>ok(a===b,t+' '+n(a)+(a===b?'':' '+diff(a,b)));
+const dash=async(p,h)=>{await go(p,'#/home'+h,600);return p.evaluate(()=>[...document.querySelectorAll('#view .tile,#view .stat')].map(e=>e.innerText.replace(/\s+/g,' ')).join(' | '))};
+run(async b=>{
+  if(!part||part==='mk'){const p=await start(b,'SQE_portal.html#/home',{seed:seed2,rm:true});await tour(p);const w=await all(p),f=await take(p),d0=await dash(p,'?sup='+encodeURIComponent('한빛케미칼'));ok(JSON.stringify(f).includes('"maker":"아토캠"'),'백업에 제조사가 들어 있음');
+    /* 제조사를 바꾸고 지우고 이슈·AUDIT도 지운다 */
+    await go(p,'#/app/mat',900);await frame(p,'mat').evaluate(()=>{const d=MD.read();const r=d.rows.filter(r=>r.maker);MD.setMaker(d,r[0],'');MD.setMaker(d,r[r.length-1],'새제조');MD.write(d)});await p.waitForTimeout(500);await tour(p);await p.evaluate(k=>{const r=JSON.parse(localStorage[k.rm]);r.issues=r.issues.slice(5);localStorage[k.rm]=JSON.stringify(r);const a=JSON.parse(localStorage[k.audit]);a.audits=a.audits.slice(3);localStorage[k.audit]=JSON.stringify(a)},KEYS);
+    const c=await all(p);ok(mk(c)!==mk(w)&&n(au(c))<n(au(w)),'바꾼 뒤에는 다름');await put(p,f);const z=await all(p);same(mk(w),mk(z),'raw data(제조사까지)');same(au(w),au(z),'AUDIT');same(kp(w),kp(z),'KPI');same(is(w),is(z),'이슈');const d1=await dash(p,'?sup='+encodeURIComponent('한빛케미칼'));ok(d0===d1,'회사 화면도 그대로 '+d1);await p.close()}
+  /* 1차 판에서 받은 제조사 없는 백업 */
+  const q=await start(b,'SQE_portal.html#/home',{root:'old',seed:seed1,rm:true});await tour(q);const w=await all(q),f=await take(q);await q.close();ok(!/"maker"/.test(JSON.stringify(f.data.mat)),'1차 판 백업에는 제조사가 없음');
+  if(!part||part==='old'){const p=await start(b,'SQE_portal.html#/home',{seed:seed2,rm:true});await tour(p);await put(p,f);const z=await all(p);same(mk(w),mk(z),'예전 백업: raw data');same(au(w),au(z),'예전 백업: AUDIT');same(kp(w),kp(z),'예전 백업: KPI');same(is(w),is(z),'예전 백업: 이슈');console.log(await dash(p,''));ok(!/제조사/.test((await dash(p,'')).split('이번 달')[0]),'제조사 칸이 사라짐');console.log(await dash(p,'?sup='+encodeURIComponent('세진정밀')));await p.close()}
+  if(!part||part==='some')for(const [t,keys,other] of [['다른 컴퓨터의 raw data만',['mat'],1],['다른 컴퓨터의 raw data·AUDIT·KPI',['mat','audit','kpi'],1],['raw data만',['mat']],['AUDIT·KPI만',['audit','kpi']],['raw data 빼고',['rm','audit','kpi']],['raw data·이슈만',['mat','rm']],['KPI만',['kpi']]]){
+    const p=await start(b,'SQE_portal.html#/home',{seed:seed2,rm:true});await tour(p);const c=await all(p),g=JSON.parse(JSON.stringify(f));if(other)g.data.mat.id='다른것';if(process.env.T&&!t.includes(process.env.T))continue;['mat','rm','audit','kpi'].forEach(k=>{if(!keys.includes(k))g.data[k]=null});await put(p,g);const z=await all(p);
+    const A=keys.includes('audit')?w:c,K=keys.includes('kpi')?w:c;ok(n(au(z))===n(au(A))&&au(z).split('\n').map(x=>x.replace(/=.*?:/,':')).join()===au(A).split('\n').map(x=>x.replace(/=.*?:/,':')).join(),t+' AUDIT '+n(au(z))+' '+(au(z)===au(A)?'':diff(au(A),au(z))));
+    ok(vals(kp(z))===vals(kp(K)),t+' KPI 기록 '+n(kp(z))+' '+(vals(kp(z))===vals(kp(K))?'':diff(kp(K),kp(z))));ok(!/\?/.test(kp(z)),'주인 없는 기록 없음');const I=keys.includes('rm')?w:c;ok(n(is(z))===n(is(I)),t+' 이슈 '+n(is(z)));/* 그대로 둔 화면이 있으면 백업한 뒤에 바꾼 일(이름·제조사)을 되돌린 줄에도 이어 적는다(MD.restore). 그래야 이미 제조사로 옮겨 간 AUDIT·KPI와 맞는다. 다른 컴퓨터의 백업(id가 다름)은 백업 그대로 */
+    const M=other?w:c;ok(other?mk(z).split('\n').filter(x=>mk(w).includes(x)).length===n(mk(w)):mk(z)===mk(M),t+' raw data '+z.mat.rows.length+' 확인 필요 '+z.mat.rows.filter(r=>r.chk).map(r=>(r.supplier||'')+'/'+(r.maker||'')+'/'+r.plant).join()+(mk(z)===mk(M)?'':' '+diff(mk(M),mk(z))));await p.close()}
+});

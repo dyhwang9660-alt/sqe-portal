@@ -1,0 +1,26 @@
+const L=require('./lib.js');const {ok}=L;(async()=>{const b=await L.chromium.launch();const c=await L.ctx(b,{rm:true});const p=await c.page('pages/audit.html#/audits',{'sqe-audit-v1':L.old()});const m=await L.mdPage(c);
+const raw=()=>p.raw(),vis=s=>p.locator(s).isVisible(),txt=s=>p.locator(s).innerText();
+let r=await raw();ok(r&&r.rows.length===9-0||r.rows.length>0,'처음 열 때 raw data가 만들어짐 '+r.rows.length+'줄');ok((await p.st()).md.id===r.id,'md 표시');
+// 거래 종료
+await m.evaluate(()=>{const d=MD.read();d.rows.filter(r=>r.supplier==='우진소재').forEach(r=>MD.set(d,r,'off','2026-11-30'));const x=d.rows.find(r=>r.supplier==='한빛케미칼'&&r.name==='NMP');MD.set(d,x,'off','2026-11-30');MD.write(d)});await p.waitForTimeout(500);
+await p.locator('[data-act=new-audit]').click();const o=await p.locator('#fSup option').allInnerTexts();ok(!o.some(x=>/우진/.test(x))&&/직접 입력/.test(o.at(-1)),'등록 창: 거래 종료 빠짐 '+o.length);
+await p.selectOption('#fSup',{label:'한빛케미칼 (V1021)'});ok(!/NMP/.test(await txt('#fMats')),'거래 종료된 원자재 빠짐: '+await txt('#fMats'));ok(await p.evaluate(()=>document.querySelector('#fMats input').checked),'남은 하나는 골라져 있음');
+// 이미 있는 이름을 띄어쓰기만 다르게
+await p.selectOption('#fSup','_new');ok(await vis('#fSupNew')&&await p.evaluate(()=>document.activeElement.id==='fSupNew'),'새 협력사 칸이 열리고 커서');
+await p.locator('#fSave').click();ok(await p.locator('#fSupNew').isVisible()&&/이름을/.test(await txt('#toast')),'이름이 비면 막음');
+await p.fill('#fSupNew','가온케미칼');ok(/이미 있는/.test(await txt('#fSupHint')),'같은 이름 알림: '+await txt('#fSupHint'));
+await p.fill('#fNewMat','pgmea');ok(await p.inputValue('#fNewCat')==='용제','종류가 채워짐');ok(/이미 있는/.test(await txt('#fMatHint')),await txt('#fMatHint'));
+await p.locator('#fSave').click();await p.waitForTimeout(300);let s=await p.st(),a=s.audits.at(-1);ok(a.supplierId==='s8'&&a.materials.join()==='PGMEA','기존 협력사·원자재를 씀 '+a.materials);ok(s.suppliers.length===6&&(await raw()).rows.length===r.rows.length,'새로 만들지 않음');await p.keyboard.press('Escape');
+// 정말 새것
+await p.locator('[data-act=new-audit]').click();await p.selectOption('#fSup','_new');await p.fill('#fSupNew','다온상사');ok(/확인 필요/.test(await txt('#fSupHint')),await txt('#fSupHint'));await p.fill('#fNewMat','새필러 F-9');await p.selectOption('#fNewCat','첨가제');await p.locator('#fMats').screenshot({path:'f_mats.png'});await p.screenshot({path:'f_new.png'});await p.locator('#fSave').click();await p.waitForTimeout(300);
+s=await p.st();a=s.audits.at(-1);let n=(await raw()).rows.filter(x=>x.supplier==='다온상사');ok(n.length===1&&n[0].name==='새필러 F-9'&&n[0].category==='첨가제'&&n[0].chk==='audit','raw data에 확인 필요로 '+JSON.stringify(n));ok(s.suppliers.find(x=>x.id===a.supplierId).name==='다온상사','이력에 새 협력사');await p.keyboard.press('Escape');await p.waitForTimeout(250);
+// 기존 업체에 새 원자재
+await p.locator('[data-act=new-audit]').click();await p.selectOption('#fSup','s1');await p.fill('#fNewMat','새수지 R-1');await p.locator('#fSave').click();await p.waitForTimeout(300);s=await p.st();n=(await raw()).rows.find(x=>x.name==='새수지 R-1');ok(n&&n.supplier==='대솜화학'&&n.chk==='audit'&&n.category==='','종류 없이도 등록, 확인 필요');ok(s.audits.at(-1).materials.length===2,s.audits.at(-1).materials.join());await p.keyboard.press('Escape');await p.waitForTimeout(250);
+// 거래 종료 업체의 예전 이력을 고칠 때는 보인다
+await p.evaluate(()=>{const a=AU.st.audits.find(a=>AU.sup(a.supplierId)&&AU.sup(a.supplierId).name==='우진소재');document.querySelector('[data-audit="'+a.id+'"]').click()});await p.locator('[data-act=edit-audit]').click();ok(/거래 종료/.test(await p.evaluate(()=>{const e=document.querySelector('#fSup');return e.options[e.selectedIndex].text})),'고칠 때는 거래 종료 업체도 보임');const b0=JSON.stringify((await p.st()).suppliers),r0=(await raw()).rows.length;await p.locator('#fSave').click();await p.waitForTimeout(300);ok(JSON.stringify((await p.st()).suppliers)===b0&&(await raw()).rows.length===r0,'그냥 저장하면 그대로');await p.keyboard.press('Escape');await p.waitForTimeout(250);
+// 일정
+await p.go('#/plan');await p.locator('[data-act=pl-new]').click();await p.selectOption('#pSup','_new');await p.locator('#pSave').click();ok(await vis('#pSupNew'),'일정: 이름 없으면 막음');await p.fill('#pSupNew','라온소재');await p.fill('#pNewMat','필름 L-1');await p.locator('#pSave').click();await p.waitForTimeout(300);s=await p.st();n=(await raw()).rows.filter(x=>x.supplier==='라온소재');ok(n.length===1&&n[0].name==='필름 L-1'&&s.plans.at(-1).materials.join()==='필름 L-1','일정에서 새 협력사·원자재');
+await p.locator('[data-act=pl-new]').click();await p.selectOption('#pSup','_new');await p.fill('#pSupNew','㈜ 라온 소재');await p.fill('#pNewMat','필름L-1');await p.locator('#pSave').click();await p.waitForTimeout(300);s=await p.st();ok(s.plans.at(-1).supplierId===s.plans.at(-2).supplierId&&s.plans.at(-1).materials.join()==='필름 L-1','표기만 다르면 기존 것');
+// 체크시트
+await p.go('#/sheets');await p.locator('[data-act=new-sheet]').first().click();await p.selectOption('#kSup','_new');await p.locator('#kMake').click();ok(await vis('#kSupNew'),'체크시트: 이름 없으면 막음');await p.fill('#kSupNew','마루정밀');await p.screenshot({path:'f_sheet.png'});await p.locator('#kMake').click();await p.waitForTimeout(500);s=await p.st();n=(await raw()).rows.filter(x=>x.supplier==='마루정밀');ok(n.length===1&&n[0].chk==='audit'&&s.sheets.at(-1).supplierId===s.suppliers.at(-1).id,'체크시트에서 새 협력사');
+await b.close();L.end()})()

@@ -1,0 +1,3 @@
+/* GitHub Pages처럼 max-age=600, ETag를 주는 진짜 서버. 판을 바꿀 수 있다 */
+const http=require('http'),crypto=require('crypto'),K=require('./k.js');
+exports.start=(port)=>{const S={ver:'site',log:[],tf:null};S.s=http.createServer((q,r)=>{const u=new URL(q.url,'http://x'),x=u.pathname==='/x.html'?'<html></html>':K.rd(S.ver,decodeURIComponent(u.pathname),S.tf);if(!x){r.writeHead(404);return r.end()}const et='"'+crypto.createHash('md5').update(x).digest('hex')+'"',h={'Cache-Control':'max-age=600','ETag':et,'Content-Type':/html$/.test(u.pathname)?'text/html; charset=utf-8':'application/octet-stream'};const c=q.headers['if-none-match']===et;S.log.push(S.ver+' '+u.pathname+u.search+(c?' 304':' 200'));r.writeHead(c?304:200,h);r.end(c?undefined:x)}).listen(port);return S};

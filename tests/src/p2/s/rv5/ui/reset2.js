@@ -1,0 +1,13 @@
+// 기본값: 다른 탭(엑셀)에서 저장하지 못한 것은 남고, 줄을 고친 것도 남는지. 저장된 이름이 있으면 평소처럼
+const K=require('./k.js'),{ok,t}=K;K.go('기본값 2',async cx=>{await cx.seed();const p=await cx.tab('pages/materials.html#/config',900);const lab=()=>p.evaluate(()=>MD.read().cfg.fields.find(x=>x.key==='memo').label);
+ const full=v=>p.evaluate(v=>{window.top.__full=v},v),sel=async k=>{await p.evaluate(k=>{const e=document.querySelector('[data-ce="sel:'+k+'"]')||document.querySelector('[data-key="'+k+'"]');if(e)e.click();else if(!document.querySelector('#ce-nm'))throw new Error('못 찾음 '+k)},k);await p.waitForTimeout(200)};
+ const bk=async()=>{await p.evaluate(()=>{window.__bk=null;const e=document.createElement('button');e.dataset.act='backup';document.body.appendChild(e);e.click();e.remove()});await K.until(p,()=>!!window.__bk,null,3000);return JSON.parse(await p.evaluate(()=>window.__bk))};
+ /* 1. 막힌 채 이름 바꾸기 + 줄 메모 고치기 → 풀고 기본값: 메모는 남고 이름은 안 남는다 */
+ await sel('memo');await full(true);await K.put(p,'#ce-nm','비고X');await p.waitForTimeout(900);
+ await full(false);await p.click('[data-ce="reset"]');await p.waitForTimeout(400);const b=await bk();ok(b.cfg?b.cfg.fields.find(x=>x.key==='memo').label==='비고':true,'백업에도 기본 이름',b.cfg&&b.cfg.fields.find(x=>x.key==='memo').label);ok(!/저장하지 못한/.test(await K.band(p)),'띠가 사라짐',await K.band(p));ok(await lab()==='비고','화면도 기본 이름',await lab());
+ /* 2. 저장된 이름이 있을 때의 기본값은 예전처럼 저장된다 */
+ await sel('memo');await K.put(p,'#ce-nm','비고Y');await p.waitForTimeout(900);ok(await lab()==='비고Y','저장됨');await p.click('[data-ce="reset"]');await p.waitForTimeout(500);ok(await lab()==='비고','기본값 저장됨',await lab());ok(JSON.parse(await p.evaluate(()=>localStorage.getItem('sqe-mat-v1'))).cfg.fields.find(x=>x.key==='memo').label==='비고','저장된 글도');
+ /* 3. 저장된 이름 비고Z, 막힌 채 비고W → 풀고 기본값 → 저장, 띠 사라짐 */
+ await sel('memo');await K.put(p,'#ce-nm','비고Z');await p.waitForTimeout(900);await sel('memo');await full(true);await K.put(p,'#ce-nm','비고W');await p.waitForTimeout(900);await full(false);await p.click('[data-ce="reset"]');await p.waitForTimeout(500);ok(await lab()==='비고','기본값',await lab());const c=await bk();ok(c.cfg.fields.find(x=>x.key==='memo').label==='비고','백업에도 기본 이름',c.cfg.fields.find(x=>x.key==='memo').label);console.log('  띠',(await K.band(p)).slice(0,40));
+ /* 4. 막힌 채 기본값 */
+ await sel('memo');await K.put(p,'#ce-nm','비고V');await p.waitForTimeout(900);await full(true);await p.click('[data-ce="reset"]');await p.waitForTimeout(500);ok(/저장하지 못한/.test(await K.band(p)),'띠',await K.band(p));const d=await bk();ok(d.cfg.fields.find(x=>x.key==='memo').label==='비고','막힌 채 기본값도 백업에',d.cfg.fields.find(x=>x.key==='memo').label);await full(false)});

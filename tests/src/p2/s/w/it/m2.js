@@ -1,0 +1,10 @@
+/* AUDIT 화면의 '엑셀로 등록' 단추가 raw data의 등록 창을 연다: 포털 안에서, 혼자 열었을 때 */
+const l=require('../../rvA/c.js'),{run,ok,S}=l;
+/* 2026-12 바뀜: AUDIT 화면의 '엑셀로 등록' 지름길은 뺐다(점검에서 나온 겹친 단추). 남은 'raw data에서 고치기'로 가서 raw data의 '엑셀로 등록'을 누르는 길과, #/import 주소를 본다 */
+run({
+async portal(b){const p=await S(b);await p.goto('about:blank');await p.goto('http://m.test/SQE_portal.html#/app/audit/materials');await p.waitForTimeout(1300);const f=()=>p.frames().find(f=>f.url().includes('audit.html')),m=()=>p.frames().find(f=>f.url().includes('materials.html'));const n=await f().locator('[data-md="import"]').count(),g=f().locator('[data-md="list"]').first();ok(n===0&&await g.count()===1,'원자재별 협력사에는 raw data로 가는 단추 하나만: '+(await g.innerText()).trim());
+ await g.click();await p.waitForTimeout(1300);ok(await m().locator('table.raw').count()===1&&await m().locator('.modal').count()===0,'raw data 목록이 열린다 '+p.url().split('#')[1]);ok(/on/.test(await p.locator('#pnav a[data-f="mat"]').getAttribute('class')),'메뉴도 raw data로 바뀐다');
+ await m().locator('button:has-text("엑셀로 등록"),a:has-text("엑셀로 등록")').first().click();await p.waitForTimeout(500);ok(await m().locator('.imw #drop').count()===1,'raw data의 등록 창이 열린다');await m().locator('.md-f [data-act="close"]').click();await p.waitForTimeout(300);ok(await m().locator('table.raw').count()===1&&await m().locator('.modal').count()===0,'닫으면 목록이다');
+ await p.evaluate(()=>location.hash='#/app/mat/import');await p.waitForTimeout(900);ok(await m().locator('.imw #drop').count()===1,'주소(mat/import)로도 다시 열린다');await p.close()},
+async alone(b){const p=await S(b);await p.goto('http://m.test/pages/audit.html#/materials');await p.waitForTimeout(900);await p.locator('[data-md="list"]').first().click();await p.waitForTimeout(1000);ok(p.url().includes('materials.html')&&await p.locator('table.raw').count()===1,'따로 열었을 때도 '+p.url().split('/').pop());await p.locator('button:has-text("엑셀로 등록"),a:has-text("엑셀로 등록")').first().click();await p.waitForTimeout(500);ok(await p.locator('.imw #drop').count()===1,'등록 창이 열린다');await p.close()},
+});

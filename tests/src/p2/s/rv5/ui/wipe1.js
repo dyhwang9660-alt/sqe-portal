@@ -1,0 +1,5 @@
+// KPI 화면 하나 + 따로 연 raw data 화면 하나. KPI가 이름 바꾼 것을 저장하지 못한 채, 자리가 난 뒤 raw data 화면에서 줄을 저장
+const K=require('./k.js'),{ok}=K;
+K.go('KPI 하나와 raw data 하나',async cx=>{const s=await cx.seed();const A=await cx.tab('pages/kpi.html#/score',1500),m=await cx.tab('pages/materials.html#/list',800);const c=()=>s.evaluate(()=>{const q=JSON.parse(localStorage.getItem('sqe-kpi-v1'));return Object.values(q.rec).reduce((n,m)=>n+Object.keys(m).length,0)});
+ for(const p of [A,m])await p.evaluate(()=>{window.__full='sqe-kpi-v1'});await K.matRow(m,'r8',{code:'V-201'});await K.matClose(m);await m.evaluate(()=>{const d=MD.read();MD.rename(d,'sup','한빛케미칼','한빛새이름');MD.write(d)});await A.waitForTimeout(900);console.log('  띠',await K.band(A),await c());
+ for(const p of [A,m])await p.evaluate(()=>{window.__full=0});await K.matRow(m,'r9',{memo:'자리가 났어요'});await A.waitForTimeout(2600);const n=await c();ok(n===84,'KPI 평가 84건 그대로',n+' / 화면 '+await A.evaluate(()=>Object.values(KPI.st.rec).reduce((n,m)=>n+Object.keys(m).length,0)))});

@@ -1,0 +1,6 @@
+// data7: 두 탭에서 각각 완료 → 합친 뒤 하나 지우기. node a7.js A|B|AB|BA|re
+const k=require('./k.js'),W=process.argv[2]||'A';
+k.run('a7 '+W,async x=>{const {ok}=x;await x.load(k.SET);const a=await x.tab(),b=await x.tab(),g=async()=>(await x.get('rm')).issues.find(i=>i.id==='i7'),show=i=>[i.status,i.closeDate||'-',i.history.map(h=>h.text+'('+(h.status||'')+' '+h.date+(h.was?' 전:'+h.was.status+'/'+(h.was.closeDate||'-'):'')+')').join(' → ')].join(' ');
+ console.log('   처음',show(await g()));await x.fill();await k.open(a,'i7');await k.rec(a,'A완료','완료','2026-12-10');await x.free();await k.open(b,'i7');await k.rec(b,'B완료','완료','2026-12-15');await a.waitForTimeout(1600);let i=await g();console.log('   합친 뒤',show(i));ok(i.status==='완료'&&i.closeDate==='2026-12-10','합친 뒤: 마지막 이력(A)대로',[i.status,i.closeDate]);
+ const t={A:a,B:b,AB:a,BA:a}[W];await k.open(t,'i7');for(const w of W){const h=(await g()).history.find(h=>h.text===w+'완료');await t.click('[data-act="hist-del"][data-hid="'+h.id+'"]');await t.waitForTimeout(400);i=await g();console.log('   '+w+' 지운 뒤',show(i))}
+ if(W==='A')ok(i.status==='완료'&&i.closeDate==='2026-12-15','B완료대로');if(W==='B')ok(i.status==='완료'&&i.closeDate==='2026-12-10','A완료대로');if(W.length>1)ok(i.status==='진행중'&&!i.closeDate,'둘 다 지우면 진행중')});

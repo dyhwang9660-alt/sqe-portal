@@ -1,0 +1,479 @@
+# 걸린 초|읽는 화면|폴더|명령|바른 끝줄(비우면 공통 기준). 오래 걸리는 것부터
+130|홈,원자재,이슈,AUDIT,KPI|p2/s/w/kpi|node k1.js|
+121|원자재,이슈,AUDIT,KPI,엑셀|p2/s/f3c|node same.js|
+100|공통코드|rv23/data|node same.js 3 100|판 \d+ .*(다름 0|\{\})$
+80|공통코드|rv23/data|node fz2.js 3 80|판 \d+ .*(다름 0|\{\})$
+80|공통코드|rv23/data|node rs.js 3 80|
+75|원자재,이슈,AUDIT,KPI,엑셀|p2/s/f3c|node t25.js|
+73|원자재,KPI|p2/s/f2/kpi|node mk2.js|
+67|홈,원자재,이슈,AUDIT,KPI,공통코드|rv23/halt|node t1.js site|
+63|원자재|p2/s/w/mat|node t6.js|
+61|공통코드|rv24a/w|node fownu.js new 3 60|
+60|공통코드|rv24a/w|node fown.js new 3 60|
+60|공통코드|rv24a/w|node fown.js new 4 60|
+60|공통코드|rv24a/w|node fownu.js new 4 60|
+60|공통코드|rv24a/w|node fown.js new 5 60|
+60|공통코드|rv24a/w|node fownu.js new 5 60|
+60|원자재,KPI,엑셀|p2/s/f2/kpi|node t3.js|
+58|원자재|p2/s/f1c/mat|node fz.js 1001 12|
+55|원자재,KPI|p2/s/f1c/kpi|node race.js one 12|
+55|원자재|p2/s/f1c/mat|node fz.js 901 12|
+55|원자재,KPI|p2/s/f1c/kpi|node race.js two 10|
+54|홈,원자재,이슈,AUDIT,KPI|p2/s/w/mat|node t7.js|
+53|원자재|p2/s/w/mat|node t17.js 23|
+52|원자재|p2/s/w/mat|node t17.js 21|
+51|원자재|p2/s/rvA|node fz.js f32|
+51|원자재|p2/s/rvA|node fz.js f52|
+51|원자재|p2/s/f1c/mat|node fz.js 951 12|
+51|원자재|p2/s/w/mat|node t17.js 22|
+50|원자재|p2/s/rvA|node fz.js f61|
+49|홈,원자재,이슈,AUDIT,KPI|p2/s/rvC|node yx.js P s4100|
+49|원자재|p2/s/rvC|env RICH=1 ALL=1 node fx.js s133|
+49|원자재,AUDIT,KPI|p2/s/rvC|node yf.js T s2300|
+49|원자재,AUDIT,KPI|p2/s/rvC|node yx.js T s1100|
+49|원자재|p2/s/rvC|env RICH=1 ALL=1 node fx.js s132|
+49|홈,원자재,이슈,AUDIT,KPI|p2/s/rvC|node yf.js P s2500|
+49|원자재|p2/s/w/mat|node t12.js s121|
+49|원자재|p2/s/w/mat|node t12.js s123|
+48|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/home|node d1.js|
+48|원자재,이슈|p2/s/f3c|node t19.js|
+48|원자재|p2/s/w/mat|env RICH=1 node t12.js s124|
+48|원자재|p2/s/w/mat|node t12.js s122|
+47|원자재|p2/s/rvC|env RICH=1 ALL=1 node fx.js s131|
+46|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/kpi|env OFF=1 node z1.js|
+46|원자재|p2/s/w/mat|env RICH=1 node t12.js s126|
+45|원자재|p2/s/w/mat|env RICH=1 node t12.js s125|
+44|홈,원자재,이슈,AUDIT,KPI|p2/s/f3c|node t11.js|
+44|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|env FZ=5 node open.js|
+44|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/kpi|node z1.js|
+44|홈,원자재,이슈,AUDIT,KPI|p2/s/f1c/rm|node w1.js 2|
+42|원자재|p2/s/w/mat|env RICH=1 node t12.js s52|
+42|원자재,AUDIT,KPI,엑셀|p2/s/f3b|node bx.js|
+41|원자재,AUDIT|p2/s/rv3/audit|node race.js file 12|
+41|홈,원자재,이슈,AUDIT,KPI|p2/s/w/home|node t6.js|
+41|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/rm2|node c1.js mat|
+40|홈,원자재,이슈,AUDIT,KPI|p2/s/rv3/audit|node race.js portal 12|
+40|원자재|p2/s/w/mat|node t2.js|
+40|원자재,KPI|p2/s/v10/k|env VER=new node un2.js kpi 12|
+39|원자재,AUDIT|p2/s/rv3/audit|node race2.js one|
+39|원자재,AUDIT|p2/s/rv3/audit|node race2.js two|
+39|홈,원자재,이슈,AUDIT,KPI|p2/s/rv5/ui|env VER=new node fz.js 21|
+39|홈,원자재,이슈,AUDIT,KPI|p2/s/rv5/ui|env VER=new node fz.js 22|
+39|홈,원자재,이슈,AUDIT,KPI|p2/s/rv5/ui|env VER=new node fz.js 23|
+39|원자재,KPI|p2/s/rv5/ui|env VER=new node race.js|
+38|홈,원자재,이슈,AUDIT,KPI|p2/s/rv5/ui|env VER=new node fz.js 24|
+38|홈,원자재,이슈,AUDIT,KPI|p2/s/rv5/ui|env VER=new node twin.js 12|
+37|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|node bk.js mk|
+36|홈,원자재,이슈,AUDIT,KPI|p2/s/f3c|node tv.js|
+36|원자재,KPI|p2/s/rv5/ui|env VER=new node race0.js 24|
+36|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|node ui.js|
+35|홈,원자재,이슈,AUDIT,KPI|p2/s/w/home|node t2.js|
+35|이슈|p2/s/f1c/rm|node s1.js|
+35|원자재,KPI|p2/s/v10/k|env VER=new node fzk.js 1|
+35|원자재,KPI|p2/s/v10/k|env VER=new node fzk.js 2|
+35|원자재,KPI|p2/s/v10/k|env VER=new node fzk.js 3|
+35|홈,원자재,이슈,AUDIT,KPI|p2/s/v10/k|env VER=new node fzk.js 8 portal|
+34|홈,원자재,이슈,AUDIT,KPI|p2/s/w/it|node it.js links|[1-9]\d*개$
+34|원자재,KPI|p2/s/v10/k|env VER=new node fzk.js 7|
+34|홈,원자재,이슈,AUDIT,KPI|p2/s/f1c/rm|node w1.js 1|
+34|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|node ov.js|
+34|홈,원자재,이슈,AUDIT,KPI|p2/s/v10/k|env VER=new node long.js|
+33|원자재,KPI|p2/s/w/mat|node t15.js nokpi full cfg motion|
+33|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/rm2|node c1.js sup|
+32|홈,원자재,이슈,AUDIT,KPI|p2/s/w/audit|node t5.js|
+32|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s8.js|
+32|홈,원자재,이슈,AUDIT,KPI|p2/s/f3c|node t10.js|
+31|원자재|p2/s/w/mat|node t5.js|
+30|원자재,AUDIT|p2/s/f1/audit|node a3.js|
+30|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|env ONLY=rm node open.js|
+30|원자재,KPI|p2/s/f2/kpi|node same.js|
+30|원자재,KPI|p2/s/v10/k|env VER=new node dup.js 20 kpi|
+30|KPI|p2/s/v10/k|env VER=new node pp.js|
+29|원자재|p2/s/w/mat|node t1.js|
+29|이슈,공통코드|p2/s/w/rm|node t5.js|
+29|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/audit|node b1.js|
+29|홈,원자재,이슈,AUDIT,KPI|p2/s/v10/k|env VER=new node pp.js portal|
+28|원자재|p2/s/w/mat|node t19.js mat cfg motion|
+28|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|env ODD=1 node s4.js|
+28|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/kpi|node t1.js|
+28|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/rm|node s5.js|
+28|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|node bk.js old|
+28|홈,원자재,이슈,AUDIT,KPI,엑셀|p2/s/f2/kpi|node t4.js|
+27|원자재|p2/s/w/mat|node t19.js odd narrow big|
+27|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s4.js sup=한빛케미칼|
+27|홈,원자재,이슈,AUDIT,KPI|p2/s/v10/k|env VER=new node dup3.js in|
+27|이슈|p2/s/f1b/rm|node s6.js|
+27|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/rm|node t9.js 2|
+27|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/home|node fork.js|
+27|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g3.js|
+26|원자재|p2/s/w/mat|node t13.js|
+26|원자재,이슈,공통코드|p2/s/w/rm|node t6.js|
+26|홈,원자재,이슈,AUDIT,KPI|p2/s/f1c/mat|node flow2.js|
+26|원자재,KPI,엑셀|p2/s/f3c|node t25b.js|
+26|원자재,이슈,AUDIT,KPI,엑셀|p2/s/f3c|node t27.js|
+26|원자재|p2/s/f2/mat|node f2.js|
+26|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/rm|node t9.js 1|
+26|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/kpi|node t2.js|
+25|KPI,공통코드|p2/s/w/kpi|node s6.js|
+25|홈,원자재,이슈,AUDIT,KPI|p2/s/w/kpi|node s9.js|
+25|원자재|p2/s/w/mat|node t16.js file close list url|
+25|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/home|node m1.js|
+25|원자재|p2/s/rvA|node a5.js|
+25|원자재,이슈,AUDIT,KPI|p2/s/f1b|node ce.js|
+25|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|node raw.js|
+25|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/kpi|node t4.js|
+25|원자재,AUDIT,엑셀|p2/s/f2/audit|node t5.js|
+24|원자재|p2/s/w/mat|node t20.js twice shift|
+24|원자재|p2/s/rvA|node a1.js|
+24|원자재|p2/s/f2/mat|node f3.js|
+24|홈,원자재,이슈,AUDIT,KPI|p2/s/v10/k|env VER=new node dup.js 16 portal|
+24|홈,원자재,이슈,AUDIT,KPI|p2/s/f1c/mat|node flow2b.js|
+23|공통코드|p2/s/v14|bash chk.sh inv 5|^3000 \{
+23|홈,원자재,이슈,AUDIT,KPI|p2/s/w/kpi|node k2.js|
+23|원자재|p2/s/w/mat|node t19.js one all find|
+23|이슈|p2/s/w/rm|node t1.js|
+23|AUDIT|p2/s/f1c/audit|node fz.js 1 200|나쁜 판 0/
+23|원자재|p2/s/f1b/mat|node r4.js|
+23|원자재|p2/s/f2/mat|node s1.js|
+22|공통코드|p2/s/v14|bash chk.sh inv 6|^3000 \{
+22|홈,원자재,이슈,AUDIT,KPI|p2/s/w/it|node pk.js period imp|
+22|원자재,KPI,공통코드|p2/s/w/kpi|node s8.js|
+22|원자재,엑셀|p2/s/w/mat|node t3.js|
+22|원자재,KPI|p2/s/v10/k|env VER=new node rst.js|
+22|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s4.js|
+22|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s5.js name|
+22|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/mat|node c1.js|
+22|이슈|p2/s/f1b/rm|node s9.js 22|
+21|홈,원자재,이슈,AUDIT,KPI|p2/s/w/home|node t5.js|
+21|원자재|p2/s/w/mat|node t18.js del move focus|
+21|원자재|p2/s/w/mat|node t18.js from rename plant|
+21|원자재,엑셀|p2/s/w/mat|node t4.js|
+21|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s2.js last|
+21|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/audit|node a1.js|
+21|원자재|p2/s/rvC|node x4.js|
+21|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s3.js back|
+21|원자재,이슈,엑셀|p2/s/f2/rm|node t5.js|^같음 \d+가지$
+21|이슈|p2/s/f1b/rm|node s9.js 21|
+20|원자재|p2/s/w/mat|node t15.js all bulk drawer url|
+20|원자재,엑셀|p2/s/w/mat|node t16.js empty bad care evcol|
+20|원자재|p2/s/w/mat|node t19.js pick add bar|
+20|원자재|p2/s/w/mat|node t20.js second store|
+20|원자재,AUDIT|p2/s/f1/audit|node a2.js|
+20|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s4.js sup=라온포일|
+20|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/rm|node s4.js|
+20|원자재|p2/s/rvA|node a4.js|
+20|AI연결|p2/s/f1b/kpi|node s5.js|
+20|홈,원자재,이슈,AUDIT,KPI|p2/s/f1c/mat|node flow34.js|
+20|원자재|p2/s/f2/mat|node f4.js|
+20|KPI,엑셀|p2/s/f1b/kpi|node s4.js|
+20|원자재,KPI,엑셀|p2/s/f2/kpi|node t2.js|
+20|원자재|p2/s/f2/mat|node f1.js|
+19|원자재,AUDIT,공통코드|p2/s/w/audit|node t4.js|
+19|이슈|p2/s/f1b/rm|node s9.js 23|
+19|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s5.js some|
+19|원자재,이슈|p2/s/f1/rm|node n8.js|
+19|원자재|p2/s/rvA|node a2.js|
+19|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/home|node m3.js tile|
+19|KPI,엑셀|p2/s/f1b/kpi|node s2.js|
+19|이슈|p2/s/f1c/rm|node m1.js 803|
+18|홈,원자재,이슈,AUDIT,KPI|p2/s/w/home|node t1.js|
+18|원자재,엑셀|p2/s/w/mat|node t10.js|
+18|원자재|p2/s/w/mat|node t16.js other motion narrow|
+18|이슈,공통코드|p2/s/w/rm|node t4.js|
+18|이슈,공통코드|p2/s/w/rm|node t7.js|
+18|홈,원자재,이슈,AUDIT,KPI|rv25/d|node z3.js|
+18|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/rm|node s1.js|
+18|원자재|p2/s/rv3/mat|node along.js|
+18|홈,원자재,이슈,AUDIT,KPI|p2/s/f3b|node b8.js|
+18|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g9.js|
+18|원자재|p2/s/f3b|node b3.js|
+18|이슈|p2/s/f1c/rm|node m1.js 801|
+17|원자재|p2/s/w/mat|node t11.js names|
+17|원자재|rv25/bv|node t2.js|
+17|AUDIT|p2/s/f1b/audit|node a4.js|
+17|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/kpi|node z2.js|
+17|원자재,이슈|p2/s/f1/rm|node n1.js|
+17|원자재,이슈|p2/s/f1/rm|node n6.js|
+17|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/home|node c6.js|
+17|이슈|p2/s/f1c/rm|node r1.js|
+17|홈,원자재,이슈,AUDIT,KPI,공통코드|p2/s/v12/r|env VER=new node br3.js|
+17|홈,원자재,이슈,AUDIT,KPI,공통코드|p2/s/v12/r|env VER=new node br3.js same|
+17|이슈|p2/s/f1c/rm|node m1.js 802|
+17|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/audit|node t1.js|
+17|원자재|p2/s/f2/mat|node f5.js|
+17|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/rm|node s3.js|
+16|공통코드|p2/s/v14|bash chk.sh fz undore free 700 111|
+16|원자재|p2/s/w/mat|node t11.js plants|
+16|원자재|p2/s/w/mat|node t15.js cell period both stale|
+16|원자재|p2/s/w/mat|node t18.js esc half mix|
+16|원자재,엑셀|p2/s/w/mat|node t18.js off broken drm text|
+16|원자재,이슈|p2/s/f2/rm|node t7.js e|
+16|원자재|rv25/bv|node t1.js|
+16|AUDIT|p2/s/f1b/audit|node a3.js|
+16|KPI|p2/s/rv7/bv|env N=11 GAP=300 VER=new node s1.js|
+16|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g1.js|
+16|AI연결|p2/s/f1/me|node mc.js|
+16|원자재,이슈|p2/s/f1/rm|node n5.js|
+16|이슈|p2/s/f1c/rm|node r1.js 8 one|
+16|원자재|p2/s/rvC|node y1.js mcode mcode2 dead|
+15|공통코드|p2/s/v14|bash chk.sh fz undore reuse 700 111|
+15|AUDIT,공통코드|p2/s/w/audit|node t2.js|
+15|AUDIT,공통코드|p2/s/w/audit|node t6.js|
+15|홈,원자재,이슈,AUDIT,KPI|p2/s/w/home|node t4.js|
+15|홈,원자재,이슈,AUDIT,KPI|p2/s/w/it|node m1.js|
+15|원자재|p2/s/w/mat|node t14.js back memo nk|
+15|원자재|p2/s/w/mat|node t9.js|
+15|원자재|rv25/b|node r4.js|
+15|원자재|p2/s/f3b|node b7.js|
+15|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/audit|node c2.js|
+15|원자재|p2/s/rv3/mat|node und.js|
+15|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/kpi|node t3.js|
+15|원자재,이슈|p2/s/f1/rm|node n4.js|
+15|홈,원자재,이슈,AUDIT,KPI|p2/s/rv3/audit|node two.js|
+15|홈,원자재,이슈,AUDIT,KPI|p2/s/rvA|node a7.js|
+15|원자재|p2/s/rvC|node x3.js nkOn from from0|
+15|공통코드|rv24a/w/vk|node fzc.js new 2 4000|한 것 \d+ (\{\}|\{"raw":(\d|1[0-7])\})$
+15|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/kpi|node s6.js|
+15|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/rm|node s7.js|
+15|원자재,엑셀|p2/s/f2/mat|node e1.js|
+15|원자재|p2/s/rv3/mat|node mrg.js|
+14|공통코드|p2/s/v14|bash chk.sh fz undore merge 700 111|
+14|AUDIT,공통코드|p2/s/w/audit|node t3.js|
+14|홈,원자재,이슈,AUDIT,KPI|p2/s/w/it|node pk.js old drawer audit|
+14|원자재|p2/s/w/mat|node t14.js twin all2 mat|
+14|원자재|p2/s/w/mat|node t20.js blank sort end|
+14|이슈,공통코드|p2/s/w/rm|node t2.js|
+14|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/audit|node a5.js|
+14|원자재|p2/s/rvC|node x1.js sup2 mat2 pl2|
+14|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g2.js|
+14|원자재,이슈|p2/s/f1/rm|node n2.js|
+14|원자재,AUDIT|p2/s/f1c/audit|node b2.js|
+14|원자재|p2/s/f2/mat|node c1.js|
+14|원자재|p2/s/rvA|node a8.js|
+14|원자재,이슈|p2/s/f1/rm|node n3.js|
+14|원자재|p2/s/rvC|node y1.js newc nknew own|
+14|홈,원자재,이슈,AUDIT,KPI|p2/s/v10/k|env VER=new node rmn.js|
+13|홈,원자재,이슈,AUDIT,KPI|p2/s/w/home|node race.js|
+13|홈,원자재,이슈,AUDIT,KPI|p2/s/w/it|node it.js quiet|[1-9]\d*개$
+13|홈,원자재,이슈,AUDIT,KPI|p2/s/w/it|node it.js rename|[1-9]\d*개$
+13|홈,원자재,이슈,AUDIT,KPI|p2/s/w/it|node it.js tabs|[1-9]\d*개$
+13|이슈,공통코드|p2/s/w/rm|node t3.js|
+13|원자재|p2/s/rvC|node x8.js both split plain|
+13|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/rm2|node c2.js|
+13|원자재|p2/s/rvA|node a3.js|
+13|원자재|p2/s/f3b|node swp2.js|판 0\n그 밖 \{("\.[^"]*":\d+,?)*\}$
+13|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s5.js tab|
+13|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/rm2|node c3.js|
+13|AI연결|p2/s/f2/kpi|node mcp2.js|
+12|홈,원자재,이슈,AUDIT,KPI|p2/s/w/it|node m2.js|
+12|원자재|p2/s/w/mat|node t11.js values|
+12|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g6r.js|
+12|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s4.js sup=세진정밀|
+12|AI연결|p2/s/f1/kpi|node mcp1.js|
+12|이슈|p2/s/f1b/rm|node s2.js|
+12|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/mat|node p1t.js|
+12|홈,원자재,이슈,AUDIT,KPI|p2/s/rv5/md|env VER=new node t3.js|
+12|KPI|p2/s/rv7/bv|env VER=new node s2.js|
+12|원자재,AUDIT|p2/s/f2/audit|node t3.js|
+12|공통코드|p2/s/v14|bash chk.sh fz part reuse 700 111|
+12|공통코드|p2/s/v14|bash chk.sh fz rawundo merge 700 111|
+11|공통코드|p2/s/v14|bash chk.sh fz solo reuse 700 111|
+11|KPI,공통코드|p2/s/w/kpi|node s5.js closed|
+11|원자재|p2/s/w/mat|node t11.js add|
+11|이슈,공통코드|p2/s/w/rm|node t10.js|
+11|홈,원자재,이슈,AUDIT,KPI|rv25/c|node a2ui.js|
+11|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/audit|node c1.js 390|
+11|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/audit|node c1.js 360|
+11|KPI|p2/s/f1b/kpi|node s8.js|
+11|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|env ONLY=audit node open.js|
+11|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|env ONLY=kpi node open.js|
+11|원자재,이슈|p2/s/f2/rm|node t1.js 2|
+11|원자재,이슈|p2/s/rv5/md|env VER=new node t5.js|
+11|원자재,KPI|p2/s/rv5/ui|env VER=new node wipe.js kpi 10|
+11|홈,원자재,이슈,AUDIT,KPI|p2/s/rv5/ui|env VER=new node wipe.js portal 10|
+11|원자재|p2/s/rvA|node a6.js|
+11|원자재|p2/s/rvC|node x3.js mergeMat nkOff|
+11|홈,원자재,이슈,AUDIT,KPI,공통코드|p2/s/v12/r|env VER=new node br1.js|
+11|공통코드|p2/s/v14|bash chk.sh fz raw free 700 111|
+11|원자재,KPI|p2/s/f3b|node bloop.js|
+10|공통코드|p2/s/v14|bash chk.sh fz rawundo reuse 700 111|
+10|원자재,이슈|p2/s/f2/rm|node t3.js a|
+10|공통코드|rv23|node mix.js site new 1 400|
+10|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s2.js fly|
+10|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s2.js nav|
+10|AUDIT|p2/s/f1b/audit|node a5.js|
+10|원자재|p2/s/rvC|node x2.js plant addold|
+10|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g4.js|
+10|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s10.js|
+10|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s5.js full|
+10|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/kpi|node z4.js|
+10|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/audit|node c3.js|
+10|KPI,엑셀|p2/s/f1b/kpi|node s3.js|
+10|원자재,AUDIT|p2/s/f1c/audit|node b1.js|
+10|홈,원자재,이슈,AUDIT,KPI|p2/s/f1c/audit|node b3.js|
+10|원자재|p2/s/f1c/mat|node rec.js|
+10|원자재,이슈,AUDIT,KPI|p2/s/rv5/md|env VER=new node t7.js|
+10|원자재|p2/s/rvC|node x2.js mat sup|
+10|원자재|p2/s/v10/k|env VER=new node reset2.js|
+10|홈,원자재,이슈,AUDIT,KPI|p2/s/v10/k|env VER=new node un4.js|
+10|원자재|p2/s/f3b|node b6.js|
+10|원자재|p2/s/f3b|node b23.js|
+10|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g3f.js|
+10|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|env ONLY=mat node open.js|
+9|공통코드|p2/s/v14|bash chk.sh fz solo free 700 111|
+9|KPI|p2/s/w/kpi|node s12.js|
+9|원자재,KPI,엑셀,공통코드|p2/s/w/kpi|node s7.js|
+9|원자재|p2/s/w/mat|node t11.js care|
+9|원자재|p2/s/w/mat|node t14.js one carry|
+9|원자재,이슈|p2/s/f2/rm|node t3.js b|
+9|공통코드|rv23|node mix.js new site 1 400|
+9|공통코드|p2/s/v14|bash chk.sh fz rawundo free 700 111|
+9|AUDIT|p2/s/f1b/audit|node a2.js|
+9|원자재|p2/s/rv5/ui|env VER=new node reset2.js|
+9|공통코드|p2/s/v14|bash chk.sh fz part merge 700 111|
+9|원자재,AUDIT|p2/s/f3c|node t9.js|
+9|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g11.js|
+9|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s2.js ph|
+9|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s7.js|
+9|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/rm|node n7.js|
+9|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/audit|node d1.js 1440|
+9|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/audit|node d1.js 390|
+9|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/home|node m2.js|
+9|원자재,이슈|p2/s/rv3/rm|node a1c.js sup|
+9|원자재|p2/s/v10/k|env VER=new node cfgd.js|
+9|원자재,AUDIT|p2/s/f2/audit|node t2.js|
+9|공통코드|p2/s/v14|bash chk.sh fz part free 700 111|
+9|원자재,공통코드|p2/s/f2/mat/g|node g3m.js 22 500|셈
+9|원자재,공통코드|p2/s/f2/mat/g|node g3m.js 42 500|셈
+8|공통코드|p2/s/v14|bash chk.sh fz solo merge 700 111|
+8|홈,원자재,이슈,AUDIT,KPI|p2/s/w/home|node t3.js|
+8|원자재|p2/s/w/mat|node t11.js group|
+8|홈,원자재,이슈,AUDIT,KPI|p2/s/w/rm|node t8.js|
+8|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s5.js bad|
+8|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/mat|node r3.js|
+8|공통코드|p2/s/v14|bash chk.sh fz raw reuse 700 111|
+8|이슈|p2/s/rv3/rm|node h1.js|
+8|홈,원자재,이슈,AUDIT,KPI|p2/s/f3b|node b7a.js|
+8|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g5.js 10|
+8|원자재,AUDIT|p2/s/f2/audit|node t4.js|
+8|원자재,이슈|p2/s/rv3/rm|node a1c.js mat|
+8|원자재|p2/s/rv5/md|env VER=new node t2.js|
+8|원자재,이슈|p2/s/rv5/ui|env VER=new node band.js|
+8|원자재,KPI|p2/s/rv5/ui|env VER=new node wipe1.js|
+8|홈,원자재,이슈,AUDIT,KPI|p2/s/v10/r|env VER=new node b4.js|
+8|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/mat|node m3.js|
+8|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/home|node m3.js stat|
+8|원자재,공통코드|p2/s/v12/r|env VER=new node br5.js|
+8|원자재,공통코드|p2/s/f2/mat/g|node g3m.js 23 500|셈
+8|원자재,공통코드|p2/s/f2/mat/g|node g3m.js 25 500|셈
+8|원자재,공통코드|p2/s/f2/mat/g|node g3m.js 24 500|셈
+8|원자재,공통코드|p2/s/f2/mat/g|node g3m.js 41 500|셈
+7|AUDIT,공통코드|p2/s/w/audit|node t1.js|
+7|홈,원자재,이슈,AUDIT,KPI|p2/s/w/it|node it.js issue|[1-9]\d*개$
+7|KPI,공통코드|p2/s/w/kpi|node s5.js live|
+7|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/rm|node t6.js c|
+7|이슈|p2/s/rv3/rm|node a7.js|
+7|공통코드|p2/s/v14|bash chk.sh fz raw merge 700 111|
+7|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g2r.js|
+7|AUDIT|p2/s/f1b/audit|node a1.js|
+7|홈,원자재,이슈,AUDIT,KPI|p2/s/f3c|node t10m.js|
+7|홈,원자재,이슈,AUDIT,KPI,AI연결|p2/s/f1/kpi|node z3.js|
+7|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/rm2|node ph2.js|
+7|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|env FZ=3 node num.js|
+7|원자재,이슈|p2/s/f2/rm|node t1.js 1|
+7|AUDIT|p2/s/rv3/audit|node join3.js|
+7|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/rm2|node top.js 430|
+7|원자재,이슈|p2/s/f1/rm|node a2.js|
+7|원자재,이슈|p2/s/f1/rm|node n4b.js|
+7|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/audit|node t8.js|
+7|원자재,공통코드|p2/s/f2/mat/g|node g3m.js 26 500|셈
+7|원자재,공통코드|p2/s/f2/mat/g|node g3m.js 21 500|셈
+6|원자재,이슈|p2/s/f2/rm|node t2.js e|
+6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s5.js none|
+6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/rm2|node top.js 390|
+6|AUDIT|p2/s/rv3/audit|node twin.js|
+6|원자재|p2/s/rv5/md|env VER=new node t1.js|
+6|원자재|p2/s/rv5/ui|env VER=new node reset.js|
+6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s11.js|
+6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s3.js take|
+6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/home|node m4.js|
+6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/mat|node r5.js|
+6|원자재,AUDIT|p2/s/f2/audit|node t6.js|
+6|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|node num.js|
+6|원자재|p2/s/rvC|node z1.js xl|
+6|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g5.js 5|
+6|KPI|p2/s/f1b/kpi|node s1.js|
+6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/rm|node s8.js calm|
+6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/rm|node s8.js phone|
+6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/rm|node s8.js wide|
+6|원자재|p2/s/rvC|node x6.js|
+6|원자재|p2/s/rvC|node z1.js xl s4100 5|
+6|공통코드|p2/s/md|node fork.js md.js 42 700|
+5|공통코드|p2/s/v14|bash chk.sh rp free 600 101|
+5|공통코드|p2/s/v14|bash chk.sh rp free 600 102|
+5|공통코드|p2/s/v14|bash chk.sh rp merge 600 101|
+5|공통코드|p2/s/v14|bash chk.sh rp merge 600 102|
+5|공통코드|p2/s/v14|bash chk.sh rp reuse 600 101|
+5|원자재|p2/s/w/mat|node t8.js|
+5|원자재,이슈|p2/s/f2/rm|node t2.js a|
+5|원자재,이슈|p2/s/f2/rm|node t2.js d|
+5|원자재,이슈|p2/s/f2/rm|node t6.js d|
+5|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s1.js|
+5|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s3.js say|
+5|원자재,이슈|p2/s/f1/rm|node x1.js|
+5|KPI|p2/s/f1b/kpi|node s9.js|
+5|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s12.js|
+5|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s13.js|
+5|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s9.js|
+5|원자재,AUDIT|p2/s/f2/audit|node t7.js|
+5|원자재,이슈,엑셀|p2/s/f2/rm|node t4.js 2|
+5|원자재|p2/s/rvC|node z1.js win|
+5|공통코드|p2/s/md|node t.js 951|
+5|공통코드|p2/s/md|node t.js 952|
+5|공통코드|p2/s/md|node t.js 953|
+5|공통코드|p2/s/rv5/md|node sc.js NEW pp free 300 21|어긋난 판 [0-2] 
+4|공통코드|p2/s/v14|bash chk.sh rp reuse 600 102|
+4|원자재|p2/s/w/mat|node t11.js imp|
+4|원자재,이슈|p2/s/f2/rm|node t2.js b|
+4|원자재,이슈|p2/s/f2/rm|node t2.js c|
+4|원자재,이슈|p2/s/f2/rm|node t3.js c|
+4|원자재,이슈|p2/s/f2/rm|node t6.js e|
+4|원자재,이슈,엑셀|p2/s/f2/rm|node t7.js a|
+4|원자재,이슈|p2/s/f2/rm|node t7.js c|
+4|원자재|p2/s/f3b|node bmo.js|
+4|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/me|node race.js|같음 true$
+4|원자재,이슈|p2/s/f1/rm|node n3b.js|
+4|원자재|p2/s/rv5/md|env VER=new node t6.js|
+4|원자재|p2/s/rvC|node x7.js|
+4|원자재|p2/s/v10/r|env VER=new T=again node b1.js|
+4|원자재|p2/s/v10/r|env VER=new T=merge node b1.js|
+4|원자재|p2/s/v10/r|env VER=new T=row node b1.js|
+4|원자재,이슈,엑셀|p2/s/f2/rm|node t4.js 1|
+4|공통코드|p2/s/md|node fork.js md.js 41 700|
+4|공통코드|p2/s/rv5/md|node sc.js NEW rawsolo reuse 300 21|어긋난 판 [0-2] 
+4|원자재,공통코드|p2/s/v12/r|env VER=new node br2.js|
+3|홈,원자재,이슈,AUDIT,KPI|p2/s/w/it|node it.js first|[1-9]\d*개$
+3|원자재,이슈|p2/s/f2/rm|node t7.js b|
+3|원자재,이슈|p2/s/f2/rm|node t7.js d|
+3|원자재|rv25/b|node r1.js|
+3|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g5.js 8|
+3|원자재|p2/s/v10/r|env VER=new T=hand node b1.js|
+3|원자재|p2/s/v10/r|env VER=new T=swap node b1.js|
+3|원자재,공통코드|p2/s/v12/r|env VER=new node br4.js|
+3|공통코드|p2/s/rv5/md|node sc.js NEW full free 300 21|어긋난 판 0 
+1|원자재|p2/s/f3b|node n2.js|
+1|원자재|p2/s/f3b|node swp.js|
+1|공통코드|p2/s/f1/mat|node x1.js|
+0|원자재|rv25/bv|node n2.js|
+0|원자재|rv25/bv|node ren.js|
+0|원자재|p2/s/f3b|node ren.js|
+0|공통코드|p2/s/f1/mat|node n1.js|
+0|공통코드|p2/s/f1b/mat|node r1.js|
+0|원자재|p2/s/f3b|node n1.js|
+0|원자재|p2/s/f3b|node loop.js|
+0|원자재|p2/s/f3b|node loop3.js|
+0|공통코드|rv24a/w/vk|node sum.js new|
+0|공통코드|p2/s/f1/mat|node n2.js|
+0|공통코드|p2/s/f1b/home|node r1.js|
+0|공통코드|p2/s/f1b/mat|node r2.js|
+0|공통코드|p2/s/md|python3 same.py|CE 같음

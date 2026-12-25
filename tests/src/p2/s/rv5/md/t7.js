@@ -1,0 +1,8 @@
+/* 갈라진 전체 백업을 AUDIT·KPI 화면에서 따로 복원 */
+const x=require('./bk.js'),fs=require('fs');
+x.run(async(b,v)=>{const o=await x.other(b,v,[['sup','나래레진','나래켐'],['plant','A공장','에이공장']]);const f=__dirname+'/_bk7_'+process.pid+'.json';{const p=await x.start(b,v,'pages/kpi.html#/data',{t:500});o.data.kpi.rules=await p.evaluate(()=>MD.rules0());await p.context().close()}      /* 시험 자료의 KPI에는 기준표가 없어서 넣어 준다 */fs.writeFileSync(f,JSON.stringify(o));
+ for(const [k,u,go] of [['audit','pages/audit.html#/data',async p=>{await p.setInputFiles('#restoreFile',f);await p.waitForTimeout(300);await p.evaluate(()=>[...document.querySelectorAll('#modal-root button')].find(e=>e.innerText.trim()==='복원').click())}],['kpi','pages/kpi.html#/data',async p=>{const c=p.waitForEvent('filechooser');await p.evaluate(()=>document.querySelector('.main [data-act="restore"]').click());const q=await c;await q.setFiles(f);await p.waitForSelector('#modal-root #ok');await p.click('#modal-root #ok')}],['rm','pages/rm_issue_v2.html#/data',async p=>{await p.setInputFiles('input[type=file]',f)}]]){
+  const p=await x.start(b,v,'pages/materials.html#/list',{t:500});await x.link(p);await x.ops(p,[['sup','라온포일','라온소재'],['mv','r8',{plant:'A공장'}]]);const s0=await x.link(p);
+  await p.goto('http://m.test/'+u);await p.waitForTimeout(700);await go(p);await p.waitForTimeout(900);const t=await x.toast(p);const s=await x.link(p);
+  console.log(k,t,'\n 앞',JSON.stringify(s0).slice(0,700),'\n 뒤',JSON.stringify(s).slice(0,700));x.ok(s.확인필요.length===s0.확인필요.length&&!s.이슈가다른줄&&['업체','이슈업체','AUDIT업체','KPI업체'].every(q=>s[q].split(',').sort().join()===s0[q].split(',').sort().join()),k+': raw data의 지금 이름으로 맞춰짐');if(p.errs.length){x.ok(false,'화면 오류 '+p.errs)}await p.context().close()}
+});

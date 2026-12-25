@@ -1,0 +1,13 @@
+// 막힌 채 구성과 줄을 고침 → 풀림 → 기본값 → 백업(띠의 '백업 받기') → 구성 이름을 다시 바꾸어 저장. 목록·엑셀의 이름이 저장된 구성과 같은지, 그 뒤 기본값이 되는지
+const K=require('./k.js'),{ok}=K;K.go('기본값 뒤 구성',async cx=>{const s=await cx.seed();const p=await cx.tab('pages/materials.html#/config',900);
+ const full=v=>p.evaluate(v=>{window.top.__full=v},v),sel=async k=>{await p.evaluate(k=>{const e=document.querySelector('[data-ce="sel:'+k+'"]')||document.querySelector('[data-key="'+k+'"]');if(e)e.click();else if(!document.querySelector('#ce-nm'))throw new Error('못 찾음 '+k)},k);await p.waitForTimeout(200)};
+ const cfgL=()=>s.evaluate(()=>{const c=JSON.parse(localStorage.getItem('sqe-mat-v1')).cfg;return c?c.fields.find(x=>x.key==='memo').label:'(없음)'}),band=async()=>(await K.band(p)).slice(0,20);
+ await sel('memo');await full(true);await K.put(p,'#ce-nm','비고X');await p.waitForTimeout(900);
+ const id=await p.evaluate(()=>MD.read().rows[1].id);await K.hash(p,'#/list?row='+id,400);await p.click('#drawer-root [data-act="del-row"]');await p.waitForTimeout(300);await p.click('#modal-root .btn.danger,#modal-root .btn.primary');await p.waitForTimeout(500);console.log('  막힌 뒤 띠',await band());
+ p.ans=[true,true];await K.hash(p,'#/config',500);await full(false);console.log('  기본값 전 띠',await band());await p.click('[data-ce="reset"]');await p.waitForTimeout(500);console.log('  기본값 뒤 알림',await K.t(p),'띠',await band());
+ await p.evaluate(()=>{const b=document.querySelector('#notice [data-act="backup-all"]');if(b)b.click();else{const e=document.createElement('button');e.dataset.act='backup';document.body.appendChild(e);e.click();e.remove()}});await p.waitForTimeout(500);
+ await sel('memo');await K.put(p,'#ce-nm','비고Y');await p.waitForTimeout(900);console.log('  이름을 비고Y로. 저장된 이름',await cfgL(),'| 알림',await K.t(p));
+ await K.hash(p,'#/list',500);const lab=await p.evaluate(()=>MAT.label('memo'));ok(lab===await cfgL(),'목록·엑셀에 쓰는 이름 = 저장된 이름',lab+' / '+await cfgL());
+ const head=await p.evaluate(()=>[...document.querySelectorAll('.main th,.main thead *')].map(e=>e.innerText.trim()).filter((x,i,l)=>x&&l.indexOf(x)===i).join(','));console.log('  목록 제목',head.slice(0,200));const id2=await p.evaluate(()=>MD.read().rows[2].id);await K.hash(p,'#/list?row='+id2,400);console.log('  줄 창의 칸 이름',await p.evaluate(()=>document.querySelector('#drawer-root [data-fk="memo"] label').innerText));await K.matClose(p);
+ await K.hash(p,'#/config',500);await p.click('[data-ce="reset"]');await p.waitForTimeout(600);console.log('  다시 기본값 알림',await K.t(p));ok(await cfgL()==='비고','다시 누른 기본값이 저장됨',await cfgL());await p.screenshot({path:'cfgd_'+K.VER+'.png'});
+});

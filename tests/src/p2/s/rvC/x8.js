@@ -1,0 +1,4 @@
+const {S,run,ok,snap,diff,table,imp,undo,DB}=require('./h.js');
+const T=(r,x,y)=>r.p=r.p.split(', ').map(q=>q===x?y:q).join(', ');
+const J=(split,add)=>async b=>{const p=await S(b);if(process.env.OLD)await p.evaluate(()=>{MAT.nameFirst=()=>{}});const a=await snap(p),l=await table(p);if(add)l.find(r=>/Thinner/.test(r.n)&&r.p==='C공장').p='C공장, B공장';l.forEach(r=>T(r,'C공장','신공장'));if(split){const r=l.find(r=>r.n==='브롬화 에폭시');r.p='B공장';l.splice(l.indexOf(r)+1,0,{...r,p:'신공장',s:'세진정밀',ic:r.ic+'x'})}await imp(p,l,{q:1});const m=await snap(p);console.log('   '+m.kpi.filter(x=>/세진/.test(x)).join(' / '));await undo(p);ok(diff(a,await snap(p),'되돌린 뒤')===0,'되돌리면 처음과 같다');const d=await DB(p,'md');console.log(d.log.map(o=>'      '+o.n+' '+o.op+' '+JSON.stringify(o.from)+' → '+JSON.stringify(o.to||'')).join('\n'))};
+run({both:J(1,1),split:J(1,0),plain:J(0,0)});

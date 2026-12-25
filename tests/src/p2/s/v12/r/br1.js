@@ -1,0 +1,16 @@
+const x=require('./k.js'),L=require('./lib.js'),fs=require('fs'),J=JSON.stringify;
+const sum=p=>p.evaluate(()=>{const g=k=>JSON.parse(localStorage.getItem(k)),d=g('sqe-mat-v1'),a=g('sqe-audit-v1'),k=g('sqe-kpi-v1'),pn=i=>(k.plants.find(z=>z.id===i)||{}).name;return{raw:d.rows.map(r=>[r.name,r.supplier,r.plant,r.chk?'확인':''].filter(Boolean).join('/')).join(' | '),AUDIT:a.audits.map(i=>i.id+':'+(a.suppliers.find(s=>s.id===i.supplierId)||{}).name+'/'+i.materials).join(' | '),KPI:Object.keys(k.rec).map(m=>Object.keys(k.rec[m]).map(id=>{const v=k.vendors.find(z=>z.id===id);return k.rec[m][id].id+':'+(v?v.name+'/'+pn(v.plant):'없음')}).join(',')).join(' | ')}});
+const say=(t,o)=>console.log('--',t,'\n   raw  ',o.raw,'\n   AUDIT',o.AUDIT,'\n   KPI  ',o.KPI);
+const base=v=>{const p=L.mk(v,[['동박','35um','대한','C공장'],['필러','SF10','대한','B공장'],['용제','PGMEA','한빛','A공장'],['용제','NMP','한빛','A공장'],['용제','DMF','삼짐','A공장']]);L.kpi(p,'대한','B공장','2026-09','kB');L.kpi(p,'대한','C공장','2026-10','kC');L.audit(p,'한빛',['PGMEA'],'aP');L.audit(p,'한빛',['NMP'],'aN');return p};
+const shift=p=>{L.mv(p,'R0',{plant:'A공장'});L.mv(p,'R1',{plant:'C공장'});L.mv(p,'R2',{name:'PGMEA-2'});L.mv(p,'R3',{name:'PGMEA'})};
+const f=n=>__dirname+'/_'+n+'.json';
+x.run(async(b,v)=>{const V=v==='site'?'e65240e':'V16';
+ if(v==='new'){ // 컴퓨터 한 대: 포털의 전체 복원 → raw data 화면의 복원
+  const p0=base(V);fs.writeFileSync(f('b1'),J(p0.backup()));shift(p0);fs.writeFileSync(f('b2'),J(p0.backup()));
+  const p=await x.start(b,v,'SQE_portal.html#/app/kpi/score',{seed:o=>{Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))},arg:p0.LS,t:1200});await p.evaluate(()=>{location.hash='#/app/audit/audits'});await p.waitForTimeout(900);say('줄을 옮긴 뒤 (백업 2)',await sum(p));
+  await p.evaluate(()=>BACK.open());await p.setInputFiles('#bkFile',f('b1'));await p.waitForSelector('[data-bk="apply"]');await p.click('[data-bk="apply"]');await p.waitForTimeout(1800);say('포털에서 백업 1 전체 복원',await sum(p));
+  await p.evaluate(()=>{location.hash='#/app/mat/data'});await p.waitForTimeout(1200);const m=x.frame(p,'mat');await m.setInputFiles('#restoreFile',f('b2'));await m.waitForSelector('#modal-root #ok');console.log('  물음:',await m.evaluate(()=>document.querySelector('#modal-root .md-b').innerText.replace(/\s+/g,' ')));await m.click('#modal-root #ok');await p.waitForTimeout(1200);console.log('  알림:',await x.toast(m));say('raw data 화면에서 백업 2 복원 (나머지 화면도 열려 있음)',await sum(p));
+  await m.click('#toast [data-act="undo"]');await p.waitForTimeout(1200);console.log('  알림:',await x.toast(m));say('되돌리기',await sum(p));console.log(p.errs);await p.context().close()}
+ // 다른 컴퓨터의 백업
+ const a=base(V),q=a.copy();L.ren(q,'sup','삼짐','삼짐화학');fs.writeFileSync(f('b3'),J(q.get('mat')));shift(a);
+ const p=await x.start(b,v,'pages/materials.html#/data',{seed:o=>{Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))},arg:a.LS,t:900});say('[다른 컴퓨터의 백업] 복원 전',await sum(p));await p.setInputFiles('#restoreFile',f('b3'));await p.waitForSelector('#modal-root #ok');await p.click('#modal-root #ok');await p.waitForTimeout(500);console.log('  알림:',await x.toast(p));say('복원',await sum(p));await p.click('#toast [data-act="undo"]');await p.waitForTimeout(500);console.log('  알림:',await x.toast(p));say('되돌리기',await sum(p));console.log(p.errs);await p.context().close()});

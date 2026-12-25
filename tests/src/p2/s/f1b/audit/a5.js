@@ -1,0 +1,5 @@
+/* 위의 띠가 나타날 때 움직이는지, 움직임 줄이기에서는 가만히 있는지 */
+const T=require('./lib.js'),{ok}=T;
+(async()=>{const b=await T.K.chromium.launch();for(const rm of ['no-preference','reduce']){const p=await T.start(b,'host.html',{vp:{width:1440,height:900}});await p.emulateMedia({reducedMotion:rm});const f=T.frame(p);await p.waitForTimeout(600);await f.evaluate(()=>{location.hash='#/materials'});await p.waitForTimeout(900);await T.fill(f,0);
+const r=await f.evaluate(()=>new Promise(done=>{const s=[];document.querySelectorAll('[data-fav="s2"]')[0].click();let n=0;(function t(){const x=document.querySelector('#notice .notice[data-mk="held"]');s.push(document.getAnimations().filter(a=>a.effect&&a.effect.target&&x&&(a.effect.target===x||x.contains(a.effect.target)||a.effect.target.contains(x))).length);if(++n<12)requestAnimationFrame(t);else done({s,on:!!x})})()}));
+ok(r.on&&(rm==='reduce'?Math.max(...r.s)===0:Math.max(...r.s)>0),rm+': 띠의 움직임',r);ok(!p.errs.length,'화면 오류 없음',p.errs);await p.context().close()}await b.close();T.end()})().catch(e=>{console.log('FAIL',e.stack.slice(0,900));process.exit(1)});

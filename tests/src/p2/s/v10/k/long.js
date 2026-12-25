@@ -1,0 +1,5 @@
+const K=require('./k.js'),{ok}=K;K.go('얼마나 이어지나',async cx=>{const s=await cx.seed();const u='SQE_portal.html#/app/kpi/score?f=all';const A=await cx.tab(u,1300),B=await cx.tab(u,1300);const f=p=>p.F('kpi');const v=await f(A).evaluate(()=>document.querySelector('.main tr[data-v]').dataset.v);
+ const set=(p,x)=>f(p).evaluate(([v,x])=>{const e=document.querySelector('.main tr[data-v="'+v+'"] [data-k="claim"]');e.focus();e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));e.blur()},[v,x]);
+ await set(A,'');await A.waitForTimeout(1500);await set(A,'7');await A.waitForTimeout(600);await set(B,'');for(let i=1;i<=5;i++){await K.w(A);await K.w(B);await A.waitForTimeout(5000);console.log('  '+i*5+'초까지 5초 동안 저장',(await K.w(A)).filter(x=>/kpi-v1/.test(x)).length,(await K.w(B)).filter(x=>/kpi-v1/.test(x)).length)}
+ const g=()=>s.evaluate(v=>{const q=JSON.parse(localStorage.getItem('sqe-kpi-v1'));return (q.rec['2026-12'][v]||{}).claim},v);await B.close();await A.waitForTimeout(2500);console.log('  지운 창(B)을 닫은 뒤 저장된 값',await g());
+});

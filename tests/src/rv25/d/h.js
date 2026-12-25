@@ -1,0 +1,17 @@
+// 내 틀: 한 저장소(브라우저 하나)를 site/new 판으로 번갈아 띄운다
+const {chromium}=require('playwright');const fs=require('fs');const D=__dirname+'/',RV=D+'../';
+exports.D=D;const K=exports.K={mat:'sqe-mat-v1',rm:'rm-issue-manager-v2',audit:'sqe-audit-v1',kpi:'sqe-kpi-v1'};
+let n=0,bad=0;exports.ok=(c,m,x)=>{n++;if(!c)bad++;console.log((c?'ok   ':'FAIL ')+m+(x===undefined?'':' → '+(typeof x==='string'?x:JSON.stringify(x)).slice(0,1800)));return !!c};
+exports.ctx=async(b,o={})=>{const c=await b.newContext({viewport:o.vp||{width:1440,height:900},acceptDownloads:true,reducedMotion:o.motion===false?'reduce':'no-preference',colorScheme:o.dark?'dark':'light',hasTouch:!!o.touch,isMobile:!!o.touch});c.ver=o.ver||'new';c.errs=[];c.out=[];
+ await c.route('**/*',r=>{const u=new URL(r.request().url());if(u.host!=='m.test'){c.out.push(u.href);return r.abort()}const p=decodeURIComponent(u.pathname);if(p==='/blank')return r.fulfill({body:'<title>b</title>',contentType:'text/html'});const f=RV+c.ver+p;if(!fs.existsSync(f)||fs.statSync(f).isDirectory())return r.fulfill({status:404,body:''});r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'})});
+ if(o.ls){const s=await c.newPage();await s.goto('http://m.test/blank');await s.evaluate(o=>{localStorage.clear();Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))},typeof o.ls==='string'?JSON.parse(fs.readFileSync(D+'ls/'+o.ls+'.json','utf8')):o.ls);await s.close()}
+ return c};
+exports.tab=async(c,u,t=1200)=>{const p=await c.newPage();p.setDefaultTimeout(8000);p.dlg=[];p.on('dialog',d=>{p.dlg.push(d.type()+':'+d.message());d.accept().catch(()=>{})});p.on('pageerror',e=>{c.errs.push(e.message);console.log('  화면오류',e.message,(e.stack||'').split('\n').slice(1,3).join('<').slice(0,300))});p.on('console',m=>{if(/warning|error/.test(m.type())&&!/404|ERR_FAILED/.test(m.text())){c.errs.push(m.text());console.log('  콘솔',m.text())}});await p.goto('http://m.test/'+u);await p.waitForTimeout(t);
+ p.f=k=>p.frames().find(f=>f.url().includes('/pages/'+{mat:'materials',rm:'rm_issue_v2',audit:'audit',kpi:'kpi'}[k]+'.html'));p.db=k=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),K[k]);p.h=async(h,t=700)=>{await p.evaluate(h=>{location.hash=h},h);await p.waitForTimeout(t)};
+ p.shot=(f,o)=>p.screenshot({path:D+'out/'+f+'.png',...o});return p};
+exports.dump=async(p,f)=>{const o=await p.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o});fs.writeFileSync(D+'ls/'+f+'.json',JSON.stringify(o));return o};
+exports.modal=f=>f.evaluate(()=>{const e=document.querySelector('#modal-root .modal,#modal-root [role=dialog]');return e?e.innerText.replace(/\s*\n+\s*/g,' / '):''});
+exports.toast=f=>f.evaluate(()=>{const t=document.querySelector('#toast');return t&&t.className.includes('show')?t.innerText.replace(/\n/g,' '):''});
+exports.sheets=f=>JSON.parse(require('child_process').execFileSync('python3',['-I',D+'xl.py',f],{maxBuffer:1e9}));
+exports.oxv=l=>{const o=require('child_process').spawnSync('dotnet',['@WORK@/oxv/bin/Release/net8.0/oxv.dll',...l]);return (o.stdout.toString()+o.stderr.toString()).trim()};
+exports.run=async(name,fn)=>{const b=await chromium.launch(),t0=Date.now(),kill=setTimeout(()=>{console.log('시간 넘김');process.exit(2)},110000);try{await fn(b)}catch(e){exports.ok(false,'멈춤 '+e.stack.split('\n').slice(0,8).join(' | '))}clearTimeout(kill);await b.close();console.log(`-- ${name} ${n-bad}/${n} (${Date.now()-t0}ms)`)};

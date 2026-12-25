@@ -1,0 +1,8 @@
+const K=require('./k.js'),{ok}=K;K.go('이슈 저장 띠',async cx=>{const s=await cx.seed();
+ for(const u of ['pages/rm_issue_v2.html#/issues','SQE_portal.html#/app/rm/issues']){const p=await cx.tab(u,1300),f=u[0]==='S'?p.F('rm'):p;const full=v=>p.evaluate(v=>{window.top.__full=v},v);const b=async()=>[(await K.band(f)).slice(0,34),await f.evaluate(()=>document.querySelector('.saved')?document.querySelector('.saved').innerText.trim():''),await f.evaluate(()=>document.querySelector('#cmp-text')?document.querySelector('#cmp-text').value:null)];
+ console.log(u,'처음',await b());await full('rm-issue-manager-v2');await K.rmHist(f,'i3','막힘 '+u.length);console.log(' 막힘',await b());ok(/자동 저장이 되지 않아요/.test((await b())[0]),'막히면 띠');await f.fill('#cmp-text','적던 글');
+ await full(0);const m=await cx.tab('pages/materials.html#/list',500);await m.evaluate(()=>{const d=MD.read();d.rows[3].spec='s'+Date.now();MD.write(d)});await p.waitForTimeout(1600);console.log(' 풀림',await b());ok(!/자동 저장이 되지 않아요/.test((await b())[0]),'풀리면 띠가 사라짐');ok((await b())[2]==='적던 글','적던 글이 남음');await m.close();
+ await full('rm-issue-manager-v2');await K.hash(f,'#/issues',300);await p.close()}
+ // 처음 열 때 이미 꽉 참
+ const z=await K.fill(s);await s.evaluate(()=>{const o=JSON.parse(localStorage.getItem('sqe-mat-v1'));});const q=await cx.tab('pages/rm_issue_v2.html#/issues',1200);console.log(' 꽉 찬 채 열기',await K.band(q));await K.rmHist(q,'i4','꽉 찬 기록 '.repeat(5));console.log(' 적은 뒤',(await K.band(q)).slice(0,40));await K.free(s);await K.rmHist(q,'i4','빈 뒤 기록');console.log(' 빈 뒤',(await K.band(q)).slice(0,60));ok(!/자동 저장이 되지/.test(await K.band(q)),'빈 뒤 띠 없음');ok((await q.evaluate(()=>localStorage.getItem('rm-issue-manager-v2'))).includes('꽉 찬 기록'),'기록이 남음');
+});
