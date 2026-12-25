@@ -1,0 +1,35 @@
+/* raw data 화면 코드에서 MD·MAT·XL·IMP·되돌리기(RW)를 뽑아 node에서 돌린다. 판: 'new'=지금 repo, 'old'=고치기 전 repo0. MDF=파일 이면 MD를 그 파일의 것으로 바꿔 돌린다(MD를 고치는 사람의 것과 함께 볼 때) */
+const fs=require('fs');const src={},comp={};const VP={new:process.env.MATF||__dirname+'/../../repo/pages/materials.html',old:__dirname+'/repo0/pages/materials.html'};
+const cutMD=t=>{const a=t.indexOf('var MD = (function () {'),b=t.indexOf('\n})();',a);return t.slice(a,b+6)};
+for(const v of ['new','old']){const t=fs.readFileSync(VP[v],'utf8');const cut=(a,b)=>{const i=t.indexOf(a);if(i<0)throw a;const j=t.indexOf(b,i);return t.slice(i,j+b.length)};
+ const app=cut('  /* KPI·AUDIT의 기록이 저마다 어느 업체·공장','  function undo() {').replace(/  function undo\(\) \{$/,'');
+ const L=['MD','MAT','XL','IMP'].map(n=>cut('var '+n+' = (function () {','\n})();'));if(v==='new'&&process.env.MDF)L[0]=cutMD(fs.readFileSync(process.env.MDF,'utf8'));
+ src[v]=L.join('\n')+'\nvar RW=(function(){var MISS=[],INP=false;function D(){return MD.read()}function keep(d){return MD.write(d)}function portalSay(){}function unmiss(){}function syncAll(){for(var i=0,go=true;i<3&&go;i++){go=false;Object.keys(MD.APPS).forEach(function(a){if(MD.syncStored(a))go=true})}}\n'+app+'\nreturn {rewind:rewind}})();'}
+exports.PC=class{constructor(ver,LS){this.ver=ver||'new';this.LS=LS||{};const self=this;const st={getItem:k=>k in self.LS?self.LS[k]:null,setItem:(k,v)=>{self.LS[k]=String(v)},removeItem:k=>{delete self.LS[k]},get length(){return Object.keys(self.LS).length},key:i=>Object.keys(self.LS)[i]};const w={};w.parent=w;
+ comp[this.ver]=comp[this.ver]||new Function('localStorage','window','location',src[this.ver]+';return {MD:MD,MAT:MAT,XL:XL,IMP:IMP,RW:RW}');Object.assign(this,comp[this.ver](st,w,{}));const d=this.MD.read();if(d)this.MAT.fixCfg(d)}
+ rd(){const d=this.MD.read();this.MAT.fixCfg(d);return d}
+ get(a){return JSON.parse(this.LS[a==='mat'?this.MD.KEY:this.MD.APPS[a]]||'null')} set(a,o){this.LS[a==='mat'?this.MD.KEY:this.MD.APPS[a]]=JSON.stringify(o)}
+ all(){let i=0,c;do{const w=this.LS[this.MD.KEY];c=['rm','audit','kpi'].map(a=>this.MD.syncStored(a)).some(Boolean)||this.LS[this.MD.KEY]!==w;i++}while(c&&i<12);if(i>9){console.log('!! 끝없이');exports.loop=(exports.loop||[]).concat([this])}return i}
+ copy(v){return new exports.PC(v||this.ver,Object.assign({},this.LS))}
+ /* 받은 엑셀의 표 [[제목…],[값…]] (받기의 list와 같은 차례와 값) */
+ sheet(rows,keys){const d=this.rd();keys=keys||this.MAT.cols();const us=this.XL.packs(d,rows||d.rows);return [keys.map(k=>this.MAT.label(k)).concat('고유번호')].concat(us.map(u=>keys.map(k=>{const v=this.XL.text(u,k);return v==null?'':String(v)}).concat(u.rows.map(r=>r.id).join(','))))}
+ /* 표를 엑셀로 등록 */
+ imp(T,opt){const d=this.rd();const sh=this.IMP.parseText(T.map(r=>r.map(x=>/[\t\n"]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x).join('\t')).join('\n'));const hi=this.IMP.header(sh),cols=this.IMP.columns(sh,hi,d.cfg.imp&&d.cfg.imp.h),s=this.IMP.suggest(sh,hi,cols),o=Object.assign({plant0:'',cat0:'',upd:true},s,opt||{});const col=this.IMP.collect(d,sh,hi,cols,o),p=this.IMP.plan(d,col,o);const I={hi,cols,opt:o,col,p,n:p.n};
+  I.go=()=>{const d=this.rd(),was=JSON.stringify(d),snap={was,t:this.MAT.texts()},c2=this.IMP.collect(d,sh,hi,cols,o),p2=this.IMP.plan(d,c2,o),un=[];this.MAT.begin(d,un);I.r=this.IMP.apply(d,p2,o,un);this.MD.write(d);snap.now=JSON.stringify(this.MD.read());this.all();un.snap=snap;I.un=un;return I.r};return I}
+ /* 화면의 act()와 되돌리기. slow: 네 자료를 그대로 되돌리는 길을 쓰지 않고 하나씩 거꾸로 */
+ act(fn){const d=this.rd(),was=JSON.stringify(d),un=[];un.snap={was,t:this.MAT.texts()};this.MAT.begin(d,un);un.r=fn(d,un);if(JSON.stringify(d)===was)return null;this.MD.write(d);un.snap.now=JSON.stringify(this.MD.read());this.all();return un}
+ undo(un,slow){if(!slow&&this.RW.rewind(un)){this.all();return 1}const d=this.MD.read(),n=d.n;un.slice().reverse().forEach(f=>f(d));this.MAT.nameFirst(d,n);this.MD.write(d);this.all();return 0}
+};
+exports.mk=(ver,rows,o={})=>{const p=new exports.PC(ver),d=p.MD.fresh();p.MAT.fixCfg(d);d.lists={categories:o.cats||['용제','동박','필러'],plants:o.plants||['A공장','B공장','C공장']};
+ rows.forEach((r,i)=>p.MD.insert(d,Object.assign({category:r[0],name:r[1],supplier:r[2],plant:r[3],memo:''},r[4]?{maker:r[4]}:{},r[5]||{})));p.MD.write(d);p.set('rm',{version:2,lists:{categories:[],plants:[]},materials:[],issues:[]});p.set('audit',{version:1,lists:{categories:[]},suppliers:[],audits:[],plans:[],sheets:[]});p.set('kpi',{version:1,plants:[],vendors:[],rec:{}});p.all();return p};
+let u=0;exports.kpi=(p,co,plant,m)=>{const s=p.get('kpi'),pl=s.plants.find(x=>p.MD.same(x.name,plant)),v=pl&&s.vendors.find(x=>x.plant===pl.id&&p.MD.same(x.name,co));if(!v)return false;s.rec[m]=s.rec[m]||{};if(s.rec[m][v.id])return false;s.rec[m][v.id]={rate:1,id:'k'+(++u)};p.set('kpi',s);p.all();return true};
+exports.audit=(p,co,mats)=>{const s=p.get('audit'),q=s.suppliers.find(x=>p.MD.same(x.name,co));if(!q)return false;s.audits.push({id:'a'+(++u),supplierId:q.id,materials:mats,date:'2026-10-01'});p.set('audit',s);p.all();return true};
+exports.recs=p=>{const a=p.get('audit'),k=p.get('kpi'),o={audit:{},kpi:{}};a.audits.forEach(x=>o.audit[x.id]=(a.suppliers.find(s=>s.id===x.supplierId)||{}).name+'/'+(x.materials||[]).join());Object.keys(k.rec).forEach(m=>Object.keys(k.rec[m]).forEach(v=>{const x=k.vendors.find(z=>z.id===v);if(k.rec[m][v].id)o.kpi[k.rec[m][v].id]=(x?x.name+'/'+(k.plants.find(z=>z.id===x.plant)||{}).name:'?')+'/'+m.slice(5)}));return o};
+exports.rows=p=>p.rd().rows.map(r=>[r.category,r.name,r.supplier,r.plant||'(빈)',r.maker||'-'].join('/')+(r.nk?' nk':'')+(r.off?' off':'')+(r.chk?' *'+r.chk:''));
+exports.show=(I)=>I.p.view.map(g=>g.i.n+' '+g.i.k+' '+[g.w.category,g.w.name,g.w.supplier,g.plants.join('+')].join('/')+(g.i.mk?' 제조사 '+g.i.mk:'')+(g.i.ch&&g.i.ch.length?' '+g.i.ch.map(c=>c[0]+':'+c[1]+'→'+c[2]).join(', '):'')+(g.i.why?' !'+g.i.why:'')+(g.note?' «'+g.note+'»':''));
+exports.rng=s=>{let a=s>>>0;return n=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)%n}};
+
+/* 셈: 끝에 X.end()를 부르면 'n개 중 실패 m'을 적고 끝난다 */
+let N=0,BAD=0;exports.ok=(c,t,v)=>{N++;if(!c)BAD++;console.log((c?'ok   ':'FAIL ')+t+(v===undefined?'':' → '+(typeof v==='string'?v:JSON.stringify(v)).slice(0,1200)));return !!c};exports.end=()=>{console.log('--- '+N+'개 중 실패 '+BAD);process.exitCode=BAD?1:0};
+exports.run=(V,t,rows,ed,recs={},opt,pick)=>{const p=exports.mk(V,rows,recs.o);(recs.a||[]).forEach(k=>exports.audit(p,...k));(recs.k||[]).forEach(k=>exports.kpi(p,...k));if(recs.fix)recs.fix(p);const R0=exports.recs(p),T=p.sheet(pick&&p.rd().rows.filter(pick),recs.keys);const H=T[0];const T2=ed(T,k=>H.indexOf(k))||T;const I=p.imp(T2,opt),show=exports.show(I),b=exports.rows(p),r=I.go();const o={p,I,T:T2,show,n:I.n,before:b,r,rows:exports.rows(p),R0,R1:exports.recs(p)};
+ if(!process.env.QUIET)console.log('\n### ['+V+'] '+t+'\n 앞   '+b.join('  ')+'\n 파일 '+T2.slice(1).map(r=>r.join('|')).join(' // ')+'\n 미리 '+JSON.stringify(I.n)+' '+show.join(' // ')+'\n 결과 '+JSON.stringify(r)+' '+o.rows.join('  ')+'\n 기록 '+JSON.stringify(R0)+' → '+JSON.stringify(o.R1));return o};

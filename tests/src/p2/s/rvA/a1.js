@@ -1,0 +1,18 @@
+const {start,run,DB,ok,toast,undo,rows,show,open,save,pl,F,yes,md,iss,kpi,mod,S}=require('./c.js');
+run({
+/* 업체 이름 모두 바꾸기 + 기록 있는 공장 빼기 */
+async renameOut(b){const p=await S(b);console.log('전\n    ',await show(p,r=>r.supplier==='한빛케미칼'));console.log('  이슈',await iss(p),'\n  KPI',await kpi(p));
+await open(p,'한빛케미칼','PGMEA');await F(p,'supplier').fill('한빛머티');await F(p,'supplier').blur();await pl(p,'B공장');await save(p);console.log('  창:',await md(p));await yes(p);if(await p.locator('.modal').count()){console.log('  창2',await md(p));await yes(p)}console.log('  ',(await toast(p)).split('\n')[0]);
+console.log('후\n    ',await show(p,r=>/한빛/.test(r.supplier)));console.log('  이슈',await iss(p),'\n  KPI',await kpi(p));const r=(await rows(p)).find(r=>/한빛/.test(r.supplier)&&r.name==='PGMEA'&&r.plant==='B공장');ok(r&&r.off&&r.itemCode==='IC-101'&&!r.chk,'B공장이 거래 종료로 남아야 함');await p.waitForTimeout(300);await undo(p);console.log('되돌린 뒤\n    ',await show(p,r=>/한빛/.test(r.supplier)))},
+/* 원자재 이름 모두 바꾸기 + 기록 있는 공장 빼기 (업체 하나만 쓰는 원자재로) */
+async renameMatOut(b){const p=await S(b);await mod(p,"d.rows.filter(r=>r.supplier==='나래레진'&&r.name==='BPA 에폭시 수지').forEach(r=>{const c=JSON.parse(JSON.stringify(r));c.id='rx';c.plant='A공장';c.memo='A메모';r.memo='B메모';d.rows.push(c)})");
+await open(p,'나래레진','BPA 에폭시 수지');await F(p,'name').fill('BPA 수지 N');await F(p,'name').blur();await pl(p,'B공장');await save(p);console.log('  창:',await md(p));if(await p.locator('.modal').count())await yes(p);if(await p.locator('.modal').count())await yes(p);console.log('  ',(await toast(p)).split('\n')[0]);
+console.log('후\n    ',await show(p,r=>r.supplier==='나래레진'));console.log('  이슈',await iss(p));const r=(await rows(p)).find(r=>r.supplier==='나래레진'&&/BPA/.test(r.name)&&r.plant==='B공장');ok(r&&r.off&&r.memo==='B메모'&&!r.chk,'B공장이 거래 종료로 남아야 함')},
+/* 한 공장을 빼고 두 공장을 넣기 */
+async oneToTwo(b){const p=await S(b);await open(p,'한빛케미칼','NMP');await pl(p,'A공장');await pl(p,'B공장');await pl(p,'C공장');await save(p);console.log('  창:',await md(p),' 알림:',await toast(p));ok((await rows(p)).filter(r=>r.name==='NMP').map(r=>r.plant).join()==='B공장,C공장','NMP A → B·C '+(await rows(p)).filter(r=>r.name==='NMP').map(r=>r.plant));ok(await p.locator('.drawer').count()===0,'창이 닫힘')},
+async twoToOne(b){const p=await S(b);await open(p,'라온포일','18㎛ 동박');await pl(p,'A공장');await pl(p,'B공장');await pl(p,'C공장');await save(p);console.log('  창:',await md(p),' 알림:',await toast(p));ok((await rows(p)).filter(r=>r.supplier==='라온포일').map(r=>r.plant).join()==='C공장','동박 A·B → C '+(await rows(p)).filter(r=>r.supplier==='라온포일').map(r=>r.plant))},
+/* 공장마다 다른 값: 껐다 켠 뒤 다른 항목 고쳐 저장 */
+async toggleSep(b){const p=await S(b);await open(p,'한빛케미칼','Thinner EL-7');await pl(p,'B공장');await pl(p,'C공장');await pl(p,'B공장');await pl(p,'C공장');await F(p,'memo').fill('메모');await save(p);console.log('  창:',await md(p));console.log('    ',await show(p,r=>/Thinner/.test(r.name)));ok((await rows(p)).find(r=>/Thinner/.test(r.name)&&r.plant==='B공장').itemCode==='IC-103B','B공장 품목코드 그대로')},
+/* 거래 종료 공장 → 다른 공장 */
+async mvOff(b){const p=await S(b);await mod(p,"d.lists.plants.push('D공장');d.rows.filter(r=>r.supplier==='한빛케미칼'&&r.plant==='C공장').forEach(r=>r.nk=1)");await open(p,'한빛케미칼','Thinner EL-7');await pl(p,'C공장');await pl(p,'D공장');console.log('  창의 D공장 스위치:',await p.$$eval('[aria-label^="D공장"][data-sw]',l=>l.map(x=>x.getAttribute('aria-label')+'='+x.getAttribute('aria-checked'))));await save(p);console.log('  창:',await md(p),await toast(p));console.log('    ',await show(p,r=>/Thinner/.test(r.name)));const r=(await rows(p)).find(r=>/Thinner/.test(r.name)&&r.plant==='D공장');ok(r&&!r.off&&!r.nk,'D공장은 창에 보인 대로 거래 중·평가')}
+});

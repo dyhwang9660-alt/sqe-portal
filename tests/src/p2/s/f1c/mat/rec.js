@@ -1,0 +1,31 @@
+// 저장하지 못한 이름 바꾸기가 든 백업을 복원하면 이슈·AUDIT·KPI 기록이 따라오는지. rec.js [plant sup mix del]
+const K=require('./kit.js'),{ok}=K,W=process.argv.slice(2).length?process.argv.slice(2):['plant','sup','mix','del'];
+const init=()=>{const s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__full)throw new DOMException('꽉 참','QuotaExceededError');return s.call(this,k,v)};const c=URL.createObjectURL;URL.createObjectURL=b=>{window.__bk=b.text();return c.call(URL,b)};HTMLAnchorElement.prototype.click=function(){if(!this.download)HTMLElement.prototype.click.call(this)}};
+K.run(async b=>{for(const ver of K.VER)for(const w of W){console.log('== '+ver+' '+w);
+ const p=await K.start(b,ver,'pages/materials.html#/list',{rm:1,t:600});await p.evaluate(init);
+ const go=async h=>{await p.evaluate(h=>{location.hash=h},h);await p.waitForTimeout(80)},full=f=>p.evaluate(f=>{window.__full=f},f),st=k=>K.DB(p,k);
+ const imp=async T=>{await go('#/list');await p.click('[data-act="import"]');await p.waitForTimeout(80);await p.evaluate(t=>{const e=document.querySelector('#imText'),d=new DataTransfer();d.setData('text/plain',t);e.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))},T.map(r=>r.join('\t')).join('\n'));await p.waitForTimeout(120);await p.evaluate(()=>document.querySelector('[data-act="im-go"]').click());await p.waitForTimeout(150);await p.evaluate(()=>{const m=document.querySelector('#modal-root #ok');if(m)m.click()});await p.waitForTimeout(100);await p.evaluate(()=>{const m=document.querySelector('#modal-root .modal [data-act="close"]');if(m)m.click()});await p.waitForTimeout(60)};
+ const kp=async()=>{const k=await st('kpi'),o={};k.vendors.forEach(v=>{const n=Object.keys(k.rec||{}).filter(m=>k.rec[m][v.id]).length;if(n)o[v.name+'@'+(k.plants.find(x=>x.id===v.plant)||{}).name]=n});return o};
+ const iss=async()=>{const s=await st('rm'),o={};s.issues.filter(i=>!i.sample).forEach(i=>{const m=s.materials.find(m=>m.id===i.materialId);o[i.id]=[m&&m.name,i.supplier,i.plant].join('|')});return o};
+ const aud=async()=>{const s=await st('audit'),o={};s.audits.filter(a=>!a.sample).forEach(a=>{o[a.id]=(s.suppliers.find(x=>x.id===a.supplierId)||{}).name});return o};
+ const d=await st('mat'),k0=await kp(),i0=await iss(),a0=await aud();
+ const v=Object.keys(k0).map(x=>x.split('@')).sort((a,b)=>Object.values(i0).filter(x=>x.includes('|'+b[0]+'|'+b[1])).length-Object.values(i0).filter(x=>x.includes('|'+a[0]+'|'+a[1])).length)[0],sup=v[0],pl=v[1];
+ const other=d.rows.find(r=>r.supplier!==sup&&r.plant&&r.plant!==pl),mine=d.rows.filter(r=>r.supplier===sup);console.log('  대상 '+sup+' '+pl+', 줄 '+mine.length+', KPI '+JSON.stringify(k0));
+ const rp=async(a,z)=>{const L=(await st('mat')).lists.plants;await go('#/config/etc');await p.fill('.ce-panel [data-live="op"][data-g="plants"][data-n="'+L.indexOf(a)+'"]',z);await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(80)};
+ const T=(rows,ch)=>[['고유번호','원자재 종류','원자재명','업체','공장','비고']].concat(rows.map(r=>{const x=Object.assign({},r,ch);return[r.id,x.category,x.name,x.supplier,x.plant,x.memo]}));
+ await full(!process.env.CTRL);
+ if(w==='sup'||w==='mix')await imp(T(mine,{supplier:'바꾼업체'}));if(w==='plant'||w==='mix')await rp(pl,'옮긴공장');
+ if(w==='del'){await rp(pl,'옮긴공장')}
+ await full(false);await imp(T([other],{memo:'딴 줄 저장'}));
+ if(w==='mix')await imp(T([mine[0]],{memo:'같은 업체 저장'}));if(w==='del')await rp(pl,'먼저저장');
+ await go('#/data');const X=JSON.parse(await p.evaluate(()=>{const e=document.createElement('button');e.dataset.act='backup';document.body.appendChild(e);e.click();e.remove();return window.__bk}));
+ if(process.env.LG)console.log('log',(await st('mat')).n,JSON.stringify(X.log.slice(-8)));
+ const P=w==='del'?'먼저저장':w==='sup'?pl:'옮긴공장',Q=w==='plant'||w==='del'?sup:'바꾼업체';
+ ok(X.rows.filter(r=>mine.some(m=>m.id===r.id)).every(r=>r.supplier===Q),'백업의 업체 '+Q);ok(w==='sup'||!X.rows.some(r=>r.plant===pl)&&X.lists.plants.includes(P)&&!X.lists.plants.includes(pl),'백업의 공장 '+P);
+ ok(X.rows.find(r=>r.id===other.id).memo==='딴 줄 저장','저장한 줄은 저장한 대로');
+ const n=await p.evaluate(X=>{if(!MD.restore(X))return -1;for(let i=0;i<3;i++)Object.keys(MD.APPS).forEach(a=>MD.syncStored(a));return JSON.parse(localStorage.getItem('sqe-mat-v1')).rows.filter(r=>!X.rows.some(x=>x.id===r.id)).map(r=>[r.name,r.supplier,r.plant,r.chk].join('/'))},X);
+ const k2=await kp(),i2=await iss(),a2=await aud();
+ const fk=Object.keys(k0).reduce((o,x)=>{let [a,b]=x.split('@');if(a===sup)a=Q;if(b===pl)b=P;o[a+'@'+b]=k0[x];return o},{});ok(JSON.stringify(Object.entries(k2).sort())===JSON.stringify(Object.entries(fk).sort()),'KPI 기록이 따라왔다 '+JSON.stringify(k2));
+ ok(Object.keys(i0).every(i=>{let [m,s,q]=i0[i].split('|');if(s===sup)s=Q;if(q===pl)q=P;return i2[i]===[m,s,q].join('|')}),'이슈 '+Object.keys(i2).length+'건이 따라왔다 '+Object.keys(i0).filter(i=>i2[i]!==i0[i]).length+'건 바뀜');
+ ok(Object.keys(a0).every(a=>a2[a]===(a0[a]===sup?Q:a0[a])),'AUDIT '+Object.keys(a2).length+'건');ok(Array.isArray(n)&&!n.length,'없던 줄이 생기지 않는다 '+n);ok(!p.errs.length,'화면 오류 '+p.errs.join());
+ await p.context().close()}});

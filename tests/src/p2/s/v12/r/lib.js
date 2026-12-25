@@ -1,0 +1,22 @@
+const X=require('./h2.js'),J=JSON.stringify,P=JSON.parse;
+exports.X=X;exports.J=J;exports.P=P;
+// rows: [cat,name,sup,plant,extra]
+exports.mk=(ver,rows,o={})=>{const p=new X.PC(ver),MD=p.MD,d=MD.fresh();d.lists={categories:(o.cats||['용제','동박','필러']).slice(),plants:(o.plants||['A공장','B공장','C공장']).slice()};
+ rows.forEach((r,i)=>MD.insert(d,Object.assign({category:r[0],name:r[1],supplier:r[2],plant:r[3],memo:'R'+i},r[4]||{})));MD.write(d);
+ p.set('rm',{version:2,lists:{categories:[],plants:[]},materials:[],issues:[]});p.set('audit',{version:1,lists:{categories:[]},suppliers:[],audits:[],plans:[],sheets:[]});p.set('kpi',{version:1,plants:[],vendors:[],rec:{}});p.all();return p};
+let u=0;
+exports.issue=(p,cat,name,sup,plant,id)=>{const s=p.get('rm'),m=s.materials.find(x=>p.MD.same(x.name,name)&&p.MD.same(x.category,cat));if(!m)throw Error('no mat '+name);s.issues.push({id:id||'i'+(++u),materialId:m.id,supplier:sup,plant});p.set('rm',s);p.all()};
+exports.audit=(p,sup,mats,id)=>{const s=p.get('audit'),q=s.suppliers.find(x=>p.MD.same(x.name,sup));if(!q)throw Error('no sup '+sup);s.audits.push({id:id||'a'+(++u),supplierId:q.id,materials:mats,date:'2026-10-01'});p.set('audit',s);p.all()};
+exports.kpi=(p,sup,plant,m,id)=>{const s=p.get('kpi'),pl=s.plants.find(x=>p.MD.same(x.name,plant)),v=s.vendors.find(x=>x.plant===pl.id&&p.MD.same(x.name,sup));s.rec[m]=s.rec[m]||{};s.rec[m][v.id]={rate:1,id:id||'k'+(++u)};p.set('kpi',s);p.all()};
+exports.ren=(p,t,a,b)=>p.act((d,un)=>p.MAT.rename(d,t,a,b,un));
+exports.merge=(p,t,a,b)=>p.act(d=>p.MD.rename(d,t,a,b));
+exports.mv=(p,memo,to)=>p.act((d,un)=>p.MAT.moveTo(d,d.rows.find(r=>r.memo===memo),to,un));
+exports.addr=(p,v)=>p.act((d,un)=>p.MAT.add(d,v,un));
+exports.del=(p,memo)=>p.act((d,un)=>p.MAT.del(d,[d.rows.find(r=>r.memo===memo).id],un));
+exports.show=(p,t)=>{const m=p.get('mat'),r=p.get('rm'),a=p.get('audit'),k=p.get('kpi');console.log('--',t||'','n='+m.n,'log='+m.log.length);
+ console.log(' raw ',m.rows.map(x=>[x.category,x.name,x.supplier,x.plant,x.memo,x.nk?'제외':'',x.off?'종료':'',x.chk?'확인('+x.chk+')':''].filter(Boolean).join('/')).join(' | '));
+ if(r.issues.length)console.log(' 이슈',r.issues.map(i=>{const z=r.materials.find(x=>x.id===i.materialId);return i.id+':'+(z?z.category+'/'+z.name:'없음')+'/'+i.supplier+'/'+i.plant}).join(' | '));
+ if(a.audits.length)console.log(' AUDIT',a.audits.map(i=>{const z=a.suppliers.find(x=>x.id===i.supplierId);return i.id+':'+(z?z.name:'없음')+'/'+i.materials}).join(' | '));
+ const pn=id=>(k.plants.find(x=>x.id===id)||{}).name;console.log(' KPI업체',k.vendors.map(v=>v.name+'/'+pn(v.plant)+(v.from||v.to?'('+v.from+'~'+v.to+')':'')+(v.nk?'제외':'')).join(' | '));
+ console.log(' KPI기록',Object.keys(k.rec).map(m=>Object.keys(k.rec[m]).map(id=>{const v=k.vendors.find(x=>x.id===id);return m+' '+k.rec[m][id].id+':'+(v?v.name+'/'+pn(v.plant):'없음')}).join(', ')).join(' | '))};
+exports.holders=p=>{const k=p.get('kpi'),a=p.get('audit'),o={};Object.keys(k.rec||{}).forEach(m=>Object.keys(k.rec[m]).forEach(id=>o[id]=1));[a.audits,a.plans,a.sheets].forEach(l=>(l||[]).forEach(x=>{if(x&&x.supplierId)o[x.supplierId]=1}));return Object.keys(o).length};

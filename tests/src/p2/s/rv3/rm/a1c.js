@@ -1,0 +1,6 @@
+// data1(나): 저장 못 한 채 지운 이슈가 다른 탭의 이름 바꾸기 뒤 되살아나나. node a1c.js sup|mat|plant|cat|other
+const k=require('./k.js'),W=process.argv[2];
+k.run('a1c '+W,async x=>{const {ok}=x;await x.load(k.SET);const a=await x.tab(),m=await x.tab('pages/materials.html#/list');const d0=await x.get('rm'),v=d0.issues.find(i=>i.id==='i18');console.log('  지울 것',k.nm(d0,v));
+ await x.fill();await k.reg(a,{cat:'용제',name:'NMP',sup:'한빛케미칼',plant:'A공장'},'들고있는이슈 '+'가'.repeat(3000));await k.del(a,'i18');ok((await x.get('rm')).issues.some(i=>i.id==='i18')&&!(await a.evaluate(()=>__RM.state().issues.some(i=>i.id==='i18'))),'화면에서만 지워진 상태');await x.free();
+ const mt=d0.materials.find(m=>m.id===v.materialId),u={sup:['supplier',v.supplier+'새'],mat:['name',mt.name+'새'],plant:['plant','D공장'],cat:['category','첨가제'],other:['supplier','딴업체']}[W];
+ await k.row(m,x,r=>W==='other'?r.name!==mt.name&&r.supplier!==v.supplier:r.name===mt.name&&r.supplier===v.supplier,u[0],u[1]);await a.waitForTimeout(1500);const d=await x.get('rm');ok(!d.issues.some(i=>i.id==='i18'),'지운 이슈가 되살아나지 않음',d.issues.filter(i=>i.id==='i18').map(i=>k.nm(d,i)));ok(d.issues.some(i=>/들고있는/.test(i.description)),'들고 있던 이슈는 저장됨');ok(d.issues.length===d0.issues.length,'이슈 수',[d0.issues.length,d.issues.length])});

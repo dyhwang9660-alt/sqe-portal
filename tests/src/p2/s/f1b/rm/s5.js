@@ -1,0 +1,26 @@
+// 적다 만 것 (자료3·4): 다른 이슈·화면으로 갈 때 묻고, 취소하면 그대로, 다른 이슈로 옮겨 가지 않는다
+const L=require('./lib.js'),K=L.K,T=L.T;L.run('s5 적다 만 것',async({cx,ok,same})=>{
+ const p=await cx.tab('SQE_portal.html#/app/rm/issues/i-i1',1500),f=p.f,Q=['confirm: 작성 중인 진행 내용이 있어요. 닫을까요?'],H=['confirm: 고치던 이력이 있어요. 닫을까요?'];
+ const txt=()=>f.evaluate(()=>{const e=document.querySelector('#cmp-text');return window.__RM.ui.drawer&&e?e.value:null}),view=()=>f.evaluate(()=>window.__RM.ui.view),row=id=>f.evaluate(i=>document.querySelector('#tbl tr.r[data-id="'+i+'"]').click(),id);
+ const menu=async t=>{await p.evaluate(t=>[...document.querySelectorAll('#side a')].find(e=>/^#\/app\/rm\//.test(e.getAttribute('href')||'')&&e.innerText.trim()===t).click(),t);await p.w(350)},cur=()=>p.evaluate(()=>[...document.querySelectorAll('#side .si.on')].map(e=>e.innerText.trim()).join());
+ const his=(await p.it('i1')).history[0].id;const type=async()=>{if(await p.at()!=='i1'){cx.answer=true;await p.go('#/issues/i-i1')}await f.fill('#cmp-text','적던 글')},edit=async()=>{if(await p.at()!=='i1')await p.go('#/issues/i-i1');if(!await f.locator('[data-he=text]').count())await p.hist('hist-edit',his);await f.fill('[data-he=text]','고치던 글')};
+ // 날짜가 다른 이슈로 옮겨 가지 않음
+ await f.fill('#cmp-date','2026-12-10');await f.fill('#cmp-author','홍길동');await row('i14');await p.w(250);same([await p.at(),await f.inputValue('#cmp-date')],['i14',T],'글이 없으면 묻지 않고 옮기고, 날짜는 오늘');ok(!cx.asked().length,'묻지 않음');ok(await f.inputValue('#cmp-author')!=='홍길동','작성자도 옮겨 가지 않음');
+ const ways=[['다른 줄 누르기',()=>row('i14')],['메뉴 현황판',()=>menu('현황판')],['메뉴 원자재별',()=>menu('원자재별')],['X',()=>p.ck('[data-act=drawer-close]')],['Esc',async()=>{await f.press('.drawer','Escape')}],['원자재 이름 누르기',()=>f.evaluate(()=>document.querySelector('.drawer [data-act=open-mat]').click())],['홈에서 다른 이슈로',()=>p.evaluate(()=>{location.hash='#/app/rm/issues/i-i14'})],['홈에서 조건 목록으로',()=>p.evaluate(()=>{location.hash='#/app/rm/issues/f?st=_open'})],['등록 주소',()=>p.evaluate(()=>{location.hash='#/app/rm/issues/new'})]];
+ for(const [n,go]of ways){await type();const v=await view(),c=await cur();cx.asked();cx.answer=false;await go();await p.w(400);same(cx.asked(),Q,n+': 물음 한 번');same([await p.at(),await txt(),await view(),await cur()],['i1','적던 글',v,c],n+': 취소하면 모두 그대로');
+  cx.answer=true;await go();await p.w(450);const q=cx.asked();same(q,Q,n+': 다시 물음');ok(await p.at()!=='i1'&&await txt()!=='적던 글',n+': 확인하면 옮기고 글은 비움',[await p.at(),await txt()]);if(await f.locator('#modal-root .modal').count())await f.press('#modal-root .modal','Escape');await p.w(100);cx.asked()}
+ // 같은 이슈를 다시 여는 길은 묻지 않고 적던 것도 남음
+ await type();await p.evaluate(()=>{location.hash='#/app/rm/issues/i-i1'});await p.w(500);same([cx.asked().length,await txt()],[0,'적던 글'],'같은 이슈 주소');await edit();await p.evaluate(()=>{location.hash='#/app/rm/issues/i-i1'});await p.w(500);same(await f.inputValue('[data-he=text]'),'고치던 글','같은 이슈면 이력 고치던 것도 남음');
+ // 이력 고치기 칸
+ await f.fill('#cmp-text','');for(const [n,go]of ways){await edit();cx.asked();cx.answer=false;await go();await p.w(400);same(cx.asked(),H,'이력 '+n+': 물음');same([await p.at(),await f.inputValue('[data-he=text]')],['i1','고치던 글'],'이력 '+n+': 취소하면 그대로')}
+ cx.answer=true;await f.press('.drawer','Escape');await p.w(150);same([cx.asked(),await p.at(),await f.locator('[data-he=text]').count()],[H,'i1',0],'Esc는 고치기 칸만 닫음');
+ // 다른 이력 연필
+ await f.fill('#cmp-text','둘째');await p.ck('[data-act=hist-add]');const h2=(await p.it('i1')).history.slice(-1)[0].id;await edit();cx.asked();cx.answer=false;await p.hist('hist-edit',h2);same([cx.asked(),await f.inputValue('[data-he=text]')],[H,'고치던 글'],'다른 이력 연필: 취소');cx.answer=true;await p.hist('hist-edit',h2);same([cx.asked(),await f.inputValue('[data-he=text]')],[H,'둘째'],'다른 이력 연필: 확인하면 그 이력');
+ await p.hist('hist-edit',his);same(cx.asked(),[],'고치지 않았으면 묻지 않음');await f.fill('[data-he=text]','고치다');await p.ck('[data-act=hist-cancel]');same([cx.asked(),await f.locator('[data-he=text]').count()],[[],0],'취소 단추는 묻지 않음');
+ // 고치는 중에 다른 일을 해도 고치던 것이 남음
+ await edit();await f.selectOption('[data-he=status]','완료');await f.fill('#cmp-text','셋째');await p.ck('[data-act=hist-add]');same([await f.inputValue('[data-he=text]'),await f.inputValue('[data-he=status]')],['고치던 글','완료'],'기록을 눌러도 이력 고치던 것 유지');await p.ck('[data-act=st-menu]');await f.fill('#cmp-text','상태 바꾸는 중 글');await f.selectOption('#cmp-status','완료');await f.fill('#cmp-date','2026-12-11');await p.ck('[data-act=fedit][data-k=qty]');await f.fill('[data-fin=qty]','3통');await f.press('[data-fin=qty]','Enter');await p.w(200);
+ same([await f.inputValue('#cmp-text'),await f.inputValue('#cmp-status'),await f.inputValue('#cmp-date'),await f.inputValue('[data-he=text]')],['상태 바꾸는 중 글','완료','2026-12-11','고치던 글'],'다른 칸을 고쳐도 적던 글·상태·날짜·이력 칸 유지');
+ await p.ck('[data-act=hist-add]');same([await f.inputValue('#cmp-text'),await f.inputValue('#cmp-status'),await f.inputValue('#cmp-date')],['','',T],'기록한 뒤에는 비고 오늘');same((await p.it('i1')).closeDate,'2026-12-11','고른 날짜로 완료');
+ // 새로고침
+ cx.answer=false;cx.asked();await f.click('.drawer .tl-h');await p.reload({timeout:1200}).catch(()=>{});await p.w(200);ok(cx.asked().some(x=>/^beforeunload/.test(x)),'이력을 고치던 중 새로고침: 물음');cx.answer=true;await p.ck('[data-act=hist-cancel]');cx.asked();await p.reload();await p.w(600);same(cx.asked(),[],'적던 것이 없으면 묻지 않음');
+});

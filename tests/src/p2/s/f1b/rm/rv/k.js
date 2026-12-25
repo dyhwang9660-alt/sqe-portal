@@ -1,0 +1,20 @@
+const fs=require('fs'),path=require('path'),S='@WORK@/p2/s';
+const {chromium}=require(S+'/m/lib.js'),seed=require(S+'/aud/seed.js');
+const KEY={mat:'sqe-mat-v1',rm:'rm-issue-manager-v2',audit:'sqe-audit-v1',kpi:'sqe-kpi-v1'},FILE={mat:'materials',rm:'rm_issue_v2',audit:'audit',kpi:'kpi'};
+const ROOT={new:'@WORK@/p2/repo',old:__dirname+'/old'};
+exports.D=__dirname;exports.KEY=KEY;
+exports.ctx=async(b,o={})=>{const cx=await b.newContext({viewport:o.vp||{width:1440,height:900},acceptDownloads:true,reducedMotion:o.motion?'no-preference':'reduce'});cx.ver=o.ver||process.env.VER||'new';
+ await cx.route('http://m.test/**',r=>{if(r.request().url().endsWith('/blank'))return r.fulfill({body:'<title>b</title>',contentType:'text/html'});const f=path.join(ROOT[cx.ver],decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f)||fs.statSync(f).isDirectory())return r.fulfill({status:404,body:''});r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'})});
+ cx.dlg=[];cx.answer=true;
+ cx.open=async(u,t=1200)=>{const p=await cx.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>console.log('  ERR',e.message));p.on('dialog',async d=>{cx.dlg.push(d.type()+': '+d.message());cx.answer?await d.accept():await d.dismiss()});await p.goto('http://m.test/'+u);await p.waitForTimeout(t);return p};
+ cx.seed=async(fn=seed)=>{const p=await cx.newPage();await p.goto('http://m.test/blank');await p.evaluate(fn);await p.close()};
+ return cx};
+exports.frame=(p,k)=>p.frames().find(f=>f.url().includes('/pages/'+FILE[k]+'.html'));
+exports.DB=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY[k]||k);
+exports.iss=async(p,no)=>(await exports.DB(p,'rm')).issues.find(i=>i.no===no);
+exports.short=i=>i?{st:i.status,close:i.closeDate,h:(i.history||[]).map(h=>h.date+'|'+(h.status||'')+'|'+(h.text||''))}:null;
+exports.fill=(p,left=0)=>p.evaluate(left=>{let lo=0,hi=6e6,ok=0;localStorage.removeItem('zz_fill');while(lo<hi){const m=(lo+hi+1)>>1;try{localStorage.setItem('zz_fill','x'.repeat(m));lo=m}catch(e){hi=m-1}}localStorage.setItem('zz_fill','x'.repeat(Math.max(0,lo-left)));return lo},left);
+/* 알림 글을 모두 기록 */
+exports.toasts=f=>f.evaluate(()=>{window.__t=[];const e=document.querySelector('#toast');new MutationObserver(()=>{const t=e.textContent;if(t&&window.__t[window.__t.length-1]!==t)window.__t.push(t)}).observe(e,{childList:true,characterData:true,subtree:true})});
+exports.run=async f=>{const b=await chromium.launch();try{await f(b)}catch(e){console.log('FAIL',e.stack.split('\n').slice(0,6).join('\n'))}await b.close()};
+exports.say=(l,...a)=>console.log(l,...a.map(x=>typeof x==='string'?x:JSON.stringify(x)));

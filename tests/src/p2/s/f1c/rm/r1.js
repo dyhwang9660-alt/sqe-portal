@@ -1,0 +1,8 @@
+// 두 탭이 모두 저장하지 못한 이슈를 들고 있다가, 자리가 나고 raw data가 바뀌어 둘이 같은 순간(150ms 뒤)에 저장하는 경우
+const L=require('./lib.js'),N=+(process.argv[2]||8),ONE=process.argv[3]==='one';
+L.run('r1 같은 순간에 저장'+(ONE?' (한 탭만 들고 있음)':''),async({raw,get,tab,ok})=>{const P=[await tab(),await tab()];let lost=0;
+ for(let n=0;n<N;n++){const id=[];for(const [k,p] of P.entries()){if(ONE&&k)continue;await p.evaluate(()=>{window.__block=1});const r=await p.evaluate(d=>T.reg({cat:'용제',name:'PGMEA',sup:'세진정밀',plant:'A공장',name:'동시원료'+d.slice(3)},d,'IC-'+d.slice(3).trim(),{name:'동시원료'+d.slice(3)}),'동시 '+n+'AB'[k]);id.push(r.id)}
+  await P[0].waitForTimeout(220);for(const p of P)await p.evaluate(()=>{window.__block=0});
+  await raw.evaluate(n=>{const d=MD.read();MD.rename(d,'sup',n?'업체r'+(n-1):'온새미테크','업체r'+n);MD.write(d)},n);
+  await P[0].waitForTimeout(400);const c0=await Promise.all(P.map(p=>p.evaluate(()=>window.__w.length)));await P[0].waitForTimeout(ONE?1000:1000);const d=await get('rm'),no=d.issues.map(i=>i.no),miss=id.filter(x=>!d.issues.some(i=>i.id===x));if(miss.length)lost++;ok(!miss.length,n+'번째: 둘 다 남음',miss);const m=await get('mat');for(const x of id){const i=d.issues.find(i=>i.id===x);if(!i)continue;ok(!('_code' in i),n+'번째: 임시 칸 없음');ok(m.rows.some(r=>r.name==='동시원료'+i.description.slice(3)&&r.itemCode==='IC-'+i.description.slice(3).trim()),n+'번째: 품목코드',m.rows.filter(r=>/동시원료/.test(r.name)).slice(-2))}const c1=await Promise.all(P.map(p=>p.evaluate(()=>{const n=window.__w.filter(k=>k==='rm-issue-manager-v2').length;window.__w=[];return n})));ok(Math.max(...c1)<=8,n+'번째: 저장이 되풀이되지 않음',c1);if(n===1)console.log('  저장한 횟수',c1);ok(new Set(no).size===no.length,n+'번째: 번호가 안 겹침')}
+ console.log('  사라진 판',lost,'/',N)});

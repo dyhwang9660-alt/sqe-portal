@@ -1,0 +1,6 @@
+/* 이 폴더의 시험 도구. V=v1.html이면 materials.html 대신 그 파일을 연다 */
+const K=require('../../aud/kit.js'),fs=require('fs');const X=module.exports=Object.assign({},K);X.seed2=require('../../aud/seed2.js');X.J=JSON.stringify;
+X.run=async(fn,o={})=>{const b=await K.chromium.launch();let bad=0;const ok=(c,m,x)=>{if(!c)bad++;console.log((c?'  ok ':'FAIL ')+m+(c||x===undefined?'':' → '+(typeof x==='string'?x:JSON.stringify(x)).slice(0,700)))};try{await fn(b,ok)}catch(e){bad++;console.log('FAIL 멈춤',e.stack.split('\n').slice(0,6).join('\n'))}finally{await b.close()}console.log(bad?'실패 '+bad:'모두 통과');process.exit(bad?1:0)};
+/* 단독 화면(pages/materials.html). seed 자료를 넣고 연다. f: 다른 판의 파일 */
+X.solo=async(b,h='#/list',o={})=>{const V=o.f||process.env.V;const p=await K.start(b,'pages/materials.html'+h,Object.assign({t:900},o));p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));if(V){await p.route('http://m.test/pages/materials.html**',r=>r.fulfill({body:fs.readFileSync(__dirname+'/'+V),contentType:'text/html; charset=utf-8'}));await p.goto('about:blank');await p.goto('http://m.test/pages/materials.html'+h);await p.waitForTimeout(900)}return p};
+X.db=(p,k)=>K.DB(p,k);X.toast=p=>p.evaluate(()=>{const t=document.querySelector('#toast');return /show/.test(t.className)?t.innerText.replace(/\n/g,' '):''});

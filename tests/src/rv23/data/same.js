@@ -1,0 +1,10 @@
+/* 제조사가 하나도 없는 자료에서 prev와 new의 저장값이 글자까지 같은지. 번호는 씨앗을 준 난수로 */
+const X=require('./eq/h.js');const[,,S='1',SEC='60']=process.argv;const t0=Date.now();let z=0,steps=0,bad=0;const ex={};
+const mr=Math.random,dn=Date.now;let sd=1;function seed(n){let a=n>>>0;Math.random=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};let c=1700000000000;Date.now=()=>c+=1}
+const cl=t=>{const o=JSON.parse(t);delete o.log;delete o.md;if(o.rows){o.rows.forEach(r=>{if(r.maker==='')delete r.maker;else if(r.maker!==undefined)r.maker='!!'+r.maker});delete o.cfg;(o.log||[]).forEach(e=>{['from','to'].forEach(k=>{if(e[k]&&e[k].maker==='')delete e[k].maker})})}return JSON.stringify(o).replace(/"version":2,"id":"m/,'"version":1,"id":"m').replace(/("md":\{"id":"[^"]*","n":\d+),"v":2/,'$1')};
+function go(ver,s){seed(s);const R=X.rng(s);X.reset();const p=X.base(ver,R),log=[],st=[X.J(p.LS)];const lag=!R(3),n=4+R(8);let bk=null;
+ for(let i=0;i<n;i++){const k=R(12);if(k===0){bk=p.backup();log.push('백업')}else if(k===1&&bk){const m=R(3);log.push('복원'+m);if(m===0)p.put(bk);else if(m===1)p.un=null,p.rest(bk.data.mat);else p.solo(['rm','audit','kpi'][R(3)],bk.data);p.un=null}else X.op(p,R,'s'+i,{lag:lag&&R(2)},log);st.push(X.J(p.LS))}p.all();st.push(X.J(p.LS));return{log,st}}
+while(dn()-t0<SEC*1000){z++;const s=+S*100000+z;let a,b;try{a=go('site',s);b=go('new',s)}catch(e){console.log('오류',s,e.stack.slice(0,400));bad++;if(bad>3)break;continue}
+ for(let i=0;i<a.st.length;i++){steps++;const p=X.P(a.st[i]),q=X.P(b.st[i]);let d=null;const nz=o=>{const m={};let c=0;return Object.keys(o).sort().map(k=>cl(o[k])).join('\u0001').replace(/[a-z~]+loyw3v2[a-z0-9]+/g,x=>x[0]+(m[x]=m[x]||++c))};if(Object.keys(p).sort().join()!==Object.keys(q).sort().join()||nz(p)!==nz(q))d=Object.keys(p).find(k=>cl(p[k])!==cl(q[k]))||'?';
+  if(d){bad++;if(bad<=6){const x=cl(p[d]),y=cl(q[d]);let j=0;while(x[j]===y[j])j++;console.log('다름',s,'걸음',i,a.log[i-1],b.log[i-1],d,'\n  ',x.slice(Math.max(0,j-120),j+160),'\n  ',y.slice(Math.max(0,j-120),j+160))}break}}}
+Math.random=mr;Date.now=dn;console.log('판',z,'걸음',steps,'다름',bad);

@@ -1,0 +1,40 @@
+/* 같은 상황을 세 판의 복원 코드로 돌려 견준다. node fz.js <방식> <모드> <판수> <씨앗> [sup] */
+const X=require('./h2.js'),J=JSON.stringify,P=JSON.parse;const [,,kind='raw',mode='free',N='300',S='1',sm]=process.argv;X.SUPMOVE=!!sm;const VS=(process.env.VS||'NEWL,HEAD,e65240e').split(','),SHOW=process.env.SHOW===undefined?3:+process.env.SHOW,ONLY=process.env.ONLY;
+/* 적어 둔 값(메모·평가 기간)을 붙인다: 처음 자료에서 한 번 */
+function note(p){const MD=p.MD,rows=p.get('mat').rows,rm=p.get('rm'),au=p.get('audit'),kp=p.get('kpi');let n=0;const s=MD.same;
+ rm.materials.forEach(m=>{m.memo='메모M'+(n++)+'.';m.T=rows.filter(r=>s(r.name,m.name)&&s(r.category,m.category)).map(r=>r.memo)});
+ au.suppliers.forEach(m=>{m.memo='메모S'+(n++)+'.';m.T=rows.filter(r=>s(r.supplier,m.name)).map(r=>r.memo)});
+ kp.vendors.forEach(v=>{const pl=kp.plants.find(x=>x.id===v.plant);v.to='29'+String(10+n)+'-01';n++;v.T=rows.filter(r=>s(r.supplier,v.name)&&s(r.plant,pl.name)).map(r=>r.memo)});
+ p.N={rm:rm.materials.map(m=>({v:m.memo,T:m.T})),audit:au.suppliers.map(m=>({v:m.memo,T:m.T})),kpi:kp.vendors.map(m=>({v:m.to,T:m.T}))};
+ [rm.materials,au.suppliers,kp.vendors].forEach(l=>l.forEach(m=>delete m.T));p.set('rm',rm);p.set('audit',au);p.set('kpi',kp)}
+function notes(p,N){const out=[],MD=p.MD,rows=p.get('mat').rows,rm=p.get('rm'),au=p.get('audit'),kp=p.get('kpi'),s=MD.same;const t=l=>rows.filter(r=>l.includes(r.memo));
+ N.rm.forEach(e=>{const l=t(e.T);if(l.length&&!l.some(r=>rm.materials.some(m=>s(m.name,r.name)&&s(m.category,r.category)&&(m.memo||'').includes(e.v))))out.push(['원자재 메모가 없어짐',e.v,l.map(r=>r.category+'/'+r.name).join()])});
+ N.audit.forEach(e=>{const l=t(e.T);if(l.length&&!l.some(r=>au.suppliers.some(m=>s(m.name,r.supplier)&&(m.memo||'').includes(e.v))))out.push(['업체 메모가 없어짐',e.v,l.map(r=>r.supplier).join()])});
+ N.kpi.forEach(e=>{const l=t(e.T);if(l.length&&!l.some(r=>{const pl=kp.plants.find(x=>s(x.name,r.plant));return pl&&kp.vendors.some(v=>v.plant===pl.id&&s(v.name,r.supplier)&&v.to>=e.v)}))out.push(['평가 기간이 없어짐',e.v,l.map(r=>r.supplier+'/'+r.plant).join()])});return out}
+function names(p){return J([X.recs(p),p.get('mat').rows.map(p.MD.keyOf).sort()])}
+const cnt={},bad={},ex={};VS.forEach(v=>{cnt[v]={};bad[v]={}});let n=0;const t0=Date.now();
+function swap(p,R,log,TZ){const d=p.MD.read(),MD=p.MD,t=['sup','plant','cat','mat'][R(4)];const L=t==='mat'?d.rows.filter(r=>r.name).map(r=>({category:r.category,name:r.name})):t==='plant'?d.lists.plants.slice():t==='cat'?d.lists.categories.slice():[...new Set(d.rows.map(r=>r.supplier).filter(Boolean))];
+ const a=L[R(L.length)],b=L[R(L.length)];const nm=t==='mat'?x=>x.category+'/'+x.name:x=>x;if(MD.same(nm(a),nm(b)))return;TZ='임시'+(TZ||'');const T=t==='mat'?{category:a.category,name:TZ}:TZ;log.push('맞바꾸기 '+t+' '+nm(a)+'<>'+nm(b));[[a,T],[b,a],[T,b]].forEach(o=>p.act(d=>MD.rename(d,t,o[0],o[1])));p.un=null}
+for(let z=0;z<+N;z++){if(ONLY&&+ONLY!==z)continue;const R=X.rng(+S*100000+z),p=X.base(process.env.BASE||'NEWL',R),l0=[];p.W.LP=p.W.LP2=0;const own=q=>{const o={},k=q.get('kpi'),a=q.get('audit'),m=q.get('rm');Object.values(k.rec).forEach(r=>Object.keys(r).forEach(v=>(o['k'+v]=1)));a.suppliers.forEach(s=>o['a'+s.id]=1);k.vendors.forEach(s=>o['v'+s.id]=1);m.materials.forEach(s=>o['m'+s.id]=1);return o};const step=(q,tag,l)=>{const w=process.env.NOFUSE&&own(q);step0(q,tag,l);if(w){const g=own(q);if(Object.keys(w).some(x=>!g[x]))q.fused=1}};const step0=(q,tag,l)=>{if(process.env.SWAP&&!R(3))swap(q,R,l,tag);else X.op(q,R,tag,mode,l)};
+ for(let i=R(3);i>0;i--)step(p,'c',l0);note(p);
+ const A=p.copy(),B=p.copy(),la=[],lb=[];[A,B].forEach(q=>q.freed=P(J(p.freed||null))||undefined);
+ const na=process.env.SAME?R(3):1+R(3);for(let i=na;i>0;i--)step(A,'a',la);for(let i=1+R(3);i>0;i--)step(B,'b',lb);
+ if(process.env.NOBM&&/합치기/.test(lb.join()))continue;
+ if(process.env.NOFUSE){const h=q=>{const k=q.get('kpi'),a=q.get('audit'),r=q.get('rm');return [a.suppliers.length,k.vendors.length,r.materials.length]};const f=q=>{const w=q.log1||[];return w};if([A,B].some(q=>q.fused))continue}
+ if(X.check(A).length||X.check(B).length||notes(A,p.N).length||notes(B,p.N).length)continue;n++;
+ const D=B.backup().data;if(process.env.NOMD)['rm','audit','kpi'].forEach(k=>delete D[k].md);if(process.env.NOLOG){D.mat.log=[]}if(process.env.LAG){const q=p.copy();lb.length;['rm','audit','kpi'].forEach(k=>{D[k]=p.get(k)})}const seedR=R(1e9);const res={};
+ VS.forEach(v=>{const Q=A.copy(v);let e=[],want=X.ids(A),wb=X.ids(B),nt='';const R2=X.rng(seedR),NN=P(J(p.N));const before=names(Q),nb=J([Q.get('rm').materials.map(m=>[m.name,m.memo]).sort(),Q.get('audit').suppliers.map(m=>[m.name,m.memo]).sort(),Q.get('kpi').vendors.map(m=>[m.name,m.plant,m.from,m.to]).sort()]);
+  try{
+   if(kind==='raw')Q.rest(D.mat);
+   else if(kind==='rawundo'){Q.rest(D.mat)();if(names(Q)!==before)e.push(['되돌려도 예전과 다름']);const na=J([Q.get('rm').materials.map(m=>[m.name,m.memo]).sort(),Q.get('audit').suppliers.map(m=>[m.name,m.memo]).sort(),Q.get('kpi').vendors.map(m=>[m.name,m.plant,m.from,m.to]).sort()]);if(na!==nb)e.push(['되돌려도 메모·기간이 예전과 다름',nb+'\n>>'+na])}
+   else if(kind==='undore'){Q.rest(D.mat);const w=names(Q);const Q2=A.copy(v);Q2.rest(D.mat)();Q2.rest(D.mat);if(names(Q2)!==w)e.push(['되돌리고 다시 복원하면 다름',names(Q2).slice(-300),w.slice(-300)])}
+   else if(kind==='part'){const k=['rm','audit','kpi'].filter(()=>R2(2));if(k.length===3)k.pop();const E={mat:D.mat,rm:null,audit:null,kpi:null};k.forEach(x=>{E[x]=D[x];want[x]=wb[x]});nt='백업에 있는 것 '+k.join();Q.put(E)}
+   else if(kind==='solo'){const k=['rm','audit','kpi'][R2(3)];nt='이 화면만 복원 '+k;const s=P(J(D[k]));if(Q.MD.fit)Q.MD.fit(k,s,D.mat);Q.set(k,s);Q.boot();Q.all();want[k]=wb[k]}
+   else if(kind==='empty'){Q.set('mat',Object.assign(P(J(D.mat)),{rows:[],log:[],n:0,id:'m_new'}));Q.boot();Q.all();Q.rest(D.mat)}
+   X.check(Q).forEach(x=>e.push(x));if(kind!=='rawundo'&&kind!=='solo'){const h=Q.get('mat').rows.map(r=>r.memo),mm=D.mat.rows.filter(r=>r.memo&&!h.includes(r.memo));if(mm.length)e.push(['백업에 있던 줄이 없어짐',mm.length+'줄',mm.map(Q.MD.keyOf).slice(0,3).join(' ; ')])}if(kind==='rawundo'){const h=Q.get('mat').rows.map(r=>r.memo),mm=A.get('mat').rows.filter(r=>r.memo&&!h.includes(r.memo));if(mm.length)e.push(['되돌렸는데 줄이 없어짐',mm.length+'줄'])}if(kind!=='solo'){const pr={업체:r=>r.supplier,공장:r=>r.plant,종류:r=>r.category,원자재:r=>r.category+'/'+r.name},ix=p=>{const o={};p.get('mat').rows.forEach(r=>{if(r.memo)o[r.memo]=r});return o},a=ix(A),b=ix(B),q=ix(Q),ks=Object.keys(q).filter(k=>a[k]&&b[k]);for(const nm in pr){const f=pr[nm],hit=new Set();ks.forEach(x=>ks.forEach(y=>{if(x<y&&f(a[x])!==f(a[y])&&f(b[x])!==f(b[y])&&f(q[x])===f(q[y]))hit.add([f(a[x]),f(a[y])].sort().join('+')+' (백업에서는 '+[f(b[x]),f(b[y])].join('+')+') → '+f(q[x]))}));if(hit.size)e.push(['서로 다른 '+nm+'이 하나로 합쳐짐',[...hit].slice(0,2).join(' ; ')])}}{const g=a=>P(J(Q.get(a))),m=g('mat'),k=g('kpi'),r=g('rm'),u=g('audit');const tx=J([m.rows,m.lists,k.plants,k.vendors,r.materials,r.lists,r.issues,u.suppliers.map(s=>[s.name,s.materials]),u.lists,u.audits]);if(/~[a-z0-9]{8}/.test(tx))e.push(['임시 이름(~)이 남음',tx.match(/.{60}~[a-z0-9]{8}.{40}/)[0]])}notes(Q,NN).forEach(x=>e.push(x));const got=X.ids(Q);['rm','audit','kpi'].forEach(k=>{if(got[k]!==want[k])e.push(['기록 수가 다름 '+k,got[k],want[k]])});
+  }catch(x){e.push([String(x.message).slice(0,80)+(/고리/.test(x.message)?'':x.stack.split('\n')[1])])}
+  res[v]={e,nt};e.map(x=>x[0]).filter((x,i,a)=>a.indexOf(x)===i).forEach(x=>{cnt[v][x]=(cnt[v][x]||0)+1});});
+ const W0=res[VS[0]].e,kinds=[...new Set(W0.map(x=>x[0]))];
+ kinds.forEach(k=>{const c=VS.slice(1).map(v=>res[v].e.some(x=>x[0]===k)?'같음':(res[v].e.length?'딴문제':'괜찮음')).join('/');const key=k+' ['+c+']';ex[key]=(ex[key]||0)+1;if(ex[key]<=SHOW)console.log('#'+z+' '+key+'\n   '+W0.filter(x=>x[0]===k).slice(0,2).map(x=>x.join(' ')).join('\n   ')+'\n   처음: '+l0.join(' | ')+'\n   지금: '+la.join(' | ')+'\n   백업: '+lb.join(' | ')+' '+res[VS[0]].nt)});
+}
+console.log('==',kind,mode,sm||'',n+'판',Date.now()-t0+'ms','되돌리기 그대로/하나씩',X.rw.join('/'));VS.forEach(v=>console.log('  ',v,J(cnt[v])));console.log('  새 판의 문제가 ['+VS.slice(1).join('/')+']에서는:',J(ex,null,1));
