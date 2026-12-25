@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 TAGS = ('홈', '원자재', '이슈', 'AUDIT', 'KPI', 'AI연결', '엑셀', '공통코드')
 LIMIT = 600      # 한 묶음에 줄 수 있는 초
-TODAY = '2026-12-25'      # 시험 자료에 맞춘 '오늘'. today.js가 화면과 시험에 이 날짜를 준다
+TODAY = '2026-12-25'      # 시험 자료에 맞춘 '오늘'. hook.js가 화면과 시험에 이 날짜를 준다
 
 
 def load():
@@ -99,7 +99,7 @@ def main():
         prepare.prepare(work)
     log = os.path.join(work, 'log')
     os.makedirs(log, exist_ok=True)
-    env = dict(os.environ, LC_ALL='C.UTF-8', TZ='UTC', NODE_OPTIONS='--require ' + json.dumps(os.path.join(HERE, 'today.js'), ensure_ascii=False))
+    env = dict(os.environ, LC_ALL='C.UTF-8', TZ='UTC', NODE_OPTIONS='--require ' + json.dumps(os.path.join(HERE, 'hook.js'), ensure_ascii=False))
     if o.today != 'now':
         day = datetime.datetime.fromisoformat(o.today + 'T01:00:00+00:00')
         env['SQE_SHIFT'] = str(int((day.timestamp() - time.time()) * 1000))
@@ -135,6 +135,7 @@ def main():
         if len(res) % 50 == 0:
             print('  … %d/%d (%d초)' % (len(res), len(tests), time.time() - t0), flush=True)
 
+    signal.signal(signal.SIGTERM, signal.default_int_handler)      # 밖에서 멈춰도 띄운 시험을 남기지 않는다
     p = ThreadPoolExecutor(o.j)
     try:
         list(p.map(one, enumerate(tests, 1)))
