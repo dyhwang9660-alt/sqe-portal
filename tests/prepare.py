@@ -29,6 +29,7 @@ FILES = {
     'p2/s/m/base_audit.html': (V7, 'pages/audit.html'), 'p2/s/m/base_SQE_portal.html': (V7, 'SQE_portal.html'),
     'p2/s/f2/mat/v1.html': (V16, 'pages/materials.html'), 'p2/s/f2/rm/old_rm.html': (V16, 'pages/rm_issue_v2.html'),
     'p2/s/f1/kpi/orig_mcp.js': (V15, 'mcp/sqe_mcp.js'),
+    'rv24b/w/kv/pc/SQE_portal.html': (None, 'loader/SQE_portal.html'),
 }
 # 화면에서 꺼낸 코드. 폴더 → {이름: 판}
 CORES = {d: {'new': None, 'site': V16, 'prev': V15} for d in
