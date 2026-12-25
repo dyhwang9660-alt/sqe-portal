@@ -1,7 +1,7 @@
 /* 엑셀: 제조사가 있는 자료(seed2). 거른 파일의 어느 조각에도 상관없는 회사 이름이 없는지, 규격 검사용으로 저장 */
 const T=require('./h.js'),{ok}=T,fs=require('fs'),cp=require('child_process'),D=__dirname+'/xl';fs.mkdirSync(D,{recursive:true});
 const NAMES=['한빛케미칼','나래레진','라온포일','세진정밀','도담필러','가온글라스','미르포장','온새미테크','아토캠'];
-const parts=f=>{const n=cp.execSync('unzip -Z1 "'+f+'"').toString().trim().split('\n');return n.map(x=>[x,cp.execSync('unzip -p "'+f+'" "'+x.replace(/\[/g,'\\[').replace(/\]/g,'\\]')+'"',{maxBuffer:1<<27}).toString()])};
+const parts=f=>JSON.parse(cp.execFileSync('python3',['-I','-c',"import sys,json,zipfile;z=zipfile.ZipFile(sys.argv[1]);print(json.dumps([[n,z.read(n).decode('utf-8','replace')] for n in z.namelist()]))",f],{maxBuffer:1<<28}).toString());
 T.run('엑셀',async c=>{const p=await T.seeded(c,T.seed2);const a=await T.tab(c,'pages/audit.html#/data');
  await a.evaluate(()=>{const s=AU.supLike('아토캠');const q=(i,kind)=>({itemId:'L'+i,kind,sec:'기본',title:'t'+i,point:'',questions:[{text:'협력사 질문',answer:''}],score:3,note:''});AU.st.sheets.push({id:'k1',no:'CK-2026-001',supplierId:s.id,materials:['DICY 경화제'],kind:'QSA+QPA',purposeId:'regular',purpose:'정기 점검',date:'2026-11-20',ours:'홍OO',theirs:'정OO',auditId:null,items:[q(1,'QSA'),q(2,'QPA')]});AU.save()});await a.reload();await a.waitForTimeout(700);
  const dl=async(sel,n)=>{const [d]=await Promise.all([a.waitForEvent('download',{timeout:30000}),a.locator(sel).first().click()]);const f=D+'/'+n+'.xlsx';await d.saveAs(f);await a.waitForTimeout(300);return [f,d.suggestedFilename()]};

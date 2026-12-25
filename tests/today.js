@@ -2,11 +2,12 @@
    run.py가 NODE_OPTIONS로 모든 시험에 끼운다. SQE_SHIFT: 진짜 시각에 더할 밀리초. 시간은 그대로 흐른다 */
 const off = +process.env.SQE_SHIFT || 0;
 function shift(off) {
-  const D = Date, now = () => D.now() + off;
+  const D = Date, now = () => D.now() + off; let cur = now;      /* cur: 시험이 Date.now를 제 시계로 바꾸면 그것 */
   const X = new Proxy(D, {
     construct: (t, a, n) => Reflect.construct(t, a.length ? a : [now()], n === X ? t : n),
     apply: () => new D(now()).toString(),
-    get: (t, k) => k === 'now' ? now : Reflect.get(t, k)
+    get: (t, k) => k === 'now' ? cur : Reflect.get(t, k),
+    set: (t, k, v) => { if (k === 'now') cur = v; else t[k] = v; return true; }
   });
   D.prototype.constructor = X; globalThis.Date = X;
 }

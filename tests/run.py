@@ -12,7 +12,7 @@
   --today 날짜    시험할 때의 '오늘'. 기본은 시험 자료에 맞춘 날. now면 진짜 오늘
 
 실패가 하나라도 있으면 1로 끝난다. 시험마다의 글은 <시험할 자리>/log 에 남는다."""
-import argparse, datetime, json, os, re, subprocess, sys, tempfile, time
+import argparse, datetime, fcntl, json, os, re, signal, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,7 +39,7 @@ def judge(code, text, want):
         return '너무 오래 걸림'
     if code:
         return '끝난 값 %d: %s' % (code, last[:160])
-    m = re.search(r'^\s*(FAIL|ERR|NG|틀림)\b.*', text, re.M)
+    m = re.search(r'^\s*(FAIL|ERR|EXC|CON|NG|XX|틀림)\b.*', text, re.M)
     if m:
         return m[0].strip()[:200]
     m = re.search(r'실패 [1-9]\d*|errs [1-9]\d*', last)
@@ -49,13 +49,13 @@ def judge(code, text, want):
         m = re.search(r'\{.*\}', last)
         bad = [k for k in json.loads(m[0]) if not re.match(r'\.|판', k)] if m else ['셈이 없음']
         return ', '.join(bad) + ': ' + last[:160] if bad else ''
+    if want == '별':      # 어긋난 것만 '* '로 적는 무작위 시험
+        m = re.search(r'^\s+\* .*', text, re.M)
+        return m[0].strip()[:200] if m else '' if last == '0개, 실패 0' and len(text.split('\n')) > 1 else last[:200]
     if want:
         return '' if re.search(want, text, re.M) else '바른 끝줄이 아님: ' + last[:200]
-    if re.search(r'(?<!\d)0개, 실패 0', last):      # 어긋난 것만 '* '로 적는 무작위 시험
-        m = re.search(r'^\s+\* .*', text, re.M)
-        if m:
-            return m[0].strip()[:200]
-        return '' if len(text.split('\n')) > 1 else '아무것도 보지 않음'
+    if re.search(r'(?<!\d)0개, 실패 0', last):
+        return '아무것도 보지 않음'
     n = re.findall(r'(?<![\d/.\-])(\d+)/(\d+)(?![\d/])', last)
     if n:
         if any(a != b for a, b in n):
@@ -89,16 +89,28 @@ def main():
         print(len(tests), '묶음')
         return 0
     work = os.path.abspath(o.work)
+    lock = open(work + '.lock', 'w')
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit('다른 시험이 ' + work + ' 을 쓰고 있어요. 끝난 뒤에 돌리거나 --work 로 다른 폴더를 적어 주세요')
     if not (o.keep and os.path.exists(os.path.join(work, 'p2/repo'))):
         import prepare
         prepare.prepare(work)
     log = os.path.join(work, 'log')
     os.makedirs(log, exist_ok=True)
-    env = dict(os.environ, LC_ALL='C.UTF-8', TZ='UTC', NODE_OPTIONS='--require ' + json.dumps(os.path.join(HERE, 'today.js')))
+    env = dict(os.environ, LC_ALL='C.UTF-8', TZ='UTC', NODE_OPTIONS='--require ' + json.dumps(os.path.join(HERE, 'today.js'), ensure_ascii=False))
     if o.today != 'now':
         day = datetime.datetime.fromisoformat(o.today + 'T01:00:00+00:00')
         env['SQE_SHIFT'] = str(int((day.timestamp() - time.time()) * 1000))
-    res, t0 = [], time.time()
+    res, t0, live = [], time.time(), set()
+
+    def end(pid):
+        live.discard(pid)
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
     print('%d묶음을 %d갈래로 돌려요. 자리: %s' % (len(tests), o.j, work), flush=True)
 
     def one(it):
@@ -106,10 +118,15 @@ def main():
         s = time.time()
         f = os.path.join(log, '%03d.txt' % i)
         with open(f, 'wb') as h:
+            p = subprocess.Popen(['bash', '-c', t['cmd']], cwd=os.path.join(work, t['dir']), env=env, stdout=h, stderr=subprocess.STDOUT, start_new_session=True)
+            live.add(p.pid)
             try:
-                code = subprocess.run(['bash', '-c', t['cmd']], cwd=os.path.join(work, t['dir']), env=env, stdout=h, stderr=subprocess.STDOUT, timeout=LIMIT).returncode
+                code = p.wait(LIMIT)
             except subprocess.TimeoutExpired:
                 code = 124
+            finally:
+                end(p.pid)      # 시험이 띄운 것까지 함께. 남으면 다음 시험이 그것과 이야기한다
+                p.wait()
         text = open(f, encoding='utf-8', errors='replace').read()
         why = judge(code, text, t['want'])
         res.append(why)
@@ -118,8 +135,14 @@ def main():
         if len(res) % 50 == 0:
             print('  … %d/%d (%d초)' % (len(res), len(tests), time.time() - t0), flush=True)
 
-    with ThreadPoolExecutor(o.j) as p:
+    p = ThreadPoolExecutor(o.j)
+    try:
         list(p.map(one, enumerate(tests, 1)))
+    except KeyboardInterrupt:
+        p.shutdown(wait=False, cancel_futures=True)
+        for x in list(live):
+            end(x)
+        sys.exit('멈췄어요')
     bad = sum(map(bool, res))
     print('통과 %d · 실패 %d (%d초)' % (len(res) - bad, bad, time.time() - t0))
     return 1 if bad else 0

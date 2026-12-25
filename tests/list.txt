@@ -3,7 +3,7 @@
 121|원자재,이슈,AUDIT,KPI,엑셀|p2/s/f3c|node same.js|
 100|공통코드|rv23/data|node same.js 3 100|판 \d+ .*(다름 0|\{\})$
 80|공통코드|rv23/data|node fz2.js 3 80|판 \d+ .*(다름 0|\{\})$
-80|공통코드|rv23/data|node rs.js 3 80|
+80|공통코드|rv23/data|node rs.js 3 80|^판 \d+ 한 것 [1-9]\d* \{\}$
 75|원자재,이슈,AUDIT,KPI,엑셀|p2/s/f3c|node t25.js|
 73|원자재,KPI|p2/s/f2/kpi|node mk2.js|
 67|홈,원자재,이슈,AUDIT,KPI,공통코드|rv23/halt|node t1.js site|
@@ -22,24 +22,24 @@
 54|홈,원자재,이슈,AUDIT,KPI|p2/s/w/mat|node t7.js|
 53|원자재|p2/s/w/mat|node t17.js 23|
 52|원자재|p2/s/w/mat|node t17.js 21|
-51|원자재|p2/s/rvA|node fz.js f32|
-51|원자재|p2/s/rvA|node fz.js f52|
+51|원자재|p2/s/rvA|node fz.js f32|별
+51|원자재|p2/s/rvA|node fz.js f52|별
 51|원자재|p2/s/f1c/mat|node fz.js 951 12|
 51|원자재|p2/s/w/mat|node t17.js 22|
-50|원자재|p2/s/rvA|node fz.js f61|
-49|홈,원자재,이슈,AUDIT,KPI|p2/s/rvC|node yx.js P s4100|
-49|원자재|p2/s/rvC|env RICH=1 ALL=1 node fx.js s133|
-49|원자재,AUDIT,KPI|p2/s/rvC|node yf.js T s2300|
-49|원자재,AUDIT,KPI|p2/s/rvC|node yx.js T s1100|
-49|원자재|p2/s/rvC|env RICH=1 ALL=1 node fx.js s132|
-49|홈,원자재,이슈,AUDIT,KPI|p2/s/rvC|node yf.js P s2500|
+50|원자재|p2/s/rvA|node fz.js f61|별
+49|홈,원자재,이슈,AUDIT,KPI|p2/s/rvC|node yx.js P s4100|별
+49|원자재|p2/s/rvC|env RICH=1 ALL=1 node fx.js s133|별
+49|원자재,AUDIT,KPI|p2/s/rvC|node yf.js T s2300|별
+49|원자재,AUDIT,KPI|p2/s/rvC|node yx.js T s1100|별
+49|원자재|p2/s/rvC|env RICH=1 ALL=1 node fx.js s132|별
+49|홈,원자재,이슈,AUDIT,KPI|p2/s/rvC|node yf.js P s2500|별
 49|원자재|p2/s/w/mat|node t12.js s121|
 49|원자재|p2/s/w/mat|node t12.js s123|
 48|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/home|node d1.js|
 48|원자재,이슈|p2/s/f3c|node t19.js|
 48|원자재|p2/s/w/mat|env RICH=1 node t12.js s124|
 48|원자재|p2/s/w/mat|node t12.js s122|
-47|원자재|p2/s/rvC|env RICH=1 ALL=1 node fx.js s131|
+47|원자재|p2/s/rvC|env RICH=1 ALL=1 node fx.js s131|별
 46|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/kpi|env OFF=1 node z1.js|
 46|원자재|p2/s/w/mat|env RICH=1 node t12.js s126|
 45|원자재|p2/s/w/mat|env RICH=1 node t12.js s125|
@@ -400,14 +400,14 @@
 6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/mat|node r5.js|
 6|원자재,AUDIT|p2/s/f2/audit|node t6.js|
 6|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|node num.js|
-6|원자재|p2/s/rvC|node z1.js xl|
+6|원자재|p2/s/rvC|node z1.js xl|별
 6|홈,원자재,이슈,AUDIT,KPI,공통코드|rv24b/w/kv|node g5.js 5|
 6|KPI|p2/s/f1b/kpi|node s1.js|
 6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/rm|node s8.js calm|
 6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/rm|node s8.js phone|
 6|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/rm|node s8.js wide|
 6|원자재|p2/s/rvC|node x6.js|
-6|원자재|p2/s/rvC|node z1.js xl s4100 5|
+6|원자재|p2/s/rvC|node z1.js xl s4100 5|별
 6|공통코드|p2/s/md|node fork.js md.js 42 700|
 5|공통코드|p2/s/v14|bash chk.sh rp free 600 101|
 5|공통코드|p2/s/v14|bash chk.sh rp free 600 102|
@@ -415,6 +415,7 @@
 5|공통코드|p2/s/v14|bash chk.sh rp merge 600 102|
 5|공통코드|p2/s/v14|bash chk.sh rp reuse 600 101|
 5|원자재|p2/s/w/mat|node t8.js|
+5|원자재|p2/s/w/mat|env ONE=1 SEEDS=1,2,3,5,6,7,8 node t8.js|
 5|원자재,이슈|p2/s/f2/rm|node t2.js a|
 5|원자재,이슈|p2/s/f2/rm|node t2.js d|
 5|원자재,이슈|p2/s/f2/rm|node t6.js d|
@@ -427,11 +428,11 @@
 5|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s9.js|
 5|원자재,AUDIT|p2/s/f2/audit|node t7.js|
 5|원자재,이슈,엑셀|p2/s/f2/rm|node t4.js 2|
-5|원자재|p2/s/rvC|node z1.js win|
+5|원자재|p2/s/rvC|node z1.js win|별
 5|공통코드|p2/s/md|node t.js 951|
 5|공통코드|p2/s/md|node t.js 952|
 5|공통코드|p2/s/md|node t.js 953|
-5|공통코드|p2/s/rv5/md|node sc.js NEW pp free 300 21|어긋난 판 [0-2] 
+5|공통코드|p2/s/rv5/md|node sc.js NEW pp free 300 21| 29\d판, 어긋난 판 [0-2] 
 4|공통코드|p2/s/v14|bash chk.sh rp reuse 600 102|
 4|원자재|p2/s/w/mat|node t11.js imp|
 4|원자재,이슈|p2/s/f2/rm|node t2.js b|
@@ -441,7 +442,7 @@
 4|원자재,이슈,엑셀|p2/s/f2/rm|node t7.js a|
 4|원자재,이슈|p2/s/f2/rm|node t7.js c|
 4|원자재|p2/s/f3b|node bmo.js|
-4|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/me|node race.js|같음 true$
+4|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/me|node race.js|파일 KPI에 37 [1-9]\d* · 저장된 KPI에 37 [1-9]\d* · 같음 true$
 4|원자재,이슈|p2/s/f1/rm|node n3b.js|
 4|원자재|p2/s/rv5/md|env VER=new node t6.js|
 4|원자재|p2/s/rvC|node x7.js|
@@ -450,7 +451,7 @@
 4|원자재|p2/s/v10/r|env VER=new T=row node b1.js|
 4|원자재,이슈,엑셀|p2/s/f2/rm|node t4.js 1|
 4|공통코드|p2/s/md|node fork.js md.js 41 700|
-4|공통코드|p2/s/rv5/md|node sc.js NEW rawsolo reuse 300 21|어긋난 판 [0-2] 
+4|공통코드|p2/s/rv5/md|node sc.js NEW rawsolo reuse 300 21| 29\d판, 어긋난 판 [0-2] 
 4|원자재,공통코드|p2/s/v12/r|env VER=new node br2.js|
 3|홈,원자재,이슈,AUDIT,KPI|p2/s/w/it|node it.js first|[1-9]\d*개$
 3|원자재,이슈|p2/s/f2/rm|node t7.js b|
@@ -460,7 +461,7 @@
 3|원자재|p2/s/v10/r|env VER=new T=hand node b1.js|
 3|원자재|p2/s/v10/r|env VER=new T=swap node b1.js|
 3|원자재,공통코드|p2/s/v12/r|env VER=new node br4.js|
-3|공통코드|p2/s/rv5/md|node sc.js NEW full free 300 21|어긋난 판 0 
+3|공통코드|p2/s/rv5/md|node sc.js NEW full free 300 21| 29\d판, 어긋난 판 0 
 1|원자재|p2/s/f3b|node n2.js|
 1|원자재|p2/s/f3b|node swp.js|
 1|공통코드|p2/s/f1/mat|node x1.js|

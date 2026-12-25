@@ -9,4 +9,4 @@ r=await a.call('add_issue_progress',{no:done.no,text:'다시 끝',status:'완료
 r=await a.call('add_issue_progress',{no:done.no,text:'또 열림',status:'진행중'});s=await last();ok(s&&s.closeDate==='','이력으로 되돌려도 비움 '+JSON.stringify(s));
 r=await a.call('update_issue',{no:open.no,status:'완료'});s=await last();ok(s&&s.closeDate&&s.closeDate!=='2026-01-05','옛 완료일이 다시 나오지 않음 '+JSON.stringify(s)+' '+(r.err||''));
 r=await a.call('add_issue_progress',{no:open.no,text:'글만'});s=await last();ok(s&&!('closeDate' in s),'글만 더하면 그대로 '+JSON.stringify(s));
-}catch(e){console.log('시험 오류',e.stack)}a.c.kill();console.log(n+'개, 실패 '+bad)})()`);
+}catch(e){bad++;console.log('FAIL 시험 오류',e.stack)}a.c.kill();console.log(n+'개, 실패 '+bad)})()`);
