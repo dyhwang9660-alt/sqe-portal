@@ -1937,7 +1937,7 @@ var MD = (function () {
 
   /* 바꾼 일들(l)을 차례로 적용한다. 목록이 통째로 바뀌면서 옮겨진 줄들(t)은 AUDIT·KPI의 기록을 한꺼번에 옮긴 뒤에 하나씩 정리한다 */
   function play(app, st, d, l, c) {
-    var i = 0, j; c = c || Ctx(d); function moved(o, t) { return !!o && o.op === 'row' && !!t && o.t === t; }
+    var i = 0, j; c = c || Ctx(d); c.ops = l; function moved(o, t) { return !!o && o.op === 'row' && !!t && o.t === t; }
     while (i < l.length) {
       for (j = i + 1; moved(l[i], l[i].t) && moved(l[j], l[i].t);) j++;
       if (moved(l[i], l[i].t)) shift(app, st, l.slice(i, j), c);
@@ -1974,7 +1974,7 @@ var MD = (function () {
       if (hasRec(st, e.v.id) || !st.vendors.some(function (x) { return x !== e.v && x.plant === e.q && same(x.name, e.v.name); })) kpMove(st, e.v, e.q, e.v.name);
       else { drop(st.vendors, e.v); bury(st, 'v', key2(e.f.plant, e.v.name), e.v, { id: e.id, to: e.t }, c); }
       if (e.v.plant !== e.q && e.v.plant !== e.p) e.v.plant = e.p;
-      i = st.md && st.md.bin && st.md.bin['v' + key2(e.t.plant, e.v.name)]; if (i && e.o.t && e.v.plant === e.q && !e.v.from && !e.v.to && (c.d.log.some(function (o) { return o.op === 'del' && o.id === i.r && o.t === e.o.t; }) || c.d.rows.some(function (r) { return r.id === i.r && same(r.supplier, e.v.name) && same(r.plant, e.t.plant); })) && !Object.keys(st.rec || {}).some(function (m) { return st.rec[m][e.v.id] && (i.from && m < i.from || i.to && m > i.to); })) { e.v.from = i.from || ''; e.v.to = i.to || ''; }      /* 같은 복원에서 지운 줄이 비운 자리거나 비웠던 줄도 함께 돌아왔으면 그 공장의 평가 기간을 이어받는다. 이미 평가한 달이 기간 밖으로 나가면 이어받지 않는다 */
+      i = st.md && st.md.bin && st.md.bin['v' + key2(e.t.plant, e.v.name)]; if (i && e.o.t && e.v.plant === e.q && !e.v.from && !e.v.to && (c.ops.some(function (o) { return o.op === 'del' && o.id === i.r && o.t === e.o.t; }) || c.d.rows.some(function (r) { return r.id === i.r && same(r.supplier, e.v.name) && same(r.plant, e.t.plant); })) && !Object.keys(st.rec || {}).some(function (m) { return st.rec[m][e.v.id] && (i.from && m < i.from || i.to && m > i.to); })) { e.v.from = i.from || ''; e.v.to = i.to || ''; }      /* 같은 복원에서 지운 줄이 비운 자리거나 비웠던 줄도 함께 돌아왔으면 그 공장의 평가 기간을 이어받는다. 이미 평가한 달이 기간 밖으로 나가면 이어받지 않는다 */
     }, function (e) { e.v.plant = uid('~'); });
   }
 
