@@ -17,7 +17,7 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const PORTAL_ORIGINS = ['https://dyhwang9660-alt.github.io', 'null', 'file://'];   // null·file:// 은 업데이트 파일로 연 포털
 const DATA = process.env.SQE_MCP_DATA || path.join(__dirname, 'sqe_mcp_data');
 const OLD_PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];    // initialize로 시작하는 방식
@@ -87,7 +87,7 @@ function hello(client, take) {
   S.seen = Date.now();
   return { sid: S.sid, acked: S.acked, version: VERSION, log: S.log.slice(-30) };
 }
-/* raw data(원자재·업체 목록)는 읽기만 한다. 품목코드와 거래 종료를 공장까지 맞춰 보는 데 쓰는 칸만 둔다. 보내지 않는 포털도 있다 */
+/* raw data(원자재 목록)는 읽기만 한다. 품목코드와 거래 종료를 공장까지 맞춰 보는 데 쓰는 칸만 둔다. 지금 포털은 보내지 않는다. 그래서 어느 공급사가 어느 제조사의 것을 납품하는지는 모른다(NOMAKER) */
 const MAT_KEEP = ['category', 'name', 'supplier', 'plant', 'itemCode', 'off'];
 function push(b) {
   S.seen = Date.now();
@@ -280,24 +280,29 @@ function rmNoClose(vals, status) {      // 끝나지 않은 이슈에 완료일�
   if (trim(vals.closeDate)) throw new Bad('진행 중인 이슈에는 완료일을 적을 수 없습니다. 완료로 함께 바꿔야 완료일을 적을 수 있습니다 (status: 완료)' + askUser);
   delete vals.closeDate;
 }
+/* 이슈의 supplier는 납품하는 회사(공급사), AUDIT의 suppliers는 만드는 회사(제조사)다. 공급사를 고르지 않은 이슈에는 포털이 NOSUP을 적어 둔다.
+   저장된 값은 예전 그대로이고 보이는 글만 '공급사 미지정'이다. 받을 때는 예전 말('협력사 미지정')도 받는다 */
+const NOSUP = '(협력사 미지정)';
+const supText = v => (v === NOSUP ? '공급사 미지정' : v);
+const supValue = v => (/^\(?(협력사|공급사)미지정\)?$/.test(norm(v)) ? NOSUP : trim(v));
+const NOMAKER = '이슈에는 제조사(만드는 회사)가 적혀 있지 않습니다. 제조사를 물으면 짐작하지 말고, 여기서는 알 수 없으니 포털의 원자재 raw data에서 확인하라고 답하세요';
 const rmHist = it => order(it.history || [], h => [str(h.date), h.ts || 0]);
 
 function rmRow(st, it) {
   const m = rmMat(st, it), h = rmHist(it).filter(x => x.text).pop();
-  return slim({ '번호': it.no, '등록일': it.reportDate, '상태': rmStatus(it), '구분': it.source, '원자재 종류': m.category, '원자재': m.name, '협력사': it.supplier, '공장': it.plant, '이슈 유형': it.issueType, '심각도': it.severity,
+  return slim({ '번호': it.no, '등록일': it.reportDate, '상태': rmStatus(it), '구분': it.source, '원자재 종류': m.category, '원자재': m.name, '공급사': supText(it.supplier), '공장': it.plant, '이슈 유형': it.issueType, '심각도': it.severity,
     '담당자': it.owner, '8D': it.report8d, '완료일': rmClosed(it), '이슈 내역': clip(it.description), '최신 진행': h ? clip(h.date + ' ' + h.text) : '', '샘플': it.sample ? true : null });
 }
 function rmFilter(st, a) {
   return order((st.issues || []).filter(it => {
     const m = rmMat(st, it);
-    if (a.query && !wordsIn(a.query, [m.category, m.name].concat(plain(Object.assign({}, it, { closeDate: rmClosed(it) })), (it.history || []).map(h => h.text)))) return false;
-    return same(rmStatus(it), a.status) && same(m.category, a.category) && like(m.name, a.material) && like(it.supplier, a.supplier) &&
+    if (a.query && !wordsIn(a.query, [m.category, m.name, supText(it.supplier)].concat(plain(Object.assign({}, it, { closeDate: rmClosed(it) })), (it.history || []).map(h => h.text)))) return false;
+    return same(rmStatus(it), a.status) && same(m.category, a.category) && like(m.name, a.material) && (like(it.supplier, a.supplier) || like(supText(it.supplier), supText(supValue(a.supplier)))) &&
       ['source', 'plant', 'issueType', 'severity', 'report8d'].every(k => same(it[k], a[k])) && like(it.owner, a.owner) && inRange(it.reportDate, a);
   }), i => [str(i.reportDate), str(i.no)], true);
 }
 
-/* 이 원자재·협력사·공장의 raw data 줄. 포털의 MD.codeOf와 같은 규칙: 공장이 맞는 줄, 없으면 공장을 적지 않은 줄. 이슈에 공장이 없으면 모든 공장 */
-const NOSUP = '(협력사 미지정)';
+/* 이 원자재·공급사·공장의 raw data 줄. 포털의 MD.codeOf와 같은 규칙: 공장이 맞는 줄, 없으면 공장을 적지 않은 줄. 이슈에 공장이 없으면 모든 공장 */
 function rawRows(m, sup, plant) {
   const key = r => [r.category, r.name, r.supplier].map(norm).join('|'), want = key({ category: m.category, name: m.name, supplier: sup === NOSUP ? '' : sup });
   const l = ((S.snap.mat || {}).rows || []).filter(r => key(r) === want);
@@ -308,21 +313,21 @@ function rawRows(m, sup, plant) {
 const rmSup = (m, name) => (m.suppliers || []).find(x => norm(x.name) === norm(name)) || {};
 function rmCode(m, it) {
   if (S.snap.mat) return rawRows(m, it.supplier, it.plant).map(r => trim(r.itemCode)).filter((v, i, l) => v && l.indexOf(v) === i).join(', ');
-  const v = trim(rmSup(m, it.supplier).code);      // raw data를 받지 못했으면 협력사에 하나만 적힌 것밖에 모른다
+  const v = trim(rmSup(m, it.supplier).code);      // raw data를 받지 못했으면 공급사에 하나만 적힌 것밖에 모른다
   return v && v + ' (공장마다 다를 수 있음)';
 }
 /* 거래가 끝난 곳인지. 끝났으면 어디까지 끝났는지 적은 말 */
 function rmEnded(m, it) {
-  if (rmSup(m, it.supplier).off) return it.supplier + '은(는) 이 원자재의 거래가 모두 종료된 협력사입니다';
+  if (rmSup(m, it.supplier).off) return supText(it.supplier) + '은(는) 이 원자재의 거래가 모두 종료된 공급사입니다';
   const l = rawRows(m, it.supplier, it.plant);
-  return l.length && l.every(r => r.off) ? it.supplier + '은(는) ' + (trim(it.plant) || '모든 공장') + '에서 이 원자재의 거래가 종료된 협력사입니다' : '';
+  return l.length && l.every(r => r.off) ? supText(it.supplier) + '은(는) ' + (trim(it.plant) || '모든 공장') + '에서 이 원자재의 거래가 종료된 공급사입니다' : '';
 }
 const T = {};      // AI가 쓰는 도구들
 T.search_issues = a => { const st = state('rm'); return page(rmFilter(st, a), a, it => rmRow(st, it)); };
 
 T.get_issue = a => {
   const st = state('rm'), it = byNo(st.issues, a.no, '이슈'), m = rmMat(st, it), empty = [];
-  const out = { '번호': it.no, '원자재 종류': m.category, '원자재': m.name, '협력사': it.supplier, '거래 종료': rmEnded(m, it), '품목코드': rmCode(m, it) };
+  const out = { '번호': it.no, '원자재 종류': m.category, '원자재': m.name, '공급사': supText(it.supplier), '거래 종료': rmEnded(m, it), '품목코드': rmCode(m, it) };
   rmFields(st).forEach(f => {
     const v = f.key === 'status' ? rmStatus(it) : f.key === 'closeDate' ? rmClosed(it) : f.type === 'check' ? (it[f.key] ? '예' : '아니요') : it[f.key];
     if (v == null || v === '') empty.push(f.label); else out[f.label] = v;
@@ -349,10 +354,10 @@ function rmMaterial(st, a, ops) {
   return m;
 }
 function rmSupplier(m, name, code, allowNew, ops) {
-  name = trim(name);
+  name = supValue(name);
   const sups = m.suppliers || [], hit = sups.find(x => norm(x.name) === norm(name));
   if (hit) return hit.name;
-  if (sups.length && !allowNew) throw new Bad('"' + m.name + '"의 협력사에 "' + name + '"이(가) 없습니다. 등록된 협력사: ' + sups.map(x => x.name).join(', ') + '. 새 협력사가 맞으면 사용자에게 확인한 뒤 allow_new=true로 보내 주세요');
+  if (sups.length && !allowNew) throw new Bad('"' + m.name + '"의 공급사에 "' + supText(name) + '"이(가) 없습니다. 등록된 공급사: ' + sups.map(x => supText(x.name)).join(', ') + '. 새 공급사가 맞으면 사용자에게 확인한 뒤 allow_new=true로 보내 주세요');
   ops.push({ coll: 'materials', id: m.id, push: { suppliers: { name: name, code: trim(code) } } });
   return name;
 }
@@ -371,7 +376,7 @@ T.create_issue = async a => {
   Object.keys(vals).forEach(k => { if (vals[k] !== '' || (k !== 'status' && k !== 'reportDate')) it[k] = vals[k]; });
   rmNoClose(vals, it.status);
   const miss = fields.filter(f => f.required && f.type !== 'check' && !(f.key === 'closeDate' && it.status !== '완료') && onForm(st.layout, f.key) && !trim(it[f.key])).map(f => f.label)
-    .concat([['material', '원자재(material)'], ['supplier', '협력사(supplier)']].filter(x => !trim(a[x[0]])).map(x => x[1]));
+    .concat([['material', '원자재(material)'], ['supplier', '공급사(supplier)']].filter(x => !trim(a[x[0]])).map(x => x[1]));
   if (miss.length) throw new Bad('꼭 필요한 항목이 빠졌습니다: ' + miss.join(', ') + askUser);
   const m = rmMaterial(st, a, ops);
   it.supplier = rmSupplier(m, a.supplier, a.itemCode, flag(a.allow_new), ops);
@@ -380,23 +385,23 @@ T.create_issue = async a => {
   it.no = nextNo('RM', it.reportDate, st.issues);
   it.createdAt = it.updatedAt = stamp();
   ops.push({ coll: 'issues', id: it.id, add: it });
-  const done = await commit('rm', ops, it.no + ' 등록', clip([m.name, it.supplier, it.description].join(' · ')));
+  const done = await commit('rm', ops, it.no + ' 등록', clip([m.name, supText(it.supplier), it.description].join(' · ')));
   const now = S.snap.rm || st; it = find(now.issues, it.id) || it;      // 포털이 번호를 다시 매겼을 수 있다
   const end = rmEnded(rmMat(now, it), it);      // 남은 재고에서 나온 이슈일 수 있어 막지 않고 알리기만 한다
-  return slim({ '결과': it.no + ' 등록. ' + done, '거래 종료': end && end + '. 이슈는 그대로 등록했습니다. 협력사가 맞는지 사용자에게 알려 주세요', '등록 내용': rmRow(now, it) });
+  return slim({ '결과': it.no + ' 등록. ' + done, '거래 종료': end && end + '. 이슈는 그대로 등록했습니다. 공급사가 맞는지 사용자에게 알려 주세요', '등록 내용': rmRow(now, it) });
 };
 
 T.update_issue = async a => {
   const st = state('rm'), ops = [], it = byNo(st.issues, a.no, '이슈'), fields = rmFields(st), vals = rmValues(st, a), note = [], ch = {}, m0 = rmMat(st, it);
   const m = trim(a.material) ? rmMaterial(st, a, ops) : m0;
-  if (m.id !== m0.id || trim(a.supplier)) vals.supplier = m.id ? rmSupplier(m, a.supplier || it.supplier, a.itemCode, flag(a.allow_new), ops) : trim(a.supplier);
+  if (m.id !== m0.id || trim(a.supplier)) vals.supplier = m.id ? rmSupplier(m, a.supplier || it.supplier, a.itemCode, flag(a.allow_new), ops) : supValue(a.supplier);
   if (m.id !== m0.id) { vals.materialId = m.id; note.push(diff('원자재', m0.name, m.name)); }
   rmNoClose(vals, has(vals, 'status') ? vals.status : rmStatus(it));
   fields.forEach(f => { if (f.required && has(vals, f.key) && !trim(vals[f.key])) throw new Bad(f.label + '은(는) 꼭 입력하는 항목이라 비울 수 없습니다'); });
   Object.keys(vals).forEach(k => { const old = k === 'status' ? rmStatus(it) : k === 'closeDate' ? rmClosed(it) : has(it, k) ? it[k] : vals[k] === false ? false : ''; if (vals[k] !== old) ch[k] = vals[k]; });
   if (!Object.keys(ch).length && !ops.length) throw new Bad('바뀌는 내용이 없습니다. 고칠 항목과 새 값을 보내 주세요');
   const name = {}; fields.forEach(f => { name[f.key] = f.label; });
-  Object.keys(ch).forEach(k => { if (k !== 'materialId') note.push(diff(name[k] || '협력사', k === 'closeDate' ? rmClosed(it) : it[k], ch[k])); });
+  Object.keys(ch).forEach(k => { if (k !== 'materialId') note.push(k === 'supplier' ? diff('공급사', supText(it[k]), supText(ch[k])) : diff(name[k] || k, k === 'closeDate' ? rmClosed(it) : it[k], ch[k])); });
   const op = { coll: 'issues', id: it.id, set: ch };
   if (has(ch, 'status')) {
     if (ch.status !== '완료') ch.closeDate = '';      // 진행 중이면 완료일이 없다. 다시 완료하면 그날이 완료일
@@ -426,12 +431,14 @@ const AU_BASE = [
   { key: 'date', label: '시행일', type: 'date', required: 1 }, { key: 'endDate', label: '종료일', type: 'date' },
   { key: 'type', label: 'AUDIT 유형', type: 'list', list: 'types' }, { key: 'scope', label: '범위', type: 'list', list: 'scopes' },
   { key: 'purpose', label: '목적', type: 'list', list: 'purposes' }, { key: 'topic', label: 'AUDIT 주제', type: 'text' },
-  { key: 'ours', label: '당사 참석자', type: 'text' }, { key: 'theirs', label: '협력사 참석자', type: 'text' }, { key: 'result', label: '판정', type: 'result' },
+  { key: 'ours', label: '당사 참석자', type: 'text' }, { key: 'theirs', label: '제조사 참석자', type: 'text' }, { key: 'result', label: '판정', type: 'result' },
   { key: 'score', label: '점수', type: 'number' }, { key: 'full', label: '만점', type: 'number' }, { key: 'summary', label: '주요 내용', type: 'textarea' },
   { key: 'nextDate', label: '다음 AUDIT 예정일', type: 'date' }, { key: 'memo', label: '메모 · 보고서 파일 위치', type: 'text' }];
 
 const cfgOf = st => (st && st.cfg) || {};
-const auFields = st => (cfgOf(st).fields || AU_BASE).filter(f => ['supplier', 'mats', 'findings'].indexOf(f.type) < 0);
+/* 제조사로 부르기 전에 저장한 구성(v4가 없다)의 예전 기본 이름은 새 이름으로 보인다. 포털의 AUDIT 화면과 같은 규칙 */
+const auFields = st => (cfgOf(st).fields || AU_BASE).filter(f => ['supplier', 'mats', 'findings'].indexOf(f.type) < 0)
+  .map(f => (f.key === 'theirs' && f.label === '협력사 참석자' && !cfgOf(st).v4 ? Object.assign({}, f, { label: '제조사 참석자' }) : f));
 function auOptions(st, f) {
   const ls = (st && st.lists) || {};
   if (f.type === 'result') return ls.results || ['PASS', 'FAIL'];
@@ -451,7 +458,7 @@ function auCats(st, x) {
 const undone = x => (x.findings || []).filter(f => f.status !== '완료');
 
 function auRow(st, x) {
-  return slim({ '번호': x.no, '시행일': x.date, '협력사': supName(st, x), '원자재': (x.materials || []).join(', '), '유형': x.type, '범위': x.scope, '목적': x.purpose, '판정': x.result || '판정 전',
+  return slim({ '번호': x.no, '시행일': x.date, '제조사': supName(st, x), '원자재': (x.materials || []).join(', '), '유형': x.type, '범위': x.scope, '목적': x.purpose, '판정': x.result || '판정 전',
     '점수': x.score === '' || x.score == null ? '' : x.score + '/' + (x.full || 100), '지적': (x.findings || []).length || null, '미완료 지적': undone(x).length || null, '주요 내용': clip(x.summary), '다음 예정일': x.nextDate, '샘플': x.sample ? true : null });
 }
 function auFilter(st, a) {
@@ -465,12 +472,12 @@ T.search_audits = a => { const st = state('audit'); return page(auFilter(st, a),
 
 function findRow(st, x, i, f, own) {
   const due = str(f.due), late = f.status !== '완료' && /^\d{4}-\d\d-\d\d$/.test(due) ? Math.round((Date.parse(today()) - Date.parse(due)) / 864e5) : 0;
-  return slim(Object.assign(own ? {} : { 'AUDIT 번호': x.no, '협력사': supName(st, x), '시행일': x.date },
+  return slim(Object.assign(own ? {} : { 'AUDIT 번호': x.no, '제조사': supName(st, x), '시행일': x.date },
     { '지적 번호': i + 1, '내용': f.text, '등급': f.grade, '개선 기한': due, '상태': f.status, '개선 내용': f.action, '기한 지남': late > 0 ? late + '일' : '' }));
 }
 T.get_audit = a => {
   const st = state('audit'), x = byNo(st.audits, a.no, 'AUDIT'), empty = [];
-  const out = { '번호': x.no, '협력사': supName(st, x), '원자재': (x.materials || []).join(', '), '원자재 종류': auCats(st, x).join(', ') };
+  const out = { '번호': x.no, '제조사': supName(st, x), '원자재': (x.materials || []).join(', '), '원자재 종류': auCats(st, x).join(', ') };
   auFields(st).forEach(f => {
     let v = auGet(x, f.key);
     if (f.type === 'check') v = v ? '예' : '아니요';
@@ -483,12 +490,12 @@ T.get_audit = a => {
 };
 
 function auSupplier(st, name, allowNew, ops) {
-  if (!trim(name)) throw new Bad('협력사(supplier)를 적어 주세요');
+  if (!trim(name)) throw new Bad('제조사(supplier)를 적어 주세요');
   const sups = st.suppliers || [], hit = sups.find(x => norm(name) === norm(x.name) || (x.code && norm(name) === norm(x.code)));
   if (hit) return hit;
   if (!allowNew) {
     const near = closeTo(name, sups.map(x => x.name));
-    throw new Bad('등록된 협력사에 "' + name + '"이(가) 없습니다.' + (near.length ? ' 비슷한 이름: ' + near.join(', ') + '.' : '') + ' 새 협력사가 맞으면 사용자에게 확인한 뒤 allow_new=true로 보내 주세요');
+    throw new Bad('AUDIT에 등록된 제조사에 "' + name + '"이(가) 없습니다.' + (near.length ? ' 비슷한 이름: ' + near.join(', ') + '.' : '') + ' AUDIT은 납품하는 공급사가 아니라 만드는 제조사로 적습니다. 새 제조사가 맞으면 사용자에게 확인한 뒤 allow_new=true로 보내 주세요');
   }
   const x = { id: uid('s'), name: trim(name), code: '', chemical: true, contact: '', memo: '', materials: [] };
   ops.push({ coll: 'suppliers', id: x.id, add: x });
@@ -539,7 +546,7 @@ T.create_audit = async a => {
   const miss = (cfgOf(st).fields || []).filter(f => { const v = auGet(x, f.key); return f.required && f.key !== 'supplierId' && onForm(cfgOf(st).layout, f.key) && (v == null || v === '' || v === false || (Array.isArray(v) && !v.length)); }).map(f => f.label);
   if (miss.length) throw new Bad('꼭 필요한 항목이 빠졌습니다: ' + miss.join(', ') + askUser);
   x.no = nextNo('AU', x.date, st.audits);
-  // 같은 달, 같은 협력사의 남은 일정이 하나면 이어서 완료로 (포털에서 등록할 때와 같음)
+  // 같은 달, 같은 제조사의 남은 일정이 하나면 이어서 완료로 (포털에서 등록할 때와 같음)
   const plans = (st.plans || []).filter(p => p.supplierId === sup.id && p.ym === x.date.slice(0, 7) && ['예정', '일정 지남'].indexOf(planState(st, p)) >= 0);
   let link = '';
   if (plans.length === 1) {
@@ -558,7 +565,7 @@ T.update_audit = async a => {
   let sup = auSup(st, x.supplierId);
   if (trim(a.supplier)) {
     sup = auSupplier(st, a.supplier, allowNew, ops);
-    if (sup.id !== x.supplierId) { ch.supplierId = sup.id; note.push(diff('협력사', supName(st, x), sup.name)); }
+    if (sup.id !== x.supplierId) { ch.supplierId = sup.id; note.push(diff('제조사', supName(st, x), sup.name)); }
   }
   if (has(a, 'materials')) {
     const mats = auMaterials(st, sup, a.materials || [], a.category, allowNew, ops), old = x.materials || [];
@@ -606,7 +613,7 @@ T.search_findings = a => { const st = state('audit'); return page(findingRows(st
 
 function planRow(st, p) {
   const au = p.auditId ? find(st.audits, p.auditId) : null;
-  return slim({ 'plan_id': p.id, '월': p.ym, '방문일': p.date || '미정', '종료일': p.endDate, '협력사': supName(st, p), '원자재': (p.materials || []).join(', '), '구분': p.kind, '주제': p.topic, '참석자': p.ours, '비고': p.memo,
+  return slim({ 'plan_id': p.id, '월': p.ym, '방문일': p.date || '미정', '종료일': p.endDate, '제조사': supName(st, p), '원자재': (p.materials || []).join(', '), '구분': p.kind, '주제': p.topic, '참석자': p.ours, '비고': p.memo,
     '상태': planState(st, p), 'AUDIT 번호': au && au.no, '샘플': p.sample ? true : null });
 }
 function planFilter(st, a) {
@@ -657,7 +664,7 @@ T.search_suppliers = a => {
   const rows = (st.suppliers || []).filter(x => { const ms = x.materials || []; return wordsIn(a.query, [x.name, x.code, x.contact, x.memo].concat(ms.map(m => m.name))) && (!a.category || ms.some(m => same(m.category, a.category))); });
   return page(order(rows, x => [str(x.name)]), a, x => {
     const al = audits.filter(y => y.supplierId === x.id), nx = plans.find(p => p.supplierId === x.id && planState(st, p) === '예정');
-    return slim({ '협력사': x.name, '거래 종료': x.off ? '모든 원자재의 거래가 종료된 협력사입니다' : '', '업체코드': x.code, '담당': x.contact, '메모': x.memo,
+    return slim({ '제조사': x.name, '거래 종료': x.off ? '모든 원자재의 거래가 종료된 제조사입니다' : '', '공급사코드': x.code, '담당': x.contact, '메모': x.memo,
       '원자재': (x.materials || []).map(m => { const s = [m.category, m.off && !x.off ? '거래 종료' : ''].filter(Boolean).join(', '); return m.name + (s ? ' (' + s + ')' : ''); }), 'AUDIT 횟수': al.length,
       '최근 AUDIT': al[0] ? [al[0].no, al[0].date, al[0].result || '판정 전'].join(' ') : '', '다음 일정': nx ? nx.date || nx.ym : '', '샘플': x.sample ? true : null });
   });
@@ -665,10 +672,10 @@ T.search_suppliers = a => {
 
 // ---------------------------------------------------------------- 함께 쓰는 것
 const GROUPS = {
-  issues: { month: '월', status: '상태', category: '원자재 종류', material: '원자재', supplier: '협력사', source: '구분', plant: '공장', issueType: '이슈 유형', severity: '심각도', owner: '담당자', report8d: '8D' },
-  audits: { month: '월', result: '판정', supplier: '협력사', type: '유형', scope: '범위', purpose: '목적', category: '원자재 종류' },
-  findings: { grade: '등급', status: '상태', supplier: '협력사', month: '월' },
-  plans: { month: '월', state: '상태', supplier: '협력사', kind: '구분' }
+  issues: { month: '월', status: '상태', category: '원자재 종류', material: '원자재', supplier: '공급사', source: '구분', plant: '공장', issueType: '이슈 유형', severity: '심각도', owner: '담당자', report8d: '8D' },
+  audits: { month: '월', result: '판정', supplier: '제조사', type: '유형', scope: '범위', purpose: '목적', category: '원자재 종류' },
+  findings: { grade: '등급', status: '상태', supplier: '제조사', month: '월' },
+  plans: { month: '월', state: '상태', supplier: '제조사', kind: '구분' }
 };
 T.summarize = a => {
   const what = a.what, by = a.group_by, g = has(GROUPS, str(what)) ? GROUPS[what] : null, n = {};
@@ -678,7 +685,7 @@ T.summarize = a => {
   const st = state(what === 'issues' ? 'rm' : 'audit');
   if (what === 'issues') {
     rows = rmFilter(st, a);
-    key = { month: i => str(i.reportDate).slice(0, 7), status: rmStatus, category: i => rmMat(st, i).category, material: i => rmMat(st, i).name }[by];
+    key = { month: i => str(i.reportDate).slice(0, 7), status: rmStatus, category: i => rmMat(st, i).category, material: i => rmMat(st, i).name, supplier: i => supText(i.supplier) }[by];
   } else if (what === 'audits') {
     rows = auFilter(st, a);
     key = { month: x => str(x.date).slice(0, 7), result: x => x.result || '판정 전', supplier: x => supName(st, x), category: x => auCats(st, x) }[by];
@@ -702,10 +709,10 @@ T.portal_info = () => {
   const form = (st, fields, options, layout) => fields(st).map(f => slim({ '항목': f.key, '이름': f.label, '필수': f.required ? true : null, '등록 창에 없음': onForm(layout, f.key) ? null : true, '선택지': options(st, f) }));
   const out = { '오늘': today(), '포털': live() ? '열려 있음' : '닫혀 있음 (자료는 ' + (S.synced || '알 수 없음') + ' 기준)' };
   if (rm) out['원자재 issue'] = { '이슈': rm.issues.length, '진행중': rm.issues.filter(i => rmStatus(i) === '진행중').length, '원자재 종류': (rm.lists || {}).categories,
-    '원자재': (rm.materials || []).slice(0, 300).map(m => [m.category, m.name, (m.suppliers || []).map(x => x.name).join(', ')].join(' | ')), '입력 항목': form(rm, rmFields, rmOptions, rm.layout) };
+    '원자재': (rm.materials || []).slice(0, 300).map(m => [m.category, m.name, (m.suppliers || []).map(x => supText(x.name)).join(', ')].join(' | ')), '입력 항목': form(rm, rmFields, rmOptions, rm.layout) };
   if (au) {
     const ls = au.lists || {};
-    out.AUDIT = { 'AUDIT': au.audits.length, '일정': (au.plans || []).length, '협력사': (au.suppliers || []).map(x => x.name), '원자재 종류': ls.categories, '지적 등급': ls.grades, '지적 상태': ls.fstatus, '일정 구분': ls.planKinds,
+    out.AUDIT = { 'AUDIT': au.audits.length, '일정': (au.plans || []).length, '제조사': (au.suppliers || []).map(x => x.name), '원자재 종류': ls.categories, '지적 등급': ls.grades, '지적 상태': ls.fstatus, '일정 구분': ls.planKinds,
       '입력 항목': form(au, auFields, auOptions, cfgOf(au).layout) };
   }
   return out;
@@ -728,39 +735,39 @@ function tools() {
   const dates = { date_from: P('이 날짜부터. YYYY-MM-DD'), date_to: P('이 날짜까지. YYYY-MM-DD') };
   const allow = { allow_new: P('등록돼 있지 않은 이름을 새로 만들 때만 true. 먼저 사용자에게 확인하세요', 'boolean') };
   const fd = { text: P('지적 내용'), grade: P('등급'), due: P('개선 기한. YYYY-MM-DD'), status: P('상태 (예: 개선 중, 완료)'), action: P('개선 내용') };
-  const mats = { materials: P('원자재 이름들 (그 협력사에 등록된 원자재)', 'array', { items: { type: 'string' } }) };
-  const rmF = { status: P('진행중 또는 완료'), category: P('원자재 종류'), material: P('원자재 이름 일부'), supplier: P('협력사 이름 일부'), source: P('구분 (예: VOC, 수입검사 불량)'), plant: P('공장'),
+  const mats = { materials: P('원자재 이름들 (그 제조사에 등록된 원자재)', 'array', { items: { type: 'string' } }) };
+  const rmF = { status: P('진행중 또는 완료'), category: P('원자재 종류'), material: P('원자재 이름 일부'), supplier: P('공급사(납품하는 회사) 이름 일부. 제조사 이름으로는 찾을 수 없습니다'), source: P('구분 (예: VOC, 수입검사 불량)'), plant: P('공장'),
     issueType: P('이슈 유형'), severity: P('심각도: 상, 중, 하'), owner: P('담당자'), report8d: P('8D 상태: 미요청, 요청, 회신완료') };
-  const auF = { supplier: P('협력사 이름 일부'), material: P('원자재 이름 일부'), type: P('AUDIT 유형 일부'), result: P('판정: PASS, FAIL, 판정 전 등') };
+  const auF = { supplier: P('제조사(만드는 회사) 이름 일부'), material: P('원자재 이름 일부'), type: P('AUDIT 유형 일부'), result: P('판정: PASS, FAIL, 판정 전 등') };
   const catNew = { category: P('원자재 종류. 새 원자재일 때 필요') }, openOnly = P('개선이 끝나지 않은 지적이 있는 것만', 'boolean');
   const t = (name, title, description, props, required, write) => ({ name: name, title: title, description: description, inputSchema: { type: 'object', properties: Object.assign.apply(null, [{}].concat(props)), required: required || [] },
     annotations: { title: title, readOnlyHint: !write, destructiveHint: false, idempotentHint: !write, openWorldHint: false } });
   return [
-    t('portal_info', '포털 구성 보기', '입력 항목·필수 여부·선택지, 등록된 원자재와 협력사 이름, 전체 건수를 봅니다. 등록하기 전에 정확한 이름과 선택지를 확인할 때 쓰세요.', []),
-    t('search_issues', '원자재 이슈 찾기', '원자재 품질 이슈를 조건으로 찾습니다. 최근 등록일 순입니다.', [{ query: P('찾을 말. 번호·내용·Lot·진행 이력까지 찾고, 띄어 쓰면 모두 들어 있는 것만 나옵니다') }, rmF, dates, lim]),
-    t('get_issue', '원자재 이슈 자세히', '이슈 한 건의 모든 항목과 진행 이력을 봅니다.', [{ no: P('이슈 번호. 예: RM-2026-001') }], ['no']),
+    t('portal_info', '포털 구성 보기', '입력 항목·필수 여부·선택지, 등록된 원자재와 공급사(이슈)·제조사(AUDIT) 이름, 전체 건수를 봅니다. 등록하기 전에 정확한 이름과 선택지를 확인할 때 쓰세요.', []),
+    t('search_issues', '원자재 이슈 찾기', '원자재 품질 이슈를 조건으로 찾습니다. 최근 등록일 순입니다. ' + NOMAKER + '.', [{ query: P('찾을 말. 번호·내용·Lot·진행 이력까지 찾고, 띄어 쓰면 모두 들어 있는 것만 나옵니다') }, rmF, dates, lim]),
+    t('get_issue', '원자재 이슈 자세히', '이슈 한 건의 모든 항목과 진행 이력을 봅니다. ' + NOMAKER + '.', [{ no: P('이슈 번호. 예: RM-2026-001') }], ['no']),
     t('create_issue', '원자재 이슈 등록', '새 이슈를 등록합니다. 번호는 자동으로 매깁니다. 모르는 값은 지어내지 말고 사용자에게 물어보세요.',
-      [{ material: P('원자재 이름 (필수)'), category: P('원자재 종류. 같은 이름이 여러 종류에 있거나 새 원자재일 때 필요'), supplier: P('협력사 이름 (필수)'), itemCode: P('품목코드 (새 협력사일 때)') }, formProps(rm, rmFields, rmOptions, rl, true), allow], ['material', 'supplier', 'description'], true),
+      [{ material: P('원자재 이름 (필수)'), category: P('원자재 종류. 같은 이름이 여러 종류에 있거나 새 원자재일 때 필요'), supplier: P('공급사(납품하는 회사) 이름 (필수)'), itemCode: P('품목코드 (새 공급사일 때)') }, formProps(rm, rmFields, rmOptions, rl, true), allow], ['material', 'supplier', 'description'], true),
     t('update_issue', '원자재 이슈 수정', '이슈의 항목을 고칩니다. 보낸 항목만 바뀝니다. 진행 상황을 덧붙일 때는 add_issue_progress를 쓰세요.',
-      [{ no: P('이슈 번호'), material: P('바꿀 원자재 이름'), category: P('원자재 종류'), supplier: P('바꿀 협력사 이름') }, formProps(rm, rmFields, rmOptions, rl, false), allow], ['no'], true),
+      [{ no: P('이슈 번호'), material: P('바꿀 원자재 이름'), category: P('원자재 종류'), supplier: P('바꿀 공급사 이름') }, formProps(rm, rmFields, rmOptions, rl, false), allow], ['no'], true),
     t('add_issue_progress', '이슈 진행 이력 추가', '이슈에 진행 내용을 한 줄 더합니다. 상태도 함께 바꿀 수 있습니다.',
       [{ no: P('이슈 번호'), text: P('진행 내용'), date: P('날짜. 비우면 오늘'), status: P('바꿀 상태: 진행중 또는 완료'), author: P('작성자. 비우면 AI') }], ['no', 'text'], true),
-    t('search_audits', 'AUDIT 이력 찾기', '협력사 AUDIT 이력을 조건으로 찾습니다. 최근 시행일 순입니다.', [{ query: P('찾을 말. 번호·내용·지적사항까지 찾습니다') }, auF, { open_only: openOnly }, dates, lim]),
+    t('search_audits', 'AUDIT 이력 찾기', '제조사 AUDIT 이력을 조건으로 찾습니다. 최근 시행일 순입니다.', [{ query: P('찾을 말. 번호·내용·지적사항까지 찾습니다') }, auF, { open_only: openOnly }, dates, lim]),
     t('get_audit', 'AUDIT 자세히', 'AUDIT 한 건의 모든 항목과 지적사항을 봅니다.', [{ no: P('AUDIT 번호. 예: AU-2026-001') }], ['no']),
-    t('create_audit', 'AUDIT 이력 등록', '다녀온 AUDIT을 등록합니다. 같은 달 그 협력사의 일정이 하나면 자동으로 완료 처리됩니다. 앞으로의 일정은 save_plan을 쓰세요. 모르는 값은 지어내지 말고 사용자에게 물어보세요.',
-      [{ supplier: P('협력사 이름 (필수)') }, catNew, { findings: P('지적사항들', 'array', { items: { type: 'object', properties: fd, required: ['text'] } }) }, mats, formProps(au, auFields, auOptions, al, true), allow], ['supplier', 'date'], true),
+    t('create_audit', 'AUDIT 이력 등록', '다녀온 AUDIT을 등록합니다. 같은 달 그 제조사의 일정이 하나면 자동으로 완료 처리됩니다. 앞으로의 일정은 save_plan을 쓰세요. 모르는 값은 지어내지 말고 사용자에게 물어보세요.',
+      [{ supplier: P('제조사(만드는 회사) 이름 (필수)') }, catNew, { findings: P('지적사항들', 'array', { items: { type: 'object', properties: fd, required: ['text'] } }) }, mats, formProps(au, auFields, auOptions, al, true), allow], ['supplier', 'date'], true),
     t('update_audit', 'AUDIT 이력 수정', 'AUDIT의 항목을 고칩니다. 보낸 항목만 바뀝니다. 지적사항은 save_finding으로 고칩니다.',
-      [{ no: P('AUDIT 번호'), supplier: P('바꿀 협력사 이름') }, catNew, mats, formProps(au, auFields, auOptions, al, false), allow], ['no'], true),
+      [{ no: P('AUDIT 번호'), supplier: P('바꿀 제조사 이름') }, catNew, mats, formProps(au, auFields, auOptions, al, false), allow], ['no'], true),
     t('search_findings', '지적사항 찾기', 'AUDIT 지적사항을 개선 기한이 빠른 순으로 봅니다. 기본은 개선이 끝나지 않은 것만 나옵니다.',
-      [{ query: P('찾을 말'), supplier: P('협력사 이름 일부'), grade: P('등급'), open_only: P('개선이 끝나지 않은 것만 (기본 true)', 'boolean'), overdue_only: P('개선 기한이 지난 것만', 'boolean') }, dates, lim]),
+      [{ query: P('찾을 말'), supplier: P('제조사 이름 일부'), grade: P('등급'), open_only: P('개선이 끝나지 않은 것만 (기본 true)', 'boolean'), overdue_only: P('개선 기한이 지난 것만', 'boolean') }, dates, lim]),
     t('save_finding', '지적사항 추가·수정', 'AUDIT에 지적사항을 더하거나 고칩니다. finding_no를 비우면 새로 더합니다.', [{ audit_no: P('AUDIT 번호'), finding_no: P('고칠 지적 번호 (get_audit에 나오는 번호)', 'integer') }, fd], ['audit_no'], true),
-    t('search_plans', 'AUDIT 일정 찾기', 'AUDIT 일정을 봅니다.', [{ month_from: P('이 달부터. YYYY-MM'), month_to: P('이 달까지. YYYY-MM'), supplier: P('협력사 이름 일부'), state: P('예정, 일정 지남, 완료, 취소') }, lim]),
+    t('search_plans', 'AUDIT 일정 찾기', 'AUDIT 일정을 봅니다.', [{ month_from: P('이 달부터. YYYY-MM'), month_to: P('이 달까지. YYYY-MM'), supplier: P('제조사 이름 일부'), state: P('예정, 일정 지남, 완료, 취소') }, lim]),
     t('save_plan', 'AUDIT 일정 등록·수정', 'AUDIT 일정을 새로 넣거나 고칩니다. plan_id를 비우면 새로 넣습니다.',
-      [{ plan_id: P('고칠 일정 (search_plans에 나오는 값)'), supplier: P('협력사 이름 (새 일정이면 필수)'), month: P('예정 월. YYYY-MM. 방문일이 미정일 때'), date: P('방문일. YYYY-MM-DD'), end_date: P('종료일 (여러 날일 때)'), kind: P('구분 (예: 정기, 승인)'),
+      [{ plan_id: P('고칠 일정 (search_plans에 나오는 값)'), supplier: P('제조사 이름 (새 일정이면 필수)'), month: P('예정 월. YYYY-MM. 방문일이 미정일 때'), date: P('방문일. YYYY-MM-DD'), end_date: P('종료일 (여러 날일 때)'), kind: P('구분 (예: 정기, 승인)'),
         topic: P('AUDIT 주제'), ours: P('당사 참석자'), memo: P('비고'), cancel: P('true면 취소로 표시, false면 취소를 풂', 'boolean') }, catNew, mats, allow], [], true),
-    t('search_suppliers', '협력사 찾기', '협력사와 담당·원자재·거래 종료 여부·AUDIT 횟수·최근 결과를 봅니다.', [{ query: P('협력사·원자재·담당자 이름 일부'), category: P('원자재 종류') }, lim]),
-    t('summarize', '건수 집계', '이슈·AUDIT·지적사항·일정을 월, 협력사, 상태 등으로 묶어 건수를 셉니다. 개수나 추이를 물으면 이걸 쓰세요.',
-      [{ what: P('무엇을 셀지', 'string', { enum: Object.keys(GROUPS) }), group_by: P('무엇으로 묶을지. ' + Object.keys(GROUPS).map(k => k + ': ' + Object.keys(GROUPS[k]).join(', ')).join(' / ')), query: P('찾을 말') }, rmF, auF, { open_only: P('개선이 끝나지 않은 지적만', 'boolean') }, dates], ['what', 'group_by'])
+    t('search_suppliers', '제조사 찾기', 'AUDIT을 하는 제조사(만드는 회사)와 담당·원자재·거래 종료 여부·AUDIT 횟수·최근 결과를 봅니다. 이슈의 공급사(납품하는 회사)는 portal_info의 원자재 목록에 있습니다. 어느 공급사가 이 제조사의 것을 납품하는지는 여기서 알 수 없습니다.', [{ query: P('제조사·원자재·담당자 이름 일부'), category: P('원자재 종류') }, lim]),
+    t('summarize', '건수 집계', '이슈·AUDIT·지적사항·일정을 월, 회사, 상태 등으로 묶어 건수를 셉니다. 개수나 추이를 물으면 이걸 쓰세요.',
+      [{ what: P('무엇을 셀지', 'string', { enum: Object.keys(GROUPS) }), group_by: P('무엇으로 묶을지. ' + Object.keys(GROUPS).map(k => k + ': ' + Object.keys(GROUPS[k]).join(', ')).join(' / ') + '. supplier는 issues에서는 공급사, 나머지에서는 제조사'), query: P('찾을 말') }, rmF, auF, { supplier: P('회사 이름 일부. issues는 공급사, 나머지는 제조사') }, { open_only: P('개선이 끝나지 않은 지적만', 'boolean') }, dates], ['what', 'group_by'])
   ];
 }
 
@@ -769,8 +776,9 @@ class RpcError extends Error {
   constructor(code, msg, status, data) { super(msg); this.body = { code: code, message: msg }; if (data) this.body.data = data; this.status = status || 200; }
 }
 const INFO = { name: 'sqe-portal', title: '동욱용 포털', version: VERSION };
-const GUIDE = '동욱용 포털의 원자재 품질 이슈와 협력사 AUDIT 자료를 조회·등록·수정합니다. 등록이나 수정을 하기 전에 바꿀 내용을 사용자에게 보여 주고 확인받으세요. ' +
-  '모르는 값은 지어내지 말고 물어보세요. 삭제는 할 수 없으니 포털에서 직접 하도록 안내하세요. "샘플" 표시가 있는 것은 연습용 가상 자료입니다.';
+const GUIDE = '동욱용 포털의 원자재 품질 이슈와 제조사 AUDIT 자료를 조회·등록·수정합니다. 등록이나 수정을 하기 전에 바꿀 내용을 사용자에게 보여 주고 확인받으세요. ' +
+  '모르는 값은 지어내지 말고 물어보세요. 삭제는 할 수 없으니 포털에서 직접 하도록 안내하세요. ' +
+  '이슈의 공급사는 납품하는 회사, AUDIT의 제조사는 만드는 회사라 서로 다를 수 있습니다. 어느 공급사가 어느 제조사의 것을 납품하는지는 여기로 오지 않으니, 물으면 짐작하지 말고 모른다고 답한 뒤 포털의 원자재 raw data에서 확인하라고 안내하세요. "샘플" 표시가 있는 것은 연습용 가상 자료입니다.';
 
 async function rpc(method, params, modern) {
   const extra = modern ? { resultType: 'complete' } : {}, fresh = modern ? { resultType: 'complete', ttlMs: 0, cacheScope: 'private' } : {};
