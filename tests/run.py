@@ -39,7 +39,9 @@ def judge(code, text, want):
         return '너무 오래 걸림'
     if code:
         return '끝난 값 %d: %s' % (code, last[:160])
-    m = re.search(r'^\s*(FAIL|ERR|EXC|CON|NG|XX|틀림)\b.*', text, re.M)
+    if not last:
+        return '적은 글이 없음'
+    m = re.search(r'^\s*((FAIL|ERR|EXC|CON|NG|XX|X|틀림)\b|!!).*', text, re.M)
     if m:
         return m[0].strip()[:200]
     m = re.search(r'실패 [1-9]\d*|errs [1-9]\d*', last)
@@ -54,7 +56,7 @@ def judge(code, text, want):
         return m[0].strip()[:200] if m else '' if last == '0개, 실패 0' and len(text.split('\n')) > 1 else last[:200]
     if want:
         return '' if re.search(want, text, re.M) else '바른 끝줄이 아님: ' + last[:200]
-    if re.search(r'(?<!\d)0개, 실패 0', last):
+    if re.search(r'(?<!\d)0(번|개)( 확인)?( 중|,) 실패 0|통과 0 실패 0|(?<![\d/.\-])0/0(?![\d/])', last):
         return '아무것도 보지 않음'
     n = re.findall(r'(?<![\d/.\-])(\d+)/(\d+)(?![\d/])', last)
     if n:
@@ -77,24 +79,27 @@ def main():
     a.add_argument('--today', default=TODAY)
     o = a.parse_args()
     tests = load()
-    tags = [w for w in o.what if w in TAGS]
-    parts = [w for w in o.what if w not in TAGS]
+
+    def fits(t, w):      # 화면 이름(kpi처럼 적어도 된다)이거나, 폴더/명령·폴더/파일에 들어 있는 글자
+        return w.upper() in map(str.upper, t['tags']) or w in t['dir'] + '/' + t['cmd'] or w in t['dir'] + '/' + re.sub(r'^.*?(\S+\.(js|py|sh))', r'\1', t['cmd'])
+    no = [w for w in o.what if not any(fits(t, w) for t in tests)]
+    if no:
+        sys.exit(', '.join(no) + ' 에 맞는 시험이 없어요. 화면 이름은 ' + ' '.join(TAGS) + ' 이에요')
     if o.what:
-        tests = [t for t in tests if set(tags) & set(t['tags']) or any(p in t['dir'] + '/' + t['cmd'] or p in t['dir'] + '/' + re.sub(r'^.*?(\S+\.(js|py|sh))', r'\1', t['cmd']) for p in parts)]
-    if not tests:
-        sys.exit('맞는 시험이 없어요. 화면 이름은 ' + ' '.join(TAGS) + ' 이에요')
+        tests = [t for t in tests if any(fits(t, w) for w in o.what)]
     if o.list:
         for t in tests:
             print('%4d초  %-28s %s : %s' % (t['sec'], ','.join(t['tags']), t['dir'], t['cmd']))
         print(len(tests), '묶음')
         return 0
     work = os.path.abspath(o.work)
+    os.makedirs(os.path.dirname(work), exist_ok=True)
     lock = open(work + '.lock', 'w')
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         sys.exit('다른 시험이 ' + work + ' 을 쓰고 있어요. 끝난 뒤에 돌리거나 --work 로 다른 폴더를 적어 주세요')
-    if not (o.keep and os.path.exists(os.path.join(work, 'p2/repo'))):
+    if not (o.keep and os.path.exists(os.path.join(work, '.done'))):
         import prepare
         prepare.prepare(work)
     log = os.path.join(work, 'log')
@@ -135,7 +140,9 @@ def main():
         if len(res) % 50 == 0:
             print('  … %d/%d (%d초)' % (len(res), len(tests), time.time() - t0), flush=True)
 
-    signal.signal(signal.SIGTERM, signal.default_int_handler)      # 밖에서 멈춰도 띄운 시험을 남기지 않는다
+    for s in (signal.SIGTERM, signal.SIGHUP):      # 밖에서 멈추거나 터미널을 닫아도 띄운 시험을 남기지 않는다. nohup이면 그대로 돈다
+        if signal.getsignal(s) != signal.SIG_IGN:
+            signal.signal(s, signal.default_int_handler)
     p = ThreadPoolExecutor(o.j)
     try:
         list(p.map(one, enumerate(tests, 1)))

@@ -1,4 +1,4 @@
 /* 고친 사본을 진짜 캐시에서: 새로고침 뒤 네 화면 모두, 그리고 예전 껍데기 안의 새 화면에서 [새로고침] */
-const K=require('./k.js');const {t}=K;const S=require('./srv.js').start(8792),U='http://127.0.0.1:8792/';
+const K=require('./k.js');const {t}=K;const S=require('./srv.js').start(0),U='http://127.0.0.1:'+S.s.address().port+'/';
 K.run(async b=>{S.ver='site';const cx=await b.newContext({viewport:{width:1440,height:1000}});const p=await cx.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>console.log('ERR',e.message));await p.goto(U+'x.html');await p.evaluate(o=>{localStorage.clear();Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))},K.seed());
  await p.goto(U+'SQE_portal.html#/home');await p.waitForTimeout(2500);S.ver='new';S.log=[];await p.reload();await p.waitForTimeout(2000);for(const h of ['mat/list','rm/issues','audit','kpi']){await K.nav(p,'#/app/'+h,1800);const k=h.split('/')[0],f=K.fr(p,k);t(k+' 판 2, 안 멈춤',await f.evaluate(()=>MD.V)===2&&!(await K.halt(p))&&!(await K.halt(f)))}console.log(S.log.join(' | '));S.s.close()});

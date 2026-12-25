@@ -19,4 +19,4 @@ for(const seed of process.argv.slice(2).map(Number)){let s=seed;const R=k=>{s=(s
   const u=p.locator('#toast [data-act="undo"]');if(!await u.count()){bad++;console.log('FAIL 되돌리기 없음',seed,i,await p.innerText('#toast'));continue}await u.click();await p.waitForTimeout(150);const z=await snap(p);if(z!==a){bad++;console.log('FAIL 되돌리기',seed,i,'\n',a.slice(0,1500),'\n',z.slice(0,1500))}
   if(R(2)){await e.first().click().catch(()=>{});await p.waitForTimeout(100);const f=p.locator('[data-em="from"][data-i="0"]');if(await f.count()&&await f.isEnabled()){await f.fill('2026-02');if(await p.locator('#ok').isEnabled())await p.click('#ok')}await p.waitForTimeout(100)}
  }if(er.length){bad++;console.log('FAIL 오류',er.slice(0,3))}await p.close()}
-console.log(n+'번, 실패 '+bad);await b.close()})();
+if(!n){bad++;console.log('FAIL 한 번도 못 함')}console.log(n+'번, 실패 '+bad);await b.close()})();

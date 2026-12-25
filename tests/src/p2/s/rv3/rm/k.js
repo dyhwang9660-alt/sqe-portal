@@ -14,7 +14,7 @@ exports.run=async(name,fn)=>{const b=await chromium.launch(),t0=Date.now(),errs=
   fill:()=>p.evaluate(()=>{localStorage.removeItem('zz');let lo=0,hi=12<<20;while(hi-lo>1){const m=(lo+hi)>>1;try{localStorage.setItem('zz','x'.repeat(m));lo=m}catch(e){hi=m}}localStorage.setItem('zz','x'.repeat(lo));return lo}),
   free:()=>p.evaluate(()=>localStorage.removeItem('zz'))};
  await fn(api)}catch(e){bad++;console.log('  !! '+e.stack.split('\n').slice(0,6).join('\n'))}
- if(errs.length){bad++;console.log('  X 화면 오류',errs.slice(0,5))}await b.close();console.log('-- '+(n-bad)+'/'+n+' '+(Date.now()-t0)+'ms')};
+ if(errs.length){bad++;console.log('  X 화면 오류',errs.slice(0,5))}await b.close();console.log('-- '+(n-bad)+'/'+n+' '+(Date.now()-t0)+'ms');if(bad)process.exitCode=1};
 const put=exports.put=(f,s,v)=>f.evaluate(([s,v])=>{const e=document.querySelector(s);if(!e)throw new Error('없음 '+s);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))},[s,v]);
 exports.toast=p=>p.evaluate(()=>{const t=document.querySelector('#toast');return t&&/show/.test(t.className)?t.textContent:''});
 exports.fr=(p,k)=>p.frames().find(f=>f.url().includes({mat:'materials.html',rm:'rm_issue_v2',audit:'audit.html',kpi:'kpi.html'}[k]));

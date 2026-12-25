@@ -1,7 +1,7 @@
 /* 연결5: AI 연결에서 진행 중인 이슈의 완료일. 이 PC 안(127.0.0.1)에서만 켠다 */
 const fs=require('fs'),cp=require('child_process'),http=require('http');const S='@WORK@/p2/s',V=process.env.VER||'new',FILE=V==='old'?__dirname+'/old/mcp/sqe_mcp.js':'@WORK@/p2/repo/mcp/sqe_mcp.js';
 const snap=()=>JSON.parse(fs.readFileSync(S+'/aud/lA/snap.json','utf8'));let bad=0,n=0;const ok=(c,t,x)=>{n++;if(!c)bad++;console.log((c?'ok   ':'FAIL ')+t+(x===undefined?'':' → '+(typeof x==='string'?x:JSON.stringify(x)).slice(0,420)))};
-const port=V==='old'?18971:18970,Dd=__dirname+'/mcpd'+port;fs.rmSync(Dd,{recursive:true,force:true});fs.mkdirSync(Dd,{recursive:true});fs.writeFileSync(Dd+'/config.json',JSON.stringify({key:'testkey',port,lan:false}));
+const port=18794,Dd=__dirname+'/mcpd'+port;fs.rmSync(Dd,{recursive:true,force:true});fs.mkdirSync(Dd,{recursive:true});fs.writeFileSync(Dd+'/config.json',JSON.stringify({key:'testkey',port,lan:false}));
 const c=cp.spawn('node',[FILE],{env:Object.assign({},process.env,{SQE_MCP_DATA:Dd})});
 const req=(p,b)=>new Promise((y,z)=>{const s=JSON.stringify(b),r=http.request({host:'127.0.0.1',port,path:p,method:'POST',headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(s)}},x=>{let t='';x.on('data',d=>t+=d);x.on('end',()=>y({code:x.statusCode,j:JSON.parse(t||'{}')}))});r.on('error',z);r.end(s)});
 let id=0;const portal=(a,b)=>req('/portal/testkey/'+a,Object.assign({client:'c1'},b)),call=async(name,args)=>{const r=await req('/mcp/testkey',{jsonrpc:'2.0',id:++id,method:'tools/call',params:{name,arguments:args||{}}});const t=r.j.result.content[0].text;return r.j.result.isError?{err:t}:JSON.parse(t)};

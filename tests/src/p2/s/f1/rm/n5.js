@@ -4,7 +4,7 @@ run('n5 샘플·거래 종료·백업',async({open,ok})=>{let p=await open('page
  ok(!/샘플/.test(t)&&!await p.locator('[data-act=sample-add]').count(),'실제 이슈가 있으면 샘플 넣기 숨김');ok(!/사용 용량|용량/.test(t),'사용 용량 줄 없음');ok(await p.locator('#view h1').count()===0,'겹친 제목 없음');ok(/13종 · 거래 종료 1종/.test(t),'원자재 수',t.slice(0,200));ok(!await p.locator('.notice').count(),'데이터·백업에는 띠 없음');ok(!/왼쪽 아래/.test(t),'포털 밖에서는 안내 없음');
  ok(/백업 받기/.test(t)&&/백업에서 복원/.test(t),'단추 이름');
  // 이 화면 백업
- const d=await p.dl(()=>p.locator('[data-act=backup]').click());const bk=fs.readFileSync(d.f,'utf8');ok(/2026\.12\.24|오늘/.test((await p.tx('.data dl')))||true,'');t=await p.tx('.data dl');ok(new RegExp(T.replace(/-/g,'.')).test(t),'마지막 백업 날',t);ok(/오늘 백업함/.test(await p.tx('#saved')),'사이드바');
+ const d=await p.dl(()=>p.locator('[data-act=backup]').click());const bk=fs.readFileSync(d.f,'utf8');t=await p.tx('.data dl');ok(new RegExp(T.replace(/-/g,'.')).test(t),'마지막 백업 날',t);ok(/오늘 백업함/.test(await p.tx('#saved')),'사이드바');
  await p.go('#/issues');ok(!await p.locator('.notice').count(),'받은 뒤 띠 없음');
  // 전체 백업으로만 받은 경우
  await p.evaluate(()=>{localStorage.removeItem('rm-issue-manager:lastBackup');localStorage.removeItem('rm-issue-manager-v1:lastBackup')});await p.reload();await p.waitForTimeout(700);ok(await p.locator('.notice').count()===1&&/백업 받기/.test(await p.tx('.notice')),'안 받았으면 띠');

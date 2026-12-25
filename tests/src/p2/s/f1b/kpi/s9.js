@@ -8,5 +8,5 @@ const K=require('./k.js'),{ok}=K;K.go(async cx=>{await cx.seed(K.seedx);
  /* 열 때 맞춘 것이 저장되지 않음 */
  p=await cx.open('blank',200);await p.evaluate(()=>{const d=JSON.parse(localStorage['sqe-kpi-v1']);delete d.md;d.vendors.push({id:'zz1',name:'새로온업체'.repeat(60),plant:d.plants[0].id,cats:[],from:'2026-01',to:''});localStorage['sqe-kpi-v1']=JSON.stringify(d)});await K.fill(p);
  const q=await cx.open('host?%23/score',1500);f=q.K();const L=await q.evaluate(()=>window.L.map(x=>x.sqe+(x.on===undefined?'':':'+x.on)));const t=await f.evaluate(()=>document.querySelector('#notice').textContent);console.log('     포털이 들은 말',L.join(' '),'| 띠:',t.slice(0,30));
- ok(L.includes('unsaved:true')===/저장하지 못한/.test(t),'열 때부터 저장하지 못하면 띠와 포털 알림이 같음');
+ ok(L.includes('unsaved:true')&&/저장하지 못한/.test(t),'열 때부터 저장하지 못하면 띠와 포털이 함께 알림');
 },{vp:{width:390,height:844}});

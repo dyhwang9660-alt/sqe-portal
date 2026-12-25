@@ -11,7 +11,7 @@ MARK = '.sqe-tests'          # 이 표시가 있는 폴더만 비우고 다시 �
 PARTS = ('SQE_portal.html', 'index.html', 'pages', 'assets', 'loader', 'mcp')
 
 # 견주는 예전 판. 모두 main에 있는 커밋이다
-V7 = '5bdc1b2'     # PR #7: 공통 코드 MD가 없던 때
+V11 = '5bdc1b2'    # PR #11: 공통 코드 MD가 없던 때
 V15 = 'e65240e'    # PR #15: raw data를 업체별로 접던 때. MD에 전체 백업이 없다
 V16 = '871d7f1'    # PR #16: 공급사와 제조사를 나누기 바로 앞
 V18 = '5293a9e'    # PR #18: 공급사와 제조사를 나눈 첫 판
@@ -25,8 +25,8 @@ SITES = {
 LINKS = ['p2/s/rv3/mat/new', 'p2/s/rv3/rm/now', 'p2/s/rv5/md/new', 'p2/s/rv5/ui/new', 'p2/s/v10/k/new',
          'p2/s/v10/r/new', 'p2/s/v12/r/new', 'rv23/new', 'rv24b/new', 'rv25/new']
 FILES = {
-    'p2/s/m/base_kpi.html': (V7, 'pages/kpi.html'), 'p2/s/m/base_rm_issue_v2.html': (V7, 'pages/rm_issue_v2.html'),
-    'p2/s/m/base_audit.html': (V7, 'pages/audit.html'), 'p2/s/m/base_SQE_portal.html': (V7, 'SQE_portal.html'),
+    'p2/s/m/base_kpi.html': (V11, 'pages/kpi.html'), 'p2/s/m/base_rm_issue_v2.html': (V11, 'pages/rm_issue_v2.html'),
+    'p2/s/m/base_audit.html': (V11, 'pages/audit.html'), 'p2/s/m/base_SQE_portal.html': (V11, 'SQE_portal.html'),
     'p2/s/f2/mat/v1.html': (V16, 'pages/materials.html'), 'p2/s/f2/rm/old_rm.html': (V16, 'pages/rm_issue_v2.html'),
     'p2/s/f1/kpi/orig_mcp.js': (V15, 'mcp/sqe_mcp.js'),
     'rv24b/w/kv/pc/SQE_portal.html': (None, 'loader/SQE_portal.html'),
@@ -125,7 +125,7 @@ def prepare(work, say=print):
                 shutil.copy(src, dst)
     for d in open(os.path.join(HERE, 'dirs.txt'), encoding='utf-8').read().split():
         os.makedirs(os.path.join(work, d), exist_ok=True)
-    for v in (V7, V15, V16, V18):
+    for v in (V11, V15, V16, V18):
         fetch(v)
     for d, v in SITES.items():
         put(os.path.join(work, d), v)
@@ -154,6 +154,7 @@ def prepare(work, say=print):
             say('만들지 못했어요. 엑셀 규격 시험은 실패로 나와요\n' + (r.stdout + r.stderr)[-1500:])
     else:
         say('dotnet이 없어서 엑셀 규격 시험은 실패로 나와요. README의 준비를 봐 주세요')
+    write(os.path.join(work, '.done'), '')      # 끝까지 만들었다는 표시. 없으면 --keep이어도 다시 만든다
     return work
 
 

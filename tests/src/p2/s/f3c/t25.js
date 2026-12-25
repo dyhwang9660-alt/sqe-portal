@@ -24,5 +24,5 @@ run("'제조사' 항목을 만들어 둔 구성",async b=>{const files=[];
     await p.close()}}
   await c.close();
  }
- const x=oxv(files);ok(!/오류 [1-9]|error/i.test(x)&&x.trim(),'엑셀 규격',x.slice(-900));console.log(x.trim().split('\n').slice(-3).join('\n'));
+ const x=oxv(files);ok(/문제 있는 파일 0/.test(x),'엑셀 규격',x.slice(-900));console.log(x.trim().split('\n').slice(-3).join('\n'));
 });
