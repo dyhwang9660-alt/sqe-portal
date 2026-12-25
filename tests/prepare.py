@@ -148,7 +148,7 @@ def prepare(work, say=print):
     os.symlink(os.path.join(work, 'oxv'), os.path.join(work, 'p2/s/oxv'))
     if shutil.which('dotnet'):
         say('엑셀 규격 검사 도구를 만들어요')
-        r = subprocess.run(('dotnet', 'build', '-c', 'Release', '-v', 'q', '--nologo'), cwd=os.path.join(work, 'oxv'), capture_output=True, text=True)
+        r = subprocess.run(('dotnet', 'build', '-c', 'Release', '-v', 'q', '--nologo', '--disable-build-servers'), cwd=os.path.join(work, 'oxv'), capture_output=True, text=True)
         if r.returncode:
             say('만들지 못했어요. 엑셀 규격 시험은 실패로 나와요\n' + (r.stdout + r.stderr)[-1500:])
     else:
