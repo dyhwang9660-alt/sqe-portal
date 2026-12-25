@@ -918,9 +918,15 @@ var MD = (function () {
   /* 방금 바꾼 일들(l)에, 떠난 자리에 줄이 남아 있는지를 적어 둔다(w). 다른 화면은 나중에 한꺼번에 맞추기도 하는데, 그때의 목록으로 보면 뒤에 바꾼 일 때문에 다르게 보인다.
      1 그 업체의 그 원자재명 · 2 그 업체 · 4 그 업체의 그 공장 · 8 그 원자재 · 16 그 원자재의 그 업체 · 32·64: 1·4와 같지만 이번에 새로 들어온 줄은 빼고 본 것 */
   function left(d, l) {
-    var g = l.filter(function (o) { return (o.op === 'row' || o.op === 'del') && o.w === undefined; }), c = g.length && Ctx(d), was = Object.create(null);
+    var g = l.filter(function (o) { return (o.op === 'row' || o.op === 'del') && o.w === undefined; }), c = g.length && Ctx(d), was = Object.create(null), at = null;
     l.forEach(function (o) { if (o.op === 'row' && !was[o.id]) was[o.id] = o.from; });
-    g.forEach(function (o) { o.w = bits(c, o.from, was); });
+    g.forEach(function (o) { var p; o.w = bits(c, o.from, was); if (o.op === 'row' && norm(o.from.name) && !norm(o.from.plant) && (p = stood(o.from)).length) o.p = p; });
+    /* 공장이 빈 줄이 떠날 때 그 원자재·업체의 줄이 따로 있던 공장들. 그 공장이 적힌 이슈는 그 줄의 것이다 */
+    function stood(f) {
+      function put1(q) { if (!norm(q.plant)) return; var k = key2(q.category, q.name) + '|' + norm(q.supplier); at[k] = at[k] || []; if (at[k].indexOf(norm(q.plant)) < 0) at[k].push(norm(q.plant)); }
+      if (!at) { at = Object.create(null); d.rows.forEach(put1); l.forEach(function (o) { if (o.op === 'del' || o.op === 'row' && was[o.id] === o.from) put1(o.from); }); }
+      return at[key2(f.category, f.name) + '|' + norm(f.supplier)] || [];
+    }
   }
   function bits(c, f, was) {
     function at(k) { return function (r) { return same(r[k], f[k]); }; }
@@ -1074,7 +1080,7 @@ var MD = (function () {
       else if (o.op === 'plant') { real(st.issues).forEach(function (i) { if (same(i.plant, f)) i.plant = t; }); swap(st.lists.plants, f, t); }
       else matsOf(st, f).forEach(function (m) {
         var tm, hit = real(st.issues).filter(function (i) { return i.materialId === m.id && same(i.supplier === NOSUP ? '' : i.supplier, f.supplier) && (f.plant ? same(i.plant, f.plant)
-          : !norm(i.plant) || !c.mat(f.category, f.name).some(function (r) { return same(r.supplier, f.supplier) && same(r.plant, i.plant); })); });      /* 공장이 빈 줄에는 공장이 적힌 다른 줄의 이슈가 걸려 있지 않다 */
+          : !norm(i.plant) || (o.w === undefined ? !c.mat(f.category, f.name).some(function (r) { return same(r.supplier, f.supplier) && same(r.plant, i.plant); }) : !o.p || o.p.indexOf(norm(i.plant)) < 0)); });      /* 공장이 빈 줄에는 공장이 적힌 다른 줄의 이슈가 걸려 있지 않다 */
         if (t && hit.length) {
           tm = m; if (!same(f.name, t.name) || !same(f.category, t.category)) { tm = matOf(st, t) || newMat(st, t.category, t.name, c.mat(t.category, t.name), c.d.n); }
           hit.forEach(function (i) { i.materialId = tm.id; i.supplier = t.supplier || NOSUP; if (f.plant && t.plant) i.plant = t.plant; });
@@ -1167,6 +1173,7 @@ var MD = (function () {
       if (hasRec(st, e.v.id) || !st.vendors.some(function (x) { return x !== e.v && x.plant === e.q && same(x.name, e.v.name); })) kpMove(st, e.v, e.q, e.v.name);
       else { drop(st.vendors, e.v); bury(st, 'v', key2(e.f.plant, e.v.name), e.v, { id: e.id, to: e.t }, c); }
       if (e.v.plant !== e.q && e.v.plant !== e.p) e.v.plant = e.p;
+      i = st.md && st.md.bin && st.md.bin['v' + key2(e.t.plant, e.v.name)]; if (i && i.z === c.d.n && e.v.plant === e.q && !e.v.from && !e.v.to) { e.v.from = i.from || ''; e.v.to = i.to || ''; }      /* 지운 줄이 방금 비운 자리면 그 공장의 평가 기간을 이어받는다 */
     }, function (e) { e.v.plant = uid('~'); });
   }
 
