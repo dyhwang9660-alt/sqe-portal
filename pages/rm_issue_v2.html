@@ -1866,7 +1866,6 @@ var MD = (function () {
       else if (o.op === 'cat') { real(st.suppliers).forEach(function (s) { s.materials.forEach(function (m) { if (same(m.category, f)) m.category = t; }); }); swap(st.lists.categories, f, t); }
       else if (o.op !== 'plant') {
         all(real(st.suppliers), 'name', f.supplier).forEach(function (s) {
-          if (t && same(t.supplier, f.supplier) && f.name && !same(t.name, f.name) && !c.of(f.name, f.supplier).length) auMat(st, s, f, t);
           var u = names(st, s.id);
           if (!c.of(f.name, f.supplier).length && !(u && u.some(function (n) { return same(n, f.name); }))) all(s.materials, 'name', f.name).forEach(function (m) { drop(s.materials, m); });
           if (u || c.sup(f.supplier).length) return;
@@ -1887,14 +1886,58 @@ var MD = (function () {
       }
       else if (o.op !== 'mat' && (p = kpPlant(st, f.plant))) {
         v = st.vendors.filter(function (x) { return x.plant === p.id && same(x.name, f.supplier); })[0];
-        if (!v || c.sup(f.supplier).some(function (r) { return same(r.plant, f.plant); })) return;
-        q = t && t.plant && same(t.supplier, f.supplier) ? kpPlant(st, t.plant) || (st.plants.push({ id: named(st.plants, 'p', t.plant), name: t.plant }), st.plants[st.plants.length - 1]) : null;
-        /* 옮겨 갈 공장에 이미 있는 업체면 그쪽의 평가 기간을 건드리지 않는다 */
-        if (q && (hasRec(st, v.id) || !st.vendors.some(function (x) { return x.plant === q.id && same(x.name, v.name); }))) kpMove(st, v, q.id, v.name);
-        else if (!hasRec(st, v.id)) { drop(st.vendors, v); bury(st, 'v', key2(p.name, v.name), v, o, c); }
+        if (v && !hasRec(st, v.id) && !stay(c, { supplier: f.supplier, plant: f.plant })) { drop(st.vendors, v); bury(st, 'v', key2(p.name, v.name), v, o, c); }
       }
     }
   };
+
+  /* 바꾼 일들(l)을 차례로 적용한다. 잇달아 옮긴 줄들은 AUDIT·KPI의 기록을 한꺼번에 옮긴 뒤에 하나씩 정리한다 */
+  function play(app, st, d, l) {
+    var c = Ctx(d), i = 0, j; function row(o) { return !!o && (o.op === 'row' || o.op === 'del'); }
+    while (i < l.length) {
+      for (j = i + 1; row(l[i]) && row(l[j]);) j++;
+      c.rest = l.slice(j); if (row(l[i])) shift(app, st, l.slice(i, j), c);
+      for (; i < j; i++) { APPLY[app](st, l[i], c); rebin(st, l[i], d.n); }
+    }
+  }
+  /* 지금 적용하는 일까지 마친 때에 그 업체의 그 공장(q.plant)이나 원자재명(q.name)의 줄이 있었는지. 그 뒤에 바꾼 일(c.rest)을 따라가며 본다. no: 빼고 볼 줄 id */
+  function stay(c, q, no) {
+    var k = q.plant === undefined ? 'name' : 'plant', came = Object.create(null), i, o; no = no || came;
+    function hit(r) { return same(r.supplier, q.supplier) && same(r[k], q[k]); }
+    for (i = 0; i < c.rest.length; i++) {
+      o = c.rest[i]; if (o.op !== 'row' && o.op !== 'del') { q = now('', q, [o]); continue; }
+      if (hit(o.from) && !came[o.id] && !no[o.id]) return true; if (o.to && hit(o.to)) came[o.id] = 1;
+    }
+    return c.sup(q.supplier).some(function (r) { return hit(r) && !came[r.id] && !no[r.id]; });
+  }
+  /* 한 업체의 줄이 다른 공장으로 가면 KPI의 기록이, 다른 원자재명이 되면 AUDIT에 적힌 이름이 따라간다. 떠난 자리에 그 업체의 줄이 남아 있으면 그대로 둔다.
+     A→B, B→C처럼 밀어 옮기거나 서로 맞바꾼 것이 하나로 합쳐지지 않게, 옮기기 전의 자리에서 한꺼번에 옮긴다 */
+  function shift(app, st, g, c) {
+    var k = { kpi: 'plant', audit: 'name' }[app], q = Object.create(null), l = [], S = Object.create(null), out = []; if (!k) return;
+    g.forEach(function (o, i) { var e = q[o.id]; if (!o.to) return; if (e && keyOf(e.t) === keyOf(o.from)) e.t = o.to; else l.push(e = q[o.id || i] = { id: o.id, f: o.from, t: o.to }); if (e.i === undefined && !same(o.from[k], o.to[k])) e.i = i; });      /* 한 줄을 여러 번 옮겼으면 처음과 끝만 */
+    l = l.filter(function (e) { return norm(e.f.supplier) && norm(e.f[k]) && !(same(e.f.supplier, e.t.supplier) && same(e.f[k], e.t[k])); }).sort(function (a, b) { return a.i - b.i || 0; });      /* 여러 곳으로 갈라졌으면 먼저 떠난 줄을 따른다 */
+    l.forEach(function (e) {
+      var a = norm(e.f.supplier) + '|' + norm(e.f[k]), no; if (!same(e.f.supplier, e.t.supplier) || !norm(e.t[k]) || a in S) return;
+      no = Object.create(null); l.forEach(function (x) { if (same(x.t.supplier, e.f.supplier) && same(x.t[k], e.f[k])) no[x.id] = 1; });      /* 이번에 새로 들어온 줄은 남아 있던 것이 아니다 */
+      S[a] = !stay(c, k === 'plant' ? { supplier: e.f.supplier, plant: e.f.plant } : { supplier: e.f.supplier, name: e.f.name, category: e.f.category }, no);
+      if (S[a]) out.push({ id: e.id, k: a, z: norm(e.f.supplier) + '|' + norm(e.t[k]), f: e.f, t: e.t });
+    });
+    if (k === 'name') {
+      out.forEach(function (e) { e.l = all(real(st.suppliers), 'name', e.f.supplier); });
+      line(out, function (e) { e.l.forEach(function (s) { auMat(st, s, e.f, e.t); }); }, function (e) { var x = { category: e.f.category, name: uid('~') }; e.l.forEach(function (s) { auMat(st, s, e.f, x); }); e.f = x; });
+      return;
+    }
+    out = out.filter(function (e) {
+      var p = kpPlant(st, e.f.plant); e.v = p && st.vendors.filter(function (x) { return x.plant === p.id && same(x.name, e.f.supplier); })[0]; if (!e.v) return false;
+      if (!kpPlant(st, e.t.plant)) st.plants.push({ id: named(st.plants, 'p', e.t.plant), name: e.t.plant }); e.p = p.id; e.q = kpPlant(st, e.t.plant).id; return true;
+    });
+    /* 옮겨 갈 공장에 이미 있는 업체면 그쪽의 평가 기간을 건드리지 않는다 */
+    line(out, function (e) {
+      if (hasRec(st, e.v.id) || !st.vendors.some(function (x) { return x !== e.v && x.plant === e.q && same(x.name, e.v.name); })) kpMove(st, e.v, e.q, e.v.name);
+      else { drop(st.vendors, e.v); bury(st, 'v', key2(e.f.plant, e.v.name), e.v, { id: e.id, to: e.t }, c); }
+      if (e.v.plant !== e.q && e.v.plant !== e.p) e.v.plant = e.p;
+    }, function (e) { e.v.plant = uid('~'); });
+  }
 
   /* ---------- 2. raw data에 없는 것을 올린다 (자료는 바꾸지 않는다) ---------- */
   var PUSH = {
@@ -2019,7 +2062,7 @@ var MD = (function () {
   function sync(app, st) {
     if (!shape(app, st)) return false;
     var was = JSON.stringify(st), d = read() || make(app, st), c = Ctx(d), l = st.md || {}, n = l.id === d.id ? l.n : (l.p || {})[d.id] || 0, ok, had = !!read(), n0 = d.n, l0; tape = [];
-    d.log.forEach(function (o) { if (o.n > n) { APPLY[app](st, o, c); rebin(st, o, d.n); } });
+    play(app, st, d, d.log.filter(function (o) { return o.n > n; }));
     PUSH[app](st, c); PULL[app](st, d); ok = write(d);
     /* raw data를 저장하지 못했으면(저장 공간 부족) 처음 만든 것은 없던 일로. 그러지 않으면 맞출 때마다 새로 만들어 끝없이 저장한다 */
     if (!ok) while (tape.length) { l0 = tape.pop(); if (l0[2] === undefined) delete l0[0].md[l0[1]]; else l0[0].md[l0[1]] = l0[2]; }      /* 이 화면에서 고친 코드·담당자가 다음에 다시 올라가게 */
@@ -2060,10 +2103,13 @@ var MD = (function () {
   function move(d, r, to) {
     var f = pick(r), n = {}; KEYS.forEach(function (k) { n[k] = to[k] === undefined ? r[k] : String(to[k]).trim(); });
     if (d.rows.some(function (x) { return x !== r && keyOf(x) === keyOf(n); })) return false;
-    KEYS.forEach(function (k) { r[k] = n[k]; });
+    KEYS.forEach(function (k) { r[k] = n[k]; }); join1(d, r, f);
+    put(d.lists.categories, r.category); put(d.lists.plants, r.plant); log(d, { op: 'row', id: r.id, from: f, to: n }); return true;
+  }
+  /* 다른 업체·공장으로 옮긴 줄(f: 옮기기 전)은 옮겨 간 곳의 업체코드·담당자·평가 여부를 따른다 */
+  function join1(d, r, f) {
     if (!same(f.supplier, r.supplier)) { var o = d.rows.filter(function (x) { return x !== r && norm(r.supplier) && same(x.supplier, r.supplier); })[0]; if (o) { r.code = o.code; r.contact = o.contact; } }
     if (!same(f.supplier, r.supplier) || !same(f.plant, r.plant)) { var w = d.rows.filter(function (x) { return x !== r && norm(r.supplier) && same(x.supplier, r.supplier) && same(x.plant, r.plant); })[0]; if (w) flag(r, 'nk', w.nk); else if (!same(f.supplier, r.supplier)) delete r.nk; }
-    put(d.lists.categories, r.category); put(d.lists.plants, r.plant); log(d, { op: 'row', id: r.id, from: f, to: n }); return true;
   }
   /* 새 줄. 같은 줄이 있으면 넣지 않고 null */
   function insert(d, v) {
@@ -2118,7 +2164,8 @@ var MD = (function () {
     if (cur.n > n) {
       since(cur, n).forEach(function (o) {
         if (o.op !== 'row') { rename(b, o.op, o.from, o.to); return; }
-        var r = b.rows.filter(function (x) { return x.id === o.id; })[0] || b.rows.filter(function (x) { return keyOf(x) === keyOf(o.from); })[0]; if (r) KEYS.forEach(function (k) { r[k] = o.to[k]; });
+        var r = b.rows.filter(function (x) { return x.id === o.id; })[0] || b.rows.filter(function (x) { return keyOf(x) === keyOf(o.from); })[0], f; if (!r) return; f = pick(r); KEYS.forEach(function (k) { r[k] = o.to[k]; });
+        l = cur.rows.filter(function (x) { return x.id === r.id && same(x.supplier, r.supplier); })[0]; if (l && !same(f.supplier, r.supplier)) { r.code = l.code; r.contact = l.contact; } join1(b, r, f);
       });
       b.log = cur.log.filter(function (o) { return o.n <= n || o.op !== 'del'; }); b.n = cur.n; dedupe(b);
     }
@@ -2138,7 +2185,14 @@ var MD = (function () {
   function common(b) { return Math.min(b.n || 0, read().n, fork(b)); }
   function since(d, n) { return d.log.filter(function (o) { return o.n > n && o.op !== 'del'; }); }
   /* 갈라진 백업인지: 두 쪽에서 이름을 따로 바꿨거나(다른 컴퓨터에서 쓰던 백업, 저장하지 못한 채 받은 백업), 백업한 뒤에 다른 백업으로 되돌린 적이 있다(그 이름 바꾸기는 사용자가 한 것이 아니라 이어 갈 수 없다) */
-  function split(b) { var cur = read(); return !!cur && cur.id === b.id && (fork(b) < (b.n || 0) || since(cur, b.n || 0).some(function (o) { return o.t; })); }
+  function split(b) { var cur = read(); return !!cur && cur.id === b.id && (fork(b) < (b.n || 0) || since(cur, b.n || 0).some(function (o) { return o.t || taken(b, cur, o); })); }
+  /* 백업에 있던 이름을 모두 지우거나 옮긴 뒤에 다른 것의 이름을 그 이름으로 바꿨는지. 이어 가면 되살아난 줄과 하나로 합쳐진다 */
+  function taken(b, cur, o) {
+    var k = { sup: 'supplier', cat: 'category', plant: 'plant' }[o.op], l, z; if (o.op === 'row' || same(k ? o.from : o.from.name + '|' + o.from.category, k ? o.to : o.to.name + '|' + o.to.category)) return false;
+    function hit(r) { return k ? same(r[k], o.to) : same(r.name, o.to.name) && same(r.category, o.to.category); }
+    l = b.rows.filter(hit); if (!l.length) return false; z = cur.log.filter(function (e) { return e.n > (b.n || 0) && e.n < o.n && e.op === 'del' && hit(e.from); });
+    return l.every(function (r) { return z.some(function (e) { return e.id === r.id; }); });
+  }
   /* 줄 id의 이름 v가 바꾼 일들(l)을 거치기 전에 무엇이었는지 */
   function before(v, id, l) {
     l.slice().reverse().forEach(function (o) { if (o.op !== 'row' || o.id === id) v = now('row', v, [{ op: o.op, from: o.to, to: o.from }]); }); return v;
@@ -2201,7 +2255,7 @@ var MD = (function () {
     t = { rows: cur.rows, log: [], n: cur.n }; trail(t, b.rows, since(b, n), since(cur, n)); m.n = cur.n; run(app, st, cur, t.log); m.n = cur.n;
   }
   /* raw data(d)에서 바꾼 일 가운데 아직 적용하지 않은 것을 그 화면의 자료에 적용한다 */
-  function run(app, st, d, l) { var c = Ctx(d), n = st.md.n; l.forEach(function (o) { if (o.n > n) { APPLY[app](st, o, c); rebin(st, o, d.n); } }); st.md.n = Math.max(n, d.n); }
+  function run(app, st, d, l) { var n = st.md.n; play(app, st, d, l.filter(function (o) { return o.n > n; })); st.md.n = Math.max(n, d.n); }
   /* 올리거나 내려받지는 않고 이름만 지금 raw data까지 맞춘다. 때가 다른 자료를 같은 이름으로 견줄 때 쓴다 */
   function step(app, st) { var d = read(); if (d && shape(app, st) && st.md && st.md.id === d.id) run(app, st, d, d.log); return st; }
   function sig(v) { return typeof v === 'string' ? norm(v) : ['category', 'name', 'supplier', 'plant', 'maker'].map(function (k) { return v && v[k] !== undefined ? norm(v[k]) : '-'; }).join('|'); }
