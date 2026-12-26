@@ -2799,7 +2799,7 @@ function tidySoon(mine) { if (!mine && document.hidden) return; clearTimeout(fit
 
 /* ---------- 기능 페이지와 주고받는 메시지 ----------
    페이지 → 포털 : {sqe:'hello'} 열렸음, {sqe:'view', v:'issues', at:'issues/f?…'} 지금 보고 있는 화면 (at: 조건을 걸고 연 주소. 새로 고칠 때 다시 쓴다. 조건이 달라졌으면 비운다), {sqe:'go', to:'#/home'} 화면 이동('#/home?sup=회사명' · '#/home?mat=원자재명'은 그 대시보드), {sqe:'changed'} 데이터가 바뀜, {sqe:'backup'} 전체 백업 받기 (백업 안내 띠의 단추),
-                  {sqe:'unsaved', on:true} 저장에 실패해 화면에만 남은 것이 있음 (다시 저장되면 on:false), {sqe:'dump', id, text} 아래 물음의 답. text는 저장하려던 글
+                  {sqe:'unsaved', on:true} 저장에 실패해 화면에만 남은 것이 있음 (다시 저장되면 on:false), {sqe:'dump', id, text, bad} 아래 물음의 답. text는 저장하려던 글, bad는 거기에도 넣지 못한 변경이 있는지
    포털 → 페이지 : {sqe:'home'} 그 기능의 처음 화면으로 (보고 있는 기능 이름을 다시 눌렀을 때), {sqe:'nav', hash:'#/issues'} 그 화면으로 (push: 그 화면의 이력에 남기며),
                   {sqe:'dump', id} 저장하지 못한 지금 자료를 달라 (전체 백업에 담으려고) */
 function frameOf(win) { for (var k in frames) if (frames[k].contentWindow === win) return k; return null; }
@@ -2822,7 +2822,7 @@ var BACK = (function () {
   var L = [['mat', MD.KEY], ['rm', MD.APPS.rm], ['audit', MD.APPS.audit], ['kpi', MD.APPS.kpi]].map(function (x) { return { id: x[0], key: x[1], name: byId(x[0]).name }; });
   var SAID = 'sqe-portal:said', got = null, err = '', by = null, tt = 0;      /* got: 복원하려고 읽은 파일 */
   /* 저장에 실패해 자료를 화면에만 들고 있는 기능 { rm: 그때의 문서 }. 그 화면을 떼어 내거나 새로 켜면 없는 것이 된다 */
-  var held = {}, ask = null;      /* ask: 그 화면들에 지금 자료를 묻는 중 { id, got: { rm: 자료 }, left: 답을 기다리는 화면 } */
+  var held = {}, ask = null;      /* ask: 그 화면들에 지금 자료를 묻는 중 { id, got: { rm: 자료 }, bad: 넣지 못한 변경이 있는 화면, left: 답을 기다리는 화면 } */
   function docOf(id) { try { return frames[id].contentDocument; } catch (e) { return null; } }
   function holds() { return L.filter(function (x) { return frames[x.id] && held[x.id] !== undefined && held[x.id] === docOf(x.id); }); }
   function names(l) { return l.map(function (x) { return x.name; }).join(', '); }
@@ -2854,16 +2854,16 @@ var BACK = (function () {
   /* ---------- 받기 ---------- */
   /* 저장하지 못한 자료를 들고 있는 화면이 있으면 그 자료를 받아 함께 담는다. 1.5초 안에 답이 없으면 저장된 것만 담고 알린다 */
   function take() {
-    if (ask) return; var l = holds(); if (!l.length) { pack({}); return; }
-    ask = { id: Date.now() + '-' + Math.random(), got: {}, left: l.map(function (x) { return x.id; }) }; ask.t = setTimeout(answered, 1500);
+    if (ask) return; var l = holds(); if (!l.length) { pack({}, []); return; }
+    ask = { id: Date.now() + '-' + Math.random(), got: {}, bad: [], left: l.map(function (x) { return x.id; }) }; ask.t = setTimeout(answered, 1500);
     l.forEach(function (x) { try { frames[x.id].contentWindow.postMessage({ sqe: 'dump', id: ask.id }, '*'); } catch (e) { } });
   }
   function dump(id, d) {
     var i = ask && d.id === ask.id ? ask.left.indexOf(id) : -1, v = null; if (i < 0) return;
-    try { v = JSON.parse(d.text); } catch (e) { } if (fits(id, v)) ask.got[id] = v; ask.left.splice(i, 1); if (!ask.left.length) answered();
+    try { v = JSON.parse(d.text); } catch (e) { } if (fits(id, v)) { ask.got[id] = v; if (d.bad) ask.bad.push(byId(id)); } ask.left.splice(i, 1); if (!ask.left.length) answered();
   }
-  function answered() { var a = ask; ask = null; clearTimeout(a.t); pack(a.got); }
-  function pack(got) {      /* got: 화면에서 받은 자료. 저장된 것 대신 담는다 */
+  function answered() { var a = ask; ask = null; clearTimeout(a.t); pack(a.got, a.bad); }
+  function pack(got, bad) {      /* got: 화면에서 받은 자료. 저장된 것 대신 담는다. bad: 그 자료에도 넣지 못한 변경이 있는 화면 */
     var miss = holds().filter(function (x) { return !got[x.id]; }), lost = miss.length ? names(miss) + '에 저장하지 못한 기록이 있어 이 파일에 없어요. 그 화면의 ‘백업 받기’로 받아 주세요.' : '';
     var d = new Date(), o = { sqe: 'all', version: 1, at: today() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()), data: {} }, n = 0, odd = [], ok = true, a;
     L.forEach(function (x) {
@@ -2873,8 +2873,8 @@ var BACK = (function () {
     if (!n) { say(lost ? names(miss) + '에 저장하지 못한 기록이 있어요. 그 화면의 ‘백업 받기’로 받아 주세요.' : blocked() ? '이 브라우저는 저장이 막혀 있어 받을 자료를 읽지 못했어요.' : '아직 받을 자료가 없어요.'); return; }
     a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = '동욱용포털_전체백업_' + today() + '.json';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-    if (!lost) try { localStorage.setItem(MD.ALL, today()); } catch (e) { ok = false; }      /* 빠진 것이 있으면 받은 날로 치지 않는다 */
-    err = lost; refresh(); say((lost || '네 자료를 파일 하나로 받았어요.' + (Object.keys(got).length ? ' 저장하지 못한 기록도 담았어요.' : '')) + (odd.length ? ' ' + odd.join(', ') + '는 읽을 수 없어 글 그대로 담았어요.' : '') + (ok ? '' : blocked() ? ' 저장이 막혀 있어 받은 날은 적지 못했어요.' : ' 저장 공간이 모자라 받은 날은 적지 못했어요.'));
+    if (!lost && !bad.length) try { localStorage.setItem(MD.ALL, today()); } catch (e) { ok = false; }      /* 빠진 것이 있으면 받은 날로 치지 않는다 */
+    err = lost; refresh(); say((lost || '네 자료를 파일 하나로 받았어요.' + (!bad.length && Object.keys(got).length ? ' 저장하지 못한 기록도 담았어요.' : '')) + (bad.length ? ' ' + names(bad) + '에서 저장하지 못한 변경 가운데 넣지 못한 것이 있어요.' : '') + (odd.length ? ' ' + odd.join(', ') + '는 읽을 수 없어 글 그대로 담았어요.' : '') + (ok ? '' : blocked() ? ' 저장이 막혀 있어 받은 날은 적지 못했어요.' : ' 저장 공간이 모자라 받은 날은 적지 못했어요.'));
   }
 
   /* ---------- 되돌리기 ---------- */

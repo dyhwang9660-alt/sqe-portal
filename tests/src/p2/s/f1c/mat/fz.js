@@ -18,7 +18,7 @@ K.run(async b=>{for(const ver of K.VER)for(let sd=S0;sd<S0+N;sd++){
  const view=(d,cfg)=>({rows:Object.fromEntries(d.rows.map(r=>[r.name,Object.fromEntries(['category','supplier','plant','itemCode','spec','memo','code','contact'].map(k=>[k,r[k]||'']).concat([['off',!!r.off],['nk',!!r.nk],['cx',(r.cf||{}).c_x||'']]))])),lb:Object.fromEntries((d.cfg||{fields:[]}).fields.map(f=>[f.key,f.label])),xl:Object.fromEntries(((d.cfg||{}).columns||[]).map(c=>[c.key,!!c.excel])),ls:Object.fromEntries([].concat(...((d.cfg||{}).scr||[])).map(k=>[k,true])),fm:Object.fromEntries(((d.cfg||{}).layout||[]).filter(x=>x.t!=='sec').map(x=>[x.key,true])),pl:Object.fromEntries(d.lists.plants.map(x=>[x,true]))});
  // 처음 자료를 화면이 고쳐 쓴 모양으로 저장해 둔다 (구성이 없는 자료 그대로 시작하는 씨앗도 둔다)
  if(sd%2)await p.evaluate(()=>{const e=document.createElement('button');e.dataset.act='backup';document.body.appendChild(e);e.click();e.remove()});
- let full=false,d0=await bk(),S=view(d0),M=cl(S),nn=0,fails=0,lastOrd=null,log=[],prev=null,bad0=0,keepUnd=null,again=null,n0=0,nm={},pend=false,cid={};
+ let full=false,d0=await bk(),S=view(d0),M=cl(S),M0=cl(S),steps=[],nn=0,fails=0,lastOrd=null,log=[],prev=null,bad0=0,keepUnd=null,again=null,n0=0,nm={},pend=false,cid={};
  const grp=(X,s,k,v,pl)=>{for(const n in X.rows)if(X.rows[n].supplier===s&&(k!=='nk'||X.rows[n].plant===pl))X.rows[n][k]=v};
  const live=X=>Object.keys(X.rows).filter(n=>!X.rows[n].del);
  const setc=(X,n,k,v)=>{const r=X.rows[n];if(!r||r.del&&(X!==M||full))return;
@@ -66,7 +66,7 @@ K.run(async b=>{for(const ver of K.VER)for(let sd=S0;sd<S0+N;sd++){
   }else if(kind==='off'){const ns=some(l.filter(n=>!S.rows[n].off),1+rnd(3));if(!ns.length)continue;txt='거래 종료 '+ns;await sel(ns);await clk('[data-b="off"]');await p.waitForTimeout(60);ns.forEach(n=>f.push([n,'off',true]));
   }else if(kind==='del'){if(l.length<5)continue;const ns=some(l.filter(n=>!REC||!/^원자재[0-4]$/.test(n)),1+rnd(2));if(!ns.length)continue;txt='삭제 '+ns;await sel(ns);await clk('[data-b="del"]');await p.waitForTimeout(60);await clk('#modal-root #ok');await p.waitForTimeout(60);ns.forEach(n=>f.push([n,'-']));
   }else if(kind==='undo'){if(!keepUnd||full)continue;txt='되돌리기';const z=await p.evaluate(()=>{const e=document.querySelector('#toast.show [data-act="undo"]');if(!e)return 0;e.click();return 1});if(!z)continue;await p.waitForTimeout(60);und=keepUnd;
-  }else if(kind==='drop'){if(rnd(3)||!await p.$('[data-act="miss-drop"]'))continue;txt='버리기';await clk('[data-act="miss-drop"]');await p.waitForTimeout(40);M=cl(S);lastOrd=null;nm={};
+  }else if(kind==='drop'){if(rnd(3)||!await p.$('[data-act="miss-drop"]'))continue;txt='버리기';await clk('[data-act="miss-drop"]');await p.waitForTimeout(40);M=cl(S);M0=cl(S);steps=[];lastOrd=null;nm={};
   }else if(kind==='cfg'){const w=pick(['label','xl','ls','fm','pl','mv','lab2'].concat(process.env.REN?['rp','rp','rp','rc','rc']:[])),k=pick(['memo','spec','itemCode','contact','code']);
    if(w==='rp'||w==='rc'){const d=await st(),id=w==='rp'?'plants':'categories',L0=d.lists[id],i=rnd(L0.length),a=L0[i],v=(w==='rp'?'새공장':'새종류')+sd+'-'+step;txt='구성 이름 바꾸기 '+a+'→'+v;await go('#/config/etc');await put('.ce-panel [data-live="op"][data-g="'+id+'"][data-n="'+i+'"]',v);f.push(['*','ren',w==='rp'?'plant':'category',[a,v]])}
    else if(w==='pl'){const v='추가공장'+sd+'-'+step;txt='구성 공장 추가 '+v;await go('#/config/etc');await p.evaluate(v=>{const e=document.querySelector('[data-new="plants"]');e.value=v;document.querySelector('[data-ce="opadd:plants"]').click()},v);f.push(['*','pl',v,true])}
@@ -78,20 +78,25 @@ K.run(async b=>{for(const ver of K.VER)for(let sd=S0;sd<S0+N;sd++){
   await clear();log.push((full?'✕ ':'○ ')+txt);
   if(full&&f.length&&f.every(x=>!'+-'.includes(x[1])&&S.rows[x[0]]&&S.rows[x[0]][x[1]]===x[2])){f.length=0;log[log.length-1]+=' (바뀐 것 없음)'}
   /* 업체의 줄이 모두 새 이름으로 간 엑셀은 이름을 통째로 바꾼 것: 못 넣은 줄도 새 이름을 따른다 */
-  const D1=await st(),ren=und?[]:full?[...new Set(f.filter(x=>x[1]==='supplier'&&kind==='imp').map(x=>x[2]))].flatMap(v=>{if(live(S).some(m=>S.rows[m].supplier===v))return[];const g=f.filter(x=>x[1]==='supplier'&&x[2]===v).map(x=>x[0]),a=[...new Set(g.map(n=>S.rows[n].supplier))].find(a=>live(S).every(m=>S.rows[m].supplier!==a||g.includes(m)));return a?[{from:a,to:v}]:[]}):D1.log.filter(o=>o.n>n0&&o.op==='sup');n0=D1.n;ren.forEach(o=>{for(const X of full?[M]:[S,M])for(const m in X.rows)if(X.rows[m].supplier===o.from)X.rows[m].supplier=o.to});
-  let bare=[];now=f;for(const X of full?[M]:[S,M]){
-   if(und){const {a,z}=und;for(const n in X.rows)if(a.rows[n]&&z.rows[n])for(const k in z.rows[n])if(a.rows[n][k]!==z.rows[n][k])X.rows[n][k]=a.rows[n][k];for(const n in z.rows)if(!a.rows[n])delete X.rows[n];for(const v in z.pl)if(!a.pl[v]&&!Object.values(X.rows).some(r=>r.plant===v))delete X.pl[v];continue}
+  const D1=await st(),ren=und?[]:full?[...new Set(f.filter(x=>x[1]==='supplier'&&kind==='imp').map(x=>x[2]))].flatMap(v=>{if(live(S).some(m=>S.rows[m].supplier===v))return[];const g=f.filter(x=>x[1]==='supplier'&&x[2]===v).map(x=>x[0]),a=[...new Set(g.map(n=>S.rows[n].supplier))].find(a=>live(S).every(m=>S.rows[m].supplier!==a||g.includes(m)));return a?[{from:a,to:v}]:[]}):D1.log.filter(o=>o.n>n0&&o.op==='sup');n0=D1.n;now=f;
+  /* run: 이번 일을 X에 한다. skip(n)이면 그 줄은 지우지 않는다 */
+  const run=(X,skip)=>{let bare=[];ren.forEach(o=>{for(const m in X.rows)if(X.rows[m].supplier===o.from)X.rows[m].supplier=o.to});
+   if(und){const {a,z}=und;for(const n in X.rows)if(a.rows[n]&&z.rows[n])for(const k in z.rows[n])if(a.rows[n][k]!==z.rows[n][k])X.rows[n][k]=a.rows[n][k];for(const n in z.rows)if(!a.rows[n])delete X.rows[n];for(const v in z.pl)if(!a.pl[v]&&!Object.values(X.rows).some(r=>r.plant===v))delete X.pl[v];return}
    /* 엑셀에서 목록에 없던 공급사로 옮긴 줄은 예전 공급사의 코드·담당자를 들고 가지 않는다(2026-12-25). 이름을 통째로 바꾼 것(ren)은 이미 새 이름이라 걸리지 않는다 */
    if((kind==='imp'||kind==='again')&&(X!==M||full)){bare=f.filter(x=>x[1]==='supplier'&&X.rows[x[0]]&&X.rows[x[0]].supplier!==x[2]&&!live(X).some(m=>X.rows[m].supplier===x[2])).map(x=>x[0])}
    for(const x of f){const [n,k,v,w]=x;if(k==='supplier'&&ren.some(o=>o.to===v&&o.from===S1.rows[n].supplier))continue;
-    if(n==='*'){if(k==='pl')X.pl[v]=true;else if(k==='ord')lastOrd=v;else if(k==='ren'){const [a,b]=w,t=X===M&&nm[v+a]||a;if(v==='plant'){delete X.pl[a];delete X.pl[t];X.pl[b]=true}for(const m in X.rows)if(X.rows[m][v]===a||X.rows[m][v]===t)X.rows[m][v]=b;if(X===M&&full){for(const q in nm)if(nm[q]===t&&q.startsWith(v))nm[q]=b;nm[v+a]=b}if(X===M)again=null}else if(k==='lb')X.lb[v]=w;else if(w)X[k][v]=true;else if(k==='xl')X.xl[v]=false;else delete X[k][v];continue}
+    if(n==='*'){if(k==='pl')X.pl[v]=true;else if(k==='ord')lastOrd=v;else if(k==='ren'){const [a,b]=w,t=X===M&&nm[v+a]||a;if(v==='plant'){delete X.pl[a];delete X.pl[t];X.pl[b]=true}for(const m in X.rows)if(X.rows[m][v]===a||X.rows[m][v]===t)X.rows[m][v]=b;if(X===M&&full){for(const q in nm)if(nm[q]===t&&q.startsWith(v))nm[q]=b;nm[v+a]=b}if(X===M&&!skip)again=null}else if(k==='lb')X.lb[v]=w;else if(w)X[k][v]=true;else if(k==='xl')X.xl[v]=false;else delete X[k][v];continue}
     if(k==='+'){const o=live(X).filter(m=>m!==n&&X.rows[m].supplier===v.supplier)[0],had=X.rows[n];X.rows[n]={category:v.category,supplier:v.supplier,plant:'',itemCode:'',spec:'',memo:'',code:o?X.rows[o].code:X===M&&!full?S.rows[n].code:'',contact:o?X.rows[o].contact:X===M&&!full?S.rows[n].contact:'',off:false,nk:false,cx:''};const z=w.find(y=>y[0]==='plant');if(z)setc(X,n,'plant',z[1]);else mate(X,n);w.forEach(y=>y[0]!=='plant'&&setc(X,n,y[0],y[1]));continue}
-    if(k==='-'){if(full)X.rows[n]&&(X.rows[n].del=true);else delete X.rows[n];continue}
+    if(k==='-'){if(full){if(!(skip&&skip(n))&&X.rows[n])X.rows[n].del=true}else delete X.rows[n];continue}
     if(X===M&&!full&&S1.rows[n]&&S1.rows[n][k]===S.rows[n][k])continue;      /* 바뀐 것이 없는 저장 */
     if(X===M&&!full&&!X.rows[n]){throw new Error('모형에 없는 줄 '+n)}
     if(X===M&&!full&&X.rows[n].del&&!['code','contact','nk'].includes(k)){X.rows[n]=cl(S.rows[n]);const r=X.rows[n],ed=q=>f.some(y=>y[0]===n&&y[1]===q),o=live(X).filter(m=>m!==n&&X.rows[m].supplier===r.supplier)[0],nk=r.nk;if(o){if(!ed('code'))r.code=X.rows[o].code;if(!ed('contact'))r.contact=X.rows[o].contact}mate(X,n);if(ed('nk'))r.nk=nk;if(r.plant)X.pl[r.plant]=true}      /* 지우려다 못 한 줄을 새로 고쳐 저장하면 그 줄은 산다 */
     setc(X,n,k,v)}
-   bare.forEach(n=>{setc(X,n,'code','');setc(X,n,'contact','')})}
+   bare.forEach(n=>{setc(X,n,'code','');setc(X,n,'contact','')})};
+  if(!full)run(S);
+  /* 지우지 못한 줄을 그 뒤에 골라서 고쳤으면(고쳐진 것이 있으면) 나중에 한 일이 이긴다(2026-12-26): 그 줄을 지우지 않은 것으로 하고 처음부터 다시 셈한다 */
+  steps.push({run,f,full,S:cl(S),hit:new Set(full?f.filter(x=>x[0]!=='*'&&!'+-'.includes(x[1])&&S1.rows[x[0]]&&S1.rows[x[0]][x[1]]!==x[2]).map(x=>x[0]):[])});
+  if([...steps[steps.length-1].hit].some(n=>M.rows[n]&&M.rows[n].del)){const was=[S,full,now];nm={};M=cl(M0);steps.forEach((s,i)=>{S=s.S;full=s.full;now=s.f;s.run(M,n=>steps.some((t,j)=>j>i&&t.hit.has(n)))});[S,full,now]=was}else run(M);
   if(f.some(x=>x[1]==='lb'))again=null;
   keepUnd=!full&&f.length&&f[0][0]!=='*'&&f.every(x=>x[1]!=='-')?{a:S1,z:cl(S)}:und?null:null;
   // 견주기

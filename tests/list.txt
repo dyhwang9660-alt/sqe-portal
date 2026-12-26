@@ -55,6 +55,7 @@
 44|홈,원자재,이슈,AUDIT,KPI|p2/s/f1c/rm|node w1.js 2|
 42|원자재|p2/s/w/mat|env RICH=1 node t12.js s52|
 42|원자재,AUDIT,KPI,엑셀|p2/s/f3b|node bx.js|
+42|홈,원자재|p2/s/rv5/ui|env VER=new node miss.js 바 사 아 자 차 카 타|
 41|원자재,AUDIT|p2/s/rv3/audit|node race.js file 12|
 41|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/rm2|node c1.js mat|
 40|홈,원자재,이슈,AUDIT,KPI|p2/s/rv3/audit|node race.js portal 12|
@@ -133,6 +134,8 @@
 24|원자재|p2/s/f2/mat|node f3.js|
 24|홈,원자재,이슈,AUDIT,KPI|p2/s/v10/k|env VER=new node dup.js 16 portal|
 24|홈,원자재,이슈,AUDIT,KPI|p2/s/f1c/mat|node flow2b.js|
+24|홈,원자재|p2/s/rv5/ui|env VER=new node miss.js 파 하|
+24|홈,원자재|p2/s/rv5/ui|env VER=new node miss.js 가 나 다 라 마|
 23|원자재,공통코드|p2/s/v14|bash chk.sh inv 5|^3000 \{
 23|홈,원자재,이슈,AUDIT,KPI|p2/s/w/kpi|node k2.js|
 23|원자재|p2/s/w/mat|node t19.js one all find|
