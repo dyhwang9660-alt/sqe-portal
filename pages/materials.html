@@ -4115,7 +4115,7 @@ var CE = function (A) {
   }
   /* ---------- KPI 평가 ----------
      만드는 회사(제조사, 비었으면 공급사)·공장마다 평가할지(raw data의 nk)와 평가 첫 달·마지막 달(KPI 자료)을 한 창에서 정한다. 같은 제조사의 줄이 여러 공급사에 있어도 한 번만 나온다. rows: 그 회사·공장의 줄 */
-  function evalForm(rows, own) {      /* own: 그 가운데 사용자가 고른 줄들 */
+  function evalForm(rows, own) {      /* own: 그 가운데 사용자가 고른 줄들. 다른 화면에서 회사로 열었으면 없다 */
     var d = D(), L = MAT.look(), now = MD.today().slice(0, 7), g = [], no = rows.filter(function (r) { return !r.plant; }), one, m, all, many;
     MAT.pack(d, rows.filter(function (r) { return norm(MD.mk(r)) && r.plant; }), function (r) { return norm(MD.mk(r)); }).sort(function (a, b) { return coll.compare(MD.mk(a.r), MD.mk(b.r)); }).forEach(function (u) {
       var seen = Object.create(null); u.rows.forEach(function (r) { var k = norm(r.plant), e; if (seen[k]) { seen[k].ids.push(r.id); return; } e = L.ev(r); g.push(seen[k] = { s: MD.mk(r), p: r.plant, ids: [r.id], off: e.off, nk: !!r.nk, from: e.from, to: e.to, w: [!!r.nk, e.from, e.to], ms: L.months(e.v) }); });
@@ -4170,7 +4170,7 @@ var CE = function (A) {
         }
         if (!t.length) throw { say: '이 회사는 지워졌어요' }; var w = t.length > 1 ? t.length + '곳' : t[0].s + ' ' + t[0].p, off = t.every(function (x) { return x.nk; }), on = t.every(function (x) { return !x.nk; });
         return { msg: (per || !off && !on ? w + '의 KPI 평가를 바꿨어요' : josa(w, '을', '를') + (off ? ' KPI 평가에서 뺐어요' : ' 다시 평가해요')) + (gone.length ? '. 그사이 없어진 ' + josa(gone.length > 2 ? gone.length + '곳' : gone.join(', '), '은', '는') + ' 빠졌어요' : '') };
-      }, { aim: [].concat.apply([], ch.map(function (x) { return x.ids; })).filter(function (i) { return own.some(function (r) { return r.id === i; }); }) }); if (DR) freshDrawer();
+      }, { aim: own && [].concat.apply([], ch.map(function (x) { return x.ids; })).filter(function (i) { return own.some(function (r) { return r.id === i; }); }) }); if (DR) freshDrawer();
     };
   }
   /* 고른 것이 그 줄의 일부 공장뿐이면 어느 공장만 바뀌는지 적는다. left: 고르지 않은 공장 가운데 결과가 달라지는 것 */
