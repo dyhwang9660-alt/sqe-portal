@@ -148,7 +148,7 @@
 22|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s5.js name|
 22|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/mat|node c1.js|
 22|이슈|p2/s/f1b/rm|node s9.js 22|
-21|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|node ov.js|
+48|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|node ov.js|
 21|홈,원자재,이슈,AUDIT,KPI|p2/s/w/home|node t5.js|
 21|원자재|p2/s/w/mat|node t18.js del move focus|
 21|원자재|p2/s/w/mat|node t18.js from rename plant|
@@ -174,7 +174,8 @@
 20|원자재,KPI,엑셀|p2/s/f2/kpi|node t2.js|
 20|원자재|p2/s/f2/mat|node f1.js|
 20|홈,원자재,이슈,AUDIT,KPI|p2/s/f1b/home|node r1.js|
-20|홈,원자재|p2/s/rv5/ui|env VER=new node miss.js|
+42|홈,원자재|p2/s/rv5/ui|env VER=new node miss.js 바 사 아 자 차 카 타|
+24|홈,원자재|p2/s/rv5/ui|env VER=new node miss.js 가 나 다 라 마|
 19|원자재,AUDIT,공통코드|p2/s/w/audit|node t4.js|
 19|이슈|p2/s/f1b/rm|node s9.js 23|
 19|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s5.js some|

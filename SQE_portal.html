@@ -282,6 +282,7 @@ a.tile:active{transform:scale(.98)}
 .ks a{display:inline-flex;align-items:center;gap:6px;padding:4px 7px;margin:-4px -7px;border-radius:10px;white-space:nowrap}
 .cmp .ib-c{width:16%}.cmp .nm{width:21%}
 .cmp.two .ib-c{width:12%}.cmp.two .nm{width:18%}.frm .nm{width:21%}
+.tb.cmp td.lw{min-width:112px;overflow-wrap:anywhere}.cmp .ib-c b{white-space:nowrap}      /* lw: 띄어쓰기 없이 여덟 자가 넘는 이름은 칸 안에서 줄을 바꾼다 */
 .tb td.co{word-break:keep-all;overflow-wrap:break-word}.co a:hover{text-decoration:underline;text-underline-offset:3px}
 .tb .rep a{font-weight:450;color:var(--ink3)}      /* 바로 윗줄과 같은 원자재 */
 /* 막대·기둥·선 */
@@ -354,8 +355,14 @@ a.col:hover,.pt:hover::before{background:rgba(20,20,22,.05)}
 
 /* ---------- 화면 크기 ---------- */
 @media (max-width:1100px){ .hlist .hm{display:none} .board>.w7,.board>.w5{grid-column:1/-1} .tiles,.tiles.n6{grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media (min-width:981px) and (max-width:1100px){ .cmp .ib-c{width:auto} .cmp .hb,.cmp .au small{display:none} .tb.cmp th,.tb.cmp td{padding-right:7px} .tb.cmp th.r,.tb.cmp td.r{padding-right:15px} .tb.cmp th{white-space:normal;word-break:keep-all} }      /* 화면이 한 줄로 서기 전까지는 공장이 여럿이면 표가 카드보다 넓다: 막대와 날짜를 덜어 낸다 */
-@media (min-width:981px) and (max-width:1160px){ .cmp.two .ib-c{width:auto} .cmp.two .hb,.cmp.two .au small{display:none} .tb.cmp.two th,.tb.cmp.two td{padding-right:7px} .tb.cmp.two th.r,.tb.cmp.two td.r{padding-right:15px} .tb.cmp.two th{white-space:normal;word-break:keep-all} }      /* 제조사 칸이 들어갈 자리: 막대와 날짜를 덜어 낸다 */
+/* 화면이 한 줄로 서기 전까지는 공장이나 제조사 칸이 많으면 비교 표가 카드보다 넓다: 막대와 날짜를 덜어 내고, 긴 이름은 칸 안에서 줄을 바꾼다. 건수와 등급은 쪼개지 않는다 */
+@media (min-width:981px) and (max-width:1260px){
+  .cmp .ib-c,.cmp.two .ib-c{width:auto} .cmp .hb,.cmp .au small{display:none}
+  .tb.cmp th,.tb.cmp td{padding-right:7px} .tb.cmp th.r,.tb.cmp td.r{padding-right:15px} .tb.cmp th{white-space:normal;word-break:keep-all}
+  .cmp .nu,.cmp .ks b{white-space:nowrap} .cmp .ks a{white-space:normal} .cmp .ks small{min-width:42px}
+  .tb.cmp td:nth-child(2){min-width:49px} .tb.cmp td.lw{min-width:66px} .tb.cmp .nm{min-width:118px}
+}
+@media (min-width:981px) and (max-width:1024px){ .tb.cmp td.co,.tb.cmp td.lw{min-width:50px;overflow-wrap:anywhere} .tb.frm .nm{min-width:118px;overflow-wrap:anywhere} .tb.frm th,.tb.frm td{padding-right:7px} .tb.frm th.r,.tb.frm td.r{padding-right:15px} .frm .ks a{white-space:normal} .frm .ks b{white-space:nowrap} .frm .ks small{min-width:42px} }
 @media (max-width:980px){
   /* 표는 한 줄씩 묶음으로 */
   .tb,.tb tbody,.tb tr,.tb td{display:block;width:auto}
@@ -2435,7 +2442,7 @@ function kpiTd(e, K) {
 }
 function kpiTh(K) { return '<th>KPI' + (K && K.ym ? ' · ' + mName(K.ym) : '') + '</th>'; }
 /* 다른 회사의 이름. mk가 공급사와 같으면 흐린 글씨로 */
-function coTd(l, n, same) { return '<td data-l="' + l + '" class="co">' + (same ? '<span class="dim">공급사와 같음</span>' : n ? '<a href="' + esc(homeHash('sup', n)) + '">' + esc(n) + '</a>' : '<span class="dim">미지정</span>') + '</td>'; }
+function coTd(l, n, same) { return '<td data-l="' + l + '" class="co' + (/\S{8}/.test(n) ? ' lw' : '') + '">' + (same ? '<span class="dim">공급사와 같음</span>' : n ? '<a href="' + esc(homeHash('sup', n)) + '">' + esc(n) + '</a>' : '<span class="dim">미지정</span>') + '</td>'; }
 function dl(l) { return '<dl class="meta">' + l.filter(function (x) { return x && x[1]; }).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; }
 function few(l, n) { return !l.length ? '' : '<span>' + esc(l.slice(0, n).join(', ')) + (l.length > n ? ' <span class="dim">외 ' + (l.length - n) + '개</span>' : '') + '</span>'; }
 /* 그 줄의 공장들. 거래가 끝난 공장은 뒤에 두고 표시한다 (줄이 모두 끝났으면 이름 옆에 이미 적혀 있다) */
@@ -2859,7 +2866,7 @@ var BACK = (function () {
     a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = '동욱용포털_전체백업_' + today() + '.json';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
     if (!lost && !bad.length) try { localStorage.setItem(MD.ALL, today()); } catch (e) { ok = false; }      /* 빠진 것이 있으면 받은 날로 치지 않는다 */
-    err = lost; refresh(); say((lost || '네 자료를 파일 하나로 받았어요.' + (bad.length ? ' ' + names(bad) + '에서 저장하지 못한 변경 가운데 넣지 못한 것이 있어요.' : Object.keys(got).length ? ' 저장하지 못한 기록도 담았어요.' : '')) + (odd.length ? ' ' + odd.join(', ') + '는 읽을 수 없어 글 그대로 담았어요.' : '') + (ok ? '' : blocked() ? ' 저장이 막혀 있어 받은 날은 적지 못했어요.' : ' 저장 공간이 모자라 받은 날은 적지 못했어요.'));
+    err = lost; refresh(); say((lost || '네 자료를 파일 하나로 받았어요.' + (!bad.length && Object.keys(got).length ? ' 저장하지 못한 기록도 담았어요.' : '')) + (bad.length ? ' ' + names(bad) + '에서 저장하지 못한 변경 가운데 넣지 못한 것이 있어요.' : '') + (odd.length ? ' ' + odd.join(', ') + '는 읽을 수 없어 글 그대로 담았어요.' : '') + (ok ? '' : blocked() ? ' 저장이 막혀 있어 받은 날은 적지 못했어요.' : ' 저장 공간이 모자라 받은 날은 적지 못했어요.'));
   }
 
   /* ---------- 되돌리기 ---------- */
