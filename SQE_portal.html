@@ -258,7 +258,7 @@ a.tile:active{transform:scale(.98)}
 .hsc{flex:none;width:46px;font-weight:600;white-space:nowrap}
 .hg{flex:none;min-width:44px;font-weight:550;color:var(--ink2);white-space:nowrap}
 .hg.d{min-width:62px}
-.end{white-space:nowrap}.end .tag{height:20px;padding:0 6px;font-size:12px}
+.end{white-space:nowrap}.tb .end{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:break-word}.end .tag{height:20px;padding:0 6px;font-size:12px}
 .hd3{flex:none;color:var(--ink3);white-space:nowrap}
 .hd3.bad{color:var(--ink);font-weight:600}
 /* 표 */
@@ -273,7 +273,7 @@ a.tile:active{transform:scale(.98)}
 .tb .nm small{display:block;font-size:13px;color:var(--ink3)}
 .tb .gp td{height:auto;padding:14px 0 6px;font-weight:650}
 .tb .gp .lnk{margin-left:12px;font-weight:450}
-.nu{display:inline-block;min-width:28px;padding:3px 7px;margin:-3px -7px;border-radius:9px;font-weight:650;text-align:right}
+.nu{display:inline-block;white-space:nowrap;min-width:28px;padding:3px 7px;margin:-3px -7px;border-radius:9px;font-weight:650;text-align:right}
 .nu:hover,.au:hover,.ks a:hover{background:rgba(20,20,22,.07)}
 .au{display:inline-flex;align-items:center;gap:9px;padding:5px 9px;margin:-5px -9px;border-radius:12px;white-space:nowrap}
 .au b,.ks b{font-weight:650}
@@ -282,6 +282,7 @@ a.tile:active{transform:scale(.98)}
 .ks a{display:inline-flex;align-items:center;gap:6px;padding:4px 7px;margin:-4px -7px;border-radius:10px;white-space:nowrap}
 .cmp .ib-c{width:16%}.cmp .nm{width:21%}
 .cmp.two .ib-c{width:12%}.cmp.two .nm{width:18%}.frm .nm{width:21%}
+.tb.cmp td.lw{min-width:112px;overflow-wrap:anywhere}.cmp .ib-c b{white-space:nowrap}      /* lw: 띄어쓰기 없이 여덟 자가 넘는 이름은 칸 안에서 줄을 바꾼다 */
 .tb td.co{word-break:keep-all;overflow-wrap:break-word}.co a:hover{text-decoration:underline;text-underline-offset:3px}
 .tb .rep a{font-weight:450;color:var(--ink3)}      /* 바로 윗줄과 같은 원자재 */
 /* 막대·기둥·선 */
@@ -354,7 +355,22 @@ a.col:hover,.pt:hover::before{background:rgba(20,20,22,.05)}
 
 /* ---------- 화면 크기 ---------- */
 @media (max-width:1100px){ .hlist .hm{display:none} .board>.w7,.board>.w5{grid-column:1/-1} .tiles,.tiles.n6{grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media (min-width:981px) and (max-width:1160px){ .cmp.two .ib-c{width:auto} .cmp.two .hb,.cmp.two .au small{display:none} .tb.cmp.two th,.tb.cmp.two td{padding-right:7px} .tb.cmp.two th.r,.tb.cmp.two td.r{padding-right:15px} .tb.cmp.two th{white-space:normal;word-break:keep-all} }      /* 제조사 칸이 들어갈 자리: 막대와 날짜를 덜어 낸다 */
+/* 비교 표는 공장이나 제조사 칸이 많으면 카드보다 넓다. 카드 너비(왼쪽 메뉴를 접으면 넓어진다)에 맞춰 덜어 낸다: 막대와 날짜를 빼고, 긴 이름은 칸 안에서 줄을 바꾼다. 건수와 등급은 쪼개지 않는다. 제조사 칸이 있는 표(two)는 더 일찍 덜어 낸다 */
+@media (min-width:981px){
+  .cell:has(>.cmp){container-type:inline-size}
+  @container (max-width:1000px){ .cmp .ks b{white-space:nowrap} .cmp .ks a{white-space:normal} .cmp .ks small{overflow-wrap:break-word} }
+  @container (max-width:868px){
+    .tb.cmp th,.tb.cmp td{padding-right:7px} .tb.cmp th.r,.tb.cmp td.r{padding-right:15px}
+    .cmp .ks small{min-width:42px;overflow-wrap:anywhere} .cmp .end{overflow-wrap:anywhere}
+    .tb.cmp td:nth-child(2){min-width:49px} .tb.cmp td.lw{min-width:66px} .tb.cmp .nm{min-width:118px}
+  }
+  @container (max-width:848px){ .tb.cmp th{white-space:normal;word-break:keep-all} .cmp.two .ib-c{width:auto} .cmp.two .hb,.cmp.two .au small{display:none} }
+  @container (max-width:748px){ .cmp .ib-c{width:auto} .cmp .hb,.cmp .au small{display:none} }
+  @container (max-width:648px){ .cmp .end .tag{height:auto;padding:1px 6px;white-space:normal} }
+  @container (max-width:612px){ .tb.cmp td.co,.tb.cmp td.lw{min-width:50px;overflow-wrap:anywhere} }
+}
+@media (min-width:981px) and (max-width:1060px){ .tb.frm .nm,.tb.two .nm{min-width:118px;overflow-wrap:anywhere} .tb.frm th,.tb.frm td,.tb.two th,.tb.two td{padding-right:7px} .tb.frm th.r,.tb.frm td.r{padding-right:15px} .tb.two:not(.cmp) .r{padding-right:12px} .tb.two th{white-space:normal;word-break:keep-all} }
+@media (min-width:981px) and (max-width:1160px){ .frm .ks a{white-space:normal} .frm .ks b{white-space:nowrap} .frm .ks small{min-width:42px} }
 @media (max-width:980px){
   /* 표는 한 줄씩 묶음으로 */
   .tb,.tb tbody,.tb tr,.tb td{display:block;width:auto}
@@ -363,9 +379,9 @@ a.col:hover,.pt:hover::before{background:rgba(20,20,22,.05)}
   .tb tr:last-child{border-bottom:0}
   .tb td,.tb td.r{display:flex;align-items:center;gap:10px;height:auto;padding:3px 0;border:0;text-align:left}
   .tb td[data-l]::before{content:attr(data-l);flex:none;width:84px;font-size:13.5px;color:var(--ink3)}
-  .tb td.nm{display:block}
+  .tb td.nm{display:block} .tb td.co{overflow-wrap:anywhere}
   .cmp .nm,.cmp .ib-c,.cmp.two .nm,.cmp.two .ib-c,.frm .nm{width:auto}
-  .tb .nu{min-width:0;text-align:left}
+  .tb .nu{min-width:0;text-align:left} .ks a{white-space:normal} .ks b{white-space:nowrap}
   .tb .gp td{display:block;padding:4px 0}
   .cmp .ib-c .hr{flex:1}
   .tiles,.tiles.n6{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2434,13 +2450,13 @@ function kpiTd(e, K) {
 }
 function kpiTh(K) { return '<th>KPI' + (K && K.ym ? ' · ' + mName(K.ym) : '') + '</th>'; }
 /* 다른 회사의 이름. mk가 공급사와 같으면 흐린 글씨로 */
-function coTd(l, n, same) { return '<td data-l="' + l + '" class="co">' + (same ? '<span class="dim">공급사와 같음</span>' : n ? '<a href="' + esc(homeHash('sup', n)) + '">' + esc(n) + '</a>' : '<span class="dim">미지정</span>') + '</td>'; }
+function coTd(l, n, same) { return '<td data-l="' + l + '" class="co' + (/\S{8}/.test(n) ? ' lw' : '') + '">' + (same ? '<span class="dim">공급사와 같음</span>' : n ? '<a href="' + esc(homeHash('sup', n)) + '">' + esc(n) + '</a>' : '<span class="dim">미지정</span>') + '</td>'; }
 function dl(l) { return '<dl class="meta">' + l.filter(function (x) { return x && x[1]; }).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; }
 function few(l, n) { return !l.length ? '' : '<span>' + esc(l.slice(0, n).join(', ')) + (l.length > n ? ' <span class="dim">외 ' + (l.length - n) + '개</span>' : '') + '</span>'; }
 /* 그 줄의 공장들. 거래가 끝난 공장은 뒤에 두고 표시한다 (줄이 모두 끝났으면 이름 옆에 이미 적혀 있다) */
 function places(m, n) {
   var end = m.raw && m.on ? m.plants.filter(function (p) { return !m.act.some(function (a) { return MD.same(a, p); }); }) : [], l = m.plants.filter(function (p) { return end.indexOf(p) < 0; }).concat(end); if (!end.length) return few(l, n);
-  return '<span>' + l.slice(0, n).map(function (p) { return end.indexOf(p) < 0 ? esc(p) : '<span class="end"><span class="dim">' + esc(p) + '</span> <span class="tag">거래 종료</span></span>'; }).join(', ') + (l.length > n ? ' <span class="dim">외 ' + (l.length - n) + '개</span>' : '') + '</span>';
+  return '<span>' + l.slice(0, n).map(function (p, i) { return (i ? end.indexOf(l[i - 1]) < 0 ? ', ' : ' ' : '') + (end.indexOf(p) < 0 ? esc(p) : '<span class="end"><span class="dim">' + esc(p) + '</span> <span class="tag">거래 종료</span></span>'); }).join('') + (l.length > n ? ' <span class="dim">외 ' + (l.length - n) + '개</span>' : '') + '</span>';
 }
 function head(kind, name, meta, tags, btns) {
   return '<div class="dh"><div class="dh-t"><span class="kind">' + kind + tags + '</span><h1 id="dname" tabindex="-1">' + esc(name) + '</h1>' + dl(meta) + '</div><div class="ph-r">' + btns + '</div></div>';

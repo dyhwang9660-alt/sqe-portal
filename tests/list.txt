@@ -4,6 +4,7 @@
 100|원자재,공통코드|rv23/data|node same.js 3 100|판 \d+ .*(다름 0|\{\})$
 80|원자재,공통코드|rv23/data|node fz2.js 3 80|판 \d+ .*(다름 0|\{\})$
 80|원자재,공통코드|rv23/data|node rs.js 3 80|^판 \d+ 한 것 [1-9]\d* \{\}$
+80|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|node ov.js|
 75|원자재,이슈,AUDIT,KPI,엑셀|p2/s/f3c|node t25.js|
 73|원자재,KPI|p2/s/f2/kpi|node mk2.js|
 67|홈,원자재,이슈,AUDIT,KPI,공통코드|rv23/halt|node t1.js site|
@@ -148,7 +149,6 @@
 22|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/home|node s5.js name|
 22|홈,원자재,이슈,AUDIT,KPI|p2/s/f1/mat|node c1.js|
 22|이슈|p2/s/f1b/rm|node s9.js 22|
-21|홈,원자재,이슈,AUDIT,KPI|p2/s/f2/home|node ov.js|
 21|홈,원자재,이슈,AUDIT,KPI|p2/s/w/home|node t5.js|
 21|원자재|p2/s/w/mat|node t18.js del move focus|
 21|원자재|p2/s/w/mat|node t18.js from rename plant|
