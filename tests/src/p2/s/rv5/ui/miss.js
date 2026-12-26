@@ -46,6 +46,21 @@ async 카(cx){const {p,f}=await open2(cx,[{},{name:'다른 원료'}]);await sel(
 /* 공장 더하기 → 종류 → 공장 더하기 다시: 다 들어 있으니 빠졌다고 하지 않는다 */
 async 타(cx){const {p,f}=await open2(cx,[{}]),plant=async()=>{await sel(f,['zz0']);await bulk(f,'plant');await f.locator('#modal-root .pls label',{hasText:'C공장'}).click();await okm(f);if(await f.locator('#modal-root #ok').count())await okm(f);await fail(f,'타 공장 더하기')};await plant();await sel(f,['zz0']);await cat(f,'첨가제');await fail(f,'타 종류');await plant();
  let b=await one(p,f);ok(J(b.d.rows.filter(r=>r.name==='시험 원료').map(r=>r.category+r.plant).sort())===J(['첨가제A공장','첨가제C공장']),'타 두 공장이 새 종류로',b.d.rows.filter(r=>r.name==='시험 원료'));ok(/변경도 들어 있어요/.test(b.t),'타 헛알림 없음',b.t);b=await all(p);ok(/저장하지 못한 기록도 담았어요/.test(b.t)&&!/넣지 못한/.test(b.t),'타 전체 백업도',b.t)},
+/* 두 공장을 한 공장으로 바꾸다 못 하면 줄이 하나로 준다. 그 뒤에 고친 것이 남은 줄에 들어 있으면 빠졌다고 하지 않는다 (남은 줄이 이미 그 값이어도) */
+async 파(cx){for(const [t,add,fn,has] of [['거래 종료',[{},{plant:'B공장'}],async f=>{await sel(f,['zz0']);await bulk(f,'off')},r=>!!r.off],['종류',[{},{plant:'B공장'}],async f=>{await sel(f,['zz0']);await cat(f,'첨가제')},r=>r.category==='첨가제'],['이미 거래 종료',[{off:'2026-11-01'},{plant:'B공장'}],async f=>{await sel(f,['zz0']);await bulk(f,'off')},r=>!!r.off]]){
+ const {p,f}=await open2(cx,add,'sqe-mat-v1');await pls(f,['zz0'],'C공장','set');await fail(f,'파 공장 바꾸기');await fn(f);await fail(f,'파 '+t);let b=await one(p,f),l=mine(b.d);ok(l.length===1&&l[0].plant==='C공장'&&has(l[0])&&/변경도 들어 있어요/.test(b.t),'파 '+t+': 한 줄에 들어 있음',[l,b.t]);ok(/백업 파일에는 들어가니/.test(await K.band(f)),'파 '+t+': 띠',await K.band(f));
+ b=await all(p);ok(/저장하지 못한 기록도 담았어요/.test(b.t)&&!/넣지 못한/.test(b.t)&&!!await p.evaluate(()=>localStorage.getItem(MD.ALL)),'파 '+t+': 전체 백업과 받은 날',b.t);await p.close()}
+ /* 공장이 빈 줄이 있던 줄과 합쳐진 뒤 */
+ const {p,f}=await open2(cx,[{},{plant:''}]);await blank(f,'zz1','A공장');await fail(f,'파 공장 적기');await sel(f,['zz0']);await cat(f,'첨가제');await fail(f,'파 합쳐진 뒤 종류');const b=await one(p,f),l=mine(b.d);ok(l.length===1&&l[0].category==='첨가제'&&/변경도 들어 있어요/.test(b.t),'파 합쳐진 뒤 종류: 들어 있음',[l,b.t])},
+/* 지우지 못한 줄을 골라 공장을 더하면 그 줄도 더한 공장도 있다. 목록에서 한 줄, 다른 줄과 함께, 줄 창 */
+async 하(cx){for(const [t,add,fn,n] of [['한 줄',[{}],f=>pls(f,['zz0'],'C공장','add'),['A공장','C공장']],['두 줄',[{},{name:'다른 원료'}],f=>pls(f,['zz0','zz1'],'C공장','add'),['A공장','C공장','A공장','C공장']],['줄 창',[{}],async f=>{await K.hash(f,'#/list?row=zz0');await f.waitForSelector('#drawer-root [data-act="save-row"]');await f.locator('#drawer-root label',{hasText:'C공장'}).first().click();await f.click('#drawer-root [data-act="save-row"]');await f.waitForTimeout(300)},['A공장','C공장']]]){
+ const {p,f}=await open2(cx,add);await sel(f,['zz0']);await bulk(f,'del');await okm(f);await fail(f,'하 지우기');await fn(f);await fail(f,'하 공장 더하기');const b=await one(p,f),l=mine(b.d).map(r=>r.plant);ok(J(l.sort())===J(n.slice().sort())&&/변경도 들어 있어요/.test(b.t),'하 '+t+': 두 공장 모두 있음',[l,b.t]);await p.close()}},
+/* 공장이 빈 줄에 공장을 다시 고르면 나중에 고른 공장. 목록, 줄 창, 이미 줄이 있는 공장, 다른 빈 줄과 함께. 더하기로 한 것은 둘 다 */
+async 거(cx){const no={plant:''};for(const [t,add,p1,fn,n] of [['목록',[no],'A공장',f=>blank(f,'zz0','B공장'),['B공장']],['줄 창',[no],'A공장',async f=>{await K.hash(f,'#/list?row=zz0');await f.waitForSelector('#drawer-root [data-act="save-row"]');await f.locator('#drawer-root label',{hasText:'B공장'}).first().click();await f.click('#drawer-root [data-act="save-row"]');await f.waitForTimeout(300)},['B공장']],['있던 공장',[no,{}],'C공장',f=>blank(f,'zz0','A공장'),['A공장']],['두 줄 함께',[no,{plant:'',name:'다른 원료'}],'A공장',f=>pls(f,['zz0','zz1'],'B공장'),['B공장','B공장']],['더하기',[no,{name:'다른 원료'}],'A공장',f=>pls(f,['zz0','zz1'],'B공장','add'),['A공장','A공장','B공장','B공장']]]){
+ const {p,f}=await open2(cx,add);await blank(f,'zz0',p1);await fail(f,'거 처음 공장');await fn(f);await fail(f,'거 다시 고르기');const b=await one(p,f),l=mine(b.d).map(r=>r.plant).sort();ok(J(l)===J(n)&&/변경도 들어 있어요/.test(b.t),'거 '+t+': 나중에 고른 공장',[l,b.t]);await p.close()}},
+/* 못 한 엑셀을 고쳐서 다시 등록하면 고친 값이 들어 있다 */
+async 너(cx){const {p,f}=await open2(cx,[]),h='공급사,원자재명,원자재 종류,공장,비고\n';await csv(f,h+'새상사,시험 원료,용제,A공장,처음 비고\n');await go(f);await fail(f,'너 처음');await f.click('#modal-root [data-act="im-back"]');await f.setInputFiles('#imFile',{name:'b.csv',mimeType:'text/csv',buffer:Buffer.from(h+'새상사,시험 원료,용제,A공장,고친 비고\n새상사,시험 원료,용제,B공장,둘\n')});await f.waitForTimeout(400);await go(f);await fail(f,'너 고친 파일');
+ const b=await one(p,f),l=mine(b.d).map(r=>r.plant+' '+r.memo).sort();ok(J(l)===J(['A공장 고친 비고','B공장 둘'])&&/변경도 들어 있어요/.test(b.t),'너 고친 비고가 들어 있음',[l,b.t])},
 };
 const row=(d,i)=>d.rows.find(r=>r.id===i);
 async function open(cx,fix){const s=await cx.seed(undefined,()=>{const k='sqe-mat-v1',d=JSON.parse(localStorage.getItem(k)),r=d.rows.find(r=>r.supplier&&r.plant);['A공장','B공장'].forEach((p,i)=>d.rows.push({id:'zz'+i,category:r.category,name:'지울 원료',supplier:r.supplier,plant:p,maker:'',code:r.code||'',contact:r.contact||'',itemCode:'',spec:'',memo:'',at:'2026-12-01'}));localStorage.setItem(k,JSON.stringify(d))});if(fix)await s.evaluate(fix);
@@ -56,6 +71,11 @@ async function open2(cx,add,full=true,fix){const s=await cx.seed(undefined);awai
 async function sel(f,ids){await K.hash(f,'#/list');await f.evaluate(()=>{const b=document.querySelector('[data-b="x"]');if(b)b.click()});for(const i of ids)await f.locator('[data-ck="'+i+'"]').first().check();await f.waitForTimeout(120)}
 async function bulk(f,b){await f.click('[data-b="'+b+'"]');await f.waitForTimeout(200)}
 async function okm(f){await f.waitForSelector('#modal-root #ok');await f.click('#modal-root #ok');await f.waitForTimeout(300)}
+/* 공장 지정 창. md가 없으면 창이 골라 둔 대로 */
+async function pls(f,ids,v,md){await sel(f,ids);await bulk(f,'plant');if(md)await f.locator('#modal-root [name=pm][value='+md+']').check();const l=f.locator('#modal-root .pls>div:not([hidden]) label',{hasText:v});for(let i=0,n=await l.count();i<n;i++)await l.nth(i).click();await okm(f);if(await f.locator('#modal-root #ok').count())await okm(f)}
+/* 목록에서 공장이 빈 칸에 바로 고르기 */
+async function blank(f,id,v){await K.hash(f,'#/list');await f.locator('select[data-pf="'+id+'"]').first().selectOption(v);await f.waitForTimeout(300)}
+const mine=d=>d.rows.filter(r=>/^(시험|다른) 원료$/.test(r.name));
 async function cat(f,v){await bulk(f,'cat');await f.locator('#modal-root label',{hasText:v}).click();await okm(f)}
 async function fail(f,t){const l=(await K.t(f)).join(' / ');ok(/저장하지 못했어요/.test(l),t+' 저장하지 못함',l)}
 async function csv(f,t){await f.click('[data-b="x"]').catch(()=>{});await f.click('[data-act="import"]');await f.setInputFiles('#imFile',{name:'a.csv',mimeType:'text/csv',buffer:Buffer.from(t)});await f.waitForTimeout(400)}
